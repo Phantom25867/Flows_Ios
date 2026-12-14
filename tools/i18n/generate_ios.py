@@ -30,6 +30,15 @@ LANGS = {
 PLACEHOLDER = re.compile(r"%(\d+)\$([sdf])")
 
 
+# Info.plist izin metinleri -> tsv anahtarları
+INFO_PLIST_KEYS = {
+    "NSFaceIDUsageDescription": "ios_usage_faceid",
+    "NSMicrophoneUsageDescription": "ios_usage_microphone",
+    "NSSpeechRecognitionUsageDescription": "ios_usage_speech",
+    "NSCameraUsageDescription": "ios_usage_camera",
+}
+
+
 def read_tsv(path):
     entries = {}
     with open(path, encoding="utf-8") as f:
@@ -79,6 +88,12 @@ def main():
             f.write("/* tools/i18n/generate_ios.py tarafından üretildi. Elle düzenleme; tsv dosyalarını düzenle. */\n\n")
             for k in sorted(data):
                 f.write(f"\"{k}\" = \"{to_ios(data[k])}\";\n")
+        # İzin açıklamaları (Info.plist) da çevrilir: InfoPlist.strings.
+        with open(os.path.join(out_dir, "InfoPlist.strings"), "w", encoding="utf-8") as f:
+            f.write("/* tools/i18n/generate_ios.py tarafından üretildi. */\n\n")
+            f.write("\"CFBundleDisplayName\" = \"GoFlows\";\n")
+            for plist_key, key in INFO_PLIST_KEYS.items():
+                f.write(f"\"{plist_key}\" = \"{to_ios(data[key])}\";\n")
     if errors:
         print("\n".join(errors))
         sys.exit(1)

@@ -630,3 +630,12 @@ ios_add_hint	Utilise le bouton + en bas à droite pour ajouter un revenu ou une 
 ios_repeat_day	Jour de répétition
 ios_icon	Icône
 ios_subcategory_optional	Sous-catégorie (facultatif)
+ios_usage_faceid	GoFlows utilise Face ID pour déverrouiller tes données financières.
+ios_usage_microphone	Le micro est utilisé pour ajouter des dépenses à la voix.
+ios_usage_speech	Ta dépense dictée est convertie en texte pour trouver le montant et la catégorie.
+ios_usage_camera	L’appareil photo sert à scanner tes tickets.
+ios_lock_title	Verrouiller avec Face ID
+ios_lock_hint	Face ID, Touch ID ou le code de l’appareil est demandé à chaque ouverture.
+ios_lock_reason	Déverrouiller GoFlows
+ios_lock_unlock	Déverrouiller
+ios_lock_unavailable	Face ID, Touch ID ou un code n’est pas configuré sur cet appareil.

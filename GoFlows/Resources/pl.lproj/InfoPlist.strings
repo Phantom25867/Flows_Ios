@@ -1,0 +1,7 @@
+/* tools/i18n/generate_ios.py tarafından üretildi. */
+
+"CFBundleDisplayName" = "GoFlows";
+"NSFaceIDUsageDescription" = "GoFlows używa Face ID do odblokowania Twoich danych finansowych.";
+"NSMicrophoneUsageDescription" = "Mikrofon służy do dodawania wydatków głosem.";
+"NSSpeechRecognitionUsageDescription" = "Wypowiedziany wydatek jest zamieniany na tekst, aby rozpoznać kwotę i kategorię.";
+"NSCameraUsageDescription" = "Aparat służy do skanowania paragonów.";

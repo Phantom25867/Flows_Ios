@@ -645,3 +645,12 @@ ios_add_hint	Użyj przycisku + w prawym dolnym rogu, aby dodać przychód lub wy
 ios_repeat_day	Dzień powtórzenia
 ios_icon	Ikona
 ios_subcategory_optional	Podkategoria (opcjonalnie)
+ios_usage_faceid	GoFlows używa Face ID do odblokowania Twoich danych finansowych.
+ios_usage_microphone	Mikrofon służy do dodawania wydatków głosem.
+ios_usage_speech	Wypowiedziany wydatek jest zamieniany na tekst, aby rozpoznać kwotę i kategorię.
+ios_usage_camera	Aparat służy do skanowania paragonów.
+ios_lock_title	Blokuj za pomocą Face ID
+ios_lock_hint	Przy każdym otwarciu aplikacji wymagany jest Face ID, Touch ID lub kod urządzenia.
+ios_lock_reason	Odblokuj GoFlows
+ios_lock_unlock	Odblokuj
+ios_lock_unavailable	Na tym urządzeniu nie skonfigurowano Face ID, Touch ID ani kodu.

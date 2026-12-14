@@ -375,8 +375,17 @@
 "ios_add_hint" = "오른쪽 아래 + 버튼으로 수입이나 지출을 추가할 수 있어요.";
 "ios_hide_card" = "카드 숨기기";
 "ios_icon" = "아이콘";
+"ios_lock_hint" = "앱을 열 때마다 Face ID, Touch ID 또는 기기 암호가 필요합니다.";
+"ios_lock_reason" = "GoFlows 잠금 해제";
+"ios_lock_title" = "Face ID로 잠금";
+"ios_lock_unavailable" = "이 기기에 Face ID, Touch ID 또는 암호가 설정되어 있지 않습니다.";
+"ios_lock_unlock" = "잠금 해제";
 "ios_repeat_day" = "반복 요일/일";
 "ios_subcategory_optional" = "하위 카테고리 (선택)";
+"ios_usage_camera" = "영수증을 스캔하기 위해 카메라를 사용합니다.";
+"ios_usage_faceid" = "GoFlows는 Face ID로 금융 데이터의 잠금을 해제합니다.";
+"ios_usage_microphone" = "음성으로 지출을 추가할 수 있도록 마이크를 사용합니다.";
+"ios_usage_speech" = "말한 지출을 텍스트로 변환해 금액과 카테고리를 찾습니다.";
 "iptal" = "취소";
 "islem_adedi" = "거래 건수";
 "islem_kaydedilmedi" = "거래가 저장되지 않았습니다";

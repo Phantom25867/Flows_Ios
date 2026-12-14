@@ -50,6 +50,11 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIUserInterfaceStyle: Dark
+        # Çevirileri InfoPlist.strings'tedir (tools/i18n); buradakiler yedek İngilizce metindir.
+        NSFaceIDUsageDescription: GoFlows uses Face ID to unlock your financial data.
+        NSMicrophoneUsageDescription: The microphone is used so you can add expenses by voice.
+        NSSpeechRecognitionUsageDescription: Your spoken expense is turned into text to find the amount and category.
+        NSCameraUsageDescription: The camera is used to scan your receipts.
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gokhan.goflows

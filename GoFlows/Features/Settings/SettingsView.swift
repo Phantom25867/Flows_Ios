@@ -112,6 +112,14 @@ struct SettingsView: View {
 
                 Section {
                     Toggle(L("bakiyeleri_gizle"), isOn: $store.settings.hideBalances)
+                    Toggle(isOn: Binding(get: { store.settings.biometricLockEnabled }, set: { setLock($0) })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("ios_lock_title"))
+                            Text(AppLock.isAvailable ? L("ios_lock_hint") : L("ios_lock_unavailable"))
+                                .font(.caption).foregroundStyle(GFColor.textSecondary)
+                        }
+                    }
+                    .disabled(!AppLock.isAvailable && !store.settings.biometricLockEnabled)
                 } header: {
                     Text(L("gizlilik"))
                 } footer: {
@@ -212,6 +220,13 @@ struct SettingsView: View {
                         }
                 }
             }
+        }
+    }
+
+    /// Kilidi açmak/kapatmak için önce kimlik doğrulanır (başkası kilidi kapatamasın).
+    private func setLock(_ enabled: Bool) {
+        Task {
+            if await AppLock.authenticate() { store.settings.biometricLockEnabled = enabled }
         }
     }
 

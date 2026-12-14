@@ -58,11 +58,23 @@ private struct MainContainer: View {
     let auth: AuthManager
     @State private var store: FinanceStore?
     @State private var loadError: String?
+    /// Face ID kilidi açıksa uygulama kilitli başlar ve arka plana her gidişte yeniden kilitlenir.
+    @State private var locked = AppSettings.load().biometricLockEnabled
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
             if let store {
                 MainView(store: store, onLogout: { auth.signOut() })
+                    .overlay {
+                        if locked && store.settings.biometricLockEnabled {
+                            LockScreen { withAnimation(.easeOut(duration: 0.2)) { locked = false } }
+                                .transition(.opacity)
+                        }
+                    }
+                    .onChange(of: scenePhase) { _, phase in
+                        if phase == .background && store.settings.biometricLockEnabled { locked = true }
+                    }
             } else if let loadError {
                 ContentUnavailableView(L("beklenmeyen_bir_hata_olustu"), systemImage: "exclamationmark.triangle", description: Text(loadError))
             } else {

@@ -1,0 +1,7 @@
+/* tools/i18n/generate_ios.py tarafından üretildi. */
+
+"CFBundleDisplayName" = "GoFlows";
+"NSFaceIDUsageDescription" = "GoFlows는 Face ID로 금융 데이터의 잠금을 해제합니다.";
+"NSMicrophoneUsageDescription" = "음성으로 지출을 추가할 수 있도록 마이크를 사용합니다.";
+"NSSpeechRecognitionUsageDescription" = "말한 지출을 텍스트로 변환해 금액과 카테고리를 찾습니다.";
+"NSCameraUsageDescription" = "영수증을 스캔하기 위해 카메라를 사용합니다.";

@@ -615,3 +615,12 @@ ios_add_hint	Sağ alttaki + düğmesiyle gelir veya gider ekleyebilirsin.
 ios_repeat_day	Tekrar günü
 ios_icon	Simge
 ios_subcategory_optional	Alt kategori (isteğe bağlı)
+ios_usage_faceid	GoFlows, finans verilerinin kilidini açmak için Face ID kullanır.
+ios_usage_microphone	Harcamalarını sesle ekleyebilmen için mikrofon kullanılır.
+ios_usage_speech	Söylediğin harcama metne çevrilerek tutar ve kategori bulunur.
+ios_usage_camera	Fişlerini taramak için kamera kullanılır.
+ios_lock_title	Face ID ile kilitle
+ios_lock_hint	Uygulama her açıldığında Face ID, Touch ID veya cihaz parolası istenir.
+ios_lock_reason	GoFlows kilidini aç
+ios_lock_unlock	Kilidi aç
+ios_lock_unavailable	Bu cihazda Face ID, Touch ID veya parola ayarlı değil.

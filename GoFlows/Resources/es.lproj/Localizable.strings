@@ -391,8 +391,17 @@
 "ios_add_hint" = "Usa el botón + de abajo a la derecha para añadir un ingreso o un gasto.";
 "ios_hide_card" = "Ocultar tarjeta";
 "ios_icon" = "Icono";
+"ios_lock_hint" = "Se pide Face ID, Touch ID o el código del dispositivo cada vez que abres la app.";
+"ios_lock_reason" = "Desbloquear GoFlows";
+"ios_lock_title" = "Bloquear con Face ID";
+"ios_lock_unavailable" = "Este dispositivo no tiene configurado Face ID, Touch ID ni código.";
+"ios_lock_unlock" = "Desbloquear";
 "ios_repeat_day" = "Día de repetición";
 "ios_subcategory_optional" = "Subcategoría (opcional)";
+"ios_usage_camera" = "La cámara se usa para escanear tus recibos.";
+"ios_usage_faceid" = "GoFlows usa Face ID para desbloquear tus datos financieros.";
+"ios_usage_microphone" = "El micrófono se usa para que puedas añadir gastos por voz.";
+"ios_usage_speech" = "Tu gasto dictado se convierte en texto para encontrar el importe y la categoría.";
 "iptal" = "Cancelar";
 "islem_adedi" = "N.º de movimientos";
 "islem_kaydedilmedi" = "Movimiento no guardado";

@@ -1,0 +1,7 @@
+/* tools/i18n/generate_ios.py tarafından üretildi. */
+
+"CFBundleDisplayName" = "GoFlows";
+"NSFaceIDUsageDescription" = "GoFlows は Face ID を使って家計データのロックを解除します。";
+"NSMicrophoneUsageDescription" = "音声で支出を追加するためにマイクを使用します。";
+"NSSpeechRecognitionUsageDescription" = "話した支出をテキストに変換し、金額とカテゴリを見つけます。";
+"NSCameraUsageDescription" = "レシートをスキャンするためにカメラを使用します。";
