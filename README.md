@@ -63,6 +63,6 @@ simülatörde çalıştırır.
 ## Yol haritası
 
 - [x] Aşama 1: giriş, Genel Bakış, İşlemler, işlem düzenleyici, Ayarlar, 10 dil
-- [ ] Aşama 2: Bütçe ve kategori limitleri, birikim hedefi, Raporlar
+- [x] Aşama 2: Bütçe ve kategori limitleri, birikim hedefi, Raporlar
 - [ ] Aşama 3: Hesaplar ve transferler, Yatırımlar
 - [ ] Aşama 4: Fiş tarama (Vision), sesle gider, bildirimler, Face ID, JSON yedek
