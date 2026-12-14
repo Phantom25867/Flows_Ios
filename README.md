@@ -6,7 +6,7 @@ kimliklerini, para birimi kurallarını ve 10 dilin çevirilerini kullanır.
 
 ## Kurulum (Mac)
 
-1. Xcode 16 veya üstü ve XcodeGen:
+1. Xcode 26 veya üstü (Firebase 13 bunu gerektirir) ve XcodeGen:
    ```sh
    brew install xcodegen
    ```
