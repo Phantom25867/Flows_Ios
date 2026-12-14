@@ -128,6 +128,7 @@ struct DashboardFigures {
     let accountsTotal: Double
     let accountsTotalApproximate: Bool
     let accountCount: Int
+    let portfolio: PortfolioSummary
 
     var savingsPercent: Int? {
         savingsTarget > 0 ? Int((savingsCurrent / savingsTarget * 100).rounded()) : nil
@@ -157,6 +158,7 @@ struct DashboardFigures {
         accountsTotal = total
         accountsTotalApproximate = approximate
         accountCount = store.activeAccounts.count
+        portfolio = store.portfolio
     }
 }
 
@@ -183,7 +185,10 @@ private struct DashboardCardView: View {
                         (figures.accountsTotalApproximate ? "≈ " : "") + (figures.accountsTotal < 0 ? "-" : "") + Money.format(figures.accountsTotal),
                         LP("acc_count", figures.accountCount), GFColor.blue)
             case .investments:
-                compact(L("inv_title"), Money.format(0), L("inv_card_empty"), GFColor.gold)
+                compact(L("inv_title"),
+                        (figures.portfolio.approximate ? "≈ " : "") + Money.format(figures.portfolio.total),
+                        figures.portfolio.count > 0 ? LP("inv_count", figures.portfolio.count) : L("inv_card_empty"),
+                        GFColor.gold)
             case .cards:
                 compact(L("kartlarim"), Money.format(figures.creditCardSpending), L("bu_ay_kredi_kartiyla_2"), GFColor.green)
             case .limits:

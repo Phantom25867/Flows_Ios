@@ -13,12 +13,15 @@ final class FinanceStore {
     private let context: ModelContext
     private let prefs: UserDefaults
     let rates = ExchangeRateRepository.shared
+    let prices = PriceRepository.shared
 
     // MARK: Durum
 
     /// Saklanan (kendi para birimindeki) kayıtlar.
     private(set) var transactions: [TransactionItem] = []
     private(set) var accounts: [AccountRecord] = []
+    private(set) var assets: [AssetRecord] = []
+    private(set) var trades: [AssetTradeRecord] = []
     private(set) var subCategoriesByParent: [String: [SubCategoryRecord]] = [:]
 
     var profileEmail: String { didSet { prefs.set(profileEmail, forKey: "profile_email") } }
@@ -124,7 +127,11 @@ final class FinanceStore {
     var accountBalances: [String: AccountBalance] {
         AccountBalances.compute(
             accounts: accounts.map { AccountInfo(id: $0.id, currencyCode: $0.currencyCode, openingBalance: $0.openingBalance) },
-            movements: transactions.map(\.movement),
+            // Yatırım alım/satımları yalnızca bakiyeyi etkiler; gelir/gider sayılmaz.
+            movements: transactions.map(\.movement) + Portfolio.tradeMovements(
+                trades.map(\.info),
+                accountCurrencies: Dictionary(accounts.map { ($0.id, $0.currencyCode) }, uniquingKeysWith: { first, _ in first })
+            ),
             rates: rates.rates
         )
     }
@@ -158,6 +165,8 @@ final class FinanceStore {
         let txDescriptor = FetchDescriptor<TransactionRecord>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)])
         transactions = ((try? context.fetch(txDescriptor)) ?? []).map(\.item)
         accounts = (try? context.fetch(FetchDescriptor<AccountRecord>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
+        assets = (try? context.fetch(FetchDescriptor<AssetRecord>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
+        trades = (try? context.fetch(FetchDescriptor<AssetTradeRecord>(sortBy: [SortDescriptor(\.timestamp)]))) ?? []
         let subs = (try? context.fetch(FetchDescriptor<SubCategoryRecord>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
         subCategoriesByParent = Dictionary(grouping: subs, by: \.parentCategoryId)
     }
@@ -200,7 +209,6 @@ final class FinanceStore {
             ids.insert(item.accountId)
             if let to = item.transferToAccountId { ids.insert(to) }
         }
-        let trades = (try? context.fetch(FetchDescriptor<AssetTradeRecord>())) ?? []
         for trade in trades { if let id = trade.accountId { ids.insert(id) } }
         return ids
     }
@@ -235,6 +243,62 @@ final class FinanceStore {
     func deleteAccount(_ id: String) {
         guard id != AccountBalances.defaultAccountId, !accountsWithRecords.contains(id), let account = account(id) else { return }
         context.delete(account)
+        save()
+    }
+
+    // MARK: Yatırımlar
+
+    var holdings: [Holding] {
+        Portfolio.holdings(assets: assets.map(\.info), trades: trades.map(\.info), quotes: prices.quotes,
+                           rates: rates.rates, mainCode: mainCurrency.code)
+    }
+
+    var portfolio: PortfolioSummary { Portfolio.summarize(holdings) }
+
+    func assetRecord(_ id: String) -> AssetRecord? { assets.first { $0.id == id } }
+
+    /// Varlıkların fiyatlarını yeniler (15 dakikadan eskiyse veya `force` ise).
+    func refreshPrices(force: Bool = false) async {
+        prices.loadCached()
+        guard !assets.isEmpty else { return }
+        await prices.refresh(assets.map { $0.priceRequest(fallbackCurrency: mainCurrency.code) }, force: force)
+    }
+
+    /// Alım/satımı kaydeder. Aynı kaynak + sembol + birimde varlık varsa ona eklenir (Android `saveTrade`).
+    @discardableResult
+    func saveTrade(asset draft: AssetDraft, side: TradeSide, quantity: Double, unitPrice: Double,
+                   accountId: String?, cashAmount: Double?) -> String {
+        let target: AssetRecord
+        if let existing = assets.first(where: { $0.source == draft.source.rawValue && $0.symbol == draft.symbol && $0.currencyCode == draft.currencyCode }) {
+            target = existing
+        } else {
+            target = AssetRecord(
+                id: "ast_" + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased(),
+                kind: draft.kind.rawValue, source: draft.source.rawValue, symbol: draft.symbol, name: draft.name,
+                unit: draft.unit.rawValue, currencyCode: draft.currencyCode,
+                sortOrder: (assets.map(\.sortOrder).max() ?? -1) + 1
+            )
+            context.insert(target)
+        }
+        context.insert(AssetTradeRecord(
+            id: "trd_" + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased(),
+            assetId: target.id, side: side.rawValue, quantity: quantity, unitPrice: unitPrice,
+            timestamp: .nowMillis, accountId: accountId, cashAmount: cashAmount, note: ""
+        ))
+        save()
+        return target.id
+    }
+
+    func deleteTrade(_ id: String) {
+        guard let trade = trades.first(where: { $0.id == id }) else { return }
+        context.delete(trade)
+        save()
+    }
+
+    /// Varlığı ve tüm işlemlerini siler (Android'deki CASCADE).
+    func deleteAsset(_ id: String) {
+        for trade in trades where trade.assetId == id { context.delete(trade) }
+        if let asset = assetRecord(id) { context.delete(asset) }
         save()
     }
 

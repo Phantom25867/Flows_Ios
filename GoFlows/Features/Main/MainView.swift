@@ -11,6 +11,7 @@ struct MainView: View {
     @State private var editor: EditorRequest?
     @State private var showSettings = false
     @State private var showAccounts = false
+    @State private var showInvestments = false
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -44,6 +45,8 @@ struct MainView: View {
             .tag(Tab.reports)
         }
         .overlay(alignment: .bottomTrailing) { addButton }
+        // Portföy kartı güncel kalsın diye fiyatlar açılışta (15 dk'dan eskiyse) yenilenir.
+        .task(id: store.assets.map(\.id)) { await store.refreshPrices() }
         .sheet(item: $editor) { request in
             switch request {
             case .newTransfer:
@@ -53,6 +56,9 @@ struct MainView: View {
             default:
                 TransactionEditorView(store: store, request: request)
             }
+        }
+        .sheet(isPresented: $showInvestments) {
+            InvestmentsView(store: store)
         }
         .sheet(isPresented: $showAccounts) {
             AccountsView(store: store, onNewTransfer: {
@@ -70,7 +76,7 @@ struct MainView: View {
         case .accounts: showAccounts = true
         case .budget, .limits, .savings, .goals, .payments: selectedTab = .budget
         case .cards: selectedTab = .reports
-        case .investments: break
+        case .investments: showInvestments = true
         }
     }
 
