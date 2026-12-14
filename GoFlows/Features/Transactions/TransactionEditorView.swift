@@ -394,7 +394,7 @@ private struct CategoryGrid: View {
                 }
             }
             Button(action: onAdd) {
-                tile(symbol: "plus", color: GFColor.green, label: L("kategori_ekle"), isSelected: false)
+                tile(symbol: "plus", color: GFColor.accent, label: L("kategori_ekle"), isSelected: false)
             }
             .buttonStyle(.plain)
         }
@@ -407,7 +407,7 @@ private struct CategoryGrid: View {
                 .overlay(Circle().stroke(isSelected ? color : .clear, lineWidth: 2))
             Text(label)
                 .font(.system(size: 10, weight: isSelected ? .bold : .regular))
-                .foregroundStyle(isSelected ? .white : GFColor.textSecondary)
+                .foregroundStyle(isSelected ? GFColor.textPrimary : GFColor.textSecondary)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
         }

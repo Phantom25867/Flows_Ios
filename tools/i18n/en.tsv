@@ -656,3 +656,4 @@ ios_usage_speech	Your spoken expense is turned into text to find the amount and 
 ios_usage_camera	The camera is used to scan your receipts.
 ios_lock_hint	Face ID, Touch ID or your device passcode is required each time the app opens.
 ios_lock_unavailable	Face ID, Touch ID or a passcode is not set up on this device.
+ios_rate_hint	Share your thoughts on the App Store

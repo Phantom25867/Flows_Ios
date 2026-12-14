@@ -15,10 +15,23 @@ struct GoFlowsApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .preferredColorScheme(.dark)
-                .tint(GFColor.green)
+            ThemedRoot()
         }
+    }
+}
+
+/// Seçili tema modunu pencereye uygular; "Sistem" modunda sistemin açık/koyu durumunu `ThemeState`'e bildirir.
+private struct ThemedRoot: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let theme = ThemeState.shared
+        RootView()
+            .preferredColorScheme(theme.preferredScheme)
+            .tint(GFColor.accent)
+            .onChange(of: colorScheme, initial: true) { _, scheme in
+                theme.systemDark = scheme == .dark
+            }
     }
 }
 
@@ -106,7 +119,7 @@ struct SplashView: View {
             AppLogo(size: 84)
             Text("GoFlows")
                 .font(.system(size: 30, weight: .heavy, design: .rounded))
-                .foregroundStyle(.white)
+                .foregroundStyle(GFColor.textPrimary)
         }
     }
 }

@@ -686,3 +686,4 @@ ios_usage_speech	Wypowiedziany wydatek jest zamieniany na tekst, aby rozpoznać 
 ios_usage_camera	Aparat służy do skanowania paragonów.
 ios_lock_hint	Przy każdym otwarciu aplikacji wymagany jest Face ID, Touch ID lub kod urządzenia.
 ios_lock_unavailable	Na tym urządzeniu nie skonfigurowano Face ID, Touch ID ani kodu.
+ios_rate_hint	Podziel się opinią w App Store

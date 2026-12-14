@@ -1,13 +1,15 @@
+import StoreKit
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// Ayarlar (Android `SettingsScreen`): profil, bölgesel ayarlar, bütçe, gizlilik, kurlar, veri ve oturum.
+/// Ayarlar (Android `SettingsScreen`): profil, görünüm, bölgesel ayarlar, bütçe ve gizlilik, veri, hakkında.
 struct SettingsView: View {
     @Bindable var store: FinanceStore
     let onLogout: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.requestReview) private var requestReview
     @State private var confirmReset = false
     @State private var confirmResetFinal = false
     @State private var confirmLogout = false
@@ -24,15 +26,29 @@ struct SettingsView: View {
                     HStack(spacing: 14) {
                         Text(initials)
                             .font(.title3.bold())
-                            .foregroundStyle(.black)
+                            .foregroundStyle(GFColor.onAccent)
                             .frame(width: 52, height: 52)
-                            .background(GFColor.green, in: Circle())
+                            .background(GFColor.accent, in: Circle())
                         VStack(alignment: .leading, spacing: 2) {
                             TextField(L("ad_soyad"), text: $store.profileName)
                                 .font(.headline)
                             Text(store.profileEmail).font(.caption).foregroundStyle(GFColor.textSecondary)
                         }
                     }
+                }
+
+                Section {
+                    Picker(L("tema_modu"), selection: Binding(get: { ThemeState.shared.mode }, set: { ThemeState.shared.setMode($0) })) {
+                        ForEach(ThemeMode.allCases) { Text($0.label).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(L("renk_temasi")).font(.subheadline).foregroundStyle(GFColor.textSecondary)
+                        ThemePickerGrid()
+                    }
+                    .padding(.vertical, 4)
+                } header: {
+                    Text(L("gorunum"))
                 }
 
                 Section {
@@ -55,7 +71,7 @@ struct SettingsView: View {
                         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                     } label: {
                         HStack {
-                            Text(L("uygulama_dili")).foregroundStyle(.white)
+                            Text(L("uygulama_dili")).foregroundStyle(GFColor.textPrimary)
                             Spacer()
                             Text(L10n.locale.localizedString(forLanguageCode: L10n.languageCode)?.capitalized(with: L10n.locale) ?? L10n.languageCode)
                                 .foregroundStyle(GFColor.textSecondary)
@@ -78,7 +94,7 @@ struct SettingsView: View {
                         Text(L("tum_ay")).tag(30)
                     }
                 } header: {
-                    Text(L("butce_ayarlari"))
+                    Text(L("butce_ve_gizlilik") + " · " + L("butce_ayarlari"))
                 } footer: {
                     Text(L("her_ayin_gunu_yeni", store.settings.budgetStartDay))
                 }
@@ -107,7 +123,7 @@ struct SettingsView: View {
                 } header: {
                     Text(L("bildirimler"))
                 }
-                .tint(GFColor.green)
+                .tint(GFColor.accent)
                 .task { notificationsDenied = await NotificationScheduler.isDenied() }
 
                 Section {
@@ -121,7 +137,7 @@ struct SettingsView: View {
                     }
                     .disabled(!AppLock.isAvailable && !store.settings.biometricLockEnabled)
                 } header: {
-                    Text(L("gizlilik"))
+                    Text(L("butce_ve_gizlilik") + " · " + L("gizlilik"))
                 } footer: {
                     Text(L("ana_ekranda_tutarlari_olarak"))
                 }
@@ -162,10 +178,26 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Text(appVersion).font(.caption).foregroundStyle(GFColor.textSecondary)
-                        .frame(maxWidth: .infinity)
+                    HStack {
+                        SettingsActionLabel(title: L("surum"), subtitle: appVersion, symbol: "info.circle")
+                    }
+                    DisclosureGroup {
+                        ForEach(DataSource.all) { source in
+                            Link(destination: source.url) {
+                                SettingsActionLabel(title: source.name, subtitle: L(source.descriptionKey), symbol: source.symbol)
+                            }
+                        }
+                    } label: {
+                        SettingsActionLabel(title: L("veri_kaynaklari"), subtitle: L("veri_kaynaklari_aciklama"), symbol: "server.rack")
+                    }
+                    Button {
+                        requestReview()
+                    } label: {
+                        SettingsActionLabel(title: L("uygulamayi_degerlendir"), subtitle: L("ios_rate_hint"), symbol: "star")
+                    }
+                } header: {
+                    Text(L("hakkinda"))
                 }
-                .listRowBackground(Color.clear)
             }
             .scrollContentBackground(.hidden)
             .background(GFColor.surface.ignoresSafeArea())
@@ -303,6 +335,63 @@ struct SettingsView: View {
     }
 }
 
+/// Fiyat ve kur kaynakları (Android `DataSource`).
+private struct DataSource: Identifiable {
+    let name: String
+    let descriptionKey: String
+    let url: URL
+    let symbol: String
+    var id: String { name }
+
+    static let all = [
+        DataSource(name: "ExchangeRate-API", descriptionKey: "kaynak_doviz", url: URL(string: "https://www.exchangerate-api.com")!, symbol: "dollarsign.arrow.circlepath"),
+        DataSource(name: "Altınkaynak", descriptionKey: "kaynak_altin_tr", url: URL(string: "https://www.altinkaynak.com")!, symbol: "seal"),
+        DataSource(name: "Gold API", descriptionKey: "kaynak_metal", url: URL(string: "https://gold-api.com")!, symbol: "seal"),
+        DataSource(name: "CoinGecko", descriptionKey: "kaynak_kripto", url: URL(string: "https://www.coingecko.com")!, symbol: "bitcoinsign.circle"),
+        DataSource(name: "Yahoo Finance", descriptionKey: "kaynak_hisse", url: URL(string: "https://finance.yahoo.com")!, symbol: "chart.line.uptrend.xyaxis"),
+    ]
+}
+
+/// Renk teması seçimi: her tema, etkin moddaki renkleriyle küçük bir önizleme olarak gösterilir.
+private struct ThemePickerGrid: View {
+    var body: some View {
+        let state = ThemeState.shared
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            ForEach(AppTheme.allCases) { theme in
+                let palette = theme.palette(dark: state.isDark)
+                let selected = state.theme == theme
+                Button {
+                    state.setTheme(theme)
+                } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 6) {
+                            RoundedRectangle(cornerRadius: 4).fill(palette.card).frame(height: 22)
+                                .overlay(alignment: .leading) {
+                                    Capsule().fill(palette.accent).frame(width: 26, height: 6).padding(.leading, 6)
+                                }
+                            Circle().fill(palette.income).frame(width: 10, height: 10)
+                            Circle().fill(palette.expense).frame(width: 10, height: 10)
+                        }
+                        HStack {
+                            Text(theme.label).font(.caption.weight(.semibold)).foregroundStyle(palette.textPrimary).lineLimit(1)
+                            Spacer(minLength: 0)
+                            if selected {
+                                Image(systemName: "checkmark.circle.fill").font(.caption).foregroundStyle(palette.accent)
+                            }
+                        }
+                    }
+                    .padding(10)
+                    .background(palette.background, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? palette.accent : palette.divider, lineWidth: selected ? 2 : 1))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(theme.label)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+    }
+}
+
 private struct ShareFile: Identifiable {
     let url: URL
     var id: String { url.absoluteString }
@@ -326,9 +415,9 @@ private struct SettingsActionLabel: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(GFColor.green).frame(width: 24)
+            Image(systemName: symbol).foregroundStyle(GFColor.accent).frame(width: 24)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).foregroundStyle(.white)
+                Text(title).foregroundStyle(GFColor.textPrimary)
                 Text(subtitle).font(.caption).foregroundStyle(GFColor.textSecondary)
             }
         }

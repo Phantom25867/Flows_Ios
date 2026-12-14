@@ -184,7 +184,7 @@ struct InvestmentsView: View {
                         }
                     }
                     Button { sheet = .add } label: {
-                        Label(L("inv_add"), systemImage: "plus").foregroundStyle(GFColor.green)
+                        Label(L("inv_add"), systemImage: "plus").foregroundStyle(GFColor.accent)
                     }
                 }
                 .listRowBackground(GFColor.card)
@@ -269,7 +269,7 @@ private struct PortfolioCard: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(L("inv_total")).font(.footnote).foregroundStyle(GFColor.textSecondary)
             Text((summary.approximate ? "≈ " : "") + Money.format(summary.total))
-                .font(.system(size: 28, weight: .heavy)).foregroundStyle(.white)
+                .font(.system(size: 28, weight: .heavy)).foregroundStyle(GFColor.textPrimary)
             if summary.count > 0 {
                 HStack(spacing: 4) {
                     Text(L("inv_profit") + ":").foregroundStyle(GFColor.textSecondary)
@@ -297,7 +297,7 @@ private struct HoldingRow: View {
             CategoryIcon(symbol: draft.kind.symbol, color: draft.kind.color.opacity(dimmed ? 0.5 : 1))
             VStack(alignment: .leading, spacing: 2) {
                 Text(draft.displayName).font(.subheadline.bold()).lineLimit(1)
-                    .foregroundStyle(dimmed ? GFColor.textSecondary : .white)
+                    .foregroundStyle(dimmed ? GFColor.textSecondary : GFColor.textPrimary)
                 Text(InvestmentFormat.quantity(holding.position.quantity, unit: draft.unit) + " · "
                      + (holding.unitPrice.map { InvestmentFormat.money($0, code: draft.currencyCode, precise: true) } ?? "—"))
                     .font(.caption).foregroundStyle(GFColor.textSecondary).lineLimit(1)
@@ -306,7 +306,7 @@ private struct HoldingRow: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(holding.value.map { InvestmentFormat.money($0, code: draft.currencyCode) } ?? "—")
                     .font(.subheadline.weight(.heavy)).lineLimit(1)
-                    .foregroundStyle(dimmed ? GFColor.textSecondary : .white)
+                    .foregroundStyle(dimmed ? GFColor.textSecondary : GFColor.textPrimary)
                 if let percent = holding.profitPercent, holding.isOpen {
                     Text(InvestmentFormat.signedPercent(percent)).font(.caption.bold())
                         .foregroundStyle(InvestmentFormat.profitColor(percent))
@@ -448,14 +448,14 @@ private struct PickRow: View {
             HStack(spacing: 10) {
                 Image(systemName: kind.symbol).foregroundStyle(kind.color)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
+                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
                     if !subtitle.isEmpty {
                         Text(subtitle).font(.caption2).foregroundStyle(GFColor.textSecondary).lineLimit(1)
                     }
                 }
                 Spacer()
                 if !trailing.isEmpty {
-                    Text(trailing).font(.footnote.bold()).foregroundStyle(.white).lineLimit(1)
+                    Text(trailing).font(.footnote.bold()).foregroundStyle(GFColor.textPrimary).lineLimit(1)
                 }
             }
         }
@@ -566,7 +566,7 @@ private struct TradeEditorView: View {
                                 Text(L("inv_link_account_hint")).font(.caption).foregroundStyle(GFColor.textSecondary)
                             }
                         }
-                        .tint(GFColor.green)
+                        .tint(GFColor.accent)
                         if linkAccount {
                             Picker(L("acc_field"), selection: $accountId) {
                                 ForEach(accounts, id: \.id) { Text("\($0.displayName) (\($0.currencyCode))").tag(Optional($0.id)) }
@@ -648,7 +648,7 @@ private struct AssetDetailView: View {
                 HStack(spacing: 12) {
                     CategoryIcon(symbol: draft.kind.symbol, color: draft.kind.color, size: 44)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(draft.displayName).font(.headline).foregroundStyle(.white).lineLimit(2)
+                        Text(draft.displayName).font(.headline).foregroundStyle(GFColor.textPrimary).lineLimit(2)
                         Text(draft.subtitle).font(.caption).foregroundStyle(GFColor.textSecondary)
                     }
                 }
@@ -658,7 +658,7 @@ private struct AssetDetailView: View {
                             .buttonStyle(.bordered).tint(GFColor.orange).frame(maxWidth: .infinity)
                     }
                     Button(L("inv_buy")) { onTrade(draft, .BUY) }
-                        .buttonStyle(.borderedProminent).tint(GFColor.green).frame(maxWidth: .infinity)
+                        .buttonStyle(.borderedProminent).tint(GFColor.accent).frame(maxWidth: .infinity)
                 }
             }
             .listRowBackground(GFColor.card)
@@ -696,7 +696,7 @@ private struct AssetDetailView: View {
                                 .font(.footnote.bold())
                                 .foregroundStyle(trade.side == .SELL ? GFColor.orange : GFColor.green)
                             Text("\(InvestmentFormat.quantity(trade.quantity, unit: draft.unit)) × \(InvestmentFormat.money(trade.unitPrice, code: code, precise: true))")
-                                .font(.caption).foregroundStyle(.white)
+                                .font(.caption).foregroundStyle(GFColor.textPrimary)
                             if let accountId = trade.accountId, let account = accountsById[accountId], let cash = trade.cashAmount {
                                 Text("\(account.displayName): \(Money.format(cash, currency: account.currency))")
                                     .font(.caption2).foregroundStyle(GFColor.textSecondary)
@@ -736,7 +736,7 @@ private struct DetailLine: View {
     let value: String
     var extra: String? = nil
     var extraColor: Color = GFColor.textSecondary
-    var valueColor: Color = .white
+    var valueColor: Color = GFColor.textPrimary
 
     var body: some View {
         HStack {

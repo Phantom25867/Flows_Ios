@@ -23,7 +23,7 @@ struct LoginView: View {
                     AppLogo(size: 72)
                     Text(isRegister ? L("yeni_hesap_olustur") : L("hesabiniza_giris_yapin"))
                         .font(.title2.bold())
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GFColor.textPrimary)
                     Text(L("bulut_finans_panelinize_erismek"))
                         .font(.subheadline)
                         .foregroundStyle(GFColor.textSecondary)
@@ -89,7 +89,7 @@ struct LoginView: View {
                         Spacer()
                         Button(L("sifremi_unuttum"), action: resetPassword)
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(GFColor.green)
+                            .foregroundStyle(GFColor.accent)
                     }
                 }
 
@@ -104,14 +104,14 @@ struct LoginView: View {
                 Button(action: submit) {
                     ZStack {
                         if isLoading {
-                            ProgressView().tint(.black)
+                            ProgressView().tint(GFColor.onAccent)
                         } else {
                             Text(isRegister ? L("hesap_olustur") : L("giris_yap_2")).font(.headline)
                         }
                     }
                     .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(GFColor.green, in: RoundedRectangle(cornerRadius: 14))
-                    .foregroundStyle(.black)
+                    .background(GFColor.accent, in: RoundedRectangle(cornerRadius: 14))
+                    .foregroundStyle(GFColor.onAccent)
                 }
                 .disabled(isLoading || !auth.isFirebaseConfigured)
 

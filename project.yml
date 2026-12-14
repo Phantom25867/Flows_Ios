@@ -49,7 +49,6 @@ targets:
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        UIUserInterfaceStyle: Dark
         # Çevirileri InfoPlist.strings'tedir (tools/i18n); buradakiler yedek İngilizce metindir.
         NSFaceIDUsageDescription: GoFlows uses Face ID to unlock your financial data.
         NSMicrophoneUsageDescription: The microphone is used so you can add expenses by voice.

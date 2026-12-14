@@ -38,7 +38,7 @@ struct LockScreen: View {
             VStack(spacing: 24) {
                 AppLogo(size: 84)
                 VStack(spacing: 6) {
-                    Text(L("kilit_baslik")).font(.title2.bold()).foregroundStyle(.white)
+                    Text(L("kilit_baslik")).font(.title2.bold()).foregroundStyle(GFColor.textPrimary)
                     Text(L("kilit_aciklama")).font(.subheadline).foregroundStyle(GFColor.textMuted)
                 }
                 Button {
@@ -50,7 +50,7 @@ struct LockScreen: View {
                         .padding(.vertical, 12)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(GFColor.green)
+                .tint(GFColor.accent)
                 .disabled(authenticating)
             }
         }

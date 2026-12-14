@@ -55,7 +55,7 @@ struct AccountsView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(L("acc_total")).font(.footnote).foregroundStyle(GFColor.textSecondary)
                         Text((approximate ? "≈ " : "") + formatSignedBalance(total, currency: store.mainCurrency))
-                            .font(.system(size: 28, weight: .heavy)).foregroundStyle(.white)
+                            .font(.system(size: 28, weight: .heavy)).foregroundStyle(GFColor.textPrimary)
                         Text(approximate ? L("acc_approx") : L("acc_total_hint", store.mainCurrency.code))
                             .font(.caption).foregroundStyle(GFColor.textSecondary)
                         Button {
@@ -86,7 +86,7 @@ struct AccountsView: View {
                     Button {
                         editing = .new
                     } label: {
-                        Label(L("acc_add"), systemImage: "plus").foregroundStyle(GFColor.green)
+                        Label(L("acc_add"), systemImage: "plus").foregroundStyle(GFColor.accent)
                     }
                 }
                 .listRowBackground(GFColor.card)
@@ -148,14 +148,14 @@ private struct AccountRow: View {
         HStack(spacing: 12) {
             CategoryIcon(symbol: account.accountType.symbol, color: account.accountType.color)
             VStack(alignment: .leading, spacing: 2) {
-                Text(account.displayName).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
+                Text(account.displayName).font(.subheadline.weight(.semibold)).foregroundStyle(GFColor.textPrimary)
                 Text("\(account.accountType.label) · \(account.currencyCode)").font(.caption).foregroundStyle(GFColor.textSecondary)
             }
             Spacer()
             let value = balance?.balance ?? account.openingBalance
             Text(((balance?.approximate ?? false) ? "≈ " : "") + formatSignedBalance(value, currency: account.currency))
                 .font(.subheadline.bold())
-                .foregroundStyle(value < -0.004 ? GFColor.red : .white)
+                .foregroundStyle(value < -0.004 ? GFColor.red : GFColor.textPrimary)
         }
         .padding(.vertical, 4)
     }

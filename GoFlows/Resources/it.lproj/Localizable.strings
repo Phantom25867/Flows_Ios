@@ -396,6 +396,7 @@
 "ios_icon" = "Icona";
 "ios_lock_hint" = "Face ID, Touch ID o il codice del dispositivo vengono richiesti a ogni apertura.";
 "ios_lock_unavailable" = "Su questo dispositivo non sono configurati Face ID, Touch ID o codice.";
+"ios_rate_hint" = "Condividi la tua opinione sull'App Store";
 "ios_repeat_day" = "Giorno di ripetizione";
 "ios_subcategory_optional" = "Sottocategoria (facoltativa)";
 "ios_usage_camera" = "La fotocamera serve per scansionare gli scontrini.";

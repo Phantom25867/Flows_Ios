@@ -396,6 +396,7 @@
 "ios_icon" = "Icône";
 "ios_lock_hint" = "Face ID, Touch ID ou le code de l’appareil est demandé à chaque ouverture.";
 "ios_lock_unavailable" = "Face ID, Touch ID ou un code n’est pas configuré sur cet appareil.";
+"ios_rate_hint" = "Donne ton avis sur l'App Store";
 "ios_repeat_day" = "Jour de répétition";
 "ios_subcategory_optional" = "Sous-catégorie (facultatif)";
 "ios_usage_camera" = "L’appareil photo sert à scanner tes tickets.";

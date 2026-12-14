@@ -656,3 +656,4 @@ ios_usage_speech	Söylediğin harcama metne çevrilerek tutar ve kategori bulunu
 ios_usage_camera	Fişlerini taramak için kamera kullanılır.
 ios_lock_hint	Uygulama her açıldığında Face ID, Touch ID veya cihaz parolası istenir.
 ios_lock_unavailable	Bu cihazda Face ID, Touch ID veya parola ayarlı değil.
+ios_rate_hint	App Store'da görüşünü paylaş

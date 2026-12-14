@@ -87,7 +87,7 @@ struct BudgetView: View {
         let trackedSpent = limits.keys.reduce(0) { $0 + (spent[$1] ?? 0) }
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text(L("kategori_limitleri")).font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
+                Text(L("kategori_limitleri")).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.textPrimary)
                 Text(planned > 0
                      ? L("limit_tanimli_harcama", Money.format(trackedSpent), Money.format(planned))
                      : L("kategoriye_dokunarak_aylik_limit"))
@@ -227,7 +227,7 @@ private struct CategoryBudgetCard: View {
                 CategoryIcon(symbol: category.symbol, color: category.color)
                 VStack(alignment: .leading, spacing: 3) {
                     HStack {
-                        Text(category.label).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
+                        Text(category.label).font(.subheadline.weight(.semibold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
                         Spacer(minLength: 6)
                         if let limit, hasLimit {
                             let remaining = limit - spent
@@ -393,7 +393,7 @@ private struct RecurringObligationsCard: View {
                 HStack {
                     Label(L("sabit_planli_odemeler"), systemImage: "repeat")
                         .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GFColor.textPrimary)
                     Spacer()
                     Text(Money.format(totalPlanned)).font(.subheadline.weight(.heavy)).foregroundStyle(GFColor.blue)
                 }
@@ -405,7 +405,7 @@ private struct RecurringObligationsCard: View {
                         let paid = min(paidCounts[item.recurringKey] ?? 0, expected)
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(item.title).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
+                                Text(item.title).font(.subheadline.weight(.semibold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
                                 Text("\(store.categoryDisplay(for: item).label) • \(Money.format(item.amount)) • \(frequencyLabel(item))")
                                     .font(.caption2).foregroundStyle(GFColor.textSecondary).lineLimit(1)
                                 Text(L("odeme", paid, expected)).font(.caption2).foregroundStyle(GFColor.textMuted)
@@ -456,7 +456,7 @@ private struct SavingsGoalCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(L("kumbara_birikim_hedefi")).font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                        Text(L("kumbara_birikim_hedefi")).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
                         Text(target > 0
                              ? "\(Money.format(current)) / \(Money.format(target)) (\(Money.percent(Int((progress * 100).rounded()))))"
                              : L("hedef_belirlenmedi", Money.format(current)))
@@ -477,7 +477,7 @@ private struct SavingsGoalCard: View {
                             .font(.caption.bold())
                     }
                     .buttonStyle(.bordered)
-                    .tint(GFColor.green)
+                    .tint(GFColor.accent)
                     .disabled(suggestedBoost <= 0)
                 }
             }

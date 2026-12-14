@@ -212,7 +212,7 @@ private struct DashboardCardView: View {
     private var budget: some View {
         if card.isExpanded {
             VStack(spacing: 14) {
-                Text(L("butce")).font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
+                Text(L("butce")).font(.system(size: 17, weight: .bold)).foregroundStyle(GFColor.textPrimary)
                 HStack(alignment: .bottom) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L("gelir")).font(.caption).foregroundStyle(GFColor.textSecondary)
@@ -229,7 +229,7 @@ private struct DashboardCardView: View {
             .frame(maxHeight: .infinity)
         } else {
             VStack(alignment: .leading) {
-                Text(L("butce")).font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                Text(L("butce")).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
                 Spacer()
                 MiniRow(title: L("gelir"), amount: Money.format(figures.monthlyIncome), color: GFColor.green)
                 MiniRow(title: L("gider"), amount: Money.format(figures.monthlyExpense), color: GFColor.red)
@@ -240,7 +240,7 @@ private struct DashboardCardView: View {
 
     private func compact(_ title: String, _ value: String, _ subtitle: String, _ color: Color) -> some View {
         VStack(alignment: .leading) {
-            Text(title).font(.system(size: 15, weight: .bold)).foregroundStyle(.white).lineLimit(1)
+            Text(title).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
             Spacer(minLength: 4)
             Text(value).font(.system(size: 18, weight: .heavy)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
             Spacer(minLength: 4)
@@ -270,7 +270,7 @@ private struct RatesWarning: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "info.circle.fill").foregroundStyle(GFColor.orange)
-            Text(LP("doviz_kuru_alinamadi_farkli", count)).font(.caption).foregroundStyle(.white)
+            Text(LP("doviz_kuru_alinamadi_farkli", count)).font(.caption).foregroundStyle(GFColor.textPrimary)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -319,7 +319,7 @@ private struct SpendingSuggestionCard: View {
                 ForEach(pages.indices, id: \.self) { index in
                     VStack(alignment: .leading, spacing: 4) {
                         Text(pages[index].0).font(.caption).foregroundStyle(GFColor.textSecondary)
-                        Text(pages[index].1).font(.system(size: 21, weight: .bold)).foregroundStyle(.white)
+                        Text(pages[index].1).font(.system(size: 21, weight: .bold)).foregroundStyle(GFColor.textPrimary)
                         Text(pages[index].2).font(.caption).foregroundStyle(GFColor.textMuted).lineLimit(2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -332,7 +332,7 @@ private struct SpendingSuggestionCard: View {
             HStack(spacing: 6) {
                 ForEach(pages.indices, id: \.self) { index in
                     Circle()
-                        .fill(page == index ? GFColor.green : Color(hex: "#475569"))
+                        .fill(page == index ? GFColor.accent : GFColor.textSecondary.opacity(0.35))
                         .frame(width: page == index ? 8 : 6, height: page == index ? 8 : 6)
                 }
             }
@@ -352,11 +352,11 @@ private struct RecentTransactionsCard: View {
         GFCard {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(L("son_islemler")).font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                    Text(L("son_islemler")).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
                     Spacer()
                     Button(L("tumu_2"), action: onSeeAll)
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(GFColor.green)
+                        .foregroundStyle(GFColor.accent)
                 }
                 if items.isEmpty {
                     Text(L("henuz_islem_kaydi_bulunmuyor")).font(.caption).foregroundStyle(GFColor.textSecondary)

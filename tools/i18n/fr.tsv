@@ -671,3 +671,4 @@ ios_usage_speech	Ta dépense dictée est convertie en texte pour trouver le mont
 ios_usage_camera	L’appareil photo sert à scanner tes tickets.
 ios_lock_hint	Face ID, Touch ID ou le code de l’appareil est demandé à chaque ouverture.
 ios_lock_unavailable	Face ID, Touch ID ou un code n’est pas configuré sur cet appareil.
+ios_rate_hint	Donne ton avis sur l'App Store

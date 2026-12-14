@@ -183,7 +183,7 @@ struct VoiceInputView: View {
 
             Text(headline)
                 .font(.headline)
-                .foregroundStyle(isError ? GFColor.red : .white)
+                .foregroundStyle(isError ? GFColor.red : GFColor.textPrimary)
                 .multilineTextAlignment(.center)
 
             VoiceWave(level: recognizer.level, active: recognizer.phase == .listening)
@@ -191,7 +191,7 @@ struct VoiceInputView: View {
 
             Text(recognizer.transcript.isEmpty ? L("voice_prompt") : recognizer.transcript)
                 .font(recognizer.transcript.isEmpty ? .subheadline : .title3.weight(.semibold))
-                .foregroundStyle(recognizer.transcript.isEmpty ? GFColor.textMuted : .white)
+                .foregroundStyle(recognizer.transcript.isEmpty ? GFColor.textMuted : GFColor.textPrimary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 60)
                 .padding(.horizontal)
@@ -235,7 +235,7 @@ struct VoiceInputView: View {
         switch recognizer.phase {
         case .listening:
             Button(L("voice_finish")) { recognizer.finish() }
-                .buttonStyle(.borderedProminent).tint(GFColor.green)
+                .buttonStyle(.borderedProminent).tint(GFColor.accent)
         case .failed:
             HStack(spacing: 12) {
                 Button(L("iptal")) { dismiss() }
@@ -243,15 +243,15 @@ struct VoiceInputView: View {
                 Button(L("tekrar_dene")) {
                     Task { await recognizer.start(locale: L10n.locale) }
                 }
-                .buttonStyle(.borderedProminent).tint(GFColor.green)
+                .buttonStyle(.borderedProminent).tint(GFColor.accent)
             }
         case .permissionNeeded:
             Button(L("voice_open_settings")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
-            .buttonStyle(.borderedProminent).tint(GFColor.green)
+            .buttonStyle(.borderedProminent).tint(GFColor.accent)
         case .idle, .processing:
-            ProgressView().tint(GFColor.green)
+            ProgressView().tint(GFColor.accent)
         }
     }
 }
@@ -271,7 +271,7 @@ private struct VoiceWave: View {
                     let center = 1 - abs(Double(index) - Double(bars - 1) / 2) / Double(bars)
                     let height = 10 + (active ? Double(level) * 70 * center * (0.5 + phase * 0.5) : 0)
                     Capsule()
-                        .fill(GFColor.green.opacity(active ? 0.9 : 0.35))
+                        .fill(GFColor.accent.opacity(active ? 0.9 : 0.35))
                         .frame(width: 8, height: height)
                 }
             }

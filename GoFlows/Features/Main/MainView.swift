@@ -114,8 +114,8 @@ struct MainView: View {
                 ZStack {
                     Color.black.opacity(0.55).ignoresSafeArea()
                     VStack(spacing: 14) {
-                        ProgressView().tint(GFColor.green).controlSize(.large)
-                        Text(L("fis_analiz_ediliyor")).foregroundStyle(.white)
+                        ProgressView().tint(GFColor.accent).controlSize(.large)
+                        Text(L("fis_analiz_ediliyor")).foregroundStyle(GFColor.textPrimary)
                     }
                     .padding(28)
                     .background(GFColor.background, in: RoundedRectangle(cornerRadius: 18))
@@ -177,7 +177,7 @@ struct MainView: View {
         ToolbarItem(placement: .topBarLeading) {
             HStack(spacing: 10) {
                 AppLogo(size: 30)
-                Text(title).font(.title3.bold()).foregroundStyle(.white)
+                Text(title).font(.title3.bold()).foregroundStyle(GFColor.textPrimary)
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
@@ -232,10 +232,10 @@ struct MainView: View {
         } label: {
             Image(systemName: "plus")
                 .font(.system(size: 24, weight: .bold))
-                .foregroundStyle(.black)
+                .foregroundStyle(GFColor.onAccent)
                 .frame(width: 58, height: 58)
-                .background(GFColor.green, in: Circle())
-                .shadow(color: GFColor.green.opacity(0.4), radius: 10, y: 4)
+                .background(GFColor.accent, in: Circle())
+                .shadow(color: GFColor.accent.opacity(0.4), radius: 10, y: 4)
         } primaryAction: {
             editor = .new(.EXPENSE)
         }

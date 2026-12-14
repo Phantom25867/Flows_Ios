@@ -380,6 +380,7 @@
 "ios_icon" = "아이콘";
 "ios_lock_hint" = "앱을 열 때마다 Face ID, Touch ID 또는 기기 암호가 필요합니다.";
 "ios_lock_unavailable" = "이 기기에 Face ID, Touch ID 또는 암호가 설정되어 있지 않습니다.";
+"ios_rate_hint" = "App Store에서 의견을 남겨 주세요";
 "ios_repeat_day" = "반복 요일/일";
 "ios_subcategory_optional" = "하위 카테고리 (선택)";
 "ios_usage_camera" = "영수증을 스캔하기 위해 카메라를 사용합니다.";

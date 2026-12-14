@@ -121,10 +121,10 @@ private struct IconPicker: View {
                 Button { selection = option } label: {
                     Image(systemName: MaterialSymbol.sf(option))
                         .font(.system(size: 18))
-                        .foregroundStyle(selected ? GFColor.green : .white)
+                        .foregroundStyle(selected ? GFColor.accent : GFColor.textPrimary)
                         .frame(width: 42, height: 42)
                         .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 10))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(selected ? GFColor.green : GFColor.divider))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(selected ? GFColor.accent : GFColor.divider))
                 }
                 .buttonStyle(.plain)
             }

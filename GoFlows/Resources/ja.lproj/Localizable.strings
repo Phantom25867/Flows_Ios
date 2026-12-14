@@ -380,6 +380,7 @@
 "ios_icon" = "アイコン";
 "ios_lock_hint" = "アプリを開くたびに Face ID、Touch ID またはパスコードが必要です。";
 "ios_lock_unavailable" = "このデバイスには Face ID、Touch ID またはパスコードが設定されていません。";
+"ios_rate_hint" = "App Storeで感想を共有";
 "ios_repeat_day" = "繰り返し日";
 "ios_subcategory_optional" = "サブカテゴリ（任意）";
 "ios_usage_camera" = "レシートをスキャンするためにカメラを使用します。";

@@ -173,8 +173,8 @@ struct TransactionsView: View {
         .font(.caption.weight(.semibold))
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .foregroundStyle(selected ? .black : GFColor.textMuted)
-        .background(selected ? GFColor.green : GFColor.card, in: Capsule())
+        .foregroundStyle(selected ? GFColor.onAccent : GFColor.textMuted)
+        .background(selected ? GFColor.accent : GFColor.card, in: Capsule())
     }
 
     private func apply(_ items: [TransactionItem]) -> [TransactionItem] {
@@ -241,7 +241,7 @@ private struct DayHeader: View {
             }
         }
         HStack(alignment: .firstTextBaseline) {
-            Text(primary).font(.subheadline.bold()).foregroundStyle(.white)
+            Text(primary).font(.subheadline.bold()).foregroundStyle(GFColor.textPrimary)
             Text(secondary).font(.caption).foregroundStyle(GFColor.textSecondary)
             Spacer()
             Text(Money.net(net)).font(.caption.weight(.semibold)).foregroundStyle(net >= 0 ? GFColor.green : GFColor.red)
@@ -278,7 +278,7 @@ struct TransactionRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.type == .TRANSFER ? store.transferRoute(item) : item.title)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GFColor.textPrimary)
                     .lineLimit(1)
                 HStack(spacing: 6) {
                     Text(store.subCategoryName(item.subCategoryId) ?? display.label)
@@ -318,7 +318,7 @@ private struct EmptyState: View {
                 .foregroundStyle(GFColor.textSecondary)
             Text(hasFilters && !isMonthEmpty ? L("filtreye_uygun_islem_bulunamadi") : L("bu_donemde_henuz_islem"))
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GFColor.textPrimary)
             Text(hasFilters && !isMonthEmpty ? L("arama_kelimesini_veya_secili") : L("ios_add_hint"))
                 .font(.caption)
                 .foregroundStyle(GFColor.textSecondary)
@@ -326,8 +326,8 @@ private struct EmptyState: View {
             if hasFilters && !isMonthEmpty {
                 Button(L("filtreleri_temizle"), action: onClear)
                     .buttonStyle(.borderedProminent)
-                    .tint(GFColor.green)
-                    .foregroundStyle(.black)
+                    .tint(GFColor.accent)
+                    .foregroundStyle(GFColor.onAccent)
             }
         }
         .frame(maxWidth: .infinity)

@@ -15,7 +15,7 @@ struct MonthNavigator: View {
             .accessibilityLabel(L("onceki_ay"))
             Spacer()
             VStack(spacing: 2) {
-                Text(BudgetPeriod.title(period)).font(.headline).foregroundStyle(.white)
+                Text(BudgetPeriod.title(period)).font(.headline).foregroundStyle(GFColor.textPrimary)
                 if let range = BudgetPeriod.rangeText(period) {
                     Text(range).font(.caption2).foregroundStyle(GFColor.textSecondary)
                 }
@@ -23,7 +23,7 @@ struct MonthNavigator: View {
             if !isCurrent {
                 Button(L("bugun")) { period = BudgetPeriod.current }
                     .font(.caption.bold())
-                    .foregroundStyle(GFColor.green)
+                    .foregroundStyle(GFColor.accent)
                     .padding(.leading, 6)
             }
             Spacer()

@@ -388,6 +388,7 @@
 "ios_icon" = "Simge";
 "ios_lock_hint" = "Uygulama her açıldığında Face ID, Touch ID veya cihaz parolası istenir.";
 "ios_lock_unavailable" = "Bu cihazda Face ID, Touch ID veya parola ayarlı değil.";
+"ios_rate_hint" = "App Store'da görüşünü paylaş";
 "ios_repeat_day" = "Tekrar günü";
 "ios_subcategory_optional" = "Alt kategori (isteğe bağlı)";
 "ios_usage_camera" = "Fişlerini taramak için kamera kullanılır.";

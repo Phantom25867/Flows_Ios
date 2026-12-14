@@ -166,7 +166,7 @@ private struct SixMonthChart: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(L("n_6_aylik_gelir_gider")).font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                        Text(L("n_6_aylik_gelir_gider")).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
                         Text(L("net", Money.net(totalIncome - totalExpense))).font(.caption).foregroundStyle(GFColor.textSecondary)
                     }
                     Spacer()
@@ -204,7 +204,7 @@ private struct CategoryBreakdownCard: View {
         GFCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Text(L("kategori_dagilimi")).font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                    Text(L("kategori_dagilimi")).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
                     Spacer()
                     Picker("", selection: $type) {
                         Text(L("gider")).tag(TransactionType.EXPENSE)
@@ -230,7 +230,7 @@ private struct CategoryBreakdownCard: View {
                         VStack(spacing: 2) {
                             Text(active?.0.label ?? (type == .EXPENSE ? L("toplam_gider") : L("toplam_gelir")))
                                 .font(.caption2).foregroundStyle(GFColor.textSecondary).lineLimit(1)
-                            Text(Money.format(active?.1 ?? total)).font(.subheadline.bold()).foregroundStyle(.white)
+                            Text(Money.format(active?.1 ?? total)).font(.subheadline.bold()).foregroundStyle(GFColor.textPrimary)
                             Text(Money.percent(Int(((active?.1 ?? total) / total * 100).rounded())))
                                 .font(.caption2).foregroundStyle(GFColor.textMuted)
                         }
@@ -246,10 +246,10 @@ private struct CategoryBreakdownCard: View {
                                 HStack(spacing: 10) {
                                     Circle().fill(category.color).frame(width: 8, height: 8)
                                     Image(systemName: category.symbol).foregroundStyle(category.color).frame(width: 20)
-                                    Text(category.label).font(.caption.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
+                                    Text(category.label).font(.caption.weight(.semibold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
                                     Spacer()
                                     Text(Money.percent(Int((value / total * 100).rounded()))).font(.caption2).foregroundStyle(GFColor.textSecondary)
-                                    Text(Money.format(value)).font(.caption.bold()).foregroundStyle(.white)
+                                    Text(Money.format(value)).font(.caption.bold()).foregroundStyle(GFColor.textPrimary)
                                 }
                                 .padding(10)
                                 .background(isActive ? category.color.opacity(0.14) : GFColor.surface, in: RoundedRectangle(cornerRadius: 12))
@@ -272,7 +272,7 @@ private struct PaymentMethodCard: View {
         GFCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text(L("odeme_yontemi_kirilimi")).font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+                    Text(L("odeme_yontemi_kirilimi")).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
                     Spacer()
                     Text(L("gider_bazli")).font(.caption2).foregroundStyle(GFColor.textSecondary)
                 }
@@ -280,7 +280,7 @@ private struct PaymentMethodCard: View {
                     let ratio = total > 0 ? amount / total : 0
                     VStack(spacing: 5) {
                         HStack {
-                            Label(method.label, systemImage: method.symbol).font(.caption.weight(.semibold)).foregroundStyle(.white)
+                            Label(method.label, systemImage: method.symbol).font(.caption.weight(.semibold)).foregroundStyle(GFColor.textPrimary)
                             Spacer()
                             Text("\(Money.format(amount)) (\(Money.percent(Int((ratio * 100).rounded()))))")
                                 .font(.caption).foregroundStyle(GFColor.textMuted)
@@ -321,7 +321,7 @@ private struct InsightsCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 Label(L("ozet_icgoruler"), systemImage: "sparkles")
                     .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GFColor.textPrimary)
                 if let top {
                     bullet(top.symbol, top.color, L("bu_ay_en_yuksek", top.label))
                 }

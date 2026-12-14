@@ -671,3 +671,4 @@ ios_usage_speech	Tu gasto dictado se convierte en texto para encontrar el import
 ios_usage_camera	La cámara se usa para escanear tus recibos.
 ios_lock_hint	Se pide Face ID, Touch ID o el código del dispositivo cada vez que abres la app.
 ios_lock_unavailable	Este dispositivo no tiene configurado Face ID, Touch ID ni código.
+ios_rate_hint	Comparte tu opinión en la App Store

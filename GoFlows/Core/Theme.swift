@@ -1,19 +1,28 @@
 import SwiftUI
 
-/// Uygulama renkleri (Android `GoFlowsColors`). Tasarım koyu tema üzerine kuruludur.
+/// Uygulama renkleri (Android `GoFlowsColors`): seçili tema ve moda göre `ThemeState`'ten okunur.
+/// `green`/`red`/`orange`/`blue` anlamlı renklerdir (gelir, gider, uyarı, bilgi); düğme ve seçimler `accent` kullanır.
 enum GFColor {
-    static let background = Color(hex: "#0E1216")
-    static let surface = Color(hex: "#151B22")
-    static let card = Color(hex: "#182028")
-    static let cardActive = Color(hex: "#253341")
-    static let green = Color(hex: "#10B981")
-    static let red = Color(hex: "#EF4444")
-    static let orange = Color(hex: "#F59E0B")
-    static let blue = Color(hex: "#38BDF8")
-    static let gold = Color(hex: "#F5C542")
-    static let textSecondary = Color(hex: "#94A3B8")
-    static let textMuted = Color(hex: "#CBD5E1")
-    static let divider = Color(hex: "#24303C")
+    private static var p: ThemePalette { ThemeState.shared.palette }
+
+    static var isLight: Bool { p.isLight }
+    static var background: Color { p.background }
+    static var surface: Color { p.surface }
+    static var card: Color { p.card }
+    static var cardActive: Color { p.cardActive }
+    static var divider: Color { p.divider }
+    static var textPrimary: Color { p.textPrimary }
+    static var textSecondary: Color { p.textSecondary }
+    /// İkincil yazıdan biraz daha belirgin metin (iOS'a özgü ara ton).
+    static var textMuted: Color { p.textPrimary.opacity(p.isLight ? 0.78 : 0.82) }
+    static var accent: Color { p.accent }
+    static var onAccent: Color { p.onAccent }
+    static var green: Color { p.income }
+    static var red: Color { p.expense }
+    static var orange: Color { p.warning }
+    static var blue: Color { p.info }
+    /// Altın / yatırım vurgusu; açık zeminde okunurluk için koyulaşır.
+    static var gold: Color { p.isLight ? Color(hex: "#B7791F") : Color(hex: "#F5C542") }
 
     /// Tutar rengi: gelir yeşil, gider kırmızı, transfer (gelir/gider değil) mavi.
     static func amount(_ type: TransactionType) -> Color {
