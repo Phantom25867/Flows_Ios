@@ -5,7 +5,7 @@ struct MainView: View {
     let store: FinanceStore
     let onLogout: () -> Void
 
-    enum Tab: Hashable { case overview, transactions }
+    enum Tab: Hashable { case overview, transactions, budget, reports }
 
     @State private var selectedTab: Tab = .overview
     @State private var editor: EditorRequest?
@@ -26,6 +26,20 @@ struct MainView: View {
             }
             .tabItem { Label(L("islemler"), systemImage: "list.bullet.rectangle.portrait.fill") }
             .tag(Tab.transactions)
+
+            NavigationStack {
+                BudgetView(store: store, onQuickAdd: { editor = .newExpense($0) })
+                    .toolbar { topBar(title: L("butce")) }
+            }
+            .tabItem { Label(L("butce"), systemImage: "wallet.pass.fill") }
+            .tag(Tab.budget)
+
+            NavigationStack {
+                ReportsView(store: store)
+                    .toolbar { topBar(title: L("raporlar")) }
+            }
+            .tabItem { Label(L("raporlar"), systemImage: "chart.bar.xaxis") }
+            .tag(Tab.reports)
         }
         .overlay(alignment: .bottomTrailing) { addButton }
         .sheet(item: $editor) { request in
@@ -86,11 +100,14 @@ struct MainView: View {
 /// İşlem düzenleyicinin açılma isteği.
 enum EditorRequest: Identifiable {
     case new(TransactionType)
+    /// Bütçe ekranındaki kategori kartından hızlı gider ekleme.
+    case newExpense(TransactionCategory)
     case edit(TransactionItem)
 
     var id: String {
         switch self {
         case .new(let type): return "new_\(type.rawValue)"
+        case .newExpense(let category): return "new_expense_\(category.id)"
         case .edit(let item): return item.id
         }
     }

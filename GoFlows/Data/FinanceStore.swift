@@ -235,12 +235,32 @@ final class FinanceStore {
         prefs.set(savingsTarget, forKey: "savings_target")
     }
 
-    func addSavingsContribution(_ amount: Double) {
-        guard amount > 0 else { return }
-        savingsContributions.append(SavingsContribution(amount: amount, timestampMillis: .nowMillis))
-        savingsCurrent += amount
+    func setSavingsCurrent(_ value: Double) {
+        guard value.isFinite, value >= 0 else { return }
+        savingsCurrent = value
+        prefs.set(savingsCurrent, forKey: "savings_current")
+    }
+
+    /// Kumbaraya ekler; hedefi aşan kısım eklenmez (Android ile aynı). Eklenen tutarı döndürür.
+    @discardableResult
+    func addSavingsContribution(_ amount: Double) -> Double {
+        guard amount.isFinite, amount > 0 else { return 0 }
+        let toAdd = min(amount, max(savingsTarget - savingsCurrent, 0))
+        guard toAdd > 0 else { return 0 }
+        savingsContributions.append(SavingsContribution(amount: toAdd, timestampMillis: .nowMillis))
+        savingsCurrent = min(savingsCurrent + toAdd, savingsTarget)
         prefs.set(savingsCurrent, forKey: "savings_current")
         prefs.set(try? JSONEncoder().encode(savingsContributions), forKey: "savings_contributions_json")
+        return toAdd
+    }
+
+    /// Tekrarlayan ödemenin bu dönemki taksitini "ödendi" olarak yeni kayıtla işler.
+    func markRecurringPaid(_ template: TransactionItem) {
+        var paid = original(of: template)
+        paid.id = UUID().uuidString
+        paid.timestampMillis = .nowMillis
+        paid.recurringId = template.recurringKey
+        upsert(paid)
     }
 
     /// Tüm işlemleri, hesapları (ana hesap hariç) ve kişisel verileri siler.

@@ -196,37 +196,6 @@ struct TransactionsView: View {
     }
 }
 
-private struct MonthNavigator: View {
-    @Binding var period: YearMonth
-
-    var body: some View {
-        HStack {
-            Button {
-                period = period.shifted(by: -1)
-            } label: {
-                Image(systemName: "chevron.left").frame(width: 36, height: 36)
-            }
-            .accessibilityLabel(L("onceki_ay"))
-            Spacer()
-            VStack(spacing: 2) {
-                Text(BudgetPeriod.title(period)).font(.headline).foregroundStyle(.white)
-                if let range = BudgetPeriod.rangeText(period) {
-                    Text(range).font(.caption2).foregroundStyle(GFColor.textSecondary)
-                }
-            }
-            Spacer()
-            Button {
-                period = period.shifted(by: 1)
-            } label: {
-                Image(systemName: "chevron.right").frame(width: 36, height: 36)
-            }
-            .accessibilityLabel(L("sonraki_ay"))
-        }
-        .buttonStyle(.borderless)
-        .foregroundStyle(GFColor.textMuted)
-    }
-}
-
 private struct SummaryCard: View {
     let items: [TransactionItem]
 

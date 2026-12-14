@@ -28,8 +28,10 @@ struct TransactionEditorView: View {
         self.store = store
         let item: TransactionItem?
         let newType: TransactionType
+        var presetCategory: TransactionCategory?
         switch request {
         case .new(let t): item = nil; newType = t
+        case .newExpense(let c): item = nil; newType = .EXPENSE; presetCategory = c
         case .edit(let i): item = i; newType = i.type
         }
         existing = item
@@ -39,7 +41,7 @@ struct TransactionEditorView: View {
         _amountText = State(initialValue: item.map { Money.inputText($0.amount) } ?? "")
         _currency = State(initialValue: item.flatMap { AppCurrency.fromCode($0.currencyCode) } ?? store.mainCurrency)
         _title = State(initialValue: item?.title ?? "")
-        _category = State(initialValue: item?.category ?? (newType == .INCOME ? .SALARY : .DINING))
+        _category = State(initialValue: item?.category ?? presetCategory ?? (newType == .INCOME ? .SALARY : .DINING))
         _subCategoryId = State(initialValue: item?.subCategoryId)
         _paymentMethod = State(initialValue: item?.paymentMethod ?? .CREDIT_CARD)
         _accountId = State(initialValue: item?.accountId ?? AccountBalances.defaultAccountId)
