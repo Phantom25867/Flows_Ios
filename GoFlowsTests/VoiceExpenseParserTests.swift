@@ -1,0 +1,194 @@
+import XCTest
+@testable import GoFlows
+
+/// Android VoiceExpenseParserTest / VoiceLevelTest birebir karşılığı.
+final class VoiceExpenseParserTests: XCTestCase {
+    private func P(_ text: String, _ language: String, _ main: String? = nil) -> VoiceExpenseParser.Result {
+        VoiceExpenseParser.parse(text, languageCode: language, mainCurrencyCode: main)
+    }
+
+
+    func test_turkce_market_cumlesi() {
+        let r = P("150 lira market alışverişi", "tr-TR")
+        XCTAssertEqual("150", r.amountText)
+        XCTAssertEqual("exp_dining_groceries", r.subCategoryId)
+        XCTAssertEqual("exp_dining", r.categoryId)
+    }
+
+    func test_marka_adi_basliga_yazilir() {
+        let r = P("Migros'ta 320 lira", "tr-TR")
+        XCTAssertEqual("exp_dining_groceries", r.subCategoryId)
+        XCTAssertEqual("Migros", r.title)
+    }
+
+    func test_kisa_kelime_baska_kelimenin_icinde_eslesmez() {
+        // "su" (Türkçe su faturası) "sushi" içinde eşleşmemeli.
+        let r = P("sushi 400", "tr-TR")
+        XCTAssertNil(r.subCategoryId)
+    }
+
+    func test_ingilizce_kahve() {
+        let r = P("spent 4.50 on coffee", "en-US")
+        XCTAssertEqual("4.50", r.amountText)
+        XCTAssertEqual("exp_dining_cafes", r.subCategoryId)
+        XCTAssertEqual("Coffee", r.title)
+    }
+
+    func test_almanca_tanken() {
+        let r = P("60 Euro tanken", "de-DE")
+        XCTAssertEqual("exp_transport_fuel_ev_charging", r.subCategoryId)
+    }
+
+    func test_fransizca_loyer() {
+        let r = P("loyer 850 euros", "fr-FR")
+        XCTAssertEqual("exp_housing_rent_mortgage", r.subCategoryId)
+    }
+
+    func test_lehce_apteka() {
+        let r = P("apteka 35 złotych", "pl-PL")
+        XCTAssertEqual("exp_health_pharmacy_medicine", r.subCategoryId)
+    }
+
+    func test_japonca_bosluksuz_cumle() {
+        let r = P("コーヒー500円", "ja-JP")
+        XCTAssertEqual("500", r.amountText)
+        XCTAssertEqual("exp_dining_cafes", r.subCategoryId)
+    }
+
+    func test_korece_taksi() {
+        let r = P("택시 12000원", "ko-KR")
+        XCTAssertEqual("exp_transport_taxi_rideshare", r.subCategoryId)
+    }
+
+    func test_baska_dilin_anahtar_kelimesi_karismaz() {
+        // "gas" İngilizcede yakıttır; Almancada ısınma faturasıdır.
+        XCTAssertEqual("exp_transport_fuel_ev_charging", P("gas 40", "en-US").subCategoryId)
+        XCTAssertEqual("exp_housing_gas_heating", P("Gas 40 Euro", "de-DE").subCategoryId)
+    }
+
+    // --- Tutar ---
+
+    func test_harfe_bitisik_rakam_sayi_sayilmaz() {
+        let r = P("A101'de 150 lira", "tr-TR")
+        XCTAssertEqual("150", r.amountText)
+        XCTAssertEqual("A101", r.title)
+        XCTAssertEqual("exp_dining_groceries", r.subCategoryId)
+        XCTAssertEqual("150", P("microsoft 365 150 lira", "tr-TR").amountText)
+    }
+
+    func test_para_birimine_bitisik_sayi_secilir() {
+        XCTAssertEqual("45", P("3 kahve 45 lira", "tr-TR").amountText)
+        XCTAssertEqual("300", P("2 bilet 300", "tr-TR").amountText)
+        XCTAssertEqual("12.50", P("2 coffees $12.50", "en-US").amountText)
+    }
+
+    func test_binlik_ayraclar_dile_gore_okunur() {
+        XCTAssertEqual("1500", P("kira 1.500 lira", "tr-TR").amountText)
+        XCTAssertEqual("1500", P("rent 1,500 dollars", "en-US").amountText)
+        XCTAssertEqual("1234.50", P("Miete 1.234,50 Euro", "de-DE").amountText)
+        XCTAssertEqual("1234.50", P("rent 1,234.50 dollars", "en-US").amountText)
+        XCTAssertEqual("1500", P("loyer 1\u{202F}500 euros", "fr-FR").amountText)
+        XCTAssertEqual("1500", P("czynsz 1\u{00A0}500 zł", "pl-PL").amountText)
+        XCTAssertEqual("12.50", P("kahve 12,50 lira", "tr-TR").amountText)
+        XCTAssertEqual("1500000", P("1.500.000 TL", "tr-TR").amountText)
+    }
+
+    func test_buyuk_ve_kucuk_birim_birlestirilir() {
+        XCTAssertEqual("12.50", P("12 lira 50 kuruş market", "tr-TR").amountText)
+        XCTAssertEqual("12.50", P("12 pounds 50", "en-GB").amountText)
+        XCTAssertEqual("0.50", P("50 cents", "en-US").amountText)
+    }
+
+    // --- Para birimi ---
+
+    func test_turkce_kullanici_sterlin_soyleyince_GBP() {
+        let r = P("50 pounds taxi", "tr-TR", "TRY")
+        XCTAssertEqual("50", r.amountText)
+        XCTAssertEqual("GBP", r.currencyCode)
+        XCTAssertEqual("exp_transport_taxi_rideshare", r.subCategoryId)
+        XCTAssertEqual("GBP", P("50 sterlin kahve", "tr-TR", "TRY").currencyCode)
+        XCTAssertEqual("GBP", P("£50 coffee", "tr-TR", "TRY").currencyCode)
+    }
+
+    func test_para_birimi_sembol_ve_kelimelerden_bulunur() {
+        XCTAssertEqual("EUR", P("60 Euro tanken", "de-DE", "TRY").currencyCode)
+        XCTAssertEqual("USD", P("12 dolar kahve", "tr-TR", "TRY").currencyCode)
+        XCTAssertEqual("TRY", P("150 TL market", "tr-TR", "USD").currencyCode)
+        XCTAssertEqual("PLN", P("apteka 35 złotych", "pl-PL", "EUR").currencyCode)
+        XCTAssertEqual("JPY", P("コーヒー500円", "ja-JP", "TRY").currencyCode)
+        XCTAssertEqual("KRW", P("택시 12000원", "ko-KR", "TRY").currencyCode)
+        XCTAssertEqual("BRL", P("30 reais mercado", "pt-BR", "TRY").currencyCode)
+    }
+
+    func test_para_birimi_soylenmezse_null() {
+        XCTAssertNil(P("market 150", "tr-TR", "TRY").currencyCode)
+        // "Europe" bir para birimi değildir.
+        XCTAssertNil(P("Europe hotel 200", "en-US", "TRY").currencyCode)
+    }
+
+    func test_genel_dolar_ana_para_birimi_dolar_ailesindeyse_onu_secer() {
+        XCTAssertEqual("CAD", P("12 dollars coffee", "en-CA", "CAD").currencyCode)
+        XCTAssertEqual("USD", P("12 dollars coffee", "en-US", "TRY").currencyCode)
+    }
+
+    func test_para_birimi_kelimesi_basliga_girmez() {
+        let r = P("50 pounds sandwich", "tr-TR", "TRY")
+        XCTAssertEqual("Sandwich", r.title)
+    }
+
+    // --- Marka cakismalari ---
+
+    func test_gunluk_kelimelerle_cakisan_markalar_yanlis_kategori_vermez() {
+        XCTAssertEqual("exp_shopping_apparel_footwear", P("boots 80 dollars", "en-US").subCategoryId)
+        XCTAssertNil(P("orange juice 3 dollars", "en-US").subCategoryId)
+        XCTAssertNil(P("mango 5 dollars", "en-US").subCategoryId)
+        XCTAssertEqual("exp_transport_public_transit", P("subway ticket 3 dollars", "en-US").subCategoryId)
+        XCTAssertEqual("exp_housing_gas_heating", P("gas bill 50 dollars", "en-GB").subCategoryId)
+    }
+
+    func test_zayif_marka_baska_eslesme_yoksa_yine_de_bulunur() {
+        XCTAssertEqual("exp_shopping_apparel_footwear", P("Mavi 500 lira", "tr-TR").subCategoryId)
+        XCTAssertEqual("exp_transport_taxi_rideshare", P("Bolt 120 lira", "tr-TR").subCategoryId)
+    }
+
+    // --- Dil bağımsız kategori ---
+
+    func test_arayuz_dili_disinda_konusulunca_da_kategori_bulunur() {
+        // Arayüz Türkçe, konuşma İngilizce / Almanca / Fransızca.
+        XCTAssertEqual("exp_dining_cafes", P("coffee 4 pounds", "tr-TR").subCategoryId)
+        XCTAssertEqual("exp_transport_fuel_ev_charging", P("60 Euro tanken", "tr-TR").subCategoryId)
+        XCTAssertEqual("exp_housing_rent_mortgage", P("loyer 850 euros", "en-US").subCategoryId)
+        XCTAssertEqual("exp_dining_cafes", P("コーヒー500円", "tr-TR").subCategoryId)
+        XCTAssertEqual("exp_transport_taxi_rideshare", P("택시 12000원", "en-US").subCategoryId)
+    }
+
+    func test_desteklenmeyen_dilde_de_kategori_bulunur() {
+        XCTAssertEqual("exp_housing_rent_mortgage", P("rent 900 euro", "nl-NL").subCategoryId)
+    }
+
+    func test_yabanci_dilin_kisa_kelimesi_yanlis_eslesmez() {
+        // Türkçe "hat" (telefon hattı) İngilizce arayüzde konuşulan "hat" ile karışmaz.
+        XCTAssertNil(P("hat 30 dollars", "en-US").subCategoryId)
+        // Lehçe "lot" (uçuş), İngilizce "a lot" ile karışmaz.
+        XCTAssertNil(P("a lot 30 dollars", "de-DE").subCategoryId)
+    }
+
+    // --- Yeni kategoriler ---
+
+    func test_eksik_alt_kategoriler() {
+        XCTAssertEqual("exp_dining_nightlife", P("pub 40 pounds", "en-GB").subCategoryId)
+        XCTAssertEqual("exp_finance_bank_fees_interest", P("banka masrafı 25 lira", "tr-TR").subCategoryId)
+        XCTAssertEqual("exp_transport_insurance_registration", P("kasko 4500 lira", "tr-TR").subCategoryId)
+        XCTAssertEqual("exp_transport_loan_leasing", P("car loan 300 dollars", "en-US").subCategoryId)
+        XCTAssertEqual("exp_finance_insurance", P("sigorta 900 lira", "tr-TR").subCategoryId)
+    }
+
+    func test_voice_level() {
+        XCTAssertEqual(VoiceLevel.normalize(-2), 0, accuracy: 0.0001)
+        XCTAssertEqual(VoiceLevel.normalize(10), 1, accuracy: 0.0001)
+        XCTAssertEqual(VoiceLevel.normalize(4), 0.5, accuracy: 0.0001)
+        XCTAssertEqual(VoiceLevel.normalize(-50), 0, accuracy: 0.0001)
+        XCTAssertEqual(VoiceLevel.normalize(40), 1, accuracy: 0.0001)
+        XCTAssertEqual(VoiceLevel.normalize(.nan), 0, accuracy: 0.0001)
+    }
+}

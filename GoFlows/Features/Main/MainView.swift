@@ -1,3 +1,5 @@
+import PhotosUI
+import UIKit
 import SwiftUI
 
 /// Ana ekran: alt sekmeler, üst çubuk ve ortadaki ekle düğmesi (Android `GoFlowsMainScreen`).
@@ -12,6 +14,12 @@ struct MainView: View {
     @State private var showSettings = false
     @State private var showAccounts = false
     @State private var showInvestments = false
+    @State private var showVoice = false
+    @State private var showScanner = false
+    @State private var showPhotoPicker = false
+    @State private var photoItem: PhotosPickerItem?
+    @State private var analyzingReceipt = false
+    @State private var receiptError: String?
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -72,6 +80,51 @@ struct MainView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { editor = .newTransfer }
             })
         }
+        .sheet(isPresented: $showVoice) {
+            VoiceInputView { text in
+                // Ses sayfası kapanınca doldurulmuş düzenleyici açılır.
+                let prefill = voicePrefill(for: text)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { editor = .prefilled(prefill) }
+            }
+        }
+        .fullScreenCover(isPresented: $showScanner) {
+            DocumentCameraView(onScan: { image in
+                showScanner = false
+                analyzeReceipt(image)
+            }, onCancel: { showScanner = false })
+            .ignoresSafeArea()
+        }
+        .photosPicker(isPresented: $showPhotoPicker, selection: $photoItem, matching: .images)
+        .onChange(of: photoItem) { _, item in
+            guard let item else { return }
+            photoItem = nil
+            analyzingReceipt = true
+            Task {
+                let data = try? await item.loadTransferable(type: Data.self)
+                if let data, let image = UIImage(data: data) {
+                    analyzeReceipt(image)
+                } else {
+                    analyzingReceipt = false
+                    receiptError = L("secilen_fotograf_okunamadi")
+                }
+            }
+        }
+        .overlay {
+            if analyzingReceipt {
+                ZStack {
+                    Color.black.opacity(0.55).ignoresSafeArea()
+                    VStack(spacing: 14) {
+                        ProgressView().tint(GFColor.green).controlSize(.large)
+                        Text(L("fis_analiz_ediliyor")).foregroundStyle(.white)
+                    }
+                    .padding(28)
+                    .background(GFColor.background, in: RoundedRectangle(cornerRadius: 18))
+                }
+            }
+        }
+        .alert(receiptError ?? "", isPresented: Binding(get: { receiptError != nil }, set: { if !$0 { receiptError = nil } })) {
+            Button(L("tamam"), role: .cancel) {}
+        }
         .sheet(isPresented: $showSettings) {
             SettingsView(store: store, onLogout: onLogout)
         }
@@ -82,6 +135,32 @@ struct MainView: View {
                            budgetAlerts: store.settings.budgetAlertsEnabled, reminders: store.settings.paymentRemindersEnabled,
                            horizon: store.settings.storyHorizonDays, startDay: store.settings.budgetStartDay,
                            currency: store.mainCurrency.code)
+    }
+
+    /// Fiş fotoğrafındaki toplamı okur ve düzenleyiciyi açar (Android: toplam + fotoğraf, tür gider).
+    private func analyzeReceipt(_ image: UIImage) {
+        analyzingReceipt = true
+        Task {
+            let outcome = await ReceiptRecognizer.analyze(image, country: store.country, currencyCode: store.mainCurrency.code)
+            analyzingReceipt = false
+            if outcome.result == nil { receiptError = L("fis_uzerindeki_metin_okunamadi") }
+            let prefill = EditorPrefill(amount: outcome.result?.totalAmount, receiptImage: outcome.image, isAiScanned: true)
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            if receiptError == nil { editor = .prefilled(prefill) }
+        }
+    }
+
+    /// Söylenen cümleyi ayrıştırır (Android `handleSpokenText`).
+    private func voicePrefill(for spokenText: String) -> EditorPrefill {
+        let parsed = VoiceExpenseParser.parse(spokenText, languageCode: L10n.locale.identifier,
+                                              mainCurrencyCode: store.mainCurrency.code)
+        let title = parsed.title
+            ?? store.subCategoryName(parsed.subCategoryId)
+            ?? parsed.categoryId.flatMap { TransactionCategory.fromId($0)?.label }
+            ?? L("harcama")
+        return EditorPrefill(amount: parsed.amountText.flatMap(Double.init), title: title,
+                             categoryId: parsed.categoryId, subCategoryId: parsed.subCategoryId,
+                             currencyCode: parsed.currencyCode)
     }
 
     private func openCard(_ type: DashboardCardType) {
@@ -124,6 +203,25 @@ struct MainView: View {
             } label: {
                 Label(L("gider_2"), systemImage: "arrow.up.circle")
             }
+            Button {
+                showVoice = true
+            } label: {
+                Label(L("sesle_yaz"), systemImage: "mic.fill")
+            }
+            Button {
+                if DocumentCameraView.isSupported {
+                    showScanner = true
+                } else {
+                    receiptError = L("kamera_kullanilamiyor")
+                }
+            } label: {
+                Label(L("fis_tara"), systemImage: "doc.text.viewfinder")
+            }
+            Button {
+                showPhotoPicker = true
+            } label: {
+                Label(L("galeriden_sec"), systemImage: "photo.on.rectangle")
+            }
             if store.activeAccounts.count >= 2 {
                 Button {
                     editor = .newTransfer
@@ -154,15 +252,31 @@ enum EditorRequest: Identifiable {
     case newExpense(TransactionCategory)
     case edit(TransactionItem)
     case newTransfer
+    /// Sesle giriş veya fiş taramasından doldurulmuş yeni gider.
+    case prefilled(EditorPrefill)
 
     var id: String {
         switch self {
         case .newTransfer: return "new_transfer"
+        case .prefilled(let prefill): return "prefill_\(prefill.id)"
         case .new(let type): return "new_\(type.rawValue)"
         case .newExpense(let category): return "new_expense_\(category.id)"
         case .edit(let item): return item.id
         }
     }
+}
+
+/// Düzenleyiciye önceden yazılacak değerler (Android `openNewDraft` parametreleri).
+struct EditorPrefill {
+    let id = UUID()
+    var amount: Double?
+    var title: String?
+    var categoryId: String?
+    var subCategoryId: String?
+    var currencyCode: String?
+    /// Taranan fiş fotoğrafı: düzenleyicide gösterilir, Android'deki gibi kayda eklenmez.
+    var receiptImage: UIImage?
+    var isAiScanned = false
 }
 
 private struct NotificationInputs: Equatable {

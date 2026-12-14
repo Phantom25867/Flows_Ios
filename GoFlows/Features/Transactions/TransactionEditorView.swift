@@ -26,27 +26,37 @@ struct TransactionEditorView: View {
     @State private var categorySheet: CustomCategorySheet?
     @State private var pendingDeletion: CustomCategorySheet?
     @FocusState private var amountFocused: Bool
+    private let prefill: EditorPrefill?
 
     init(store: FinanceStore, request: EditorRequest) {
         self.store = store
         let item: TransactionItem?
         let newType: TransactionType
         var presetCategory: TransactionCategory?
+        var prefill: EditorPrefill?
         switch request {
         case .new(let t): item = nil; newType = t
         case .newExpense(let c): item = nil; newType = .EXPENSE; presetCategory = c
         case .edit(let i): item = i; newType = i.type
         case .newTransfer: item = nil; newType = .EXPENSE
+        case .prefilled(let p): item = nil; newType = .EXPENSE; prefill = p
+        }
+        self.prefill = prefill
+        // Önceden doldurulan kategori yalnızca gider türündeyse kullanılır.
+        let prefillCategoryId = prefill?.categoryId.flatMap { id in
+            TransactionCategory.fromId(id)?.defaultType == .EXPENSE ? id : nil
         }
         existing = item
         let now = Date()
         let calendar = Calendar.current
         _type = State(initialValue: newType)
-        _amountText = State(initialValue: item.map { Money.inputText($0.amount) } ?? "")
-        _currency = State(initialValue: item.flatMap { AppCurrency.fromCode($0.currencyCode) } ?? store.mainCurrency)
-        _title = State(initialValue: item?.title ?? "")
-        _categoryId = State(initialValue: item?.categoryId ?? (presetCategory ?? (newType == .INCOME ? .SALARY : .DINING)).id)
-        _subCategoryId = State(initialValue: item?.subCategoryId)
+        _amountText = State(initialValue: (item?.amount ?? prefill?.amount).map { Money.inputText($0) } ?? "")
+        _currency = State(initialValue: item.flatMap { AppCurrency.fromCode($0.currencyCode) }
+            ?? prefill?.currencyCode.flatMap { AppCurrency.fromCode($0) } ?? store.mainCurrency)
+        _title = State(initialValue: item?.title ?? prefill?.title ?? "")
+        _categoryId = State(initialValue: item?.categoryId ?? prefillCategoryId
+            ?? (presetCategory ?? (newType == .INCOME ? .SALARY : .DINING)).id)
+        _subCategoryId = State(initialValue: item?.subCategoryId ?? (prefillCategoryId != nil ? prefill?.subCategoryId : nil))
         _paymentMethod = State(initialValue: item?.paymentMethod ?? .CREDIT_CARD)
         _accountId = State(initialValue: item?.accountId ?? AccountBalances.defaultAccountId)
         _date = State(initialValue: item?.date ?? now)
@@ -73,6 +83,19 @@ struct TransactionEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if let receipt = prefill?.receiptImage {
+                    Section {
+                        Image(uiImage: receipt)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxHeight: 220)
+                            .frame(maxWidth: .infinity)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .accessibilityLabel(L("fis_fotografi_tam_ekran_2"))
+                    } footer: {
+                        Label(L("ai_fisli"), systemImage: "sparkles")
+                    }
+                }
                 Section {
                     Picker("", selection: $type) {
                         Text(L("gider_2")).tag(TransactionType.EXPENSE)
@@ -307,7 +330,7 @@ struct TransactionEditorView: View {
             category: category,
             paymentMethod: paymentMethod,
             timestampMillis: date.millis,
-            isAiScanned: existing?.isAiScanned ?? false,
+            isAiScanned: existing?.isAiScanned ?? prefill?.isAiScanned ?? false,
             isRecurring: isRecurring,
             recurringFrequency: frequency,
             recurringDayOfWeek: dayOfWeek,

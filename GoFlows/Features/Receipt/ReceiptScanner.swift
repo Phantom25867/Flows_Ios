@@ -1,0 +1,138 @@
+import SwiftUI
+import UIKit
+import Vision
+import VisionKit
+
+/// Fiş fotoğrafından metin okur (Android ML Kit karşılığı: Apple Vision) ve `ReceiptTextAnalyzer` ile toplamı bulur.
+enum ReceiptRecognizer {
+    struct Outcome {
+        let image: UIImage
+        let result: ReceiptScanResult?
+    }
+
+    /// Tanıma için en uzun kenar (Android `OCR_LONG_SIDE`).
+    private static let longSide: CGFloat = 1800
+
+    static func analyze(_ image: UIImage, country: AppCountry, currencyCode: String) async -> Outcome {
+        let prepared = downscaled(image)
+        let script = ReceiptScript.choose(L10n.locale.language.languageCode?.identifier, country.locale.region?.identifier, currencyCode)
+        let lines = await recognizeLines(prepared, script: script)
+        guard !lines.isEmpty else { return Outcome(image: prepared, result: nil) }
+        let result = ReceiptTextAnalyzer(locale: country.locale).analyze(lines: lines)
+        return Outcome(image: prepared, result: result)
+    }
+
+    private static func recognizeLines(_ image: UIImage, script: ReceiptScript) async -> [OcrLine] {
+        guard let cgImage = image.cgImage else { return [] }
+        let width = CGFloat(cgImage.width)
+        let height = CGFloat(cgImage.height)
+        let orientation = CGImagePropertyOrientation(image.imageOrientation)
+
+        return await withCheckedContinuation { continuation in
+            DispatchQueue.global(qos: .userInitiated).async {
+                let request = VNRecognizeTextRequest()
+                request.recognitionLevel = .accurate
+                request.usesLanguageCorrection = false
+                request.automaticallyDetectsLanguage = true
+                let supported = Set((try? request.supportedRecognitionLanguages()) ?? [])
+                request.recognitionLanguages = preferredLanguages(script).filter { supported.contains($0) }
+
+                let handler = VNImageRequestHandler(cgImage: cgImage, orientation: orientation)
+                do {
+                    try handler.perform([request])
+                } catch {
+                    continuation.resume(returning: [])
+                    return
+                }
+                // Yönlendirme uygulanmış görüntüde boyutlar yer değiştirebilir.
+                let rotated = [.left, .right, .leftMirrored, .rightMirrored].contains(orientation)
+                let w = rotated ? height : width
+                let h = rotated ? width : height
+                let lines = (request.results ?? []).compactMap { observation -> OcrLine? in
+                    guard let text = observation.topCandidates(1).first?.string, !text.isEmpty else { return nil }
+                    // Vision kutusu 0...1 ve sol alttan başlar; Android gibi sol üst kökenli piksele çevrilir.
+                    let box = observation.boundingBox
+                    return OcrLine(text: text,
+                                   left: Int(box.minX * w), top: Int((1 - box.maxY) * h),
+                                   right: Int(box.maxX * w), bottom: Int((1 - box.minY) * h))
+                }
+                continuation.resume(returning: lines)
+            }
+        }
+    }
+
+    private static func preferredLanguages(_ script: ReceiptScript) -> [String] {
+        switch script {
+        case .japanese: return ["ja-JP", "en-US"]
+        case .korean: return ["ko-KR", "en-US"]
+        case .chinese: return ["zh-Hans", "zh-Hant", "en-US"]
+        case .latin:
+            let app = L10n.locale.identifier.replacingOccurrences(of: "_", with: "-")
+            return [app, "tr-TR", "en-US", "de-DE", "fr-FR", "es-ES", "pt-BR", "it-IT", "pl-PL"]
+        }
+    }
+
+    private static func downscaled(_ image: UIImage) -> UIImage {
+        let size = image.size
+        let scale = min(1, longSide / max(size.width, size.height))
+        guard scale < 1 else { return image }
+        let target = CGSize(width: (size.width * scale).rounded(), height: (size.height * scale).rounded())
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: target, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: target)) }
+    }
+}
+
+private extension CGImagePropertyOrientation {
+    init(_ orientation: UIImage.Orientation) {
+        switch orientation {
+        case .up: self = .up
+        case .down: self = .down
+        case .left: self = .left
+        case .right: self = .right
+        case .upMirrored: self = .upMirrored
+        case .downMirrored: self = .downMirrored
+        case .leftMirrored: self = .leftMirrored
+        case .rightMirrored: self = .rightMirrored
+        @unknown default: self = .up
+        }
+    }
+}
+
+/// VisionKit belge kamerası: kenarları bulur, perspektifi düzeltir.
+struct DocumentCameraView: UIViewControllerRepresentable {
+    let onScan: (UIImage) -> Void
+    let onCancel: () -> Void
+
+    static var isSupported: Bool { VNDocumentCameraViewController.isSupported }
+
+    func makeUIViewController(context: Context) -> VNDocumentCameraViewController {
+        let controller = VNDocumentCameraViewController()
+        controller.delegate = context.coordinator
+        return controller
+    }
+
+    func updateUIViewController(_ controller: VNDocumentCameraViewController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(onScan: onScan, onCancel: onCancel) }
+
+    final class Coordinator: NSObject, VNDocumentCameraViewControllerDelegate {
+        let onScan: (UIImage) -> Void
+        let onCancel: () -> Void
+
+        init(onScan: @escaping (UIImage) -> Void, onCancel: @escaping () -> Void) {
+            self.onScan = onScan
+            self.onCancel = onCancel
+        }
+
+        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
+            // Uzun fişler birden çok sayfa olabilir; ilk sayfa kullanılır (Android tek fotoğraf çeker).
+            guard scan.pageCount > 0 else { onCancel(); return }
+            onScan(scan.imageOfPage(at: 0))
+        }
+
+        func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) { onCancel() }
+
+        func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) { onCancel() }
+    }
+}

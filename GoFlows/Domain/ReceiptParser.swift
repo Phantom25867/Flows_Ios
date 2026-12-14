@@ -1,0 +1,955 @@
+import Foundation
+
+// Fiş metni ayrıştırıcısı (Android `ReceiptOcr.kt` saf kısmının birebir karşılığı).
+// Toplam, KDV, indirim, depozito, kalemler, para birimi, mağaza adı ve kategori çıkarılır.
+// Saf Swift: Linux'ta `swift test` ile doğrulanır. Konumlar Android'deki gibi UTF-16 birimleriyle hesaplanır.
+
+// MARK: - Veri modelleri
+
+/// Metin tanımanın tek satırı (koordinatlı).
+struct OcrLine: Equatable {
+    var text: String
+    var left = 0
+    var top = 0
+    var right = 0
+    var bottom = 0
+
+    var width: Int { right - left }
+    var height: Int { bottom - top }
+    var centerY: Float { Float(top + bottom) / 2 }
+}
+
+/// Aynı yatay hizadaki satır parçalarının birleşimi.
+struct OcrRow {
+    let cells: [OcrLine]
+    let text: String
+    let left: Int
+    let top: Int
+    let right: Int
+    let bottom: Int
+
+    init(cells: [OcrLine]) {
+        self.cells = cells
+        text = cells.map { $0.text.trimmed }.joined(separator: " ").trimmed
+        left = cells.map(\.left).min() ?? 0
+        top = cells.map(\.top).min() ?? 0
+        right = cells.map(\.right).max() ?? 0
+        bottom = cells.map(\.bottom).max() ?? 0
+    }
+
+    var height: Int { bottom - top }
+    var centerY: Float { Float(top + bottom) / 2 }
+}
+
+struct ReceiptItem: Equatable {
+    var name: String
+    var amount: Double
+    var quantity: Double?
+    var unitPrice: Double?
+    var isDeposit = false
+}
+
+enum ValidationStatus {
+    case exactMatch, totalFoundPartialItems, needsReview
+}
+
+struct CurrencyInfo: Equatable {
+    let code: String
+    let symbol: String
+    let fractionDigits: Int
+}
+
+struct ReceiptScanResult {
+    let merchantName: String
+    let currencyCode: String
+    let currencySymbol: String
+    let items: [ReceiptItem]
+    let totalAmount: Double?
+    let calculatedItemsSum: Double
+    let taxAmount: Double
+    let discountAmount: Double
+    let validationStatus: ValidationStatus
+    let suggestedCategory: TransactionCategory
+    var paymentMethod: PaymentMethod = .CREDIT_CARD
+    var rawText = ""
+
+    var title: String { merchantName }
+    var amount: Double? { totalAmount }
+    var category: TransactionCategory { suggestedCategory }
+}
+
+// MARK: - Yazı sistemi
+
+/// Metin tanıma için öncelikli yazı sistemi: önce arayüz dili, sonra ülke / para birimi.
+enum ReceiptScript {
+    case latin, japanese, korean, chinese
+
+    static func choose(_ language: String?, _ region: String?, _ currencyCode: String? = nil) -> ReceiptScript {
+        switch language?.split(whereSeparator: { $0 == "-" || $0 == "_" }).first?.lowercased() {
+        case "ja": return .japanese
+        case "ko": return .korean
+        case "zh": return .chinese
+        default: break
+        }
+        let upperRegion = region?.uppercased()
+        if upperRegion == "JP" || currencyCode == "JPY" { return .japanese }
+        if upperRegion == "KR" || currencyCode == "KRW" { return .korean }
+        if ["CN", "TW", "HK", "MO"].contains(upperRegion ?? "") || ["CNY", "TWD", "HKD", "MOP"].contains(currencyCode ?? "") {
+            return .chinese
+        }
+        return .latin
+    }
+}
+
+// MARK: - Karakter ve metin yardımcıları (UTF-16, Kotlin Char karşılığı)
+
+private extension String {
+    var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) }
+    var units: [unichar] { Array(utf16) }
+    var length: Int { utf16.count }
+}
+
+private enum Chars {
+    static func scalar(_ unit: unichar) -> Unicode.Scalar? { Unicode.Scalar(UInt32(unit)) }
+
+    static func isLetter(_ unit: unichar) -> Bool {
+        guard let s = scalar(unit) else { return false }
+        return CharacterSet.letters.contains(s)
+    }
+
+    static func isDigit(_ unit: unichar) -> Bool {
+        guard let s = scalar(unit) else { return false }
+        return s.properties.numericType == .decimal
+    }
+
+    static func isWhitespace(_ unit: unichar) -> Bool {
+        guard let s = scalar(unit) else { return false }
+        return s.properties.isWhitespace
+    }
+
+    static func isCjk(_ unit: unichar) -> Bool {
+        switch unit {
+        case 0x3040...0x30FF, 0x31F0...0x31FF, 0xFF66...0xFF9F,
+             0x3400...0x4DBF, 0x4E00...0x9FFF, 0xF900...0xFAFF, 0x2E80...0x2FDF, 0x3005, 0x3007,
+             0x1100...0x11FF, 0x3130...0x318F, 0xAC00...0xD7AF:
+            return true
+        default:
+            return false
+        }
+    }
+
+    static func string(_ units: ArraySlice<unichar>) -> String { String(utf16CodeUnits: Array(units), count: units.count) }
+}
+
+private func regex(_ pattern: String) -> NSRegularExpression { try! NSRegularExpression(pattern: pattern) }
+
+private func matches(_ regex: NSRegularExpression, _ text: String, from: Int = 0) -> [NSTextCheckingResult] {
+    let length = text.length
+    guard from <= length else { return [] }
+    return regex.matches(in: text, options: .withTransparentBounds, range: NSRange(location: from, length: length - from))
+}
+
+private func containsMatch(_ regex: NSRegularExpression, _ text: String) -> Bool {
+    regex.firstMatch(in: text, range: NSRange(location: 0, length: text.length)) != nil
+}
+
+private func replace(_ regex: NSRegularExpression, _ text: String, with template: String) -> String {
+    regex.stringByReplacingMatches(in: text, range: NSRange(location: 0, length: text.length), withTemplate: template)
+}
+
+private func substring(_ text: String, _ from: Int, _ to: Int) -> String {
+    (text as NSString).substring(with: NSRange(location: from, length: max(0, to - from)))
+}
+
+/// `uppercase(Locale.ROOT)` + Türkçe İ/ı → I.
+private func normalizeForMatch(_ value: String) -> String {
+    value.uppercased(with: Locale(identifier: "en_US_POSIX"))
+        .replacingOccurrences(of: "İ", with: "I")
+        .replacingOccurrences(of: "ı", with: "I")
+}
+
+/// Harf sınırına göre arama (`containsToken`).
+private func containsToken(_ haystack: String, _ token: String) -> Bool {
+    let text = normalizeForMatch(haystack) as NSString
+    let needle = normalizeForMatch(token)
+    let needleLength = needle.length
+    guard needleLength > 0 else { return false }
+    var search = NSRange(location: 0, length: text.length)
+    while true {
+        let found = text.range(of: needle, options: .literal, range: search)
+        guard found.location != NSNotFound else { return false }
+        let index = found.location
+        let beforeOk = index == 0 || !Chars.isLetter(text.character(at: index - 1))
+        let after = index + needleLength
+        let afterOk = after >= text.length || !Chars.isLetter(text.character(at: after))
+        if beforeOk && afterOk { return true }
+        guard index + 1 < text.length else { return false }
+        search = NSRange(location: index + 1, length: text.length - index - 1)
+    }
+}
+
+/// Kotlin `maxByOrNull`: eşitlikte ilk eleman.
+private func firstMax<T>(_ list: [T], by key: (T) -> Float) -> T? {
+    var best: T?
+    var bestKey = -Float.infinity
+    for element in list {
+        let value = key(element)
+        if best == nil || value > bestKey { best = element; bestKey = value }
+    }
+    return best
+}
+
+/// Kararlı sıralama (Kotlin `sortedBy` gibi).
+private func stableSorted<T>(_ list: [T], by less: (T, T) -> Bool) -> [T] {
+    list.enumerated().sorted { lhs, rhs in
+        if less(lhs.element, rhs.element) { return true }
+        if less(rhs.element, lhs.element) { return false }
+        return lhs.offset < rhs.offset
+    }.map(\.element)
+}
+
+// MARK: - Para birimi
+
+/// ISO kodları, yaygın semboller ve yerel para birimiyle fişin para birimini bulur (Android `CurrencyDetector`).
+enum CurrencyDetector {
+    private static let symbolAliases: [(String, String)] = stableSorted([
+        ("FCFA", "XOF"), ("CFA", "XOF"), ("GH₵", "GHS"), ("Mex$", "MXN"), ("R$", "BRL"), ("CA$", "CAD"), ("C$", "CAD"),
+        ("A$", "AUD"), ("NZ$", "NZD"), ("HK$", "HKD"), ("S$", "SGD"), ("NT$", "TWD"), ("KSh", "KES"), ("Ksh", "KES"),
+        ("₺", "TRY"), ("円", "JPY"), ("원", "KRW"), ("TL", "TRY"), ("€", "EUR"), ("£", "GBP"), ("¥", "JPY"), ("₩", "KRW"),
+        ("₹", "INR"), ("₽", "RUB"), ("₴", "UAH"), ("₦", "NGN"), ("₵", "GHS"), ("₨", "PKR"), ("₱", "PHP"), ("฿", "THB"),
+        ("₪", "ILS"), ("₫", "VND"), ("Rp", "IDR"), ("RM", "MYR"), ("zł", "PLN"), ("Kč", "CZK"), ("Ft", "HUF"), ("лв", "BGN"),
+        ("₡", "CRC"), ("₲", "PYG"), ("₸", "KZT"), ("₼", "AZN"), ("₾", "GEL"), ("₭", "LAK"), ("៛", "KHR"), ("₮", "MNT"),
+        ("؋", "AFN"), ("৳", "BDT"), ("﷼", "SAR"), ("د.إ", "AED"), ("lei", "RON"), ("CHF", "CHF"), ("Fr.", "CHF"),
+        ("DH", "MAD"), ("R", "ZAR"), ("$", "USD"), ("kr", "SEK"),
+    ]) { $0.0.length > $1.0.length }
+
+    private static let dollarCodes: Set<String> = ["USD", "CAD", "AUD", "NZD", "HKD", "SGD", "MXN", "TWD"]
+    private static let kroneCodes: Set<String> = ["SEK", "NOK", "DKK", "ISK"]
+
+    /// Güncel ISO 4217 kodları (Java `Currency.getAvailableCurrencies`).
+    private static let isoCodes: [String] = Locale.commonISOCurrencyCodes.filter { $0.count == 3 }.sorted()
+
+    /// ISO 4217 varsayılan ondalık basamakları (2 olmayanlar).
+    private static let fractionOverrides: [String: Int] = [
+        "BIF": 0, "CLP": 0, "DJF": 0, "GNF": 0, "ISK": 0, "JPY": 0, "KMF": 0, "KRW": 0, "PYG": 0, "RWF": 0,
+        "UGX": 0, "UYI": 0, "VND": 0, "VUV": 0, "XAF": 0, "XOF": 0, "XPF": 0,
+        "BHD": 3, "IQD": 3, "JOD": 3, "KWD": 3, "LYD": 3, "OMR": 3, "TND": 3,
+        "CLF": 4, "UYW": 4,
+    ]
+
+    static func fractionDigits(_ code: String) -> Int { fractionOverrides[code] ?? 2 }
+
+    static func detect(_ text: String, locale: Locale) -> CurrencyInfo {
+        let normalized = normalizeForMatch(text)
+        for code in isoCodes where containsToken(normalized, code) {
+            return info(code, locale: locale, symbol: nil)
+        }
+        for (alias, code) in symbolAliases where containsToken(normalized, alias) {
+            switch alias.uppercased() {
+            case "$":
+                if let local = localeCurrency(locale), dollarCodes.contains(local) { return info(local, locale: locale, symbol: "$") }
+                return info("USD", locale: locale, symbol: "$")
+            case "KR":
+                if let local = localeCurrency(locale), kroneCodes.contains(local) { return info(local, locale: locale, symbol: alias) }
+                return info("SEK", locale: locale, symbol: alias)
+            case "¥":
+                if let local = localeCurrency(locale), ["JPY", "CNY"].contains(local) { return info(local, locale: locale, symbol: alias) }
+                return info("JPY", locale: locale, symbol: alias)
+            default:
+                return info(code, locale: locale, symbol: alias)
+            }
+        }
+        let fallback = localeCurrency(locale) ?? "USD"
+        return info(fallback, locale: locale, symbol: nil)
+    }
+
+    private static func info(_ code: String, locale: Locale, symbol: String?) -> CurrencyInfo {
+        CurrencyInfo(code: code, symbol: symbol ?? currencySymbol(code, locale: locale), fractionDigits: fractionDigits(code))
+    }
+
+    private static func currencySymbol(_ code: String, locale: Locale) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.locale = locale
+        formatter.currencyCode = code
+        return formatter.currencySymbol ?? code
+    }
+
+    private static func localeCurrency(_ locale: Locale) -> String? {
+        guard let code = locale.currencyCode, code.count == 3 else { return nil }
+        return code
+    }
+}
+
+// MARK: - Sayılar ve tutarlar
+
+private let numberToken = regex(#"(?<![0-9])(?:[0-9]{1,3}(?:[.,'’ ][0-9]{3})+(?:[.,][0-9]{1,3})?|[0-9]+[.,][0-9]{1,3}|[0-9]+)(?![0-9])"#)
+private let dateOrTime = regex(#"(?<![0-9])(?:[0-9]{1,4}[./-][0-9]{1,2}[./-][0-9]{1,4}|[0-9]{1,2}:[0-9]{2}(?::[0-9]{2})?)(?![0-9])"#)
+private let ambiguousNumericToken = regex(#"(?<![A-Za-z0-9])(?=[A-Za-z0-9.,]*[0-9])[0-9OoSsBbIl|.,]+(?![A-Za-z0-9])"#)
+private let ambiguousDigitRepair: [Character: Character] = ["O": "0", "o": "0", "S": "5", "s": "5", "B": "8", "b": "8", "I": "1", "l": "1", "|": "1"]
+
+private let unitWords: Set<String> = ["X", "×", "ADET", "AD", "KG", "GR", "G", "STK", "PC", "PCS", "PCE",
+                                      "L", "LT", "ML", "CL", "MG", "KGM", "M", "M2", "PK", "PAKET", "KUTU"]
+private let noisePreviousWords: Set<String> = ["FIS", "FIŞ", "NO", "NR", "TARIH", "TARİH", "DATE", "SAAT", "TIME",
+                                               "TEL", "PHONE", "VKN", "TCKN", "MERSIS", "MERSİS", "STORE", "MAGAZA",
+                                               "MAĞAZA", "KASA", "POS", "BARKOD", "BARCODE", "REF", "FATURA", "INVOICE"]
+
+private let currencyMarkerTokens: [String] = stableSorted([
+    "₺", "€", "£", "$", "¥", "₩", "₹", "₽", "₴", "₦", "₵", "₨", "₱", "฿",
+    "₪", "₫", "₡", "₲", "₸", "₼", "₾", "₭", "៛", "₮", "؋", "৳", "﷼", "د.إ",
+    "FCFA", "CFA", "GH₵", "Mex$", "R$", "CA$", "C$", "A$", "NZ$", "HK$", "S$",
+    "NT$", "KSh", "Ksh", "TL", "Rp", "RM", "zł", "Kč", "Ft", "лв", "lei", "CHF",
+    "Fr.", "DH", "R", "kr",
+    "TRY", "EUR", "USD", "GBP", "CHF", "XOF", "XAF", "XPF", "NGN", "KES", "ZAR",
+    "MAD", "EGP", "GHS", "JPY", "KRW", "INR", "RUB", "UAH", "PLN", "CZK", "SEK",
+    "NOK", "DKK", "BRL", "MXN", "AUD", "CAD", "NZD", "HKD", "SGD", "SAR", "AED",
+    "ILS", "PHP", "THB", "IDR", "MYR", "VND", "RON", "HUF", "BGN", "TND", "KWD",
+    "BHD", "OMR", "JOD", "PKR", "LKR", "NPR", "BDT", "TWD", "CNY", "ARS", "CLP",
+    "COP", "PEN", "UYU", "CRC", "PYG", "KZT", "AZN", "GEL", "MNT", "AFN", "KHR",
+    "LAK", "MMK", "ETB", "TZS", "UGX", "XCD", "BBD", "JMD", "TTD", "DOP", "HTG",
+    "CUP", "BOB", "VES", "GYD", "SRD",
+]) { $0.length > $1.length }
+
+private let currencyMarkerPattern = currencyMarkerTokens.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
+private let currencyPrefixRegex = regex(#"(?i)(?<![A-Za-z])(?:"# + currencyMarkerPattern + #")\s*$"#)
+private let currencySuffixRegex = regex(#"(?i)^\s*(?:"# + currencyMarkerPattern + #")(?![A-Za-z])"#)
+
+private func maskNoise(_ text: String) -> String {
+    let withoutNbsp = text.replacingOccurrences(of: "\u{00A0}", with: " ")
+    let mutable = NSMutableString(string: withoutNbsp)
+    for match in matches(dateOrTime, withoutNbsp).reversed() {
+        mutable.replaceCharacters(in: match.range, with: String(repeating: " ", count: match.range.length))
+    }
+    return mutable as String
+}
+
+private func roundMoney(_ value: Double, _ fractionDigits: Int) -> Double {
+    guard value.isFinite else { return 0 }
+    let factor = pow(10.0, Double(min(max(fractionDigits, 0), 4)))
+    return (value * factor).rounded(.toNearestOrEven) / factor
+}
+
+/// Para biriminin ondalık basamağına göre binlik/ondalık ayıracını çözer.
+func parseReceiptAmount(_ raw: String, fractionDigits: Int) -> Double? {
+    var token = raw.trimmed
+    for removed in [" ", "\u{00A0}", "'", "’"] { token = token.replacingOccurrences(of: removed, with: "") }
+    guard !token.isEmpty else { return nil }
+    if token.hasSuffix(".-") || token.hasSuffix(",-") { token.removeLast(2) }
+    token = token.trimmingCharacters(in: CharacterSet(charactersIn: ".,"))
+    guard !token.isEmpty, token.allSatisfy({ ($0.isASCII && $0.isNumber) || $0 == "." || $0 == "," }) else { return nil }
+
+    let chars = Array(token)
+    let lastDot = chars.lastIndex(of: ".") ?? -1
+    let lastComma = chars.lastIndex(of: ",") ?? -1
+    let separatorIndex = max(lastDot, lastComma)
+    if separatorIndex < 0 { return Double(token) }
+
+    let separator = chars[separatorIndex]
+    let occurrences = chars.filter { $0 == separator }.count
+    let digitsAfter = chars.count - separatorIndex - 1
+    let digits = min(max(fractionDigits, 0), 4)
+
+    let useAsDecimal: Bool
+    if lastDot >= 0 && lastComma >= 0 { useAsDecimal = true }
+    else if occurrences > 1 { useAsDecimal = false }
+    else if digits <= 0 { useAsDecimal = digitsAfter != 3 }
+    else if digitsAfter == digits { useAsDecimal = true }
+    else if digitsAfter == 3 { useAsDecimal = false }
+    else { useAsDecimal = (1...digits).contains(digitsAfter) }
+
+    let normalized: String
+    if useAsDecimal {
+        let integerPart = String(chars[..<separatorIndex]).filter { $0 != "." && $0 != "," }
+        let fractionPart = String(chars[(separatorIndex + 1)...]).filter { $0 != "." && $0 != "," }
+        normalized = "\(integerPart).\(fractionPart)"
+    } else {
+        normalized = token.filter { $0 != "." && $0 != "," }
+    }
+    guard let value = Double(normalized), value.isFinite else { return nil }
+    return value
+}
+
+private func parseLooseDecimal(_ raw: String) -> Double? {
+    Double(raw.replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "\u{00A0}", with: "").replacingOccurrences(of: ",", with: "."))
+}
+
+private func previousWordBefore(_ units: [unichar], _ startIndex: Int) -> String {
+    let skip = Set("*#:;.-".utf16)
+    var index = startIndex - 1
+    while index >= 0 && (Chars.isWhitespace(units[index]) || skip.contains(units[index])) { index -= 1 }
+    let end = index + 1
+    while index >= 0 && Chars.isLetter(units[index]) { index -= 1 }
+    guard end > index + 1 else { return "" }
+    return normalizeForMatch(Chars.string(units[(index + 1)..<end]))
+}
+
+private func nextWordAfter(_ units: [unichar], _ endIndex: Int) -> String {
+    let skip = Set("*#:;".utf16)
+    var index = endIndex
+    while index < units.count && (Chars.isWhitespace(units[index]) || skip.contains(units[index])) { index += 1 }
+    let start = index
+    while index < units.count && (Chars.isLetter(units[index]) || units[index] == 0x00D7) { index += 1 }
+    guard index > start else { return "" }
+    return normalizeForMatch(Chars.string(units[start..<index]))
+}
+
+private func nextNonSpaceChar(_ units: [unichar], _ endIndex: Int) -> unichar? {
+    var index = endIndex
+    while index < units.count && Chars.isWhitespace(units[index]) { index += 1 }
+    return index < units.count ? units[index] : nil
+}
+
+private func hasCurrencyMarker(_ text: String, _ start: Int, _ end: Int) -> Bool {
+    let before = substring(text, max(0, start - 14), start)
+    let after = substring(text, end, min(text.length, end + 14))
+    return containsMatch(currencyPrefixRegex, before) || containsMatch(currencySuffixRegex, after)
+}
+
+private func detectSign(_ units: [unichar], _ start: Int, _ end: Int) -> Int {
+    let minus: unichar = 0x2D, unicodeMinus: unichar = 0x2212
+    var before = start - 1
+    while before >= 0 && Chars.isWhitespace(units[before]) { before -= 1 }
+    if before >= 0 && [minus, unicodeMinus, 0x28].contains(units[before]) { return -1 }
+    var after = end
+    while after < units.count && Chars.isWhitespace(units[after]) { after += 1 }
+    if after < units.count && [minus, unicodeMinus, 0x29].contains(units[after]) { return -1 }
+    return 1
+}
+
+private struct MoneyToken {
+    let value: Double
+    let signedValue: Double
+    let start: Int
+    let end: Int
+    let rightX: Float
+    let explicitCurrency: Bool
+}
+
+private func extractMoneyTokens(_ row: OcrRow, _ currency: CurrencyInfo, allowPlainIntegers: Bool) -> [MoneyToken] {
+    var tokens: [MoneyToken] = []
+    for cell in row.cells {
+        let text = maskNoise(cell.text)
+        guard !text.trimmed.isEmpty else { continue }
+        let units = text.units
+        for match in matches(numberToken, text) {
+            let raw = substring(text, match.range.location, NSMaxRange(match.range)).trimmed
+            guard !raw.isEmpty else { continue }
+            let start = match.range.location
+            let end = NSMaxRange(match.range)
+
+            let percent: unichar = 0x25
+            if start > 0 && units[start - 1] == percent { continue }
+            if nextNonSpaceChar(units, end) == percent { continue }
+            if noisePreviousWords.contains(previousWordBefore(units, start)) { continue }
+            if unitWords.contains(nextWordAfter(units, end)) { continue }
+
+            let explicit = hasCurrencyMarker(text, start, end)
+            let isPlainInteger = !raw.contains { $0 == "." || $0 == "," || $0 == "'" || $0 == "’" || $0 == " " }
+            if isPlainInteger && raw.count > 6 { continue }
+            if isPlainInteger && !explicit && !allowPlainIntegers { continue }
+
+            guard let value = parseReceiptAmount(raw, fractionDigits: currency.fractionDigits),
+                  value.isFinite, abs(value) <= 1_000_000_000 else { continue }
+            let sign = detectSign(units, start, end)
+            let rightX = Float(cell.left) + Float(end) / Float(max(1, cell.text.length)) * Float(cell.width)
+            tokens.append(MoneyToken(value: value, signedValue: sign < 0 ? -value : value, start: start, end: end,
+                                     rightX: rightX, explicitCurrency: explicit))
+        }
+    }
+    return tokens
+}
+
+// MARK: - Anahtar kelimeler
+
+private let totalPositiveKeywords = [
+    "GENEL TOPLAM", "GENEL TPLM", "TOPLAM TUTAR", "TOPLAM ÖDEME", "TOPLAM ODEME",
+    "ÖDENECEK TUTAR", "ODENECEK TUTAR", "ÖDENEN TUTAR", "ODENEN TUTAR",
+    "ÖDENECEK", "ODENECEK", "ÖDENEN", "ODENEN", "TOPLAMI", "TOPLEM", "TOPLM",
+    "TPLM", "TOPLAM", "SUMME", "GESAMTBETRAG", "GESAMT", "ENDSUMME", "ZU ZAHLEN",
+    "TOTAL TTC", "TOTAL DUE", "TOTAL AMOUNT", "TOTAL PAID", "AMOUNT DUE",
+    "BALANCE DUE", "GRAND TOTAL", "MONTANT TOTAL", "TOTAL A PAGAR", "NET A PAYER",
+    "TOTAL", "TOTALE", "IMPORTE TOTAL", "IMPORTE", "VALOR TOTAL", "VALOR A PAGAR", "DO ZAPŁATY", "DO ZAPLATY", "RAZEM",
+    "SUMA", "合計", "お会計", "お買上計", "합계", "총액", "결제금액", "받을금액",
+]
+
+private let totalHardMaskKeywords = [
+    "TOPLAM KDV", "TOPKDV", "TOP KDV", "ARA TOPLAM", "SUBTOTAL", "SUB-TOTAL",
+    "SUB TOTAL", "ZWISCHENSUMME", "SOUS-TOTAL", "SOUS TOTAL", "MATRAH",
+    "KDV", "VAT", "SALES TAX", "TAX", "MWST", "TVA", "IVA", "GST", "HST", "PST",
+    "NETTO", "BRUTTO", "HT", "PARA ÜSTÜ", "PARA USTU", "CHANGE", "RÜCKGELD",
+    "RUCKGELD", "RENDU", "NAKİT", "NAKIT", "CASH", "KREDİ KARTI", "KREDI KARTI",
+    "CREDIT CARD", "DEBIT CARD", "BANKA KARTI", "VISA", "MASTERCARD", "AMEX",
+    "CARD", "TAX ID", "VKN", "TCKN", "PTU", "SUBTOTALE", "PODSUMA", "小計", "消費税", "内税", "外税", "お預り", "お釣り",
+    "소계", "부가세", "거스름돈",
+]
+
+private let taxKeywords = ["TOPLAM KDV", "TOPKDV", "TOP KDV", "KDV", "VAT", "SALES TAX", "TAX", "MWST",
+                           "TVA", "IVA", "GST", "HST", "PST", "UST", "PTU", "消費税", "内税", "外税", "부가세"]
+private let subtotalKeywords = ["ARA TOPLAM", "SUBTOTAL", "SUB-TOTAL", "SUB TOTAL", "ZWISCHENSUMME",
+                                "SOUS-TOTAL", "SOUS TOTAL", "SUBTOTALE", "PODSUMA", "小計", "소계"]
+private let discountKeywords = ["İNDİRİM", "INDIRIM", "DISCOUNT", "RABATT", "REMISE", "REBATE",
+                                "PROMOSYON", "CASHBACK", "DESCUENTO", "SCONTO", "DESCONTO", "RABAT", "値引", "割引", "할인"]
+private let paymentKeywords = ["NAKİT", "NAKIT", "CASH", "KREDİ KARTI", "KREDI KARTI", "CREDIT CARD",
+                               "DEBIT CARD", "BANKA KARTI", "VISA", "MASTERCARD", "AMEX", "PARA ÜSTÜ",
+                               "PARA USTU", "CHANGE", "RÜCKGELD", "RUCKGELD", "RENDU", "CARD"]
+private let depositKeywords = ["PFAND", "LEERGUT", "CONSIGNE", "DEPOZİTO", "DEPOZITO", "DEPOSIT"]
+private let headerKeywords = ["RECEIPT", "INVOICE", "FİŞ", "FIS", "TARİH", "TARIH", "DATE", "SAAT", "TIME",
+                              "MERSİS", "MERSIS", "VKN", "TCKN", "TEL", "PHONE", "CASHIER", "KASİYER",
+                              "KASIYER", "STORE", "MAĞAZA", "MAGAZA", "ADDRESS", "ADRES", "WELCOME",
+                              "THANK YOU", "WWW", "HTTP", "FATURA NO"]
+
+private let percentRegex = regex(#"%\s*[0-9]{1,2}"#)
+private let unitTokenRegex = regex(#"(?i)\b(?:ADET|AD|KG|GR|G|STK|PC|PCS|PCE|L|LT|ML|CL|MG|KGM|M2|PK|PAKET|KUTU)\b"#)
+private let loneXRegex = regex(#"(?i)(?<![A-Za-z])[x×](?![A-Za-z])"#)
+private let currencyNameRegex = regex(#"(?i)(?<![A-Za-z])(?:"# + currencyMarkerPattern + #")(?![A-Za-z])"#)
+private let quantityValueRegex = regex(#"(?i)(?<![0-9])([0-9]+(?:[.,][0-9]+)?)\s*(?:[x×]|ADET\b|AD\b|KG\b|GR\b|STK\b|PC\b|PCS\b|PCE\b|L\b|LT\b|ML\b|CL\b|MG\b|KGM\b)"#)
+private let bracketRegex = regex(#"[*#:;()\[\]{}]+"#)
+private let whitespaceRegex = regex(#"\s+"#)
+
+private let knownMerchants: [([String], String)] = [
+    (["ŞOK", "SOK", "S0K"], "Şok Market"),
+    (["BİM", "BIM", "B1M"], "BİM Market"),
+    (["A1O1", "A101", "4101"], "A101"),
+    (["MİGROS", "MIGROS", "MACROCENTER", "41R0S"], "Migros"),
+    (["CARREFOUR"], "CarrefourSA"),
+    (["FİLE", "FILE"], "File Market"),
+    (["TARIM KREDİ", "TARIM KREDI"], "Tarım Kredi"),
+    (["HAKMAR"], "Hakmar"),
+    (["BİZİM TOPTAN", "BIZIM TOPTAN"], "Bizim Toptan"),
+    (["OPET"], "Opet"),
+    (["SHELL"], "Shell"),
+    (["PETROL OFİSİ", "PETROL OFISI"], "Petrol Ofisi"),
+    (["WALMART"], "Walmart"),
+    (["TARGET"], "Target"),
+    (["TESCO"], "Tesco"),
+    (["ALDI"], "Aldi"),
+    (["LIDL"], "Lidl"),
+    (["COSTCO"], "Costco"),
+    (["STARBUCKS"], "Starbucks"),
+    (["BURGER KING"], "Burger King"),
+    (["MCDONALD"], "McDonald's"),
+    (["KFC"], "KFC"),
+    (["DOMINO"], "Domino's"),
+    (["DECATHLON"], "Decathlon"),
+    (["TRENDYOL"], "Trendyol"),
+    (["HEPSİBURADA", "HEPSIBURADA"], "Hepsiburada"),
+    (["GETİR", "GETIR"], "Getir"),
+    (["YEMEKSEPETİ", "YEMEKSEPETI"], "Yemeksepeti"),
+]
+
+private let legalSuffixRegex = regex(#"(?i)\b(?:A\.Ş\.|T\.A\.Ş\.|LTD\.?|ŞTİ\.?|TİC\.?|TIC\.?|A\.S\.?|STI\.?|MAGAZACILIK|MAĞAZACILIK|ANONİM|ŞİRKETİ|SIRKETI|INC\.?|CORP\.?|LLC|GMBH|S\.A\.)\b"#)
+
+private func containsKeyword(_ text: String, _ keyword: String) -> Bool {
+    let needle = normalizeForMatch(keyword)
+    guard !needle.isEmpty else { return false }
+    // CJK metinlerde kelime boşluğu yoktur ("合計金額"); sınır kontrolü yapılmaz.
+    if needle.utf16.contains(where: Chars.isCjk) { return normalizeForMatch(text).contains(needle) }
+    return containsToken(text, keyword)
+}
+
+private func containsAnyKeyword(_ text: String, _ keywords: [String]) -> Bool { keywords.contains { containsKeyword(text, $0) } }
+private func isTaxRow(_ text: String) -> Bool { containsAnyKeyword(text, taxKeywords) }
+private func isSubtotalRow(_ text: String) -> Bool { containsAnyKeyword(text, subtotalKeywords) }
+private func isDiscountRow(_ text: String) -> Bool { containsAnyKeyword(text, discountKeywords) }
+private func isPaymentRow(_ text: String) -> Bool { containsAnyKeyword(text, paymentKeywords) }
+private func isDepositRow(_ text: String) -> Bool { containsAnyKeyword(text, depositKeywords) }
+private func isHeaderRow(_ text: String) -> Bool { containsAnyKeyword(text, headerKeywords) }
+private func isTotalRow(_ text: String) -> Bool {
+    containsAnyKeyword(text, totalPositiveKeywords) && !containsAnyKeyword(text, totalHardMaskKeywords)
+}
+private func isNonItemRow(_ text: String) -> Bool {
+    isTotalRow(text) || isTaxRow(text) || isSubtotalRow(text) || isDiscountRow(text) || isPaymentRow(text) || isHeaderRow(text)
+}
+
+// MARK: - Satırlar, toplam, kalemler
+
+private func groupIntoRows(_ lines: [OcrLine]) -> [OcrRow] {
+    guard !lines.isEmpty else { return [] }
+    let sorted = stableSorted(lines) { $0.centerY != $1.centerY ? $0.centerY < $1.centerY : $0.left < $1.left }
+    var groups: [[OcrLine]] = []
+    for line in sorted {
+        if let index = groups.firstIndex(where: { group in
+            let reference = group[0]
+            let tolerance = max(6, Float(max(reference.height, line.height)) * 0.6)
+            return abs(reference.centerY - line.centerY) <= tolerance
+        }) {
+            groups[index].append(line)
+        } else {
+            groups.append([line])
+        }
+    }
+    return stableSorted(groups.map { OcrRow(cells: stableSorted($0) { $0.left < $1.left }) }) { $0.top < $1.top }
+}
+
+private func totalKeywordScore(_ text: String) -> Float {
+    if containsAnyKeyword(text, ["GENEL TOPLAM", "GRAND TOTAL", "ZU ZAHLEN", "AMOUNT DUE", "BALANCE DUE", "TOTAL TTC", "NET A PAYER", "GESAMTBETRAG"]) {
+        return 30
+    }
+    if containsAnyKeyword(text, ["TOPLAM", "TOTAL", "SUMME", "GESAMT", "TOTALE", "IMPORTE", "ÖDENECEK", "ODENECEK"]) { return 20 }
+    return 10
+}
+
+private struct TotalCandidate {
+    let amount: Double
+    let score: Float
+}
+
+private func findTotalCandidate(_ rows: [OcrRow], _ currency: CurrencyInfo) -> TotalCandidate? {
+    guard !rows.isEmpty else { return nil }
+    let pageTop = rows.map(\.top).min()!
+    let pageBottom = rows.map(\.bottom).max()!
+    let pageHeight = Float(max(1, pageBottom - pageTop))
+    let maxHeight = Float(max(1, rows.map(\.height).max()!))
+    var best: TotalCandidate?
+
+    for (index, row) in rows.enumerated() where isTotalRow(row.text) {
+        var token = firstMax(extractMoneyTokens(row, currency, allowPlainIntegers: true)) { $0.rightX }
+        if token == nil, index + 1 < rows.count, !isNonItemRow(rows[index + 1].text) {
+            token = firstMax(extractMoneyTokens(rows[index + 1], currency, allowPlainIntegers: true)) { $0.rightX }
+        }
+        guard let token else { continue }
+        let positionScore = min(max((row.centerY - Float(pageTop)) / pageHeight, 0), 1) * 100
+        let heightScore = min(max(Float(row.height) / maxHeight, 0), 1) * 30
+        let amountScore = Float(min(abs(token.signedValue), 1_000_000) / 1_000_000 * 2)
+        let score = positionScore + heightScore + totalKeywordScore(row.text) + amountScore
+        if best == nil || score > best!.score { best = TotalCandidate(amount: abs(token.signedValue), score: score) }
+    }
+    return best
+}
+
+private func lastTokenValue(_ row: OcrRow, _ currency: CurrencyInfo) -> Double? {
+    firstMax(extractMoneyTokens(row, currency, allowPlainIntegers: true)) { $0.rightX }.map { abs($0.signedValue) }
+}
+
+private func extractTaxAmount(_ rows: [OcrRow], _ currency: CurrencyInfo) -> Double {
+    let taxRows = rows.filter { isTaxRow($0.text) && !isSubtotalRow($0.text) && !isDiscountRow($0.text) }
+    guard !taxRows.isEmpty else { return 0 }
+    if let totalTaxRow = taxRows.last(where: { containsAnyKeyword($0.text, ["TOPLAM", "TOTAL", "SUMME", "GESAMT"]) }),
+       let value = lastTokenValue(totalTaxRow, currency) {
+        return roundMoney(value, currency.fractionDigits)
+    }
+    let values = taxRows.compactMap { lastTokenValue($0, currency) }.filter { $0 > 0 }
+    return roundMoney(values.reduce(0, +), currency.fractionDigits)
+}
+
+private func extractDiscountAmount(_ rows: [OcrRow], _ currency: CurrencyInfo) -> Double {
+    let values = rows.filter { isDiscountRow($0.text) }.compactMap { lastTokenValue($0, currency) }.filter { $0 > 0 }
+    return roundMoney(values.reduce(0, +), currency.fractionDigits)
+}
+
+private func extractQuantity(_ text: String) -> Double? {
+    guard let match = quantityValueRegex.firstMatch(in: text, range: NSRange(location: 0, length: text.length)) else { return nil }
+    return parseLooseDecimal((text as NSString).substring(with: match.range(at: 1)))
+}
+
+private func extractUnitPrice(_ tokens: [MoneyToken], _ lineToken: MoneyToken) -> Double? {
+    let candidates = tokens.filter { $0.start != lineToken.start || $0.rightX != lineToken.rightX }
+        .filter { abs($0.value - lineToken.value) > 0.0001 && $0.value > 0 }
+    return firstMax(candidates) { $0.rightX }?.value
+}
+
+private func cleanItemName(_ text: String) -> String {
+    var name = text
+    for pattern in [percentRegex, currencyNameRegex, numberToken, unitTokenRegex, loneXRegex, bracketRegex] {
+        name = replace(pattern, name, with: " ")
+    }
+    name = replace(whitespaceRegex, name, with: " ").trimmingCharacters(in: CharacterSet(charactersIn: " -.,/"))
+    let units = name.units
+    return units.count > 48 ? Chars.string(units[0..<48]) : name
+}
+
+private func looksLikeProductName(_ name: String) -> Bool {
+    guard name.length >= 2 else { return false }
+    return name.utf16.filter(Chars.isLetter).count >= 2
+}
+
+private func extractItems(_ rows: [OcrRow], _ currency: CurrencyInfo) -> (items: [ReceiptItem], negativeDiscount: Double) {
+    var items: [ReceiptItem] = []
+    var pendingName: String?
+    var negativeDiscount = 0.0
+
+    for row in rows {
+        let text = row.text
+        if text.trimmed.isEmpty { continue }
+        if isNonItemRow(text) { pendingName = nil; continue }
+
+        let tokens = extractMoneyTokens(row, currency, allowPlainIntegers: false)
+        let cleaned = cleanItemName(text)
+        guard let lineToken = firstMax(tokens, by: { $0.rightX }) else {
+            if looksLikeProductName(cleaned) { pendingName = cleaned }
+            continue
+        }
+        let amount = roundMoney(lineToken.signedValue, currency.fractionDigits)
+        if amount < 0 && !isDepositRow(text) {
+            negativeDiscount += abs(amount)
+            pendingName = nil
+            continue
+        }
+        guard let name = looksLikeProductName(cleaned) ? cleaned : pendingName else {
+            pendingName = nil
+            continue
+        }
+        items.append(ReceiptItem(name: name, amount: amount, quantity: extractQuantity(text),
+                                 unitPrice: extractUnitPrice(tokens, lineToken), isDeposit: isDepositRow(text)))
+        pendingName = nil
+    }
+    return (items, roundMoney(negativeDiscount, currency.fractionDigits))
+}
+
+private let amountTolerance = 0.02
+private func amountsMatch(_ first: Double, _ second: Double) -> Bool { abs(first - second) <= amountTolerance }
+
+/// Toplamı veren kalem alt kümesi (ortada buluşma; en çok 32 kalem).
+private func findSubset(_ items: [ReceiptItem], _ target: Double) -> [ReceiptItem]? {
+    guard !items.isEmpty, items.count <= 32 else { return nil }
+    let values = items.map(\.amount)
+    let size = values.count
+    let half = size / 2
+
+    func buildSubsets(_ start: Int, _ end: Int) -> [(Double, Int)] {
+        let count = end - start
+        return (0..<(1 << count)).map { mask in
+            var sum = 0.0
+            for bit in 0..<count where mask & (1 << bit) != 0 { sum += values[start + bit] }
+            return (sum, mask)
+        }
+    }
+
+    func lowerBound(_ list: [(Double, Int)], _ key: Double) -> Int {
+        var low = 0, high = list.count
+        while low < high {
+            let middle = (low + high) / 2
+            if list[middle].0 < key { low = middle + 1 } else { high = middle }
+        }
+        return low
+    }
+
+    let left = buildSubsets(0, half)
+    let right = stableSorted(buildSubsets(half, size)) { $0.0 < $1.0 }
+    for (leftSum, leftMask) in left {
+        let startIndex = lowerBound(right, target - leftSum)
+        for offset in -4...4 {
+            let rightIndex = startIndex + offset
+            guard right.indices.contains(rightIndex) else { continue }
+            let rightPair = right[rightIndex]
+            guard amountsMatch(leftSum + rightPair.0, target) else { continue }
+            var subset: [ReceiptItem] = []
+            for bit in 0..<half where leftMask & (1 << bit) != 0 { subset.append(items[bit]) }
+            for bit in 0..<(size - half) where rightPair.1 & (1 << bit) != 0 { subset.append(items[half + bit]) }
+            if !subset.isEmpty { return subset }
+        }
+    }
+    return nil
+}
+
+/// Tek kalemdeki olası OCR rakam karışıklığını (0↔8, 1↔7, 5↔6…) toplamla eşleşecek biçimde düzeltir.
+private func repairSingleItemAmount(_ items: [ReceiptItem], _ target: Double, _ fractionDigits: Int) -> [ReceiptItem]? {
+    guard !items.isEmpty else { return nil }
+    let replacements: [Character: [Character]] = ["0": ["8", "6"], "1": ["7"], "5": ["6"], "6": ["5"], "7": ["1"], "8": ["0"], "9": ["0"]]
+    let currentSum = items.reduce(0) { $0 + $1.amount }
+
+    for (index, item) in items.enumerated() {
+        let formatted = Array(String(format: "%.\(min(max(fractionDigits, 0), 4))f", locale: Locale(identifier: "en_US_POSIX"), abs(item.amount)))
+        var variants: [Double] = []
+        for position in formatted.indices {
+            guard let alternatives = replacements[formatted[position]] else { continue }
+            for alternative in alternatives {
+                var candidate = formatted
+                candidate[position] = alternative
+                if let value = Double(String(candidate)), value > 0, !variants.contains(value) { variants.append(value) }
+            }
+        }
+        for variant in variants {
+            let newAmount = item.amount < 0 ? -variant : variant
+            guard amountsMatch(currentSum - item.amount + newAmount, target) else { continue }
+            var copy = items
+            copy[index].amount = newAmount
+            return copy
+        }
+    }
+    return nil
+}
+
+private struct ReceiptResolution {
+    let totalAmount: Double?
+    let calculatedItemsSum: Double
+    let validationStatus: ValidationStatus
+    let items: [ReceiptItem]
+}
+
+private func resolveTotal(_ totalAmount: Double?, _ items: [ReceiptItem], tax: Double, discount: Double, _ currency: CurrencyInfo) -> ReceiptResolution {
+    let digits = currency.fractionDigits
+    let normalizedItems = items.map { item -> ReceiptItem in
+        var copy = item
+        copy.amount = roundMoney(item.amount, digits)
+        return copy
+    }
+    let itemsSum = roundMoney(normalizedItems.reduce(0) { $0 + $1.amount }, digits)
+
+    guard let totalAmount else {
+        return ReceiptResolution(totalAmount: normalizedItems.isEmpty ? nil : itemsSum, calculatedItemsSum: itemsSum,
+                                 validationStatus: .needsReview, items: normalizedItems)
+    }
+    let target = roundMoney(abs(totalAmount), digits)
+
+    if amountsMatch(itemsSum, target) || amountsMatch(itemsSum + tax, target)
+        || amountsMatch(itemsSum - discount, target) || amountsMatch(itemsSum - discount + tax, target) {
+        return ReceiptResolution(totalAmount: target, calculatedItemsSum: itemsSum, validationStatus: .exactMatch, items: normalizedItems)
+    }
+    for subsetTarget in [target, target + discount, target - tax, target + discount - tax]
+    where findSubset(normalizedItems, subsetTarget) != nil {
+        return ReceiptResolution(totalAmount: target, calculatedItemsSum: itemsSum, validationStatus: .totalFoundPartialItems,
+                                 items: normalizedItems)
+    }
+    if let repaired = repairSingleItemAmount(normalizedItems, target, digits) {
+        return ReceiptResolution(totalAmount: target, calculatedItemsSum: roundMoney(repaired.reduce(0) { $0 + $1.amount }, digits),
+                                 validationStatus: .exactMatch, items: repaired)
+    }
+    return ReceiptResolution(totalAmount: target, calculatedItemsSum: itemsSum, validationStatus: .needsReview, items: normalizedItems)
+}
+
+private func repairNumericTokens(_ lines: [OcrLine]) -> [OcrLine] {
+    lines.map { line in
+        let mutable = NSMutableString(string: line.text)
+        for match in matches(ambiguousNumericToken, line.text).reversed() {
+            let value = mutable.substring(with: match.range)
+            mutable.replaceCharacters(in: match.range, with: String(value.map { ambiguousDigitRepair[$0] ?? $0 }))
+        }
+        var copy = line
+        copy.text = mutable as String
+        return copy
+    }
+}
+
+private func rawTextToLines(_ rawText: String) -> [OcrLine] {
+    rawText.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+        .components(separatedBy: "\n")
+        .map(\.trimmed)
+        .filter { !$0.isEmpty }
+        .enumerated()
+        .map { index, text in OcrLine(text: text, left: 0, top: index * 24, right: max(1, text.length) * 10, bottom: index * 24 + 24) }
+}
+
+// MARK: - Mağaza, kategori, ödeme yöntemi
+
+private func detectKnownMerchant(_ text: String) -> String? {
+    let normalized = normalizeForMatch(text)
+    return knownMerchants.first { tokens, _ in tokens.contains { containsToken(normalized, $0) } }?.1
+}
+
+private func cleanMerchantName(_ rawName: String) -> String {
+    let withoutSuffix = replace(legalSuffixRegex, rawName, with: " ")
+    let cleaned = replace(whitespaceRegex, withoutSuffix, with: " ").trimmingCharacters(in: CharacterSet(charactersIn: " -.,/"))
+    guard !cleaned.isEmpty else { return "" }
+    let root = Locale(identifier: "en_US_POSIX")
+    return cleaned.split(separator: " ").map { word -> String in
+        let lower = word.lowercased(with: root)
+        guard let first = lower.first else { return lower }
+        let head = String(first)
+        return (head.uppercased(with: root) != head ? head.uppercased(with: root) : head) + lower.dropFirst()
+    }.joined(separator: " ")
+}
+
+private func extractMerchant(_ rows: [OcrRow], _ currency: CurrencyInfo, _ category: TransactionCategory) -> String {
+    for row in rows.prefix(8) {
+        let text = row.text.trimmed
+        let length = text.length
+        if length < 3 || isNonItemRow(text) { continue }
+        if !extractMoneyTokens(row, currency, allowPlainIntegers: false).isEmpty { continue }
+        if text.utf16.filter(Chars.isDigit).count > length / 2 { continue }
+        if text.utf16.filter(Chars.isLetter).count < 2 { continue }
+        if let known = detectKnownMerchant(text) { return known }
+        let cleaned = cleanMerchantName(text)
+        if !cleaned.trimmed.isEmpty { return cleaned }
+    }
+    return category.label
+}
+
+private func detectReceiptCategory(_ text: String) -> TransactionCategory {
+    let normalized = normalizeForMatch(text)
+    func any(_ words: [String]) -> Bool { words.contains { normalized.contains(normalizeForMatch($0)) } }
+    let grocery = ["GROCERY", "SUPERMARKET", "SÜPERMARKET", "MARKET", "WALMART", "TARGET",
+                   "TESCO", "ALDI", "LIDL", "COSTCO", "KROGER", "CARREFOUR", "SPAR",
+                   "MERCADONA", "MIGROS", "MİGROS", "BIM", "BİM", "A101", "SOK", "ŞOK",
+                   "GIDA", "FOOD", "SEKER", "ŞEKER"]
+    let fuel = ["GAS", "FUEL", "PETROL", "SHELL", "BP", "EXXON", "MOBIL", "CHEVRON",
+                "OPET", "AKARYAKIT", "BENZIN", "BENZİN", "DIESEL", "MOTORIN", "LPG",
+                "STATION", "ISTASYON", "İSTASYON"]
+    let bills = ["UTILITY", "ELECTRIC", "WATER", "POWER", "ENERGY", "BILL", "FATURA",
+                 "TELEKOM", "INTERNET", "PHONE", "MOBILE", "ELEKTRIK", "DOGALGAZ", "SU FATURASI"]
+    let dining = ["RESTAURANT", "DINING", "CAFE", "COFFEE", "BISTRO", "STARBUCKS",
+                  "MCDONALD", "BURGER KING", "KFC", "SUBWAY", "DOMINO", "PIZZA", "PUB",
+                  "BAR", "BAKERY", "RESTORAN", "LOKANTA", "KAHVE", "YEMEK"]
+    let rent = ["RENT", "DUES", "LEASE", "HOUSING", "APARTMENT", "PROPERTY", "KIRA", "AIDAT"]
+    if any(grocery) { return .DINING }
+    if any(fuel) { return .TRANSPORT }
+    if any(bills) { return .HOUSING }
+    if any(dining) { return .DINING }
+    if any(rent) { return .HOUSING }
+    return .GENERAL
+}
+
+private func detectPaymentMethod(_ text: String) -> PaymentMethod {
+    let normalized = normalizeForMatch(text)
+    func any(_ words: [String]) -> Bool { words.contains { normalized.contains(normalizeForMatch($0)) } }
+    if any(["CASH", "NAKİT", "NAKIT", "EFEKTIV", "ESPECIES", "EFECTIVO", "CONTANT", "PEŞİN", "PESIN"]) { return .CASH }
+    if any(["DEBIT", "BANKA KARTI", "BANK CARD", "EC-KARTE", "CARTE BANCAIRE", "GIROCARD"]) { return .DEBIT_CARD }
+    return .CREDIT_CARD
+}
+
+// MARK: - Ayrıştırıcı
+
+/// Ham fiş metnini veya koordinatlı satırları çözümler (Android `ReceiptTextAnalyzer`).
+struct ReceiptTextAnalyzer {
+    /// Para birimi bulunamazsa bu bölgenin para birimi kullanılır.
+    var locale = Locale(identifier: "en_US")
+
+    func analyze(_ rawText: String) -> ReceiptScanResult { analyze(lines: rawTextToLines(rawText)) }
+
+    func analyze(lines: [OcrLine]) -> ReceiptScanResult {
+        let cleanedLines = lines.filter { !$0.text.trimmed.isEmpty }
+        let primary = analyzeInternal(cleanedLines)
+        if primary.validationStatus == .exactMatch { return primary }
+
+        let repairedLines = repairNumericTokens(cleanedLines)
+        if repairedLines == cleanedLines { return primary }
+
+        let secondary = analyzeInternal(repairedLines)
+        if secondary.validationStatus == .exactMatch { return secondary }
+        if primary.totalAmount == nil && secondary.totalAmount != nil { return secondary }
+        if primary.validationStatus == .needsReview && secondary.validationStatus == .totalFoundPartialItems { return secondary }
+        return primary
+    }
+
+    private func analyzeInternal(_ lines: [OcrLine]) -> ReceiptScanResult {
+        let rows = groupIntoRows(lines)
+        let rawText = lines.map { $0.text.trimmed }.joined(separator: "\n")
+        let fullText = rows.map(\.text).joined(separator: "\n")
+        let currency = CurrencyDetector.detect(fullText, locale: locale)
+
+        let totalCandidate = findTotalCandidate(rows, currency)
+        let extraction = extractItems(rows, currency)
+        let taxAmount = extractTaxAmount(rows, currency)
+        let discountAmount = roundMoney(extractDiscountAmount(rows, currency) + extraction.negativeDiscount, currency.fractionDigits)
+        let resolution = resolveTotal(totalCandidate?.amount, extraction.items, tax: taxAmount, discount: discountAmount, currency)
+
+        let category = detectReceiptCategory(fullText + "\n" + rawText)
+        return ReceiptScanResult(
+            merchantName: extractMerchant(rows, currency, category),
+            currencyCode: currency.code,
+            currencySymbol: currency.symbol,
+            items: resolution.items,
+            totalAmount: resolution.totalAmount,
+            calculatedItemsSum: resolution.calculatedItemsSum,
+            taxAmount: taxAmount,
+            discountAmount: discountAmount,
+            validationStatus: resolution.validationStatus,
+            suggestedCategory: category,
+            paymentMethod: detectPaymentMethod(fullText),
+            rawText: rawText
+        )
+    }
+}
+
+/// Ham metni varsayılan bölgeyle ayrıştırır (Android `parseReceiptText`).
+func parseReceiptText(_ rawText: String) -> ReceiptScanResult { ReceiptTextAnalyzer().analyze(rawText) }
