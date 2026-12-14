@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Observation
 import SwiftData
 
@@ -23,6 +24,8 @@ final class FinanceStore {
     private(set) var assets: [AssetRecord] = []
     private(set) var trades: [AssetTradeRecord] = []
     private(set) var subCategoriesByParent: [String: [SubCategoryRecord]] = [:]
+    /// Kullanıcının eklediği kategoriler (ad = kullanıcının yazdığı metin).
+    private(set) var customCategories: [CategoryRecord] = []
 
     var profileEmail: String { didSet { prefs.set(profileEmail, forKey: "profile_email") } }
     var profileName: String { didSet { prefs.set(profileName, forKey: "profile_name") } }
@@ -154,6 +157,86 @@ final class FinanceStore {
         return subCategoriesByParent.values.lazy.compactMap { $0.first { $0.id == id } }.first?.iconName
     }
 
+    /// Özel kategori renkleri: verilmezse yumuşak paletten sırayla seçilir (Android `CUSTOM_CATEGORY_COLORS`).
+    static let customCategoryColors = ["#5FA8A0", "#C98B5E", "#7C93C9", "#B5799B", "#8BAA5E", "#C9A24E", "#6FA3C7", "#B98374"]
+
+    func customCategories(of type: TransactionType) -> [CategoryRecord] {
+        customCategories.filter { $0.type == type.rawValue }
+    }
+
+    func customCategory(_ id: String?) -> CategoryRecord? {
+        guard let id else { return nil }
+        return customCategories.first { $0.id == id }
+    }
+
+    /// Satırda gösterilecek kategori adı, simgesi ve rengi: özel kategori varsa onun, yoksa yerleşik kategorinin.
+    func categoryDisplay(for item: TransactionItem) -> (label: String, symbol: String, color: Color) {
+        if let custom = customCategory(item.categoryId) {
+            return (custom.nameKey, MaterialSymbol.sf(custom.iconName), Color(hex: custom.colorHex))
+        }
+        return (item.category.label, item.category.symbol, item.category.color)
+    }
+
+    @discardableResult
+    func createCustomCategory(type: TransactionType, name: String, iconName: String) -> String {
+        let id = "custom_\(type.rawValue.lowercased())_" + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        let all = (try? context.fetch(FetchDescriptor<CategoryRecord>())) ?? []
+        let sortOrder = (all.filter { $0.type == type.rawValue }.map(\.sortOrder).max() ?? -1) + 1
+        let colors = Self.customCategoryColors
+        context.insert(CategoryRecord(id: id, type: type.rawValue, nameKey: name.trimmingCharacters(in: .whitespaces),
+                                      iconName: iconName, colorHex: colors[((sortOrder % colors.count) + colors.count) % colors.count],
+                                      isCustom: true, sortOrder: sortOrder))
+        save()
+        return id
+    }
+
+    @discardableResult
+    func createCustomSubCategory(parentId: String, name: String, iconName: String) -> String {
+        let id = "custom_sub_" + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+        let sortOrder = ((subCategoriesByParent[parentId] ?? []).map(\.sortOrder).max() ?? -1) + 1
+        context.insert(SubCategoryRecord(id: id, parentCategoryId: parentId, nameKey: name.trimmingCharacters(in: .whitespaces),
+                                         iconName: iconName, isCustom: true, sortOrder: sortOrder))
+        save()
+        return id
+    }
+
+    func renameCustomCategory(_ id: String, name: String, iconName: String) {
+        guard let record = customCategory(id) else { return }
+        record.nameKey = name.trimmingCharacters(in: .whitespaces)
+        record.iconName = iconName
+        save()
+    }
+
+    func renameCustomSubCategory(_ id: String, name: String, iconName: String) {
+        guard let record = subCategoriesByParent.values.joined().first(where: { $0.id == id && $0.isCustom }) else { return }
+        record.nameKey = name.trimmingCharacters(in: .whitespaces)
+        record.iconName = iconName
+        save()
+    }
+
+    /// Özel kategoriyi siler; kayıtları türüne uygun "Diğer" kategorisine taşır, alt kategorilerini de siler.
+    func deleteCustomCategory(_ id: String) {
+        guard let record = customCategory(id) else { return }
+        let fallback = TransactionCategory.fallback(for: TransactionType(rawValue: record.type) ?? .EXPENSE)
+        let rows = (try? context.fetch(FetchDescriptor<TransactionRecord>())) ?? []
+        for row in rows where row.categoryId == id {
+            row.categoryId = fallback.id
+            row.subCategoryId = nil
+        }
+        for sub in subCategoriesByParent[id] ?? [] { context.delete(sub) }
+        context.delete(record)
+        save()
+    }
+
+    /// Alt kategori silinince ona bağlı kayıtların alt kategorisi boşalır (Android SET_NULL).
+    func deleteCustomSubCategory(_ id: String) {
+        guard let record = subCategoriesByParent.values.joined().first(where: { $0.id == id && $0.isCustom }) else { return }
+        let rows = (try? context.fetch(FetchDescriptor<TransactionRecord>())) ?? []
+        for row in rows where row.subCategoryId == id { row.subCategoryId = nil }
+        context.delete(record)
+        save()
+    }
+
     /// Kategorinin alt kategorileri (sıralı).
     func subCategories(of category: TransactionCategory) -> [SubCategoryRecord] {
         subCategoriesByParent[category.id] ?? []
@@ -167,6 +250,8 @@ final class FinanceStore {
         accounts = (try? context.fetch(FetchDescriptor<AccountRecord>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
         assets = (try? context.fetch(FetchDescriptor<AssetRecord>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
         trades = (try? context.fetch(FetchDescriptor<AssetTradeRecord>(sortBy: [SortDescriptor(\.timestamp)]))) ?? []
+        customCategories = ((try? context.fetch(FetchDescriptor<CategoryRecord>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? [])
+            .filter(\.isCustom)
         let subs = (try? context.fetch(FetchDescriptor<SubCategoryRecord>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
         subCategoriesByParent = Dictionary(grouping: subs, by: \.parentCategoryId)
     }
@@ -398,17 +483,27 @@ final class FinanceStore {
         reload()
     }
 
+    /// Yerleşik kategorileri ekler; var olanların simge, renk ve sırası güncellenir (Android `upsertCategories`).
+    /// Yeni eklenen alt kategoriler (ör. "Diğer") mevcut kullanıcılara da gelir.
     private func seedCategoriesIfNeeded() {
-        let existing = Set(((try? context.fetch(FetchDescriptor<CategoryRecord>())) ?? []).map(\.id))
-        let existingSubs = Set(((try? context.fetch(FetchDescriptor<SubCategoryRecord>())) ?? []).map(\.id))
+        let categories = Dictionary(((try? context.fetch(FetchDescriptor<CategoryRecord>())) ?? []).map { ($0.id, $0) },
+                                    uniquingKeysWith: { first, _ in first })
+        let subs = Dictionary(((try? context.fetch(FetchDescriptor<SubCategoryRecord>())) ?? []).map { ($0.id, $0) },
+                              uniquingKeysWith: { first, _ in first })
         for (index, seed) in DefaultCategories.seeds.enumerated() {
-            if !existing.contains(seed.id) {
+            if let existing = categories[seed.id] {
+                existing.iconName = seed.icon
+                existing.colorHex = seed.color
+                existing.sortOrder = index
+            } else {
                 context.insert(CategoryRecord(id: seed.id, type: seed.type.rawValue, nameKey: seed.id,
                                               iconName: seed.icon, colorHex: seed.color, sortOrder: index))
             }
             for (subIndex, sub) in seed.subCategories.enumerated() {
                 let id = "\(seed.id)_\(sub.key)"
-                if !existingSubs.contains(id) {
+                if let existing = subs[id] {
+                    if !existing.isCustom { existing.iconName = sub.icon }
+                } else {
                     context.insert(SubCategoryRecord(id: id, parentCategoryId: seed.id, nameKey: id,
                                                      iconName: sub.icon, sortOrder: subIndex))
                 }

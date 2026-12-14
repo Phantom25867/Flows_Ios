@@ -11,7 +11,8 @@ struct TransactionEditorView: View {
     @State private var amountText: String
     @State private var currency: AppCurrency
     @State private var title: String
-    @State private var category: TransactionCategory
+    /// Yerleşik kategorinin kimliği ya da özel kategori kimliği ("custom_...").
+    @State private var categoryId: String
     @State private var subCategoryId: String?
     @State private var paymentMethod: PaymentMethod
     @State private var accountId: String
@@ -22,6 +23,8 @@ struct TransactionEditorView: View {
     @State private var dayOfMonth: Int
     @State private var note: String
     @State private var confirmDelete = false
+    @State private var categorySheet: CustomCategorySheet?
+    @State private var pendingDeletion: CustomCategorySheet?
     @FocusState private var amountFocused: Bool
 
     init(store: FinanceStore, request: EditorRequest) {
@@ -42,7 +45,7 @@ struct TransactionEditorView: View {
         _amountText = State(initialValue: item.map { Money.inputText($0.amount) } ?? "")
         _currency = State(initialValue: item.flatMap { AppCurrency.fromCode($0.currencyCode) } ?? store.mainCurrency)
         _title = State(initialValue: item?.title ?? "")
-        _category = State(initialValue: item?.category ?? presetCategory ?? (newType == .INCOME ? .SALARY : .DINING))
+        _categoryId = State(initialValue: item?.categoryId ?? (presetCategory ?? (newType == .INCOME ? .SALARY : .DINING)).id)
         _subCategoryId = State(initialValue: item?.subCategoryId)
         _paymentMethod = State(initialValue: item?.paymentMethod ?? .CREDIT_CARD)
         _accountId = State(initialValue: item?.accountId ?? AccountBalances.defaultAccountId)
@@ -52,6 +55,15 @@ struct TransactionEditorView: View {
         _dayOfWeek = State(initialValue: item?.recurringDayOfWeek ?? calendar.component(.weekday, from: now))
         _dayOfMonth = State(initialValue: item?.recurringDayOfMonth ?? calendar.component(.day, from: now))
         _note = State(initialValue: item?.note ?? "")
+    }
+
+    /// Bütçe ve raporlarda kullanılan kategori: özel kategoride türüne uygun "Diğer".
+    private var category: TransactionCategory {
+        TransactionCategory.fromId(categoryId).flatMap { $0.defaultType == type ? $0 : nil } ?? .fallback(for: type)
+    }
+
+    private var categoryLabel: String {
+        store.customCategory(categoryId)?.nameKey ?? category.label
     }
 
     private var parsedAmount: Double? { Money.parseInput(amountText) }
@@ -69,8 +81,11 @@ struct TransactionEditorView: View {
                     .pickerStyle(.segmented)
                     .listRowBackground(Color.clear)
                     .onChange(of: type) { _, newType in
-                        if category.defaultType != newType {
-                            category = newType == .INCOME ? .SALARY : .DINING
+                        let custom = store.customCategory(categoryId)
+                        let matches = custom.map { $0.type == newType.rawValue }
+                            ?? (TransactionCategory.fromId(categoryId)?.defaultType == newType)
+                        if !matches {
+                            categoryId = (newType == .INCOME ? TransactionCategory.SALARY : .DINING).id
                             subCategoryId = nil
                         }
                     }
@@ -101,11 +116,18 @@ struct TransactionEditorView: View {
                 }
 
                 Section(L("kategori")) {
-                    CategoryGrid(categories: TransactionCategory.selectable(for: type), selected: $category)
-                        .onChange(of: category) { _, _ in subCategoryId = nil }
+                    CategoryGrid(entries: categoryEntries, selectedId: categoryId,
+                                 onSelect: { categoryId = $0; subCategoryId = nil },
+                                 onAdd: { categorySheet = .newCategory(type) },
+                                 onEdit: { id in categorySheet = .renameCategory(id) },
+                                 onDelete: { id in pendingDeletion = .renameCategory(id) })
                         .listRowBackground(GFColor.card)
+                    if !store.customCategories.isEmpty {
+                        Text(L("ozel_kategori_basili_tut")).font(.caption2).foregroundStyle(GFColor.textSecondary)
+                            .listRowBackground(GFColor.card)
+                    }
 
-                    let subs = store.subCategories(of: category)
+                    let subs = store.subCategoriesByParent[categoryId] ?? []
                     if !subs.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
@@ -122,6 +144,16 @@ struct TransactionEditorView: View {
                                             .background(selected ? GFColor.subCategoryAccent(sub.sortOrder) : GFColor.surface, in: Capsule())
                                     }
                                     .buttonStyle(.plain)
+                                    .contextMenu {
+                                        if sub.isCustom {
+                                            Button { categorySheet = .renameSubCategory(sub.id) } label: {
+                                                Label(L("duzenle"), systemImage: "pencil")
+                                            }
+                                            Button(role: .destructive) { pendingDeletion = .renameSubCategory(sub.id) } label: {
+                                                Label(L("sil"), systemImage: "trash")
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -215,6 +247,37 @@ struct TransactionEditorView: View {
             .onAppear {
                 if existing == nil { amountFocused = true }
             }
+            .sheet(item: $categorySheet) { request in
+                CustomCategoryEditor(store: store, request: request) { newCategoryId, newSubId in
+                    if let newCategoryId {
+                        categoryId = newCategoryId
+                        subCategoryId = newSubId
+                    }
+                }
+            }
+            .alert(L("sil"), isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } })) {
+                Button(L("sil"), role: .destructive) {
+                    switch pendingDeletion {
+                    case .renameCategory(let id):
+                        store.deleteCustomCategory(id)
+                        if categoryId == id {
+                            categoryId = TransactionCategory.fallback(for: type).id
+                            subCategoryId = nil
+                        }
+                    case .renameSubCategory(let id):
+                        store.deleteCustomSubCategory(id)
+                        if subCategoryId == id { subCategoryId = nil }
+                    default: break
+                    }
+                    pendingDeletion = nil
+                }
+                Button(L("vazgec"), role: .cancel) { pendingDeletion = nil }
+            } message: {
+                switch pendingDeletion {
+                case .renameSubCategory: Text(L("ozel_alt_kategori_silme_notu"))
+                default: Text(L("ozel_kategori_silme_notu"))
+                }
+            }
         }
     }
 
@@ -222,7 +285,7 @@ struct TransactionEditorView: View {
         guard let amount = parsedAmount else { return }
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         let resolvedTitle = trimmedTitle.isEmpty
-            ? (store.subCategoryName(subCategoryId) ?? category.label)
+            ? (store.subCategoryName(subCategoryId) ?? categoryLabel)
             : trimmedTitle
         let recurringId: String?
         if isRecurring {
@@ -251,7 +314,7 @@ struct TransactionEditorView: View {
             recurringDayOfMonth: dayOfMonth,
             note: note.trimmingCharacters(in: .whitespacesAndNewlines),
             recurringId: recurringId,
-            categoryId: category.id,
+            categoryId: store.customCategory(categoryId) != nil ? categoryId : category.id,
             subCategoryId: subCategoryId,
             currencyCode: currency.code,
             accountId: accountId,
@@ -262,33 +325,70 @@ struct TransactionEditorView: View {
     }
 }
 
-/// Kategori seçim ızgarası.
+extension TransactionEditorView {
+    /// Yerleşik kategoriler ve ardından kullanıcının eklediği kategoriler.
+    fileprivate var categoryEntries: [CategoryEntry] {
+        TransactionCategory.selectable(for: type).map {
+            CategoryEntry(id: $0.id, label: $0.label, symbol: $0.symbol, color: $0.color, isCustom: false)
+        } + store.customCategories(of: type).map {
+            CategoryEntry(id: $0.id, label: $0.nameKey, symbol: MaterialSymbol.sf($0.iconName), color: Color(hex: $0.colorHex), isCustom: true)
+        }
+    }
+}
+
+fileprivate struct CategoryEntry: Identifiable {
+    let id: String
+    let label: String
+    let symbol: String
+    let color: Color
+    let isCustom: Bool
+}
+
+/// Kategori seçim ızgarası; sonda "Kategori ekle" kutusu, özel kategorilerde basılı tutma menüsü.
 private struct CategoryGrid: View {
-    let categories: [TransactionCategory]
-    @Binding var selected: TransactionCategory
+    let entries: [CategoryEntry]
+    let selectedId: String
+    let onSelect: (String) -> Void
+    let onAdd: () -> Void
+    let onEdit: (String) -> Void
+    let onDelete: (String) -> Void
 
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 12) {
-            ForEach(categories) { category in
-                let isSelected = category == selected
+            ForEach(entries) { entry in
+                let isSelected = entry.id == selectedId
                 Button {
-                    selected = category
+                    onSelect(entry.id)
                 } label: {
-                    VStack(spacing: 6) {
-                        CategoryIcon(symbol: category.symbol, color: category.color, size: 44)
-                            .overlay(Circle().stroke(isSelected ? category.color : .clear, lineWidth: 2))
-                        Text(category.label)
-                            .font(.system(size: 10, weight: isSelected ? .bold : .regular))
-                            .foregroundStyle(isSelected ? .white : GFColor.textSecondary)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.center)
-                    }
-                    .frame(maxWidth: .infinity)
+                    tile(symbol: entry.symbol, color: entry.color, label: entry.label, isSelected: isSelected)
                 }
                 .buttonStyle(.plain)
+                .contextMenu {
+                    if entry.isCustom {
+                        Button { onEdit(entry.id) } label: { Label(L("duzenle"), systemImage: "pencil") }
+                        Button(role: .destructive) { onDelete(entry.id) } label: { Label(L("sil"), systemImage: "trash") }
+                    }
+                }
             }
+            Button(action: onAdd) {
+                tile(symbol: "plus", color: GFColor.green, label: L("kategori_ekle"), isSelected: false)
+            }
+            .buttonStyle(.plain)
         }
         .padding(.vertical, 6)
+    }
+
+    private func tile(symbol: String, color: Color, label: String, isSelected: Bool) -> some View {
+        VStack(spacing: 6) {
+            CategoryIcon(symbol: symbol, color: color, size: 44)
+                .overlay(Circle().stroke(isSelected ? color : .clear, lineWidth: 2))
+            Text(label)
+                .font(.system(size: 10, weight: isSelected ? .bold : .regular))
+                .foregroundStyle(isSelected ? .white : GFColor.textSecondary)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 

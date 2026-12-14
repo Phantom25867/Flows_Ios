@@ -143,7 +143,7 @@ struct SettingsView: View {
                 }
                 Button(L("vazgec"), role: .cancel) {}
             } message: {
-                Text(L("oturumu_kapat_ve_giris"))
+                Text(L("cikis_yapmak_istiyor_musunuz"))
             }
             .overlay(alignment: .bottom) {
                 if let toast {

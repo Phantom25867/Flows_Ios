@@ -39,6 +39,7 @@ struct BudgetView: View {
                 }
 
                 RecurringObligationsCard(
+                    store: store,
                     transactions: display,
                     period: period,
                     isCurrent: isCurrent,
@@ -369,6 +370,7 @@ private struct CategoryLimitEditor: View {
 // MARK: - Sabit ödemeler
 
 private struct RecurringObligationsCard: View {
+    let store: FinanceStore
     let transactions: [TransactionItem]
     let period: YearMonth
     let isCurrent: Bool
@@ -404,7 +406,7 @@ private struct RecurringObligationsCard: View {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.title).font(.subheadline.weight(.semibold)).foregroundStyle(.white).lineLimit(1)
-                                Text("\(item.category.label) • \(Money.format(item.amount)) • \(frequencyLabel(item))")
+                                Text("\(store.categoryDisplay(for: item).label) • \(Money.format(item.amount)) • \(frequencyLabel(item))")
                                     .font(.caption2).foregroundStyle(GFColor.textSecondary).lineLimit(1)
                                 Text(L("odeme", paid, expected)).font(.caption2).foregroundStyle(GFColor.textMuted)
                             }

@@ -65,6 +65,7 @@ tum_verileri_sifirla	Tüm Verileri Sıfırla
 tum_islemleri_limitleri_ve	Tüm işlemleri, limitleri ve birikimleri temizle
 hesaptan_cikis_yap	Hesaptan Çıkış Yap
 oturumu_kapat_ve_giris	Oturumu kapat ve giriş ekranına dön
+cikis_yapmak_istiyor_musunuz	Hesabından çıkış yapmak istediğine emin misin?
 profil_resmi	Profil Resmi
 galeriden_sec	Galeriden Seç
 cihazindaki_fotograflardan_birin	Cihazındaki fotoğraflardan birini seç
@@ -395,6 +396,7 @@ exp_dining_restaurants	Restoran & Dışarıda Yemek
 exp_dining_cafes	Kafe & Kahve
 exp_dining_online_food	Online Yemek Siparişi
 exp_dining_nightlife	Bar & Gece Hayatı
+exp_dining_other	Diğer
 exp_housing	Konut
 exp_housing_rent_mortgage	Kira & Konut Kredisi
 exp_housing_dues	Aidat & Site Yönetimi
@@ -404,6 +406,8 @@ exp_housing_water_waste	Su & Atık Yönetimi
 exp_housing_internet_tv	İnternet & TV
 exp_housing_mobile_phone	Cep Telefonu
 exp_housing_renovation_furniture	Ev Tadilatı & Mobilya
+exp_housing_other	Diğer
+exp_housing_home_services	Temizlik & Ev Hizmetleri
 exp_transport	Ulaşım
 exp_transport_fuel_ev_charging	Yakıt & Elektrikli Şarj
 exp_transport_public_transit	Toplu Taşıma
@@ -412,61 +416,76 @@ exp_transport_parking_tolls	Otopark & Geçiş Ücretleri
 exp_transport_maintenance_repair	Araç Bakım & Onarım
 exp_transport_insurance_registration	Araç Sigortası & Ruhsat
 exp_transport_loan_leasing	Araç Kredisi & Kiralama
+exp_transport_other	Diğer
 exp_shopping	Alışveriş
 exp_shopping_apparel_footwear	Giyim & Ayakkabı
 exp_shopping_electronics_software	Elektronik & Yazılım
 exp_shopping_cosmetics_personal_care	Kozmetik & Kişisel Bakım
 exp_shopping_hair_salon	Kuaför & Güzellik Salonu
+exp_shopping_other	Diğer
 exp_subscriptions	Abonelikler
 exp_subscriptions_streaming_media	Yayın & Medya Platformları
 exp_subscriptions_cloud_productivity	Bulut & Üretkenlik
 exp_subscriptions_memberships	Üyelikler
+exp_subscriptions_other	Diğer
 exp_health	Sağlık
 exp_health_pharmacy_medicine	Eczane & İlaç
 exp_health_doctor_dentist	Doktor & Diş Hekimi
 exp_health_sports_fitness	Spor & Fitness
 exp_health_eyewear_medical_devices	Gözlük & Medikal Cihazlar
+exp_health_other	Diğer
 exp_lifestyle	Yaşam
 exp_lifestyle_flights_lodging	Uçuş & Konaklama
 exp_lifestyle_cinema_concert_events	Sinema, Konser & Etkinlik
 exp_lifestyle_hobbies_games	Hobi & Oyun
 exp_lifestyle_books_publications	Kitap & Yayınlar
+exp_lifestyle_other	Diğer
 exp_finance	Finans
 exp_finance_taxes_fees	Vergiler & Resmi Harçlar
 exp_finance_debt_loan_payments	Borç & Kredi Ödemeleri
 exp_finance_bank_fees_interest	Banka Masrafları & Faiz
 exp_finance_insurance	Sigorta (Sağlık, Hayat, Konut)
 exp_finance_investments_savings	Yatırım & Birikim
+exp_finance_other	Diğer
 exp_family	Aile
 exp_family_education_courses	Eğitim & Kurslar
 exp_family_child_care	Çocuk & Bakım
 exp_family_pets_vet	Evcil Hayvan & Veteriner
 exp_family_gifts_donations	Hediye & Bağış
+exp_family_other	Diğer
+exp_family_child_support	Nafaka & Çocuk Desteği
 exp_general	Diğer
 exp_general_uncategorized	Sınıflandırılmamış Harcamalar
 inc_salary	Maaş
 inc_salary_primary_salary	Ana Maaş
 inc_salary_bonus_commission	İkramiye & Prim
 inc_salary_overtime	Fazla Mesai
+inc_salary_other	Diğer
 inc_business	İş
 inc_business_freelance	Serbest Çalışma
 inc_business_sales_trade	Satış & Ticaret
 inc_business_customer_collections	Müşteri Tahsilatı
+inc_business_other	Diğer
 inc_investments	Yatırım
 inc_investments_dividends	Temettü
 inc_investments_interest_returns	Faiz & Getiri
 inc_investments_trading_profit	Alım Satım Karı
+inc_investments_other	Diğer
 inc_rental	Kira
 inc_rental_residential	Konut Kirası
 inc_rental_commercial_other	Ticari & Diğer Kira
+inc_rental_other	Diğer
 inc_digital	Dijital
 inc_digital_apps_software	Uygulama & Yazılım
 inc_digital_content_royalties	İçerik & Telif
 inc_digital_products	Dijital Ürünler
+inc_digital_other	Diğer
 inc_benefits	Sosyal
 inc_benefits_government_support	Devlet Desteği
 inc_benefits_pension_insurance	Emeklilik & Sigorta
 inc_benefits_scholarships_education	Burs & Eğitim
+inc_benefits_other	Diğer
+inc_benefits_child_support	Nafaka & Çocuk Desteği
 inc_other	Diğer
 inc_other_gifts_allowance	Hediye & Harçlık
 inc_other_refunds_reimbursements	İade & Geri Ödeme
@@ -580,6 +599,19 @@ metal_gold_14k	14 ayar altın (gram)
 metal_silver_gram	Gram gümüş
 metal_gold_ounce	Altın (ons)
 metal_silver_ounce	Gümüş (ons)
+ozel_kategori_silme_notu	Bu kategorideki kayıtlar Diğer kategorisine taşınır.
+ozel_alt_kategori_silme_notu	Bu alt kategorideki kayıtlar kategorisinde kalır, yalnızca alt kategorisi boşalır.
+ozel_kategori_basili_tut	Özel bir kategoriyi yeniden adlandırmak ya da silmek için üzerine basılı tut.
+voice_listening	Dinliyorum…
+voice_processing	Anlıyorum…
+voice_finish	Bitir
+voice_error_no_match	Seni duyamadım. Tekrar dener misin?
+voice_error_network	Sesle giriş için internet bağlantısı gerekiyor.
+voice_error_generic	Ses tanıma şu an çalışmıyor. Biraz sonra tekrar dene.
+voice_permission_needed	Sesle giriş için mikrofon izni gerekiyor.
+voice_open_settings	Ayarları aç
 ios_hide_card	Kartı gizle
 ios_add_hint	Sağ alttaki + düğmesiyle gelir veya gider ekleyebilirsin.
 ios_repeat_day	Tekrar günü
+ios_icon	Simge
+ios_subcategory_optional	Alt kategori (isteğe bağlı)

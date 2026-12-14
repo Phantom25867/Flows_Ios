@@ -81,8 +81,17 @@ enum MaterialSymbol {
         "laptop": "laptopcomputer", "storefront": "storefront.fill", "receipt_long": "doc.plaintext.fill",
         "paid": "dollarsign.circle", "percent": "percent", "candlestick_chart": "chart.bar.xaxis",
         "business": "building.fill", "apps": "square.grid.2x2.fill", "copyright": "c.circle.fill",
-        "currency_exchange": "arrow.triangle.2.circlepath", "attach_money": "dollarsign"
+        "currency_exchange": "arrow.triangle.2.circlepath", "attach_money": "dollarsign",
+        "cleaning_services": "bubbles.and.sparkles.fill", "diversity_3": "person.3.fill",
+        "inventory_2": "archivebox.fill", "elderly": "figure.walk"
     ]
+
+    /// Özel kategori için seçilebilen simgeler (Material adlarıyla saklanır ki Android'de de çözülsün).
+    static var options: [String] {
+        let skip: Set<String> = ["add", "swap_horiz"]
+        var seen = Set<String>()
+        return map.keys.sorted().filter { !skip.contains($0) && seen.insert(map[$0]!).inserted }
+    }
 
     static func sf(_ materialName: String) -> String {
         map[materialName] ?? "circle.fill"

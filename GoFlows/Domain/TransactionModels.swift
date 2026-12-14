@@ -116,10 +116,12 @@ enum TransactionCategory: String, CaseIterable, Codable, Identifiable {
     }
 
     /// Kategorisi çözülemeyen kayıt için türüne uygun varsayılan kategori.
+    /// Kategorisi çözülemeyen kayıt (ör. kullanıcının eklediği özel kategori) için türüne uygun "Diğer".
+    /// Böylece bütçe/rapor toplamlarında özel kategoriler Yemek ya da Maaş'a karışmaz (Android `fallbackCategory`).
     static func fallback(for type: TransactionType) -> TransactionCategory {
         switch type {
-        case .INCOME: return .SALARY
-        case .EXPENSE: return .DINING
+        case .INCOME: return .OTHER_INCOME
+        case .EXPENSE: return .GENERAL
         case .TRANSFER: return .TRANSFER
         }
     }

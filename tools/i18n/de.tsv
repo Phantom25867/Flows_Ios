@@ -65,6 +65,7 @@ tum_verileri_sifirla	Alle Daten zurücksetzen
 tum_islemleri_limitleri_ve	Alle Buchungen, Limits und Ersparnisse löschen
 hesaptan_cikis_yap	Abmelden
 oturumu_kapat_ve_giris	Abmelden und zur Anmeldung zurückkehren
+cikis_yapmak_istiyor_musunuz	Möchtest du dich wirklich abmelden?
 profil_resmi	Profilbild
 galeriden_sec	Aus Galerie wählen
 cihazindaki_fotograflardan_birin	Wähle ein Foto von deinem Gerät
@@ -395,6 +396,7 @@ exp_dining_restaurants	Restaurants & Auswärts essen
 exp_dining_cafes	Cafés & Kaffee
 exp_dining_online_food	Essenslieferung
 exp_dining_nightlife	Bars & Nachtleben
+exp_dining_other	Sonstiges
 exp_housing	Wohnen
 exp_housing_rent_mortgage	Miete & Hypothek
 exp_housing_dues	Hausgeld & Verwaltung
@@ -404,6 +406,8 @@ exp_housing_water_waste	Wasser & Müll
 exp_housing_internet_tv	Internet & TV
 exp_housing_mobile_phone	Mobilfunk
 exp_housing_renovation_furniture	Renovierung & Möbel
+exp_housing_other	Sonstiges
+exp_housing_home_services	Reinigung & Haushaltsdienste
 exp_transport	Mobilität
 exp_transport_fuel_ev_charging	Tanken & E-Laden
 exp_transport_public_transit	Öffentlicher Verkehr
@@ -412,61 +416,76 @@ exp_transport_parking_tolls	Parken & Maut
 exp_transport_maintenance_repair	Wartung & Reparatur
 exp_transport_insurance_registration	Kfz-Versicherung & Zulassung
 exp_transport_loan_leasing	Autokredit & Leasing
+exp_transport_other	Sonstiges
 exp_shopping	Einkaufen
 exp_shopping_apparel_footwear	Kleidung & Schuhe
 exp_shopping_electronics_software	Elektronik & Software
 exp_shopping_cosmetics_personal_care	Kosmetik & Körperpflege
 exp_shopping_hair_salon	Friseur & Kosmetikstudio
+exp_shopping_other	Sonstiges
 exp_subscriptions	Abos
 exp_subscriptions_streaming_media	Streaming & Medien
 exp_subscriptions_cloud_productivity	Cloud & Produktivität
 exp_subscriptions_memberships	Mitgliedschaften
+exp_subscriptions_other	Sonstiges
 exp_health	Gesundheit
 exp_health_pharmacy_medicine	Apotheke & Medikamente
 exp_health_doctor_dentist	Arzt & Zahnarzt
 exp_health_sports_fitness	Sport & Fitness
 exp_health_eyewear_medical_devices	Brillen & Hilfsmittel
+exp_health_other	Sonstiges
 exp_lifestyle	Freizeit
 exp_lifestyle_flights_lodging	Flüge & Unterkunft
 exp_lifestyle_cinema_concert_events	Kino, Konzerte & Events
 exp_lifestyle_hobbies_games	Hobbys & Spiele
 exp_lifestyle_books_publications	Bücher & Zeitschriften
+exp_lifestyle_other	Sonstiges
 exp_finance	Finanzen
 exp_finance_taxes_fees	Steuern & Gebühren
 exp_finance_debt_loan_payments	Kredit- & Schuldenzahlungen
 exp_finance_bank_fees_interest	Bankgebühren & Zinsen
 exp_finance_insurance	Versicherungen (Gesundheit, Leben, Wohnen)
 exp_finance_investments_savings	Geldanlage & Sparen
+exp_finance_other	Sonstiges
 exp_family	Familie
 exp_family_education_courses	Bildung & Kurse
 exp_family_child_care	Kinderbetreuung
 exp_family_pets_vet	Haustiere & Tierarzt
 exp_family_gifts_donations	Geschenke & Spenden
+exp_family_other	Sonstiges
+exp_family_child_support	Unterhalt
 exp_general	Sonstiges
 exp_general_uncategorized	Nicht kategorisierte Ausgaben
 inc_salary	Gehalt
 inc_salary_primary_salary	Hauptgehalt
 inc_salary_bonus_commission	Bonus & Provision
 inc_salary_overtime	Überstunden
+inc_salary_other	Sonstiges
 inc_business	Selbstständigkeit
 inc_business_freelance	Freiberuflich
 inc_business_sales_trade	Verkauf & Handel
 inc_business_customer_collections	Kundenzahlungen
+inc_business_other	Sonstiges
 inc_investments	Kapitalerträge
 inc_investments_dividends	Dividenden
 inc_investments_interest_returns	Zinsen & Erträge
 inc_investments_trading_profit	Handelsgewinne
+inc_investments_other	Sonstiges
 inc_rental	Vermietung
 inc_rental_residential	Wohnungsmiete
 inc_rental_commercial_other	Gewerbe- & sonstige Miete
+inc_rental_other	Sonstiges
 inc_digital	Digital
 inc_digital_apps_software	Apps & Software
 inc_digital_content_royalties	Inhalte & Lizenzen
 inc_digital_products	Digitale Produkte
+inc_digital_other	Sonstiges
 inc_benefits	Sozialleistungen
 inc_benefits_government_support	Staatliche Leistungen
 inc_benefits_pension_insurance	Rente & Versicherung
 inc_benefits_scholarships_education	Stipendien & Bildung
+inc_benefits_other	Sonstiges
+inc_benefits_child_support	Unterhalt
 inc_other	Sonstiges
 inc_other_gifts_allowance	Geschenke & Taschengeld
 inc_other_refunds_reimbursements	Erstattungen & Rückzahlungen
@@ -580,6 +599,19 @@ metal_gold_14k	14-Karat-Gold (Gramm)
 metal_silver_gram	Silber (Gramm)
 metal_gold_ounce	Gold (Feinunze)
 metal_silver_ounce	Silber (Feinunze)
+ozel_kategori_silme_notu	Buchungen dieser Kategorie werden nach Sonstiges verschoben.
+ozel_alt_kategori_silme_notu	Buchungen dieser Unterkategorie bleiben in ihrer Kategorie, verlieren aber die Unterkategorie.
+ozel_kategori_basili_tut	Eine eigene Kategorie lange drücken, um sie umzubenennen oder zu löschen.
+voice_listening	Ich höre zu…
+voice_processing	Wird verarbeitet…
+voice_finish	Fertig
+voice_error_no_match	Das habe ich nicht verstanden. Noch einmal versuchen?
+voice_error_network	Für die Spracheingabe ist eine Internetverbindung nötig.
+voice_error_generic	Die Spracherkennung funktioniert gerade nicht. Versuche es gleich noch einmal.
+voice_permission_needed	Für die Spracheingabe wird die Mikrofonberechtigung benötigt.
+voice_open_settings	Einstellungen öffnen
 ios_hide_card	Karte ausblenden
 ios_add_hint	Mit der +-Taste unten rechts kannst du Einnahmen oder Ausgaben hinzufügen.
 ios_repeat_day	Wiederholungstag
+ios_icon	Symbol
+ios_subcategory_optional	Unterkategorie (optional)

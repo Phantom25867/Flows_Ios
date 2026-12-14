@@ -67,6 +67,7 @@ tum_verileri_sifirla	Réinitialiser toutes les données
 tum_islemleri_limitleri_ve	Effacer toutes les opérations, limites et économies
 hesaptan_cikis_yap	Se déconnecter
 oturumu_kapat_ve_giris	Se déconnecter et revenir à l'écran de connexion
+cikis_yapmak_istiyor_musunuz	Voulez-vous vraiment vous déconnecter ?
 profil_resmi	Photo de profil
 galeriden_sec	Choisir dans la galerie
 cihazindaki_fotograflardan_birin	Choisissez une photo de votre appareil
@@ -408,6 +409,7 @@ exp_dining_restaurants	Restaurants
 exp_dining_cafes	Cafés
 exp_dining_online_food	Livraison de repas
 exp_dining_nightlife	Bars et sorties
+exp_dining_other	Autres
 exp_housing	Logement
 exp_housing_rent_mortgage	Loyer et prêt immobilier
 exp_housing_dues	Charges de copropriété
@@ -417,6 +419,8 @@ exp_housing_water_waste	Eau et déchets
 exp_housing_internet_tv	Internet et TV
 exp_housing_mobile_phone	Téléphone mobile
 exp_housing_renovation_furniture	Travaux et mobilier
+exp_housing_other	Autres
+exp_housing_home_services	Ménage & services à domicile
 exp_transport	Transports
 exp_transport_fuel_ev_charging	Carburant et recharge
 exp_transport_public_transit	Transports en commun
@@ -425,61 +429,76 @@ exp_transport_parking_tolls	Stationnement et péages
 exp_transport_maintenance_repair	Entretien et réparation
 exp_transport_insurance_registration	Assurance auto et carte grise
 exp_transport_loan_leasing	Crédit auto et leasing
+exp_transport_other	Autres
 exp_shopping	Shopping
 exp_shopping_apparel_footwear	Vêtements et chaussures
 exp_shopping_electronics_software	Électronique et logiciels
 exp_shopping_cosmetics_personal_care	Cosmétiques et soins
 exp_shopping_hair_salon	Coiffeur et institut de beauté
+exp_shopping_other	Autres
 exp_subscriptions	Abonnements
 exp_subscriptions_streaming_media	Streaming et médias
 exp_subscriptions_cloud_productivity	Cloud et productivité
 exp_subscriptions_memberships	Adhésions
+exp_subscriptions_other	Autres
 exp_health	Santé
 exp_health_pharmacy_medicine	Pharmacie et médicaments
 exp_health_doctor_dentist	Médecin et dentiste
 exp_health_sports_fitness	Sport et fitness
 exp_health_eyewear_medical_devices	Optique et matériel médical
+exp_health_other	Autres
 exp_lifestyle	Loisirs
 exp_lifestyle_flights_lodging	Vols et hébergement
 exp_lifestyle_cinema_concert_events	Cinéma, concerts et événements
 exp_lifestyle_hobbies_games	Loisirs et jeux
 exp_lifestyle_books_publications	Livres et presse
+exp_lifestyle_other	Autres
 exp_finance	Finances
 exp_finance_taxes_fees	Impôts et taxes
 exp_finance_debt_loan_payments	Remboursements de crédits
 exp_finance_bank_fees_interest	Frais bancaires et intérêts
 exp_finance_insurance	Assurances (santé, vie, habitation)
 exp_finance_investments_savings	Placements et épargne
+exp_finance_other	Autres
 exp_family	Famille
 exp_family_education_courses	Éducation et cours
 exp_family_child_care	Garde d'enfants
 exp_family_pets_vet	Animaux et vétérinaire
 exp_family_gifts_donations	Cadeaux et dons
+exp_family_other	Autres
+exp_family_child_support	Pension alimentaire
 exp_general	Autre
 exp_general_uncategorized	Dépenses non classées
 inc_salary	Salaire
 inc_salary_primary_salary	Salaire principal
 inc_salary_bonus_commission	Primes et commissions
 inc_salary_overtime	Heures supplémentaires
+inc_salary_other	Autres
 inc_business	Activité
 inc_business_freelance	Freelance
 inc_business_sales_trade	Ventes et commerce
 inc_business_customer_collections	Encaissements clients
+inc_business_other	Autres
 inc_investments	Placements
 inc_investments_dividends	Dividendes
 inc_investments_interest_returns	Intérêts et rendements
 inc_investments_trading_profit	Plus-values
+inc_investments_other	Autres
 inc_rental	Location
 inc_rental_residential	Loyers résidentiels
 inc_rental_commercial_other	Loyers commerciaux et autres
+inc_rental_other	Autres
 inc_digital	Numérique
 inc_digital_apps_software	Applis et logiciels
 inc_digital_content_royalties	Contenus et droits d'auteur
 inc_digital_products	Produits numériques
+inc_digital_other	Autres
 inc_benefits	Prestations
 inc_benefits_government_support	Aides publiques
 inc_benefits_pension_insurance	Retraite et assurance
 inc_benefits_scholarships_education	Bourses et études
+inc_benefits_other	Autres
+inc_benefits_child_support	Pension alimentaire
 inc_other	Autre
 inc_other_gifts_allowance	Cadeaux et argent de poche
 inc_other_refunds_reimbursements	Remboursements
@@ -595,6 +614,19 @@ metal_gold_14k	Or 14 carats (gramme)
 metal_silver_gram	Argent (gramme)
 metal_gold_ounce	Or (once troy)
 metal_silver_ounce	Argent (once troy)
+ozel_kategori_silme_notu	Les opérations de cette catégorie seront déplacées vers Autres.
+ozel_alt_kategori_silme_notu	Les opérations de cette sous-catégorie restent dans leur catégorie, sans sous-catégorie.
+ozel_kategori_basili_tut	Appuyez longuement sur une catégorie personnalisée pour la renommer ou la supprimer.
+voice_listening	J'écoute…
+voice_processing	Traitement…
+voice_finish	Terminer
+voice_error_no_match	Je n'ai pas compris. Voulez-vous réessayer ?
+voice_error_network	La saisie vocale nécessite une connexion Internet.
+voice_error_generic	La reconnaissance vocale ne fonctionne pas pour le moment. Réessayez dans un instant.
+voice_permission_needed	La saisie vocale nécessite l'autorisation d'accès au micro.
+voice_open_settings	Ouvrir les paramètres
 ios_hide_card	Masquer la carte
 ios_add_hint	Utilise le bouton + en bas à droite pour ajouter un revenu ou une dépense.
 ios_repeat_day	Jour de répétition
+ios_icon	Icône
+ios_subcategory_optional	Sous-catégorie (facultatif)

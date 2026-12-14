@@ -65,6 +65,7 @@ tum_verileri_sifirla	Reset All Data
 tum_islemleri_limitleri_ve	Clear all transactions, limits and savings
 hesaptan_cikis_yap	Sign Out
 oturumu_kapat_ve_giris	Sign out and return to the sign-in screen
+cikis_yapmak_istiyor_musunuz	Are you sure you want to sign out?
 profil_resmi	Profile Photo
 galeriden_sec	Choose from Gallery
 cihazindaki_fotograflardan_birin	Pick one of the photos on your device
@@ -395,6 +396,7 @@ exp_dining_restaurants	Restaurants & Eating Out
 exp_dining_cafes	Cafés & Coffee
 exp_dining_online_food	Food Delivery
 exp_dining_nightlife	Bars & Nightlife
+exp_dining_other	Other
 exp_housing	Housing
 exp_housing_rent_mortgage	Rent & Mortgage
 exp_housing_dues	HOA & Building Fees
@@ -404,6 +406,8 @@ exp_housing_water_waste	Water & Waste
 exp_housing_internet_tv	Internet & TV
 exp_housing_mobile_phone	Mobile Phone
 exp_housing_renovation_furniture	Home Improvement & Furniture
+exp_housing_other	Other
+exp_housing_home_services	Cleaning & Home Services
 exp_transport	Transportation
 exp_transport_fuel_ev_charging	Fuel & EV Charging
 exp_transport_public_transit	Public Transit
@@ -412,61 +416,76 @@ exp_transport_parking_tolls	Parking & Tolls
 exp_transport_maintenance_repair	Car Maintenance & Repair
 exp_transport_insurance_registration	Car Insurance & Registration
 exp_transport_loan_leasing	Car Loan & Leasing
+exp_transport_other	Other
 exp_shopping	Shopping
 exp_shopping_apparel_footwear	Clothing & Shoes
 exp_shopping_electronics_software	Electronics & Software
 exp_shopping_cosmetics_personal_care	Cosmetics & Personal Care
 exp_shopping_hair_salon	Hair & Beauty Salon
+exp_shopping_other	Other
 exp_subscriptions	Subscriptions
 exp_subscriptions_streaming_media	Streaming & Media
 exp_subscriptions_cloud_productivity	Cloud & Productivity
 exp_subscriptions_memberships	Memberships
+exp_subscriptions_other	Other
 exp_health	Health
 exp_health_pharmacy_medicine	Pharmacy & Medicine
 exp_health_doctor_dentist	Doctor & Dentist
 exp_health_sports_fitness	Sports & Fitness
 exp_health_eyewear_medical_devices	Eyewear & Medical Devices
+exp_health_other	Other
 exp_lifestyle	Lifestyle
 exp_lifestyle_flights_lodging	Flights & Lodging
 exp_lifestyle_cinema_concert_events	Movies, Concerts & Events
 exp_lifestyle_hobbies_games	Hobbies & Games
 exp_lifestyle_books_publications	Books & Publications
+exp_lifestyle_other	Other
 exp_finance	Finance
 exp_finance_taxes_fees	Taxes & Government Fees
 exp_finance_debt_loan_payments	Debt & Loan Payments
 exp_finance_bank_fees_interest	Bank Fees & Interest
 exp_finance_insurance	Insurance (Health, Life, Home)
 exp_finance_investments_savings	Investments & Savings
+exp_finance_other	Other
 exp_family	Family
 exp_family_education_courses	Education & Courses
 exp_family_child_care	Childcare
 exp_family_pets_vet	Pets & Vet
 exp_family_gifts_donations	Gifts & Donations
+exp_family_other	Other
+exp_family_child_support	Alimony & Child Support
 exp_general	Other
 exp_general_uncategorized	Uncategorized Expenses
 inc_salary	Salary
 inc_salary_primary_salary	Main Salary
 inc_salary_bonus_commission	Bonus & Commission
 inc_salary_overtime	Overtime
+inc_salary_other	Other
 inc_business	Business
 inc_business_freelance	Freelance
 inc_business_sales_trade	Sales & Trade
 inc_business_customer_collections	Customer Payments
+inc_business_other	Other
 inc_investments	Investments
 inc_investments_dividends	Dividends
 inc_investments_interest_returns	Interest & Returns
 inc_investments_trading_profit	Trading Profit
+inc_investments_other	Other
 inc_rental	Rental
 inc_rental_residential	Residential Rent
 inc_rental_commercial_other	Commercial & Other Rent
+inc_rental_other	Other
 inc_digital	Digital
 inc_digital_apps_software	Apps & Software
 inc_digital_content_royalties	Content & Royalties
 inc_digital_products	Digital Products
+inc_digital_other	Other
 inc_benefits	Benefits
 inc_benefits_government_support	Government Support
 inc_benefits_pension_insurance	Pension & Insurance
 inc_benefits_scholarships_education	Scholarships & Education
+inc_benefits_other	Other
+inc_benefits_child_support	Alimony & Child Support
 inc_other	Other
 inc_other_gifts_allowance	Gifts & Allowance
 inc_other_refunds_reimbursements	Refunds & Reimbursements
@@ -580,6 +599,19 @@ metal_gold_14k	14K gold (gram)
 metal_silver_gram	Silver (gram)
 metal_gold_ounce	Gold (troy ounce)
 metal_silver_ounce	Silver (troy ounce)
+ozel_kategori_silme_notu	Records in this category will be moved to Other.
+ozel_alt_kategori_silme_notu	Records in this subcategory will stay in their category without a subcategory.
+ozel_kategori_basili_tut	Long-press a custom category to rename or delete it.
+voice_listening	Listening…
+voice_processing	Processing…
+voice_finish	Done
+voice_error_no_match	I didn't catch that. Want to try again?
+voice_error_network	Voice input needs an internet connection.
+voice_error_generic	Voice recognition isn't working right now. Try again in a moment.
+voice_permission_needed	Voice input needs microphone permission.
+voice_open_settings	Open settings
 ios_hide_card	Hide card
 ios_add_hint	Use the + button at the bottom right to add income or an expense.
 ios_repeat_day	Repeat day
+ios_icon	Icon
+ios_subcategory_optional	Subcategory (optional)

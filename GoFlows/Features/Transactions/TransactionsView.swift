@@ -189,7 +189,7 @@ struct TransactionsView: View {
             }
             if let categoryFilter, item.category != categoryFilter { return false }
             guard !key.isEmpty else { return true }
-            let haystack = [item.title, item.note, item.category.label, store.subCategoryName(item.subCategoryId) ?? ""]
+            let haystack = [item.title, item.note, store.categoryDisplay(for: item).label, store.subCategoryName(item.subCategoryId) ?? ""]
                 .joined(separator: " ").searchKey
             return haystack.contains(key)
         }
@@ -272,15 +272,16 @@ struct TransactionRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            CategoryIcon(symbol: store.subCategoryIcon(item.subCategoryId).map(MaterialSymbol.sf) ?? item.category.symbol,
-                         color: item.category.color)
+            let display = store.categoryDisplay(for: item)
+            CategoryIcon(symbol: store.subCategoryIcon(item.subCategoryId).map(MaterialSymbol.sf) ?? display.symbol,
+                         color: display.color)
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.type == .TRANSFER ? store.transferRoute(item) : item.title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 HStack(spacing: 6) {
-                    Text(store.subCategoryName(item.subCategoryId) ?? item.category.label)
+                    Text(store.subCategoryName(item.subCategoryId) ?? display.label)
                     if item.isRecurring { Image(systemName: "repeat") }
                     if item.isAiScanned { Image(systemName: "sparkles") }
                     if !item.note.isEmpty { Image(systemName: "note.text") }
