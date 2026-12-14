@@ -34,7 +34,6 @@ kategori_limitinin_80_ine	Get notified at 80% of a category limit and when it's 
 odeme_hatirlaticilari	Payment Reminders
 sabit_odemeler_vadesinden_gun#one	Recurring payments are reminded %1$s day before they're due
 sabit_odemeler_vadesinden_gun#other	Recurring payments are reminded %1$s days before they're due
-butce_ve_gorunum	Budget & Display
 butce_ayarlari	Budget Settings
 butce_donemi_ve_yaklasan	Budget period and upcoming payments
 gun	Day %1$s
@@ -43,7 +42,6 @@ aylik_butce_dongusunun_basladigi	The day your monthly budget cycle starts
 yaklasan_odemeler	Upcoming Payments
 odemeler_karti_ve_hatirlaticilar	How far ahead the Payments card and reminders look
 gizlilik	Privacy
-tutarlarin_ekranda_nasil_gorunec	How amounts appear on screen
 gizli	Hidden
 gorunur	Visible
 bakiyeleri_gizle	Hide Balances
@@ -610,6 +608,43 @@ voice_error_network	Voice input needs an internet connection.
 voice_error_generic	Voice recognition isn't working right now. Try again in a moment.
 voice_permission_needed	Voice input needs microphone permission.
 voice_open_settings	Open settings
+gorunum	Appearance
+tema_modu	Theme mode
+renk_temasi	Color theme
+tema_modu_sistem	System
+tema_modu_acik	Light
+tema_modu_koyu	Dark
+tema_zumrut	Emerald
+tema_okyanus	Ocean
+tema_safir	Sapphire
+tema_civit	Indigo
+tema_ametist	Amethyst
+tema_orkide	Orchid
+tema_kehribar	Amber
+tema_bakir	Copper
+tema_grafit	Graphite
+tema_gece	Midnight
+butce_ve_gizlilik	Budget & Privacy
+gizlilik_aciklama	Hide amounts and app lock
+kilit_etkin	Lock on
+uygulama_kilidi	App lock
+uygulama_kilidi_aciklama	Asks for fingerprint, face or screen lock on open
+uygulama_kilidi_kullanilamaz	Set up a screen lock (PIN, pattern or fingerprint) on your device first
+kimligini_dogrula	Verify it’s you
+kilit_baslik	GoFlows is locked
+kilit_aciklama	Verify your identity to continue
+kilidi_ac	Unlock
+hakkinda	About
+surum	Version
+veri_kaynaklari	Data sources
+veri_kaynaklari_aciklama	Exchange rates and investment prices
+kaynak_doviz	Daily exchange rates
+kaynak_altin_tr	Gold prices (Türkiye)
+kaynak_metal	Gold and silver prices
+kaynak_kripto	Crypto prices
+kaynak_hisse	Stock and fund prices
+uygulamayi_degerlendir	Rate the app
+uygulamayi_degerlendir_aciklama	Share your feedback on Google Play
 ios_hide_card	Hide card
 ios_add_hint	Use the + button at the bottom right to add income or an expense.
 ios_repeat_day	Repeat day
@@ -619,8 +654,5 @@ ios_usage_faceid	GoFlows uses Face ID to unlock your financial data.
 ios_usage_microphone	The microphone is used so you can add expenses by voice.
 ios_usage_speech	Your spoken expense is turned into text to find the amount and category.
 ios_usage_camera	The camera is used to scan your receipts.
-ios_lock_title	Lock with Face ID
 ios_lock_hint	Face ID, Touch ID or your device passcode is required each time the app opens.
-ios_lock_reason	Unlock GoFlows
-ios_lock_unlock	Unlock
 ios_lock_unavailable	Face ID, Touch ID or a passcode is not set up on this device.

@@ -114,7 +114,7 @@ struct SettingsView: View {
                     Toggle(L("bakiyeleri_gizle"), isOn: $store.settings.hideBalances)
                     Toggle(isOn: Binding(get: { store.settings.biometricLockEnabled }, set: { setLock($0) })) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(L("ios_lock_title"))
+                            Text(L("uygulama_kilidi"))
                             Text(AppLock.isAvailable ? L("ios_lock_hint") : L("ios_lock_unavailable"))
                                 .font(.caption).foregroundStyle(GFColor.textSecondary)
                         }

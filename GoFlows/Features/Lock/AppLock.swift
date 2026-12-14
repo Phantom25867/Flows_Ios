@@ -23,7 +23,7 @@ enum AppLock {
     static func authenticate() async -> Bool {
         let context = LAContext()
         context.localizedCancelTitle = L("vazgec")
-        return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: L("ios_lock_reason"))) ?? false
+        return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: L("kimligini_dogrula"))) ?? false
     }
 }
 
@@ -37,11 +37,14 @@ struct LockScreen: View {
             GFColor.background.ignoresSafeArea()
             VStack(spacing: 24) {
                 AppLogo(size: 84)
-                Text("GoFlows").font(.title.bold()).foregroundStyle(.white)
+                VStack(spacing: 6) {
+                    Text(L("kilit_baslik")).font(.title2.bold()).foregroundStyle(.white)
+                    Text(L("kilit_aciklama")).font(.subheadline).foregroundStyle(GFColor.textMuted)
+                }
                 Button {
                     Task { await unlock() }
                 } label: {
-                    Label(L("ios_lock_unlock"), systemImage: AppLock.symbol)
+                    Label(L("kilidi_ac"), systemImage: AppLock.symbol)
                         .font(.headline)
                         .padding(.horizontal, 24)
                         .padding(.vertical, 12)

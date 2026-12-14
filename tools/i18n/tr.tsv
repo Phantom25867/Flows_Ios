@@ -34,7 +34,6 @@ kategori_limitinin_80_ine	Kategori limitinin %80'ine ulaşınca ve aşılınca b
 odeme_hatirlaticilari	Ödeme Hatırlatıcıları
 sabit_odemeler_vadesinden_gun#one	Sabit ödemeler vadesinden %1$s gün önce hatırlatılır
 sabit_odemeler_vadesinden_gun#other	Sabit ödemeler vadesinden %1$s gün önce hatırlatılır
-butce_ve_gorunum	Bütçe ve Görünüm
 butce_ayarlari	Bütçe Ayarları
 butce_donemi_ve_yaklasan	Bütçe dönemi ve yaklaşan ödemeler
 gun	%1$s. gün
@@ -43,7 +42,6 @@ aylik_butce_dongusunun_basladigi	Aylık bütçe döngüsünün başladığı gü
 yaklasan_odemeler	Yaklaşan Ödemeler
 odemeler_karti_ve_hatirlaticilar	Ödemeler kartı ve hatırlatıcılar kaç gün önceden
 gizlilik	Gizlilik
-tutarlarin_ekranda_nasil_gorunec	Tutarların ekranda nasıl görüneceği
 gizli	Gizli
 gorunur	Görünür
 bakiyeleri_gizle	Bakiyeleri Gizle
@@ -610,6 +608,43 @@ voice_error_network	Sesle giriş için internet bağlantısı gerekiyor.
 voice_error_generic	Ses tanıma şu an çalışmıyor. Biraz sonra tekrar dene.
 voice_permission_needed	Sesle giriş için mikrofon izni gerekiyor.
 voice_open_settings	Ayarları aç
+gorunum	Görünüm
+tema_modu	Tema modu
+renk_temasi	Renk teması
+tema_modu_sistem	Sistem
+tema_modu_acik	Açık
+tema_modu_koyu	Koyu
+tema_zumrut	Zümrüt
+tema_okyanus	Okyanus
+tema_safir	Safir
+tema_civit	Çivit
+tema_ametist	Ametist
+tema_orkide	Orkide
+tema_kehribar	Kehribar
+tema_bakir	Bakır
+tema_grafit	Grafit
+tema_gece	Gece
+butce_ve_gizlilik	Bütçe ve Gizlilik
+gizlilik_aciklama	Tutarları gizleme ve uygulama kilidi
+kilit_etkin	Kilit etkin
+uygulama_kilidi	Uygulama kilidi
+uygulama_kilidi_aciklama	Açılışta parmak izi, yüz veya ekran kilidi ister
+uygulama_kilidi_kullanilamaz	Önce cihazında bir ekran kilidi (PIN, desen veya parmak izi) ayarla
+kimligini_dogrula	Kimliğini doğrula
+kilit_baslik	GoFlows kilitli
+kilit_aciklama	Devam etmek için kimliğini doğrula
+kilidi_ac	Kilidi aç
+hakkinda	Hakkında
+surum	Sürüm
+veri_kaynaklari	Veri kaynakları
+veri_kaynaklari_aciklama	Döviz kurları ve yatırım fiyatları
+kaynak_doviz	Günlük döviz kurları
+kaynak_altin_tr	Altın fiyatları (Türkiye)
+kaynak_metal	Altın ve gümüş fiyatları
+kaynak_kripto	Kripto para fiyatları
+kaynak_hisse	Hisse ve fon fiyatları
+uygulamayi_degerlendir	Uygulamayı değerlendir
+uygulamayi_degerlendir_aciklama	Google Play'de görüşünü paylaş
 ios_hide_card	Kartı gizle
 ios_add_hint	Sağ alttaki + düğmesiyle gelir veya gider ekleyebilirsin.
 ios_repeat_day	Tekrar günü
@@ -619,8 +654,5 @@ ios_usage_faceid	GoFlows, finans verilerinin kilidini açmak için Face ID kulla
 ios_usage_microphone	Harcamalarını sesle ekleyebilmen için mikrofon kullanılır.
 ios_usage_speech	Söylediğin harcama metne çevrilerek tutar ve kategori bulunur.
 ios_usage_camera	Fişlerini taramak için kamera kullanılır.
-ios_lock_title	Face ID ile kilitle
 ios_lock_hint	Uygulama her açıldığında Face ID, Touch ID veya cihaz parolası istenir.
-ios_lock_reason	GoFlows kilidini aç
-ios_lock_unlock	Kilidi aç
 ios_lock_unavailable	Bu cihazda Face ID, Touch ID veya parola ayarlı değil.

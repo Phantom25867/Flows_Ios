@@ -35,7 +35,6 @@ odeme_hatirlaticilari	Promemoria di pagamento
 sabit_odemeler_vadesinden_gun#one	I pagamenti fissi vengono ricordati %1$s giorno prima della scadenza
 sabit_odemeler_vadesinden_gun#other	I pagamenti fissi vengono ricordati %1$s giorni prima della scadenza
 sabit_odemeler_vadesinden_gun#many	I pagamenti fissi vengono ricordati %1$s giorni prima della scadenza
-butce_ve_gorunum	Budget e visualizzazione
 butce_ayarlari	Impostazioni budget
 butce_donemi_ve_yaklasan	Periodo di budget e pagamenti in arrivo
 gun	Giorno %1$s
@@ -44,7 +43,6 @@ aylik_butce_dongusunun_basladigi	Il giorno in cui inizia il ciclo di budget mens
 yaklasan_odemeler	Pagamenti in arrivo
 odemeler_karti_ve_hatirlaticilar	Quanti giorni in anticipo guardano la scheda Pagamenti e i promemoria
 gizlilik	Privacy
-tutarlarin_ekranda_nasil_gorunec	Come vengono mostrati gli importi
 gizli	Nascosto
 gorunur	Visibile
 bakiyeleri_gizle	Nascondi saldi
@@ -625,6 +623,43 @@ voice_error_network	L'inserimento vocale richiede una connessione a Internet.
 voice_error_generic	Il riconoscimento vocale non funziona al momento. Riprova tra poco.
 voice_permission_needed	L'inserimento vocale richiede l'autorizzazione al microfono.
 voice_open_settings	Apri impostazioni
+gorunum	Aspetto
+tema_modu	Modalità tema
+renk_temasi	Tema colori
+tema_modu_sistem	Sistema
+tema_modu_acik	Chiaro
+tema_modu_koyu	Scuro
+tema_zumrut	Smeraldo
+tema_okyanus	Oceano
+tema_safir	Zaffiro
+tema_civit	Indaco
+tema_ametist	Ametista
+tema_orkide	Orchidea
+tema_kehribar	Ambra
+tema_bakir	Rame
+tema_grafit	Grafite
+tema_gece	Mezzanotte
+butce_ve_gizlilik	Budget e privacy
+gizlilik_aciklama	Nascondi importi e blocco app
+kilit_etkin	Blocco attivo
+uygulama_kilidi	Blocco app
+uygulama_kilidi_aciklama	Richiede impronta, volto o blocco schermo all’apertura
+uygulama_kilidi_kullanilamaz	Imposta prima un blocco schermo (PIN, sequenza o impronta)
+kimligini_dogrula	Verifica la tua identità
+kilit_baslik	GoFlows è bloccato
+kilit_aciklama	Verifica la tua identità per continuare
+kilidi_ac	Sblocca
+hakkinda	Informazioni
+surum	Versione
+veri_kaynaklari	Fonti dei dati
+veri_kaynaklari_aciklama	Tassi di cambio e prezzi degli investimenti
+kaynak_doviz	Tassi di cambio giornalieri
+kaynak_altin_tr	Prezzi dell’oro (Turchia)
+kaynak_metal	Prezzi di oro e argento
+kaynak_kripto	Prezzi delle criptovalute
+kaynak_hisse	Prezzi di azioni e fondi
+uygulamayi_degerlendir	Valuta l’app
+uygulamayi_degerlendir_aciklama	Condividi la tua opinione su Google Play
 ios_hide_card	Nascondi scheda
 ios_add_hint	Usa il pulsante + in basso a destra per aggiungere un'entrata o una spesa.
 ios_repeat_day	Giorno di ripetizione
@@ -634,8 +669,5 @@ ios_usage_faceid	GoFlows usa Face ID per sbloccare i tuoi dati finanziari.
 ios_usage_microphone	Il microfono serve per aggiungere spese con la voce.
 ios_usage_speech	La spesa detta a voce viene trascritta per trovare importo e categoria.
 ios_usage_camera	La fotocamera serve per scansionare gli scontrini.
-ios_lock_title	Blocca con Face ID
 ios_lock_hint	Face ID, Touch ID o il codice del dispositivo vengono richiesti a ogni apertura.
-ios_lock_reason	Sblocca GoFlows
-ios_lock_unlock	Sblocca
 ios_lock_unavailable	Su questo dispositivo non sono configurati Face ID, Touch ID o codice.

@@ -35,7 +35,6 @@ odeme_hatirlaticilari	Rappels de paiement
 sabit_odemeler_vadesinden_gun#one	Les paiements récurrents sont rappelés %1$s jour avant l'échéance
 sabit_odemeler_vadesinden_gun#other	Les paiements récurrents sont rappelés %1$s jours avant l'échéance
 sabit_odemeler_vadesinden_gun#many	Les paiements récurrents sont rappelés %1$s jours avant l'échéance
-butce_ve_gorunum	Budget et affichage
 butce_ayarlari	Paramètres du budget
 butce_donemi_ve_yaklasan	Période budgétaire et paiements à venir
 gun	Jour %1$s
@@ -44,7 +43,6 @@ aylik_butce_dongusunun_basladigi	Jour où commence votre cycle budgétaire mensu
 yaklasan_odemeler	Paiements à venir
 odemeler_karti_ve_hatirlaticilar	Horizon de la carte Paiements et des rappels
 gizlilik	Confidentialité
-tutarlarin_ekranda_nasil_gorunec	Affichage des montants à l'écran
 gizli	Masqué
 gorunur	Visible
 bakiyeleri_gizle	Masquer les soldes
@@ -625,6 +623,43 @@ voice_error_network	La saisie vocale nécessite une connexion Internet.
 voice_error_generic	La reconnaissance vocale ne fonctionne pas pour le moment. Réessayez dans un instant.
 voice_permission_needed	La saisie vocale nécessite l'autorisation d'accès au micro.
 voice_open_settings	Ouvrir les paramètres
+gorunum	Apparence
+tema_modu	Mode du thème
+renk_temasi	Thème de couleur
+tema_modu_sistem	Système
+tema_modu_acik	Clair
+tema_modu_koyu	Sombre
+tema_zumrut	Émeraude
+tema_okyanus	Océan
+tema_safir	Saphir
+tema_civit	Indigo
+tema_ametist	Améthyste
+tema_orkide	Orchidée
+tema_kehribar	Ambre
+tema_bakir	Cuivre
+tema_grafit	Graphite
+tema_gece	Minuit
+butce_ve_gizlilik	Budget et confidentialité
+gizlilik_aciklama	Masquer les montants et verrouillage
+kilit_etkin	Verrouillé
+uygulama_kilidi	Verrouillage de l’app
+uygulama_kilidi_aciklama	Demande l’empreinte, le visage ou le verrouillage à l’ouverture
+uygulama_kilidi_kullanilamaz	Configurez d’abord un verrouillage d’écran (code, schéma ou empreinte)
+kimligini_dogrula	Confirmez votre identité
+kilit_baslik	GoFlows est verrouillé
+kilit_aciklama	Confirmez votre identité pour continuer
+kilidi_ac	Déverrouiller
+hakkinda	À propos
+surum	Version
+veri_kaynaklari	Sources de données
+veri_kaynaklari_aciklama	Taux de change et cours des placements
+kaynak_doviz	Taux de change quotidiens
+kaynak_altin_tr	Prix de l’or (Turquie)
+kaynak_metal	Prix de l’or et de l’argent
+kaynak_kripto	Cours des cryptomonnaies
+kaynak_hisse	Cours des actions et fonds
+uygulamayi_degerlendir	Noter l’application
+uygulamayi_degerlendir_aciklama	Donnez votre avis sur Google Play
 ios_hide_card	Masquer la carte
 ios_add_hint	Utilise le bouton + en bas à droite pour ajouter un revenu ou une dépense.
 ios_repeat_day	Jour de répétition
@@ -634,8 +669,5 @@ ios_usage_faceid	GoFlows utilise Face ID pour déverrouiller tes données financ
 ios_usage_microphone	Le micro est utilisé pour ajouter des dépenses à la voix.
 ios_usage_speech	Ta dépense dictée est convertie en texte pour trouver le montant et la catégorie.
 ios_usage_camera	L’appareil photo sert à scanner tes tickets.
-ios_lock_title	Verrouiller avec Face ID
 ios_lock_hint	Face ID, Touch ID ou le code de l’appareil est demandé à chaque ouverture.
-ios_lock_reason	Déverrouiller GoFlows
-ios_lock_unlock	Déverrouiller
 ios_lock_unavailable	Face ID, Touch ID ou un code n’est pas configuré sur cet appareil.

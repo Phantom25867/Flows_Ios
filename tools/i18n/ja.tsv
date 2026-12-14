@@ -33,7 +33,6 @@ butce_siniri_uyarilari	予算上限アラート
 kategori_limitinin_80_ine	カテゴリ上限の80%に達したときと超えたときに通知
 odeme_hatirlaticilari	支払いリマインダー
 sabit_odemeler_vadesinden_gun#other	固定支払いは期日の%1$s日前にお知らせします
-butce_ve_gorunum	予算と表示
 butce_ayarlari	予算設定
 butce_donemi_ve_yaklasan	予算期間と今後の支払い
 gun	%1$s日
@@ -42,7 +41,6 @@ aylik_butce_dongusunun_basladigi	毎月の予算サイクルが始まる日
 yaklasan_odemeler	今後の支払い
 odemeler_karti_ve_hatirlaticilar	支払いカードとリマインダーの表示期間
 gizlilik	プライバシー
-tutarlarin_ekranda_nasil_gorunec	金額の表示方法
 gizli	非表示
 gorunur	表示
 bakiyeleri_gizle	残高を隠す
@@ -595,6 +593,43 @@ voice_error_network	音声入力にはインターネット接続が必要です
 voice_error_generic	現在、音声認識を利用できません。しばらくしてからもう一度お試しください。
 voice_permission_needed	音声入力にはマイクの許可が必要です。
 voice_open_settings	設定を開く
+gorunum	外観
+tema_modu	テーマモード
+renk_temasi	カラーテーマ
+tema_modu_sistem	システム
+tema_modu_acik	ライト
+tema_modu_koyu	ダーク
+tema_zumrut	エメラルド
+tema_okyanus	オーシャン
+tema_safir	サファイア
+tema_civit	インディゴ
+tema_ametist	アメジスト
+tema_orkide	オーキッド
+tema_kehribar	アンバー
+tema_bakir	カッパー
+tema_grafit	グラファイト
+tema_gece	ミッドナイト
+butce_ve_gizlilik	予算とプライバシー
+gizlilik_aciklama	金額の非表示とアプリロック
+kilit_etkin	ロック中
+uygulama_kilidi	アプリロック
+uygulama_kilidi_aciklama	起動時に指紋・顔・画面ロックを要求します
+uygulama_kilidi_kullanilamaz	先に端末で画面ロック（PIN、パターン、指紋）を設定してください
+kimligini_dogrula	本人確認
+kilit_baslik	GoFlowsはロックされています
+kilit_aciklama	続行するには本人確認を行ってください
+kilidi_ac	ロック解除
+hakkinda	このアプリについて
+surum	バージョン
+veri_kaynaklari	データ提供元
+veri_kaynaklari_aciklama	為替レートと投資価格
+kaynak_doviz	毎日の為替レート
+kaynak_altin_tr	金価格（トルコ）
+kaynak_metal	金・銀価格
+kaynak_kripto	暗号資産価格
+kaynak_hisse	株式・投資信託価格
+uygulamayi_degerlendir	アプリを評価
+uygulamayi_degerlendir_aciklama	Google Playで感想を共有
 ios_hide_card	カードを非表示
 ios_add_hint	右下の＋ボタンで収入や支出を追加できます。
 ios_repeat_day	繰り返し日
@@ -604,8 +639,5 @@ ios_usage_faceid	GoFlows は Face ID を使って家計データのロックを�
 ios_usage_microphone	音声で支出を追加するためにマイクを使用します。
 ios_usage_speech	話した支出をテキストに変換し、金額とカテゴリを見つけます。
 ios_usage_camera	レシートをスキャンするためにカメラを使用します。
-ios_lock_title	Face ID でロック
 ios_lock_hint	アプリを開くたびに Face ID、Touch ID またはパスコードが必要です。
-ios_lock_reason	GoFlows のロックを解除
-ios_lock_unlock	ロック解除
 ios_lock_unavailable	このデバイスには Face ID、Touch ID またはパスコードが設定されていません。
