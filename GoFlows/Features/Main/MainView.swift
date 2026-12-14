@@ -47,6 +47,12 @@ struct MainView: View {
         .overlay(alignment: .bottomTrailing) { addButton }
         // Portföy kartı güncel kalsın diye fiyatlar açılışta (15 dk'dan eskiyse) yenilenir.
         .task(id: store.assets.map(\.id)) { await store.refreshPrices() }
+        // Bildirimler: işlemler, limitler veya bildirim ayarları değişince yeniden kurulur.
+        .task(id: notificationInputs) {
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            guard !Task.isCancelled else { return }
+            await NotificationScheduler.update(store: store)
+        }
         .sheet(item: $editor) { request in
             switch request {
             case .newTransfer:
@@ -69,6 +75,13 @@ struct MainView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView(store: store, onLogout: onLogout)
         }
+    }
+
+    private var notificationInputs: NotificationInputs {
+        NotificationInputs(transactions: store.transactions, limits: store.categoryLimits,
+                           budgetAlerts: store.settings.budgetAlertsEnabled, reminders: store.settings.paymentRemindersEnabled,
+                           horizon: store.settings.storyHorizonDays, startDay: store.settings.budgetStartDay,
+                           currency: store.mainCurrency.code)
     }
 
     private func openCard(_ type: DashboardCardType) {
@@ -150,4 +163,14 @@ enum EditorRequest: Identifiable {
         case .edit(let item): return item.id
         }
     }
+}
+
+private struct NotificationInputs: Equatable {
+    let transactions: [TransactionItem]
+    let limits: [TransactionCategory: Double]
+    let budgetAlerts: Bool
+    let reminders: Bool
+    let horizon: Int
+    let startDay: Int
+    let currency: String
 }

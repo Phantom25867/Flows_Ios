@@ -14,6 +14,7 @@ struct SettingsView: View {
     @State private var toast: String?
     @State private var shareFile: ShareFile?
     @State private var importing = false
+    @State private var notificationsDenied = false
     @AppStorage("goflows_last_backup_at") private var lastBackupAt: Double = 0
 
     var body: some View {
@@ -81,6 +82,33 @@ struct SettingsView: View {
                 } footer: {
                     Text(L("her_ayin_gunu_yeni", store.settings.budgetStartDay))
                 }
+
+                Section {
+                    if notificationsDenied {
+                        Button {
+                            if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
+                        } label: {
+                            SettingsActionLabel(title: L("bildirim_izni_kapali"), subtitle: L("uyarilarin_telefonuna_gelmesi"),
+                                                symbol: "bell.slash")
+                        }
+                    }
+                    Toggle(isOn: $store.settings.budgetAlertsEnabled) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("butce_siniri_uyarilari"))
+                            Text(L("kategori_limitine_yaklasildigind")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                        }
+                    }
+                    Toggle(isOn: $store.settings.paymentRemindersEnabled) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("odeme_hatirlaticilari"))
+                            Text(L("yaklasan_sabit_odemeler")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                        }
+                    }
+                } header: {
+                    Text(L("bildirimler"))
+                }
+                .tint(GFColor.green)
+                .task { notificationsDenied = await NotificationScheduler.isDenied() }
 
                 Section {
                     Toggle(L("bakiyeleri_gizle"), isOn: $store.settings.hideBalances)
@@ -155,6 +183,7 @@ struct SettingsView: View {
             .alert(L("son_onay"), isPresented: $confirmResetFinal) {
                 Button(L("evet_sifirla"), role: .destructive) {
                     store.resetAllData()
+                    NotificationScheduler.clearBudgetMarks(store: store)
                     toast = L("tum_veriler_sifirlandi")
                 }
                 Button(L("vazgec"), role: .cancel) {}

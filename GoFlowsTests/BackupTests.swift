@@ -70,3 +70,37 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(csv, "Tarih;Başlık\n01.01.2026;\"Kahve; çay\"\n02.01.2026;\"A \"\"B\"\"\"\n")
     }
 }
+
+final class BudgetAlertsTests: XCTestCase {
+    private let period = YearMonth(year: 2026, month: 11)
+
+    private func expense(_ amount: Double, _ category: TransactionCategory) -> TransactionItem {
+        // Dönemin ortasında bir gün (Europe/Istanbul).
+        var components = DateComponents()
+        components.year = 2026; components.month = 12; components.day = 15; components.hour = 12
+        let millis = Calendar.current.date(from: components)!.millis
+        return TransactionItem(title: "x", amount: amount, type: .EXPENSE, category: category, timestampMillis: millis, categoryId: category.id)
+    }
+
+    func testEsiklerDonemdeBirKezUyarir() {
+        BudgetPeriod.startDay = 1
+        let limits: [TransactionCategory: Double] = [.DINING: 1000, .HOUSING: 500]
+        let first = BudgetAlerts.evaluate(transactions: [expense(850, .DINING), expense(100, .HOUSING)], limits: limits,
+                                          period: period, notified: ["DINING|2026-10|80"])
+        XCTAssertEqual(first.alerts.map(\.mark), ["DINING|2026-11|80"])
+        XCTAssertFalse(first.marks.contains("DINING|2026-10|80"))
+
+        let second = BudgetAlerts.evaluate(transactions: [expense(1200, .DINING)], limits: limits, period: period, notified: first.marks)
+        XCTAssertEqual(second.alerts.map(\.threshold), [100])
+
+        let third = BudgetAlerts.evaluate(transactions: [expense(1300, .DINING)], limits: limits, period: period, notified: second.marks)
+        XCTAssertTrue(third.alerts.isEmpty)
+    }
+
+    func testDogrudanAsimdaYalnizYuzdeYuzUyarisiGider() {
+        BudgetPeriod.startDay = 1
+        let result = BudgetAlerts.evaluate(transactions: [expense(600, .HOUSING)], limits: [.HOUSING: 500], period: period, notified: [])
+        XCTAssertEqual(result.alerts.map(\.threshold), [100])
+        XCTAssertTrue(result.marks.contains("HOUSING|2026-11|80"))
+    }
+}

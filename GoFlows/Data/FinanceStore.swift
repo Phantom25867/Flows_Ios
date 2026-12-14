@@ -12,7 +12,7 @@ final class FinanceStore {
     let userId: String
     private let container: ModelContainer
     private let context: ModelContext
-    private let prefs: UserDefaults
+    let prefs: UserDefaults
     let rates = ExchangeRateRepository.shared
     let prices = PriceRepository.shared
 

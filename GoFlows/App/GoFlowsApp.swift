@@ -1,4 +1,5 @@
 import SwiftUI
+import UserNotifications
 import FirebaseCore
 
 @main
@@ -9,6 +10,7 @@ struct GoFlowsApp: App {
         if FirebaseApp.app() == nil, Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
             FirebaseApp.configure()
         }
+        UNUserNotificationCenter.current().delegate = NotificationPresenter.shared
     }
 
     var body: some Scene {
