@@ -10,11 +10,13 @@ struct MainView: View {
     @State private var selectedTab: Tab = .overview
     @State private var editor: EditorRequest?
     @State private var showSettings = false
+    @State private var showAccounts = false
 
     var body: some View {
         TabView(selection: $selectedTab) {
             NavigationStack {
-                DashboardView(store: store, onSeeAll: { selectedTab = .transactions }, onEdit: { editor = .edit($0) })
+                DashboardView(store: store, onSeeAll: { selectedTab = .transactions }, onEdit: { editor = .edit($0) },
+                              onOpenCard: openCard)
                     .toolbar { topBar(title: L("genel_bakis")) }
             }
             .tabItem { Label(L("genel_bakis"), systemImage: "house.fill") }
@@ -43,10 +45,32 @@ struct MainView: View {
         }
         .overlay(alignment: .bottomTrailing) { addButton }
         .sheet(item: $editor) { request in
-            TransactionEditorView(store: store, request: request)
+            switch request {
+            case .newTransfer:
+                TransferEditorView(store: store, existing: nil)
+            case .edit(let item) where item.type == .TRANSFER:
+                TransferEditorView(store: store, existing: item)
+            default:
+                TransactionEditorView(store: store, request: request)
+            }
+        }
+        .sheet(isPresented: $showAccounts) {
+            AccountsView(store: store, onNewTransfer: {
+                // Hesaplar sayfası kapanınca transfer düzenleyici açılır.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { editor = .newTransfer }
+            })
         }
         .sheet(isPresented: $showSettings) {
             SettingsView(store: store, onLogout: onLogout)
+        }
+    }
+
+    private func openCard(_ type: DashboardCardType) {
+        switch type {
+        case .accounts: showAccounts = true
+        case .budget, .limits, .savings, .goals, .payments: selectedTab = .budget
+        case .cards: selectedTab = .reports
+        case .investments: break
         }
     }
 
@@ -81,6 +105,13 @@ struct MainView: View {
             } label: {
                 Label(L("gider_2"), systemImage: "arrow.up.circle")
             }
+            if store.activeAccounts.count >= 2 {
+                Button {
+                    editor = .newTransfer
+                } label: {
+                    Label(L("transfer"), systemImage: "arrow.left.arrow.right")
+                }
+            }
         } label: {
             Image(systemName: "plus")
                 .font(.system(size: 24, weight: .bold))
@@ -103,9 +134,11 @@ enum EditorRequest: Identifiable {
     /// Bütçe ekranındaki kategori kartından hızlı gider ekleme.
     case newExpense(TransactionCategory)
     case edit(TransactionItem)
+    case newTransfer
 
     var id: String {
         switch self {
+        case .newTransfer: return "new_transfer"
         case .new(let type): return "new_\(type.rawValue)"
         case .newExpense(let category): return "new_expense_\(category.id)"
         case .edit(let item): return item.id

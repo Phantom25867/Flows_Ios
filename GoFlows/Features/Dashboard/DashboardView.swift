@@ -6,6 +6,8 @@ struct DashboardView: View {
     let store: FinanceStore
     let onSeeAll: () -> Void
     let onEdit: (TransactionItem) -> Void
+    /// Hesaplar/Yatırımlar gibi kendi ekranı olan kartlara dokunulduğunda.
+    var onOpenCard: (DashboardCardType) -> Void = { _ in }
 
     @State private var showCardManager = false
 
@@ -88,6 +90,8 @@ struct DashboardView: View {
     private func card(_ card: DashboardCardItem, figures: DashboardFigures) -> some View {
         DashboardCardView(card: card, figures: figures)
             .frame(height: card.isExpanded ? 120 : 128)
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .onTapGesture { onOpenCard(card.type) }
             .contextMenu {
                 Button {
                     toggle(card, \.isExpanded)

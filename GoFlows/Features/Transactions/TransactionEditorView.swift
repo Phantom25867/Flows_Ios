@@ -33,6 +33,7 @@ struct TransactionEditorView: View {
         case .new(let t): item = nil; newType = t
         case .newExpense(let c): item = nil; newType = .EXPENSE; presetCategory = c
         case .edit(let i): item = i; newType = i.type
+        case .newTransfer: item = nil; newType = .EXPENSE
         }
         existing = item
         let now = Date()

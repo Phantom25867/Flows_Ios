@@ -191,6 +191,53 @@ final class FinanceStore {
         transactions.first { $0.id == item.id } ?? item
     }
 
+    // MARK: Hesaplar
+
+    /// Kaydı (işlem, transfer veya yatırım işlemi) olan hesaplar: silinemez, yalnızca arşivlenebilir.
+    var accountsWithRecords: Set<String> {
+        var ids = Set<String>()
+        for item in transactions {
+            ids.insert(item.accountId)
+            if let to = item.transferToAccountId { ids.insert(to) }
+        }
+        let trades = (try? context.fetch(FetchDescriptor<AssetTradeRecord>())) ?? []
+        for trade in trades { if let id = trade.accountId { ids.insert(id) } }
+        return ids
+    }
+
+    /// Yeni hesap ekler ya da var olanı günceller.
+    func saveAccount(id: String?, name: String, type: AccountType, currencyCode: String, openingBalance: Double) {
+        if let id, let existing = account(id) {
+            // Ana hesabın adı boş saklanır; kullanıcı "Ana hesap" adını değiştirmediyse boş kalır.
+            if !(id == AccountBalances.defaultAccountId && name == existing.displayName) { existing.name = name }
+            existing.type = type.rawValue
+            existing.currencyCode = currencyCode
+            existing.openingBalance = openingBalance
+            existing.colorHex = type.colorHex
+        } else {
+            let nextOrder = (accounts.map(\.sortOrder).max() ?? -1) + 1
+            context.insert(AccountRecord(
+                id: "acc_" + UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased(),
+                name: name, type: type.rawValue, currencyCode: currencyCode, openingBalance: openingBalance,
+                colorHex: type.colorHex, sortOrder: nextOrder
+            ))
+        }
+        save()
+    }
+
+    func setArchived(_ id: String, _ archived: Bool) {
+        guard id != AccountBalances.defaultAccountId, let account = account(id) else { return }
+        account.isArchived = archived
+        save()
+    }
+
+    /// Yalnızca kaydı olmayan, ana hesap dışındaki hesaplar silinir.
+    func deleteAccount(_ id: String) {
+        guard id != AccountBalances.defaultAccountId, !accountsWithRecords.contains(id), let account = account(id) else { return }
+        context.delete(account)
+        save()
+    }
+
     // MARK: Profil ve tercihler
 
     /// Ana para birimini değiştirir. Limitler ve birikim ana birimde tutulduğu için kurla çevrilir

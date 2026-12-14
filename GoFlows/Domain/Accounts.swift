@@ -7,6 +7,15 @@ enum AccountType: String, CaseIterable, Codable {
     static func fromStorage(_ value: String?) -> AccountType {
         AccountType(rawValue: value ?? "") ?? .BANK
     }
+
+    var colorHex: String {
+        switch self {
+        case .CASH: return "#10B981"
+        case .BANK: return "#38BDF8"
+        case .CREDIT_CARD: return "#F59E0B"
+        case .SAVINGS: return "#A78BFA"
+        }
+    }
 }
 
 struct AccountInfo: Equatable {
