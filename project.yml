@@ -26,14 +26,10 @@ targets:
   GoFlows:
     type: application
     platform: iOS
+    # GoFlows/Resources/GoogleService-Info.plist varsa (bkz. README) kaynaklara otomatik eklenir;
+    # dosyayı ekledikten sonra `xcodegen generate` tekrar çalıştırılmalı.
     sources:
       - path: GoFlows
-        excludes:
-          - "Resources/GoogleService-Info.plist"
-      # Firebase yapılandırması: Firebase konsolundan indirip bu yola koy (bkz. README).
-      - path: GoFlows/Resources/GoogleService-Info.plist
-        optional: true
-        buildPhase: resources
     dependencies:
       - package: Firebase
         product: FirebaseAuth
