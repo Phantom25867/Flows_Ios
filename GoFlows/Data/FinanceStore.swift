@@ -476,6 +476,149 @@ final class FinanceStore {
         save()
     }
 
+    // MARK: Yedekleme
+
+    /// Android ile aynı biçimde tüm kullanıcı verisinin JSON yedeği.
+    func makeBackup() -> String {
+        let allCategories = (try? context.fetch(FetchDescriptor<CategoryRecord>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
+        // Özel kategoriler ve özel alt kategorisi olan yerleşik kategoriler yedeklenir.
+        let categories: [BackupCategory] = allCategories.compactMap { category in
+            let customSubs = (subCategoriesByParent[category.id] ?? []).filter(\.isCustom)
+            guard category.isCustom || !customSubs.isEmpty else { return nil }
+            return BackupCategory(id: category.id, type: TransactionType(rawValue: category.type) ?? .EXPENSE,
+                                  name: category.nameKey, icon: category.iconName, color: category.colorHex,
+                                  isCustom: category.isCustom, sortOrder: category.sortOrder,
+                                  subs: customSubs.map { BackupSubCategory(id: $0.id, name: $0.nameKey, icon: $0.iconName, sortOrder: $0.sortOrder) })
+        }
+        var payload = BackupPayload()
+        payload.transactions = transactions
+        payload.categoryLimits = categoryLimits
+        payload.savingsContributions = savingsContributions
+        payload.savingsTarget = savingsTarget
+        payload.savingsCurrent = savingsCurrent
+        payload.mainCurrency = mainCurrency
+        payload.accounts = accounts.map {
+            BackupAccount(id: $0.id, name: $0.name, type: AccountType.fromStorage($0.type), currencyCode: $0.currencyCode,
+                          openingBalance: $0.openingBalance, colorHex: $0.colorHex, sortOrder: $0.sortOrder,
+                          isArchived: $0.isArchived, createdAt: $0.createdAt)
+        }
+        payload.assets = assets.map {
+            BackupAsset(id: $0.id, kind: $0.kind, source: $0.source, symbol: $0.symbol, name: $0.name, unit: $0.unit,
+                        currencyCode: $0.currencyCode, sortOrder: $0.sortOrder, createdAt: $0.createdAt)
+        }
+        payload.trades = trades.map {
+            BackupTrade(id: $0.id, assetId: $0.assetId, side: $0.side, quantity: $0.quantity, unitPrice: $0.unitPrice,
+                        timestamp: $0.timestamp, accountId: $0.accountId, cashAmount: $0.cashAmount, note: $0.note)
+        }
+        payload.customCategories = categories
+        return BackupCodec.encode(payload)
+    }
+
+    /// Yedeği geri yükler (Android `onRestoreBackup`): yedekte bulunan bölümler mevcut verinin yerine geçer,
+    /// bulunmayanlara dokunulmaz. Özel kategoriler yalnızca eksikse eklenir. Geçersiz dosyada false döner.
+    @discardableResult
+    func restoreBackup(_ raw: String) -> Bool {
+        guard let payload = BackupCodec.decode(raw) else { return false }
+
+        if let categories = payload.customCategories {
+            let existingIds = Set(((try? context.fetch(FetchDescriptor<CategoryRecord>())) ?? []).map(\.id))
+            let existingSubIds = Set(((try? context.fetch(FetchDescriptor<SubCategoryRecord>())) ?? []).map(\.id))
+            for category in categories {
+                if category.isCustom && !existingIds.contains(category.id) {
+                    context.insert(CategoryRecord(id: category.id, type: category.type.rawValue, nameKey: category.name,
+                                                  iconName: category.icon, colorHex: category.color, isCustom: true,
+                                                  sortOrder: category.sortOrder))
+                }
+                for sub in category.subs where !existingSubIds.contains(sub.id) {
+                    context.insert(SubCategoryRecord(id: sub.id, parentCategoryId: category.id, nameKey: sub.name,
+                                                     iconName: sub.icon, isCustom: true, sortOrder: sub.sortOrder))
+                }
+            }
+        }
+
+        if let items = payload.transactions {
+            try? context.delete(model: TransactionRecord.self)
+            for item in items { context.insert(TransactionRecord(item: item)) }
+        }
+
+        if let restoredAccounts = payload.accounts {
+            for account in (try? context.fetch(FetchDescriptor<AccountRecord>())) ?? [] { context.delete(account) }
+            // Ana hesap yedekte yoksa (eski yedek) boş ana hesap eklenir.
+            if !restoredAccounts.contains(where: { $0.id == AccountBalances.defaultAccountId }) {
+                context.insert(AccountRecord(id: AccountBalances.defaultAccountId, name: "", type: AccountType.BANK.rawValue,
+                                             currencyCode: (payload.mainCurrency ?? mainCurrency).code, openingBalance: 0,
+                                             colorHex: "#10B981", sortOrder: 0))
+            }
+            for account in restoredAccounts {
+                context.insert(AccountRecord(id: account.id, name: account.name, type: account.type.rawValue,
+                                             currencyCode: account.currencyCode, openingBalance: account.openingBalance,
+                                             colorHex: account.colorHex, sortOrder: account.sortOrder,
+                                             isArchived: account.isArchived, createdAt: account.createdAt))
+            }
+        }
+
+        if let restoredAssets = payload.assets {
+            try? context.delete(model: AssetTradeRecord.self)
+            try? context.delete(model: AssetRecord.self)
+            let assetIds = Set(restoredAssets.map(\.id))
+            for asset in restoredAssets {
+                context.insert(AssetRecord(id: asset.id, kind: asset.kind, source: asset.source, symbol: asset.symbol,
+                                           name: asset.name, unit: asset.unit, currencyCode: asset.currencyCode,
+                                           sortOrder: asset.sortOrder, createdAt: asset.createdAt))
+            }
+            for trade in payload.trades ?? [] where assetIds.contains(trade.assetId) {
+                context.insert(AssetTradeRecord(id: trade.id, assetId: trade.assetId, side: trade.side, quantity: trade.quantity,
+                                                unitPrice: trade.unitPrice, timestamp: trade.timestamp, accountId: trade.accountId,
+                                                cashAmount: trade.cashAmount, note: trade.note))
+            }
+        }
+
+        if let limits = payload.categoryLimits {
+            categoryLimits = limits
+            prefs.set(Self.encodeLimits(categoryLimits), forKey: "category_limits_json")
+        }
+        if let contributions = payload.savingsContributions {
+            savingsContributions = contributions
+            prefs.set(try? JSONEncoder().encode(savingsContributions), forKey: "savings_contributions_json")
+        }
+        if let target = payload.savingsTarget {
+            savingsTarget = target
+            prefs.set(savingsTarget, forKey: "savings_target")
+        }
+        if let current = payload.savingsCurrent {
+            savingsCurrent = current
+            prefs.set(savingsCurrent, forKey: "savings_current")
+        }
+        // Limitler ve birikim yedeğin ana biriminde olduğu için ana birim de ondan alınır (çevirmeden).
+        if let currency = payload.mainCurrency {
+            currencySetting = currency.displayLabel
+            prefs.set(currencySetting, forKey: "currency")
+            applyGlobalPreferences()
+        }
+        save()
+        return true
+    }
+
+    /// İşlemlerin Excel uyumlu CSV dökümü.
+    func makeCsv() -> String {
+        let formatter = DateFormatter()
+        formatter.locale = L10n.locale
+        formatter.dateFormat = "dd.MM.yyyy HH:mm"
+        let rows = transactions.map { item -> [String] in
+            let typeLabel: String
+            switch item.type {
+            case .INCOME: typeLabel = L("gelir")
+            case .EXPENSE: typeLabel = L("gider")
+            case .TRANSFER: typeLabel = L("transfer")
+            }
+            return [formatter.string(from: item.date), item.title, categoryDisplay(for: item).label, typeLabel,
+                    String(item.amount).replacingOccurrences(of: ".", with: ","), item.paymentMethod.label,
+                    item.isRecurring ? item.recurringFrequency.rawValue : "-"]
+        }
+        return BackupCodec.csv(header: [L("tarih"), L("baslik"), L("kategori"), L("tur"), L("tutar"), L("odeme_yontemi"), L("tekrarlayan")],
+                               rows: rows)
+    }
+
     // MARK: Yardımcılar
 
     private func save() {

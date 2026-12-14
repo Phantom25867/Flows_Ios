@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// Ayarlar (Android `SettingsScreen`): profil, bölgesel ayarlar, bütçe, gizlilik, kurlar, veri ve oturum.
 struct SettingsView: View {
@@ -11,6 +12,9 @@ struct SettingsView: View {
     @State private var confirmResetFinal = false
     @State private var confirmLogout = false
     @State private var toast: String?
+    @State private var shareFile: ShareFile?
+    @State private var importing = false
+    @AppStorage("goflows_last_backup_at") private var lastBackupAt: Double = 0
 
     var body: some View {
         NavigationStack {
@@ -98,6 +102,21 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Button { exportBackup() } label: {
+                        SettingsActionLabel(title: L("yedek_olustur"), subtitle: backupSubtitle, symbol: "square.and.arrow.down.on.square")
+                    }
+                    Button { importing = true } label: {
+                        SettingsActionLabel(title: L("yedekten_geri_yukle"), subtitle: L("daha_once_disa_aktarilan"), symbol: "icloud.and.arrow.down")
+                    }
+                    Button { exportCsv() } label: {
+                        SettingsActionLabel(title: L("csv_olarak_disa_aktar"), subtitle: LP("kayit_excel_uyumlu_csv", store.transactions.count),
+                                            symbol: "tablecells")
+                    }
+                } header: {
+                    Text(L("yedekleme_ve_disa_aktarma"))
+                }
+
+                Section {
                     Button(L("tum_verileri_sifirla"), role: .destructive) { confirmReset = true }
                     Button(L("hesaptan_cikis_yap"), role: .destructive) { confirmLogout = true }
                 } header: {
@@ -120,6 +139,12 @@ struct SettingsView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L("kapat")) { dismiss() }
                 }
+            }
+            .sheet(item: $shareFile) { file in
+                ActivityView(items: [file.url]).ignoresSafeArea()
+            }
+            .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .data, .plainText]) { result in
+                importBackup(result)
             }
             .alert(L("verileri_sifirla"), isPresented: $confirmReset) {
                 Button(L("devam_et"), role: .destructive) { confirmResetFinal = true }
@@ -161,6 +186,53 @@ struct SettingsView: View {
         }
     }
 
+    private var backupSubtitle: String {
+        guard lastBackupAt > 0 else { return L("tum_verilerini_json_dosyasi") }
+        let date = Date(timeIntervalSince1970: lastBackupAt / 1000)
+        return L("son") + date.formatted(.dateTime.day().month().year().hour().minute().locale(L10n.locale))
+    }
+
+    /// Yedek dosyası geçici klasöre yazılır ve paylaşım sayfası açılır (Dosyalar'a kaydet, AirDrop, e-posta...).
+    private func exportBackup() {
+        if let url = writeTemporary(name: "goflows_yedek.json", content: store.makeBackup()) {
+            shareFile = ShareFile(url: url)
+            lastBackupAt = Double(Int64.nowMillis)
+        } else {
+            toast = L("yedek_olusturulamadi")
+        }
+    }
+
+    private func exportCsv() {
+        // Excel'in Türkçe karakterleri doğru açması için UTF-8 BOM eklenir.
+        if let url = writeTemporary(name: "goflows_islemler.csv", content: "\u{FEFF}" + store.makeCsv()) {
+            shareFile = ShareFile(url: url)
+        } else {
+            toast = L("csv_olusturulamadi")
+        }
+    }
+
+    private func writeTemporary(name: String, content: String) -> URL? {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(name)
+        do {
+            try content.write(to: url, atomically: true, encoding: .utf8)
+            return url
+        } catch {
+            return nil
+        }
+    }
+
+    private func importBackup(_ result: Result<URL, Error>) {
+        guard case .success(let url) = result else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8),
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            toast = L("dosya_okunamadi")
+            return
+        }
+        toast = store.restoreBackup(text) ? L("yedek_geri_yuklendi") : L("gecersiz_yedek_dosyasi")
+    }
+
     private var initials: String {
         let parts = store.profileName.split(separator: " ").prefix(2)
         let letters = parts.compactMap(\.first).map(String.init).joined()
@@ -184,5 +256,37 @@ struct SettingsView: View {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return "GoFlows \(version) (\(build))"
+    }
+}
+
+private struct ShareFile: Identifiable {
+    let url: URL
+    var id: String { url.absoluteString }
+}
+
+/// Paylaşım sayfası (UIActivityViewController).
+private struct ActivityView: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+private struct SettingsActionLabel: View {
+    let title: String
+    let subtitle: String
+    let symbol: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).foregroundStyle(GFColor.green).frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).foregroundStyle(.white)
+                Text(subtitle).font(.caption).foregroundStyle(GFColor.textSecondary)
+            }
+        }
     }
 }
