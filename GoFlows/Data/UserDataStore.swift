@@ -1,0 +1,123 @@
+import Foundation
+import SwiftData
+
+/// Her Firebase kullanıcısının yerel verisini ayırır (Android `UserDataStore`):
+/// kendi UserDefaults alanı (`goflows_prefs_<uid>`) ve kendi SwiftData dosyası (`goflows_<uid>.store`).
+/// Cihaz geneli ayarlar (`AppSettings`) kullanıcılar arasında ortaktır.
+enum UserDataStore {
+    static func userDefaults(for userId: String) -> UserDefaults {
+        UserDefaults(suiteName: "goflows_prefs_\(sanitize(userId))") ?? .standard
+    }
+
+    static func storeURL(for userId: String) -> URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        return base.appendingPathComponent("goflows_\(sanitize(userId)).store")
+    }
+
+    static func makeContainer(for userId: String) throws -> ModelContainer {
+        let schema = Schema(GoFlowsSchema.models)
+        let config = ModelConfiguration(schema: schema, url: storeURL(for: userId))
+        return try ModelContainer(for: schema, configurations: [config])
+    }
+
+    /// Kullanıcı kimliğinden dosya adı için güvenli bir parça üretir.
+    private static func sanitize(_ userId: String) -> String {
+        String(userId.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) ? Character($0) : "_" })
+    }
+}
+
+/// Cihaz geneli ayarlar (Android `SettingsPreferences` / `goflows_settings` DataStore).
+struct AppSettings: Equatable {
+    var storyHorizonDays: Int = 7
+    var biometricLockEnabled: Bool = false
+    var hideBalances: Bool = false
+    var budgetStartDay: Int = 1
+    var lastBackupAtMillis: Int64 = 0
+    var budgetAlertsEnabled: Bool = true
+    var paymentRemindersEnabled: Bool = true
+
+    private enum Keys {
+        static let storyHorizonDays = "story_horizon_days"
+        static let biometricLock = "biometric_lock_enabled"
+        static let hideBalances = "hide_balances"
+        static let budgetStartDay = "budget_start_day"
+        static let lastBackupAt = "last_backup_at"
+        static let budgetAlerts = "budget_alerts_enabled"
+        static let paymentReminders = "payment_reminders_enabled"
+    }
+
+    static func load(_ defaults: UserDefaults = .standard) -> AppSettings {
+        var s = AppSettings()
+        if defaults.object(forKey: Keys.storyHorizonDays) != nil { s.storyHorizonDays = min(max(defaults.integer(forKey: Keys.storyHorizonDays), 3), 30) }
+        s.biometricLockEnabled = defaults.bool(forKey: Keys.biometricLock)
+        s.hideBalances = defaults.bool(forKey: Keys.hideBalances)
+        if defaults.object(forKey: Keys.budgetStartDay) != nil { s.budgetStartDay = min(max(defaults.integer(forKey: Keys.budgetStartDay), 1), 28) }
+        s.lastBackupAtMillis = Int64(defaults.double(forKey: Keys.lastBackupAt))
+        if defaults.object(forKey: Keys.budgetAlerts) != nil { s.budgetAlertsEnabled = defaults.bool(forKey: Keys.budgetAlerts) }
+        if defaults.object(forKey: Keys.paymentReminders) != nil { s.paymentRemindersEnabled = defaults.bool(forKey: Keys.paymentReminders) }
+        return s
+    }
+
+    func save(_ defaults: UserDefaults = .standard) {
+        defaults.set(min(max(storyHorizonDays, 3), 30), forKey: Keys.storyHorizonDays)
+        defaults.set(biometricLockEnabled, forKey: Keys.biometricLock)
+        defaults.set(hideBalances, forKey: Keys.hideBalances)
+        defaults.set(min(max(budgetStartDay, 1), 28), forKey: Keys.budgetStartDay)
+        defaults.set(Double(lastBackupAtMillis), forKey: Keys.lastBackupAt)
+        defaults.set(budgetAlertsEnabled, forKey: Keys.budgetAlerts)
+        defaults.set(paymentRemindersEnabled, forKey: Keys.paymentReminders)
+    }
+}
+
+/// Genel Bakış kartları (Android `DashboardCardType`).
+enum DashboardCardType: String, CaseIterable, Codable, Identifiable {
+    case budget, savings, payments, accounts, investments, cards, limits, goals
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .budget: return L("butce")
+        case .savings: return L("birikim")
+        case .payments: return L("odemeler")
+        case .accounts: return L("acc_title")
+        case .investments: return L("inv_title")
+        case .cards: return L("kartlarim")
+        case .limits: return L("kategori_limitleri")
+        case .goals: return L("finansal_hedefler")
+        }
+    }
+
+    var description: String {
+        switch self {
+        case .budget: return L("aylik_gelir_gider_ve")
+        case .savings: return L("hedeflenen_birikim_ve_kumbara")
+        case .payments: return L("yaklasan_faturalar_ve_sabit")
+        case .accounts: return L("acc_card_desc")
+        case .investments: return L("inv_card_desc")
+        case .cards: return L("bu_ay_kredi_kartiyla")
+        case .limits: return L("market_yakit_ve_fatura")
+        case .goals: return L("kisa_ve_uzun_vadeli")
+        }
+    }
+
+    var defaultExpanded: Bool { self == .budget || self == .limits }
+    var defaultVisible: Bool { ![.cards, .limits, .goals].contains(self) }
+}
+
+struct DashboardCardItem: Codable, Equatable, Identifiable {
+    var type: DashboardCardType
+    var isExpanded: Bool
+    var isVisible: Bool
+
+    var id: String { type.rawValue }
+
+    init(type: DashboardCardType) {
+        self.type = type
+        isExpanded = type.defaultExpanded
+        isVisible = type.defaultVisible
+    }
+
+    static var defaults: [DashboardCardItem] { DashboardCardType.allCases.map { DashboardCardItem(type: $0) } }
+}

@@ -1,0 +1,112 @@
+import SwiftUI
+import FirebaseCore
+
+@main
+struct GoFlowsApp: App {
+    init() {
+        // Firebase, ilk ekran (ve AuthManager) oluşmadan önce başlatılmalı.
+        // GoogleService-Info.plist yoksa başlatılmaz; giriş ekranı kurulum uyarısı gösterir.
+        if FirebaseApp.app() == nil, Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil {
+            FirebaseApp.configure()
+        }
+    }
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .preferredColorScheme(.dark)
+                .tint(GFColor.green)
+        }
+    }
+}
+
+/// Uygulama aşamaları (Android `GoFlowsApp`): Splash → Login → Main.
+/// Firebase'de oturum açık kullanıcı varsa giriş atlanır.
+struct RootView: View {
+    @State private var auth = AuthManager()
+    @State private var showSplash = true
+
+    var body: some View {
+        ZStack {
+            GFColor.background.ignoresSafeArea()
+            if showSplash {
+                SplashView()
+                    .transition(.opacity)
+            } else if let userId = auth.currentUserId {
+                // Hesap değişince ana ekranın tüm durumu sıfırdan kurulur.
+                MainContainer(userId: userId, auth: auth)
+                    .id(userId)
+                    .transition(.opacity)
+            } else {
+                LoginView(auth: auth)
+                    .transition(.opacity)
+            }
+        }
+        .task {
+            try? await Task.sleep(for: .milliseconds(900))
+            withAnimation(.easeOut(duration: 0.3)) { showSplash = false }
+            if auth.currentUserId != nil { _ = await auth.verifySessionOnServer() }
+        }
+    }
+}
+
+/// Kullanıcının FinanceStore'unu kurar; veritabanı açılamazsa hatayı gösterir.
+private struct MainContainer: View {
+    let userId: String
+    let auth: AuthManager
+    @State private var store: FinanceStore?
+    @State private var loadError: String?
+
+    var body: some View {
+        Group {
+            if let store {
+                MainView(store: store, onLogout: { auth.signOut() })
+            } else if let loadError {
+                ContentUnavailableView(L("beklenmeyen_bir_hata_olustu"), systemImage: "exclamationmark.triangle", description: Text(loadError))
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            guard store == nil else { return }
+            do {
+                let newStore = try FinanceStore(userId: userId)
+                if let user = auth.currentUser {
+                    if newStore.profileEmail.isEmpty { newStore.profileEmail = user.email ?? "" }
+                    if newStore.profileName.isEmpty {
+                        newStore.profileName = user.displayName ?? newStore.profileEmail.components(separatedBy: "@").first ?? ""
+                    }
+                }
+                store = newStore
+                await newStore.refreshRates()
+            } catch {
+                loadError = error.localizedDescription
+            }
+        }
+    }
+}
+
+struct SplashView: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            AppLogo(size: 84)
+            Text("GoFlows")
+                .font(.system(size: 30, weight: .heavy, design: .rounded))
+                .foregroundStyle(.white)
+        }
+    }
+}
+
+/// Uygulama logosu (Android `app_logo.png`).
+struct AppLogo: View {
+    var size: CGFloat = 36
+
+    var body: some View {
+        Image("AppLogo")
+            .resizable()
+            .scaledToFit()
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}

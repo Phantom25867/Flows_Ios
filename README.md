@@ -1,0 +1,68 @@
+# GoFlows iOS
+
+GoFlows kişisel finans uygulamasının iPhone sürümü (SwiftUI, iOS 17+). Android sürümü
+[Flows_Android](https://github.com/Phantom25867/Flows_Android) ile aynı veri modelini, kategori
+kimliklerini, para birimi kurallarını ve 10 dilin çevirilerini kullanır.
+
+## Kurulum (Mac)
+
+1. Xcode 16 veya üstü ve XcodeGen:
+   ```sh
+   brew install xcodegen
+   ```
+2. Firebase: [Firebase konsolunda](https://console.firebase.google.com) Android uygulamasının bulunduğu
+   projeye **iOS uygulaması** ekle (bundle ID: `com.gokhan.goflows`), `GoogleService-Info.plist`
+   dosyasını indir ve `GoFlows/Resources/GoogleService-Info.plist` yoluna koy. Dosya yoksa uygulama
+   açılır ama giriş ekranı uyarı gösterir ve giriş yapılamaz.
+3. Projeyi üret ve aç:
+   ```sh
+   xcodegen generate
+   open GoFlows.xcodeproj
+   ```
+4. Xcode'da **GoFlows** hedefi → *Signing & Capabilities* → kendi Apple Developer takımını seç.
+   Kendi iPhone'unda denemek için ücretsiz Apple hesabı yeterli; TestFlight/App Store için ücretli
+   Apple Developer Program üyeliği gerekir.
+5. Çalıştır: ⌘R. Testler: ⌘U.
+
+`GoFlows.xcodeproj` repoya eklenmez; `project.yml` değiştikçe `xcodegen generate` tekrar çalıştırılır.
+
+## Yapı
+
+| Klasör | İçerik |
+| --- | --- |
+| `GoFlows/Domain` | Saf Swift iş mantığı (Android'deki saf Kotlin dosyalarının karşılığı): para birimi/ülke, kurlar, hesap bakiyeleri, bütçe dönemi ve aylık özet, yaklaşan ödemeler, tutar biçimleme. Birim testli. |
+| `GoFlows/Data` | SwiftData modelleri (Room tablolarıyla aynı alanlar), kullanıcı bazlı depo (`UserDataStore`), `FinanceStore`, döviz kuru deposu, Firebase `AuthManager`. |
+| `GoFlows/Features` | SwiftUI ekranları: Giriş, Genel Bakış, İşlemler, işlem düzenleyici, Ayarlar. |
+| `GoFlows/Core` | Çeviri yardımcıları (`L`, `LP`), tema renkleri, Material → SF Symbols ikon eşlemesi. |
+| `tools/i18n` | Çeviriler (`<dil>.tsv`, Android ile aynı anahtarlar) ve `generate_ios.py`. |
+
+## Çeviriler
+
+Metinler kodda sabit yazılmaz. `tools/i18n/<dil>.tsv` dosyaları Android reposundakiyle aynı anahtar
+setini kullanır; iOS'a özgü anahtarlar `ios_` önekiyle eklenir. Düzenledikten sonra:
+
+```sh
+python3 tools/i18n/generate_ios.py
+```
+
+Bu komut her dil için `GoFlows/Resources/<dil>.lproj/Localizable.strings` üretir ve eksik anahtar ya da
+belirteç uyuşmazlığında hata verir. Kodda `L("anahtar", arg...)` ve çoğullar için `LP("anahtar", sayı)`
+kullanılır. Uygulama dili iOS Ayarlar → GoFlows → Dil üzerinden seçilir.
+
+## Veri
+
+Android'de olduğu gibi her Firebase kullanıcısının verisi cihazda ayrı tutulur
+(`goflows_<uid>.store` ve `goflows_prefs_<uid>`). Firestore'a yalnızca `users/{uid}` profil belgesi yazılır;
+işlemler cihazlar arasında henüz eşitlenmez.
+
+## CI
+
+`.github/workflows/ios.yml` her push'ta macOS üzerinde projeyi üretir, imzasız derler ve testleri
+simülatörde çalıştırır.
+
+## Yol haritası
+
+- [x] Aşama 1: giriş, Genel Bakış, İşlemler, işlem düzenleyici, Ayarlar, 10 dil
+- [ ] Aşama 2: Bütçe ve kategori limitleri, birikim hedefi, Raporlar
+- [ ] Aşama 3: Hesaplar ve transferler, Yatırımlar
+- [ ] Aşama 4: Fiş tarama (Vision), sesle gider, bildirimler, Face ID, JSON yedek

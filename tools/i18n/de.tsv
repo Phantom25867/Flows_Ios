@@ -1,0 +1,585 @@
+profil_resmi_guncellendi	Profilbild aktualisiert.
+gorsel_kaydedilemedi	Bild konnte nicht gespeichert werden.
+kamera_baslatilamadi	Kamera konnte nicht gestartet werden.
+fotograf_cekmek_icin_kamera	Zum Fotografieren wird die Kameraberechtigung benötigt.
+son	Zuletzt:
+henuz_yedek_alinmadi	Noch keine Sicherung
+dosya_okunamadi	Datei konnte nicht gelesen werden.
+yedek_geri_yuklendi	Sicherung wiederhergestellt.
+gecersiz_yedek_dosyasi	Ungültige Sicherungsdatei.
+geri	Zurück
+ayarlar	Einstellungen
+profil_resmini_degistir	Profilbild ändern
+profili_duzenle	Profil bearbeiten
+cikis_yap	Abmelden
+genel_tercihler	Allgemein
+bolgesel_ayarlar	Regionale Einstellungen
+para_birimi_dil_ve	Währung, Sprache und Land
+ana_para_birimi	Hauptwährung
+doviz_kurlari	Wechselkurse
+farkli_para_birimindeki_islemler	Buchungen in anderen Währungen werden zum Tageskurs umgerechnet
+yenile	Aktualisieren
+uygulama_dili	App-Sprache
+ulke	Land
+bildirimler	Benachrichtigungen
+butce_ve_odeme_hatirlatici	Budget- und Zahlungserinnerungen
+kapali	Aus
+acik	An
+n_2_acik	%1$s/2 an
+bildirim_izni_kapali	Benachrichtigungen sind nicht erlaubt
+uyarilarin_telefonuna_gelmesi	Erlaube Hinweise auf deinem Telefon
+izin_ver	Erlauben
+butce_siniri_uyarilari	Budgetwarnungen
+kategori_limitinin_80_ine	Benachrichtigung bei 80% und beim Überschreiten eines Kategorielimits
+odeme_hatirlaticilari	Zahlungserinnerungen
+sabit_odemeler_vadesinden_gun#one	Fixkosten werden %1$s Tag vor Fälligkeit erinnert
+sabit_odemeler_vadesinden_gun#other	Fixkosten werden %1$s Tage vor Fälligkeit erinnert
+butce_ve_gorunum	Budget & Anzeige
+butce_ayarlari	Budgeteinstellungen
+butce_donemi_ve_yaklasan	Budgetzeitraum und anstehende Zahlungen
+gun	%1$s. Tag
+butce_donem_baslangici	Beginn des Budgetzeitraums
+aylik_butce_dongusunun_basladigi	Tag, an dem dein monatliches Budget beginnt
+yaklasan_odemeler	Anstehende Zahlungen
+odemeler_karti_ve_hatirlaticilar	Wie weit die Zahlungskarte und Erinnerungen vorausschauen
+gizlilik	Datenschutz
+tutarlarin_ekranda_nasil_gorunec	Wie Beträge angezeigt werden
+gizli	Verborgen
+gorunur	Sichtbar
+bakiyeleri_gizle	Salden verbergen
+ana_ekranda_tutarlari_olarak	Beträge auf dem Startbildschirm als ••••• maskieren
+veri_ve_yedekleme	Daten & Sicherung
+yedekleme_ve_disa_aktarma	Sichern und Exportieren
+yedek_olustur	Sicherung erstellen
+tum_verilerini_json_dosyasi	Alle Daten als JSON-Datei teilen
+yedek_olusturulamadi	Sicherung konnte nicht erstellt werden.
+yedekten_geri_yukle	Aus Sicherung wiederherstellen
+daha_once_disa_aktarilan	Eine zuvor exportierte JSON-Datei laden
+csv_olarak_disa_aktar	Als CSV exportieren
+kayit_excel_uyumlu_csv#one	%1$s Eintrag wird als Excel-kompatible CSV geteilt
+kayit_excel_uyumlu_csv#other	%1$s Einträge werden als Excel-kompatible CSV geteilt
+csv_olusturulamadi	CSV konnte nicht erstellt werden.
+hesap	Konto
+verileri_sifirla_veya_oturumu	Daten zurücksetzen oder abmelden
+tum_verileri_sifirla	Alle Daten zurücksetzen
+tum_islemleri_limitleri_ve	Alle Buchungen, Limits und Ersparnisse löschen
+hesaptan_cikis_yap	Abmelden
+oturumu_kapat_ve_giris	Abmelden und zur Anmeldung zurückkehren
+profil_resmi	Profilbild
+galeriden_sec	Aus Galerie wählen
+cihazindaki_fotograflardan_birin	Wähle ein Foto von deinem Gerät
+kamerayla_cek	Mit Kamera aufnehmen
+yeni_bir_profil_fotografi	Neues Profilfoto aufnehmen
+vazgec	Abbrechen
+para_birimi_secin	Währung wählen
+iptal	Abbrechen
+uygulama_dili_secin	App-Sprache wählen
+ulke_secin	Land wählen
+n_3_gun	3 Tage
+en_yakin_3_gunu	Die nächsten 3 Tage anzeigen
+n_7_gun	7 Tage
+en_yakin_7_gunu	Die nächsten 7 Tage anzeigen
+tum_ay	Ganzer Monat
+tum_yaklasan_odemeleri_goster	Alle anstehenden Zahlungen anzeigen
+verileri_sifirla	Daten zurücksetzen?
+tum_islemler_birikimler_ve	Alle Buchungen, Ersparnisse und Kategorielimits werden gelöscht. Dies kann nicht rückgängig gemacht werden.
+devam_et	Weiter
+son_onay	Letzte Bestätigung
+silme_islemini_onayliyor_musunuz	Möchtest du das Löschen bestätigen?
+tum_veriler_sifirlandi	Alle Daten wurden zurückgesetzt.
+evet_sifirla	Ja, zurücksetzen
+ad_soyad	Vollständiger Name
+e_posta	E-Mail
+kaydet	Speichern
+kapat	Schließen
+her_ayin_gunu_yeni	Ein neuer Budgetzeitraum beginnt am %1$s. Tag jedes Monats.
+kategori_limitlerini_duzenle	Kategorielimits bearbeiten →
+tamam	OK
+gun_2#one	%1$s Tag
+gun_2#other	%1$s Tage
+tarih	Datum
+baslik	Titel
+kategori	Kategorie
+tur	Art
+tutar	Betrag
+odeme_yontemi	Zahlungsart
+tekrarlayan	Wiederkehrend
+gelir	Einnahme
+gider	Ausgabe
+daralt	Einklappen
+genislet	Ausklappen
+butce	Budget
+aylik_gelir_gider_ve	Monatliche Einnahmen, Ausgaben und Restbudget
+birikim	Ersparnisse
+hedeflenen_birikim_ve_kumbara	Sparziel und Sparschwein
+odemeler	Zahlungen
+yaklasan_faturalar_ve_sabit	Anstehende Rechnungen und Fixkosten
+kartlarim	Meine Karten
+bu_ay_kredi_kartiyla	Kreditkartenausgaben in diesem Monat
+kategori_limitleri	Kategorielimits
+market_yakit_ve_fatura	Ausgabenlimits für Lebensmittel, Tanken und Rechnungen
+finansal_hedefler	Finanzziele
+kisa_ve_uzun_vadeli	Kurz- und langfristige Sparziele
+kredi_karti	Kreditkarte
+banka_karti	Debitkarte
+nakit	Bargeld
+diger	Sonstiges
+tumu	Alle
+gelirler	Einnahmen
+giderler	Ausgaben
+ai_fisli	KI-Belege
+sabit_tekrarlayan	Fix / Wiederkehrend
+aylik_gorunum	Monatsansicht
+son_6_ay_trend	6-Monats-Trend
+bugun	Heute
+dun	Gestern
+limiti_asildi	Limit für %1$s überschritten
+bu_donem_harcadin_limitin	Du hast in diesem Zeitraum %1$s ausgegeben; dein Limit ist %2$s.
+limitinin_80_ine_ulastin	Du hast 80%% deines Limits für %1$s erreicht
+kalan_limit	Verbleibend: %1$s (Limit %2$s).
+silindi	„%1$s“ gelöscht
+geri_al	Rückgängig
+islem_silindi#one	%1$s Buchung gelöscht
+islem_silindi#other	%1$s Buchungen gelöscht
+bugune_tekrarlandi	„%1$s“ für heute wiederholt
+ana_para_birimi_olarak	Hauptwährung auf %1$s (%2$s) gesetzt
+birikim_kumbarasina_eklendi	%1$s zum Sparschwein hinzugefügt
+odendi_olarak_islendi	„%1$s“ als bezahlt markiert
+kurlar_guncelleniyor	Kurse werden aktualisiert…
+kurlar_alinamadi_internet_baglan	Kurse nicht verfügbar · Prüfe deine Internetverbindung
+kurlar_henuz_alinmadi	Noch keine Kurse abgerufen
+son_guncelleme_basarisiz	 · Letzte Aktualisierung fehlgeschlagen
+guncellendi_kaynak	Aktualisiert: %1$s · Quelle: %2$s%3$s
+para_birimi_de_degissin	Auch die Währung ändern?
+icin_yaygin_para_birimi	Die übliche Währung in %1$s ist %2$s (%3$s).
+ana_para_birimini_yapmak	Möchtest du %1$s als Hauptwährung festlegen?
+istersen_ile_devam_edebilirsin	Du kannst auch bei %1$s bleiben; Zahlen werden trotzdem im Format für %2$s angezeigt.
+kullan	%1$s verwenden
+ile_devam_et	Bei %1$s bleiben
+ana_para_birimi_2	Hauptwährung: %1$s → %2$s
+guncel_doviz_kurlari_aliniyor	Aktuelle Wechselkurse werden abgerufen…
+mevcut_tutarlari_cevirmek_icin	Zum Umrechnen der vorhandenen Beträge werden Wechselkurse benötigt, die nicht abgerufen werden konnten. Prüfe deine Internetverbindung und versuche es erneut.
+guncel_kur_1	Aktueller Kurs: 1 %1$s = %2$s %3$s
+kayitlari_oldugu_gibi_koru	Einträge unverändert lassen (empfohlen)
+eski_islemlerin_olarak_kalir	Bisherige Buchungen bleiben in %1$s. Summen, Budget und Berichte werden in %2$s zum Tageskurs angezeigt. Neue Buchungen werden in %3$s erfasst.
+tum_kayitlari_ya_cevir	Alle Einträge in %1$s umrechnen
+butun_islemler_bugunku_kurla	Alle Buchungen werden zum heutigen Kurs dauerhaft in %1$s umgerechnet. Dies kann nicht rückgängig gemacht werden.
+kategori_limitlerin_ve_birikim	Kategorielimits und Sparziel werden in jedem Fall in %1$s umgerechnet.
+uygula	Anwenden
+tekrar_dene	Erneut versuchen
+app_logo	App-Logo
+kartlari_duzenle	Karten bearbeiten
+genel_bakis	Übersicht
+islemler	Buchungen
+raporlar	Berichte
+gider_ekle	Ausgabe hinzufügen
+gelir_ekle	Einnahme hinzufügen
+net_akis	Nettofluss
+tasarruf_orani	Sparquote
+islem_adedi	Anzahl Buchungen
+onceki_ayin_ayni_gunune	im Vergleich zum gleichen Tag des Vormonats
+onceki_aya_gore	im Vergleich zum Vormonat
+n_6_aylik_gelir_gider	Einnahmen / Ausgaben der letzten 6 Monate
+net	Netto: %1$s
+kategori_dagilimi	Verteilung nach Kategorie
+secili_donemde_gider_kaydi	Keine Ausgaben im gewählten Zeitraum.
+secili_donemde_gelir_kaydi	Keine Einnahmen im gewählten Zeitraum.
+toplam_gider	Ausgaben gesamt
+toplam_gelir	Einnahmen gesamt
+odeme_yontemi_kirilimi	Aufteilung nach Zahlungsart
+gider_bazli	Nach Ausgaben
+onceki_aya_ait_gider	Keine Ausgabendaten für den Vormonat.
+daha_fazla_gider_olustu	%1$s hast du %2$s mehr ausgegeben.
+daha_az_gider_olustu	%1$s hast du %2$s weniger ausgegeben.
+giderlerin_ayni_seviyede	Deine Ausgaben sind %1$s unverändert.
+ozet_icgoruler	Wichtigste Erkenntnisse
+bu_ay_en_yuksek	Größter Ausgabenposten in diesem Monat: %1$s.
+gelirler_giderleri_tutarinda	Die Einnahmen übersteigen die Ausgaben um %1$s.
+giderler_gelirleri_tutarinda	Die Ausgaben übersteigen die Einnahmen um %1$s.
+limit_tanimli_harcama	Ausgaben mit Limit: %1$s / %2$s
+kategoriye_dokunarak_aylik_limit	Tippe auf eine Kategorie, um ein Monatslimit festzulegen
+duzenle	Bearbeiten
+limit_yok	%1$s · Kein Limit
+birikim_bilgileri	Spardetails
+mevcut_birikim	Aktuelle Ersparnisse (%1$s)
+hedef_tutar	Zielbetrag (%1$s)
+harcanabilir_net_butce	Verfügbares Nettobudget
+butce_asimi	Budget überschritten
+gun_kaldi_gunluk_guvenli#one	Noch %1$s Tag • Sicheres Tageslimit: %2$s
+gun_kaldi_gunluk_guvenli#other	Noch %1$s Tage • Sicheres Tageslimit: %2$s
+bu_ay_icin_henuz	Für diesen Monat wurden noch keine Einnahmen oder Ausgaben erfasst
+mevcut_giderler_ve_planli	Ausgaben und geplante Zahlungen übersteigen deine Einnahmen
+donem_sonu_net_butce	Nettosaldo zum Ende des Zeitraums
+kullanim	Auslastung
+gelir_2	Einnahmen %1$s
+sabit	Fix %1$s
+degisken	Variabel %1$s
+birikim_2	Sparen %1$s
+ay_tamamlandi_gider_ve	%1$s%% des Monats sind vorbei, Ausgaben und verplantes Budget liegen bei %2$s%%.
+kalan	Verbleibend: %1$s
+asim	Überschritten: %1$s
+harcanan_limit_tanimlanmadi	Ausgegeben: %1$s • Kein Limit festgelegt
+harcamasi_ekle	Ausgabe für %1$s hinzufügen
+aylik_limiti	Monatslimit für %1$s
+bu_ayki_mevcut_harcama	Bisherige Ausgaben diesen Monat: %1$s
+aylik_tavan_tutar	Monatliches Limit (%1$s)
+limiti_kaldir	Limit entfernen
+limiti_kaydet	Limit speichern
+sabit_planli_odemeler	Fixe & geplante Zahlungen
+ilk_tekrarlayan_islemi_ekledigin	Sobald du deine erste wiederkehrende Buchung anlegst, erscheinen geplante Zahlungen hier.
+her_gun	Täglich
+her	Jeden %1$s
+ayin_gunu	Am %1$s. des Monats
+odeme	Bezahlt: %1$s / %2$s
+tamamlandi	Abgeschlossen
+odeme_ekle	Zahlung hinzufügen
+kumbara_birikim_hedefi	Sparschwein & Sparziel
+hedef_belirlenmedi	%1$s · Kein Ziel festgelegt
+birikim_hedefini_duzenle	Sparziel bearbeiten
+hedef_tamam	Ziel erreicht
+kategoriyi_kaldir	Kategorie entfernen
+onceki_ay	Vorheriger Monat
+sonraki_ay	Nächster Monat
+secimi_iptal_et	Auswahl aufheben
+islem_secildi#one	%1$s Buchung ausgewählt
+islem_secildi#other	%1$s Buchungen ausgewählt
+toplu_sil	Auswahl löschen
+aciklama_kategori_veya_not	Beschreibung, Kategorie oder Notiz suchen...
+temizle	Löschen
+kategori_filtresi	Kategoriefilter
+tekrarla	Wiederholen
+sil	Löschen
+ai_fatura_ile_eklendi	Per KI-Beleg hinzugefügt
+sabit_islem	Wiederkehrende Buchung
+not_mevcut	Mit Notiz
+filtreye_uygun_islem_bulunamadi	Keine passenden Buchungen gefunden
+bu_donemde_henuz_islem	In diesem Zeitraum noch keine Buchungen
+arama_kelimesini_veya_secili	Lösche den Suchbegriff oder die Filter, um alle Einträge zu sehen.
+genel_bakis_ekranindaki_gelir	Füge Einträge über die Schaltflächen Einnahme (+) oder Ausgabe (-) in der Übersicht hinzu.
+filtreleri_temizle	Filter löschen
+kategoriye_gore_filtrele	Nach Kategorie filtern
+tum_kategoriler	Alle Kategorien
+cekilen_fis_fotografi	Aufgenommenes Belegfoto
+fis_fotografi_tam_ekran	Belegfoto (für Vollbild tippen)
+fis_fotografi_tam_ekran_2	Belegfoto im Vollbild
+yeni_islem_ekle	Neue Buchung
+islemi_duzenle	Buchung bearbeiten
+islemi_sil	Buchung löschen
+gelir_3	Einnahme (+)
+gider_2	Ausgabe (-)
+para_birimini_degistir	Währung ändern
+aciklama_istege_bagli	Beschreibung (optional)
+orn_migros_market_akaryakit	z. B. Supermarkt, Tanken...
+kategori_ekle	Kategorie hinzufügen
+ekle	Hinzufügen
+alt_kategori_sec	Unterkategorie wählen
+secili	Ausgewählt
+n_1_4_kategori_adini	1/4: Kategoriename eingeben
+kategori_adi	Kategoriename
+ileri_simge_sec	Weiter (Symbol wählen)
+n_2_4_kategori_simgesini	2/4: Kategoriesymbol wählen
+simge_ara	Symbole suchen...
+ileri_alt_kategoriye_gec	Weiter (Unterkategorie)
+n_3_4_alt_kategori	3/4: Name der Unterkategorie eingeben
+alt_kategori_adi	Name der Unterkategorie
+ileri_alt_kategori_simgesi	Weiter (Symbol der Unterkategorie)
+atla_sadece_kategori	Überspringen / Nur Kategorie
+n_4_4_alt_kategori	4/4: Symbol der Unterkategorie wählen
+tamamla_kaydet	Fertig & speichern
+tekrarlama_ayarlari	Wiederholungseinstellungen
+gunluk	Täglich
+haftalik	Wöchentlich
+aylik	Monatlich
+islem_kaydedilmedi	Buchung nicht gespeichert
+islemi_kaydetmeden_cikiyorsunuz	Du verlässt die Buchung, ohne zu speichern. Speichern oder löschen?
+kaydi_sil	Eintrag löschen
+doviz_kuru_alinamadi_farkli#one	Wechselkurse nicht verfügbar: %1$s Buchung in einer anderen Währung fließt noch nicht umgerechnet in die Summen ein. Das korrigiert sich automatisch, sobald du online bist.
+doviz_kuru_alinamadi_farkli#other	Wechselkurse nicht verfügbar: %1$s Buchungen in anderen Währungen fließen noch nicht umgerechnet in die Summen ein. Das korrigiert sich automatisch, sobald du online bist.
+kucult	Verkleinern
+buyut	Vergrößern
+hedef	Ziel: %1$s%%
+hedef_belirlenmedi_2	Kein Ziel festgelegt
+odeme_gun_icinde	%1$s · %2$s
+gun_icinde_odeme_yok#one	Keine Zahlungen in den nächsten %1$s Tag
+gun_icinde_odeme_yok#other	Keine Zahlungen in den nächsten %1$s Tagen
+bu_ay_kredi_kartiyla_2	Diesen Monat per Kreditkarte ausgegeben
+kalan_kategori_butcesi	Verbleibendes Kategoriebudget
+limit_tanimlanmadi	Kein Limit festgelegt
+birikim_hedefi	Sparziel: %1$s
+gunluk_harcama_onerisi	Tägliche Ausgabenempfehlung
+oneri_icin_bu_aya	Füge die Einnahmen dieses Monats hinzu, um eine Empfehlung zu erhalten.
+haftalik_harcama_onerisi	Wöchentliche Ausgabenempfehlung
+aylik_harcama_onerisi	Monatliche Ausgabenempfehlung
+gun_3	%1$s / Tag
+bu_ayki_harcanabilir_butcen	Dein verfügbares Budget für diesen Monat ist aufgebraucht.
+hafta	%1$s / Woche
+ay	%1$s / Monat
+giderler_ve_planli_odemeler	Ausgaben und geplante Zahlungen übersteigen deine Einnahmen.
+ay_sonuna_kadar_kalan#one	Dein sicheres Limit für den verbleibenden %1$s Tag des Monats.
+ay_sonuna_kadar_kalan#other	Dein sicheres Limit für die verbleibenden %1$s Tage des Monats.
+onumuzdeki_gun_icin_harcanabilir#one	Verfügbarer Betrag für den nächsten %1$s Tag.
+onumuzdeki_gun_icin_harcanabilir#other	Verfügbarer Betrag für die nächsten %1$s Tage.
+giderler_planli_odemeler_ve	Was nach Ausgaben, geplanten Zahlungen und Sparen übrig bleibt.
+son_islemler	Letzte Buchungen
+tumu_2	Alle →
+henuz_islem_kaydi_bulunmuyor	Noch keine Buchungen.
+ana_ekran_kartlarini_yonet	Startbildschirm-Karten verwalten
+gorunmesini_istedigin_kartlari	Schalte die gewünschten Karten ein oder aus. Zum Verschieben eine Karte auf dem Startbildschirm lange drücken und ziehen.
+hizli_islem_ekle	Schnell hinzufügen
+fis_analiz_ediliyor	Beleg wird analysiert...
+fis_tara	Beleg scannen
+sesle_yaz	Spracheingabe
+elle_gir	Manuell eingeben
+harcama	Ausgabe
+aylik_butce_grafigi	Monatliches Budgetdiagramm
+son_6_aylik_gelir	Einnahmen- & Ausgabentrend (6 Monate)
+yeni_hesap_olustur	Neues Konto erstellen
+hesabiniza_giris_yapin	Bei deinem Konto anmelden
+bulut_finans_panelinize_erismek	Gib deine Daten ein, um auf dein Cloud-Finanz-Dashboard zuzugreifen.
+giris_yap	Anmelden
+e_posta_adresi	E-Mail-Adresse
+sifre	Passwort
+sifreyi_gizle	Passwort verbergen
+sifreyi_goster	Passwort anzeigen
+sifremi_unuttum	Passwort vergessen
+lutfen_once_e_posta	Bitte gib zuerst deine E-Mail-Adresse ein.
+sifre_sifirlama_baglantisi_adres	Ein Link zum Zurücksetzen des Passworts wurde an %1$s gesendet.
+lutfen_e_posta_ve	Bitte gib E-Mail und Passwort ein.
+sifre_en_az_6	Das Passwort muss mindestens 6 Zeichen lang sein.
+hesabiniz_olusturuldu	Dein Konto wurde erstellt.
+basariyla_giris_yapildi	Erfolgreich angemeldet.
+hesap_olustur	Konto erstellen →
+giris_yap_2	Anmelden →
+veya_alternatif_giris	 oder anmelden mit
+google_ile_giris_yakinda	Die Anmeldung mit Google kommt bald.
+google_ile_giris	Mit Google anmelden
+app_logo_large	App-Logo
+kullanici_bilgisi_alinamadi	Benutzerdaten konnten nicht abgerufen werden
+kayit_tamamlanamadi	Registrierung konnte nicht abgeschlossen werden
+sifre_cok_zayif_en	Passwort zu schwach. Verwende mindestens 6 Zeichen.
+bu_e_posta_adresiyle	Mit dieser E-Mail-Adresse existiert bereits ein Konto.
+bu_e_posta_adresine	Zu dieser E-Mail-Adresse wurde kein Konto gefunden.
+e_posta_veya_sifre	E-Mail oder Passwort ist falsch.
+internet_baglantisi_yok_lutfen	Keine Internetverbindung. Bitte versuche es erneut.
+cok_fazla_deneme_yapildi	Zu viele Versuche. Bitte versuche es später erneut.
+beklenmeyen_bir_hata_olustu	Ein unerwarteter Fehler ist aufgetreten.
+bugun_2	heute
+yarin	morgen
+gun_sonra#one	in %1$s Tag
+gun_sonra#other	in %1$s Tagen
+yaklasan_odeme	Anstehende Zahlung: %1$s
+tutarindaki_odemen	Deine Zahlung über %1$s ist %2$s fällig.
+kategori_limitine_yaklasildigind	Wenn ein Kategorielimit fast erreicht oder überschritten ist
+yaklasan_sabit_odemeler	Anstehende Fixkosten
+fotograf_cozulemedi_lutfen_yenid	Foto konnte nicht verarbeitet werden. Bitte erneut aufnehmen.
+fis_uzerindeki_metin_okunamadi	Der Text auf dem Beleg konnte nicht gelesen werden. Versuche es mit einem schärferen Foto.
+secilen_fotograf_okunamadi	Das ausgewählte Foto konnte nicht gelesen werden.
+bilinmeyen_hata	unbekannter Fehler
+kamera_acilamadi	Kamera konnte nicht geöffnet werden: %1$s
+fotograf_kaydedilemedi	Foto konnte nicht gespeichert werden: %1$s
+kamera_kullanilamiyor	Kamera nicht verfügbar
+fis_taramasi_icin_kamera	Zum Scannen von Belegen wird die Kameraberechtigung benötigt
+tekrar_dene_2	Erneut versuchen
+izin_ver_2	Erlauben
+gider_eklemeye_don	Zurück zur Ausgabe
+galeri	Galerie
+payment_count#one	%1$s Zahlung
+payment_count#other	%1$s Zahlungen
+within_days#one	innerhalb von %1$s Tag
+within_days#other	innerhalb von %1$s Tagen
+cihaz_dili	Gerätesprache (%1$s)
+voice_prompt	Sag deine Ausgabe (z. B. „12 Euro Kaffee“)
+exp_dining	Essen & Trinken
+exp_dining_groceries	Lebensmittel & Supermarkt
+exp_dining_restaurants	Restaurants & Auswärts essen
+exp_dining_cafes	Cafés & Kaffee
+exp_dining_online_food	Essenslieferung
+exp_dining_nightlife	Bars & Nachtleben
+exp_housing	Wohnen
+exp_housing_rent_mortgage	Miete & Hypothek
+exp_housing_dues	Hausgeld & Verwaltung
+exp_housing_electricity	Strom
+exp_housing_gas_heating	Gas & Heizung
+exp_housing_water_waste	Wasser & Müll
+exp_housing_internet_tv	Internet & TV
+exp_housing_mobile_phone	Mobilfunk
+exp_housing_renovation_furniture	Renovierung & Möbel
+exp_transport	Mobilität
+exp_transport_fuel_ev_charging	Tanken & E-Laden
+exp_transport_public_transit	Öffentlicher Verkehr
+exp_transport_taxi_rideshare	Taxi & Fahrdienste
+exp_transport_parking_tolls	Parken & Maut
+exp_transport_maintenance_repair	Wartung & Reparatur
+exp_transport_insurance_registration	Kfz-Versicherung & Zulassung
+exp_transport_loan_leasing	Autokredit & Leasing
+exp_shopping	Einkaufen
+exp_shopping_apparel_footwear	Kleidung & Schuhe
+exp_shopping_electronics_software	Elektronik & Software
+exp_shopping_cosmetics_personal_care	Kosmetik & Körperpflege
+exp_shopping_hair_salon	Friseur & Kosmetikstudio
+exp_subscriptions	Abos
+exp_subscriptions_streaming_media	Streaming & Medien
+exp_subscriptions_cloud_productivity	Cloud & Produktivität
+exp_subscriptions_memberships	Mitgliedschaften
+exp_health	Gesundheit
+exp_health_pharmacy_medicine	Apotheke & Medikamente
+exp_health_doctor_dentist	Arzt & Zahnarzt
+exp_health_sports_fitness	Sport & Fitness
+exp_health_eyewear_medical_devices	Brillen & Hilfsmittel
+exp_lifestyle	Freizeit
+exp_lifestyle_flights_lodging	Flüge & Unterkunft
+exp_lifestyle_cinema_concert_events	Kino, Konzerte & Events
+exp_lifestyle_hobbies_games	Hobbys & Spiele
+exp_lifestyle_books_publications	Bücher & Zeitschriften
+exp_finance	Finanzen
+exp_finance_taxes_fees	Steuern & Gebühren
+exp_finance_debt_loan_payments	Kredit- & Schuldenzahlungen
+exp_finance_bank_fees_interest	Bankgebühren & Zinsen
+exp_finance_insurance	Versicherungen (Gesundheit, Leben, Wohnen)
+exp_finance_investments_savings	Geldanlage & Sparen
+exp_family	Familie
+exp_family_education_courses	Bildung & Kurse
+exp_family_child_care	Kinderbetreuung
+exp_family_pets_vet	Haustiere & Tierarzt
+exp_family_gifts_donations	Geschenke & Spenden
+exp_general	Sonstiges
+exp_general_uncategorized	Nicht kategorisierte Ausgaben
+inc_salary	Gehalt
+inc_salary_primary_salary	Hauptgehalt
+inc_salary_bonus_commission	Bonus & Provision
+inc_salary_overtime	Überstunden
+inc_business	Selbstständigkeit
+inc_business_freelance	Freiberuflich
+inc_business_sales_trade	Verkauf & Handel
+inc_business_customer_collections	Kundenzahlungen
+inc_investments	Kapitalerträge
+inc_investments_dividends	Dividenden
+inc_investments_interest_returns	Zinsen & Erträge
+inc_investments_trading_profit	Handelsgewinne
+inc_rental	Vermietung
+inc_rental_residential	Wohnungsmiete
+inc_rental_commercial_other	Gewerbe- & sonstige Miete
+inc_digital	Digital
+inc_digital_apps_software	Apps & Software
+inc_digital_content_royalties	Inhalte & Lizenzen
+inc_digital_products	Digitale Produkte
+inc_benefits	Sozialleistungen
+inc_benefits_government_support	Staatliche Leistungen
+inc_benefits_pension_insurance	Rente & Versicherung
+inc_benefits_scholarships_education	Stipendien & Bildung
+inc_other	Sonstiges
+inc_other_gifts_allowance	Geschenke & Taschengeld
+inc_other_refunds_reimbursements	Erstattungen & Rückzahlungen
+inc_other_miscellaneous	Sonstige Einnahmen
+acc_title	Konten
+acc_card_desc	Kontostände und Gesamtvermögen
+acc_default_name	Hauptkonto
+acc_type_cash	Bargeld
+acc_type_bank	Bankkonto
+acc_type_credit	Kreditkarte
+acc_type_savings	Sparkonto
+acc_count#one	%1$s Konto
+acc_count#other	%1$s Konten
+acc_total	Gesamtsaldo
+acc_total_hint	Alle Konten in %1$s
+acc_approx	Einige Wechselkurse fehlen; die Summe ist geschätzt.
+acc_add	Konto hinzufügen
+acc_edit	Konto bearbeiten
+acc_name	Kontoname
+acc_name_hint	z. B. Euro-Konto
+acc_type	Kontoart
+acc_currency	Währung
+acc_currency_locked	Dieses Konto hat Buchungen, daher kann die Währung nicht geändert werden.
+acc_opening	Anfangssaldo
+acc_opening_debt	Aktuelle Schulden
+acc_opening_hint	Der Betrag auf dem Konto, bevor du die App genutzt hast.
+acc_delete	Konto löschen
+acc_archive	Archivieren
+acc_unarchive	Wiederherstellen
+acc_archived_section	Archivierte Konten
+acc_has_records	Dieses Konto hat Buchungen und kann nicht gelöscht werden. Du kannst es archivieren, um es auszublenden.
+acc_default_locked	Das Hauptkonto kann nicht gelöscht oder archiviert werden.
+acc_field	Konto
+transfer	Umbuchung
+transfer_new	Umbuchen
+transfer_edit	Umbuchung bearbeiten
+transfer_from	Von Konto
+transfer_to	Auf Konto
+transfer_amount	Gesendeter Betrag
+transfer_received	Gutgeschriebener Betrag
+transfer_rate	Kurs: 1 %1$s = %2$s %3$s
+transfer_same_account	Quell- und Zielkonto müssen verschieden sein.
+transfer_info	Umbuchungen zählen nicht als Einnahmen oder Ausgaben und beeinflussen weder Budget noch Berichte.
+transfer_need_two	Für eine Umbuchung brauchst du mindestens zwei Konten.
+transfer_note	Notiz (optional)
+inv_title	Investments
+inv_card_desc	Dein Portfolio aus Gold, Aktien und Krypto
+inv_card_empty	Gold, Aktien oder Krypto hinzufügen
+inv_add	Investment hinzufügen
+inv_refresh	Kurse aktualisieren
+inv_total	Portfoliowert
+inv_profit	Gewinn/Verlust
+inv_approx	einige Kurse fehlen
+inv_empty	Noch keine Investments. Füge Gold, Aktien oder Krypto hinzu – die Kurse werden automatisch aus dem Internet aktualisiert.
+inv_closed_section	Geschlossene Positionen
+inv_updated	Zuletzt aktualisiert: %1$s
+inv_refresh_failed	Einige Kurse konnten nicht aktualisiert werden; die zuletzt bekannten Kurse werden angezeigt.
+inv_sources	Kursquellen: %1$s. Die Kurse dienen nur zur Information und können verzögert sein.
+inv_today	Heute %1$s
+inv_tab_metals	Gold und Silber
+inv_tab_stocks	Aktien und Fonds
+inv_tab_crypto	Krypto
+inv_search_stock_hint	Firmenname oder Kürzel (z. B. SAP)
+inv_search_crypto_hint	Krypto suchen (z. B. Bitcoin)
+inv_search_failed	Suche fehlgeschlagen. Prüfe deine Internetverbindung.
+inv_no_results	Keine Ergebnisse
+inv_popular	Beliebt
+inv_buy	Kaufen
+inv_sell	Verkaufen
+inv_buy_title	Kauf: %1$s
+inv_sell_title	Verkauf: %1$s
+inv_quantity	Menge
+inv_unit_price	Stückpreis
+inv_total_amount	Gesamt: %1$s
+inv_current_price	Aktueller Kurs: %1$s
+inv_price_loading	Aktueller Kurs wird abgerufen…
+inv_price_unavailable	Aktueller Kurs nicht verfügbar; du kannst den Preis selbst eingeben.
+inv_available	Bestand: %1$s
+inv_sell_too_much	Du kannst nicht mehr verkaufen, als du besitzt
+inv_link_account	Kontostand anpassen
+inv_link_account_hint	Ein Kauf wird vom Konto abgezogen, ein Verkauf gutgeschrieben.
+inv_cash_out	Vom Konto: %1$s
+inv_cash_in	Aufs Konto: %1$s
+inv_no_rate	Für die Währung dieses Kontos wurde kein Wechselkurs gefunden.
+inv_avg_cost	Durchschnittlicher Einstandspreis
+inv_value	Wert
+inv_realized	Realisierter Gewinn/Verlust
+inv_trades	Käufe und Verkäufe
+inv_trade_buy	Kauf
+inv_trade_sell	Verkauf
+inv_delete_asset	Position löschen
+inv_delete_asset_confirm	%1$s und alle Kauf-/Verkaufsbuchungen löschen?
+inv_kind_gold	Gold
+inv_kind_silver	Silber
+inv_kind_crypto	Kryptowährung
+inv_unit_gram	g
+inv_unit_ounce	oz
+inv_unit_piece	Stk.
+inv_count#one	%1$s Position
+inv_count#other	%1$s Positionen
+metal_gold_gram	Gold (Gramm)
+metal_gold_quarter	Viertel-Goldmünze (Çeyrek)
+metal_gold_half	Halbe Goldmünze (Yarım)
+metal_gold_full	Ganze Goldmünze (Tam)
+metal_gold_ata	Ata-Goldmünze (Cumhuriyet)
+metal_gold_ata5	Ata-Fünferstück (Beşli)
+metal_gold_gremse	Gremse-Goldmünze
+metal_gold_22k	22-Karat-Armreif (Gramm)
+metal_gold_18k	18-Karat-Gold (Gramm)
+metal_gold_14k	14-Karat-Gold (Gramm)
+metal_silver_gram	Silber (Gramm)
+metal_gold_ounce	Gold (Feinunze)
+metal_silver_ounce	Silber (Feinunze)
+ios_hide_card	Karte ausblenden
+ios_add_hint	Mit der +-Taste unten rechts kannst du Einnahmen oder Ausgaben hinzufügen.
+ios_repeat_day	Wiederholungstag

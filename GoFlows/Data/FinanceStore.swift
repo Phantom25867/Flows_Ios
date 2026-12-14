@@ -1,0 +1,335 @@
+import Foundation
+import Observation
+import SwiftData
+
+/// Bir kullanıcının tüm finans verisini tutan ve kaydeden tek kaynak.
+/// Android'de `GoFlowsMainScreen` içindeki Compose durumu + `TransactionViewModel` karşılığıdır.
+/// İşlemler SwiftData'da, limitler/birikim/profil kullanıcının UserDefaults alanında saklanır.
+@MainActor
+@Observable
+final class FinanceStore {
+    let userId: String
+    private let container: ModelContainer
+    private let context: ModelContext
+    private let prefs: UserDefaults
+    let rates = ExchangeRateRepository.shared
+
+    // MARK: Durum
+
+    /// Saklanan (kendi para birimindeki) kayıtlar.
+    private(set) var transactions: [TransactionItem] = []
+    private(set) var accounts: [AccountRecord] = []
+    private(set) var subCategoriesByParent: [String: [SubCategoryRecord]] = [:]
+
+    var profileEmail: String { didSet { prefs.set(profileEmail, forKey: "profile_email") } }
+    var profileName: String { didSet { prefs.set(profileName, forKey: "profile_name") } }
+    /// Ana para birimi ayar metni ("₺ Türk Lirası (TRY)" biçimi, Android ile uyumlu).
+    private(set) var currencySetting: String
+    private(set) var countrySetting: String
+
+    private(set) var categoryLimits: [TransactionCategory: Double] = [:]
+    private(set) var savingsTarget: Double
+    private(set) var savingsCurrent: Double
+    private(set) var savingsContributions: [SavingsContribution] = []
+    var dashboardCards: [DashboardCardItem] { didSet { saveDashboardCards() } }
+
+    var settings: AppSettings {
+        didSet {
+            settings.save()
+            applyGlobalPreferences()
+        }
+    }
+
+    // MARK: Kurulum
+
+    init(userId: String) throws {
+        self.userId = userId
+        container = try UserDataStore.makeContainer(for: userId)
+        context = ModelContext(container)
+        prefs = UserDataStore.userDefaults(for: userId)
+
+        let deviceCountry = AppCountry.deviceDefault()
+        profileEmail = prefs.string(forKey: "profile_email") ?? ""
+        profileName = prefs.string(forKey: "profile_name") ?? ""
+        currencySetting = prefs.string(forKey: "currency") ?? deviceCountry.defaultCurrency.displayLabel
+        countrySetting = prefs.string(forKey: "profile_country") ?? deviceCountry.storageName
+        savingsTarget = prefs.object(forKey: "savings_target") as? Double ?? 0
+        savingsCurrent = prefs.object(forKey: "savings_current") as? Double ?? 0
+        settings = AppSettings.load()
+        dashboardCards = Self.decodeDashboardCards(prefs.data(forKey: "dashboard_cards_json"))
+
+        if profileName.isEmpty { profileName = profileEmail.components(separatedBy: "@").first ?? "" }
+        prefs.set(currencySetting, forKey: "currency")
+        prefs.set(countrySetting, forKey: "profile_country")
+
+        categoryLimits = Self.decodeLimits(prefs.string(forKey: "category_limits_json"))
+        savingsContributions = Self.decode([SavingsContribution].self, prefs.data(forKey: "savings_contributions_json")) ?? []
+
+        applyGlobalPreferences()
+        seedCategoriesIfNeeded()
+        ensureDefaultAccount()
+        reload()
+    }
+
+    var mainCurrency: AppCurrency { AppCurrency.fromSetting(currencySetting) }
+    var country: AppCountry { AppCountry.fromName(countrySetting) }
+
+    /// Para biçimi, bakiye gizliliği ve bütçe dönemi gibi küresel tercihleri uygular.
+    private func applyGlobalPreferences() {
+        MoneyPreferences.main = mainCurrency
+        MoneyPreferences.locale = country.locale
+        MoneyPreferences.hidden = settings.hideBalances
+        BudgetPeriod.startDay = settings.budgetStartDay
+    }
+
+    func refreshRates(force: Bool = false) async {
+        rates.loadCached()
+        await rates.refresh(force: force)
+    }
+
+    // MARK: Türetilmiş değerler
+
+    /// Ana para birimine çevrilmiş gösterim kopyaları; tüm toplamlar bunlardan hesaplanır.
+    var displayTransactions: [TransactionItem] {
+        let main = mainCurrency
+        let currentRates = rates.rates
+        return transactions.map { $0.inMainCurrency(main, rates: currentRates) }
+    }
+
+    /// Kur olmadığı için ana birime çevrilemeyen kayıt sayısı.
+    var unconvertedCount: Int {
+        let main = mainCurrency.code
+        let currentRates = rates.rates
+        return transactions.filter {
+            $0.currencyCode.caseInsensitiveCompare(main) != .orderedSame &&
+            currentRates?.canConvert(from: $0.currencyCode, to: main) != true
+        }.count
+    }
+
+    func snapshot(for period: YearMonth = BudgetPeriod.current) -> MonthBudgetSnapshot {
+        BudgetMath.snapshot(transactions: displayTransactions, savingsContributions: savingsContributions, period: period)
+    }
+
+    var upcomingPayments: [UpcomingPayment] {
+        UpcomingPayments.compute(records: displayTransactions.recurringRecords, horizonDays: settings.storyHorizonDays)
+    }
+
+    var activeAccounts: [AccountRecord] { accounts.filter { !$0.isArchived } }
+
+    func account(_ id: String?) -> AccountRecord? {
+        guard let id else { return nil }
+        return accounts.first { $0.id == id }
+    }
+
+    var accountBalances: [String: AccountBalance] {
+        AccountBalances.compute(
+            accounts: accounts.map { AccountInfo(id: $0.id, currencyCode: $0.currencyCode, openingBalance: $0.openingBalance) },
+            movements: transactions.map(\.movement),
+            rates: rates.rates
+        )
+    }
+
+    var accountsTotal: (Double, Bool) {
+        let infos = activeAccounts.map { AccountInfo(id: $0.id, currencyCode: $0.currencyCode, openingBalance: $0.openingBalance) }
+        return AccountBalances.total(accounts: infos, balances: accountBalances, mainCurrency: mainCurrency.code, rates: rates.rates)
+    }
+
+    func subCategoryName(_ id: String?) -> String? {
+        guard let id else { return nil }
+        for list in subCategoriesByParent.values {
+            if let sub = list.first(where: { $0.id == id }) { return sub.isCustom ? sub.nameKey : L(sub.nameKey) }
+        }
+        return nil
+    }
+
+    func subCategoryIcon(_ id: String?) -> String? {
+        guard let id else { return nil }
+        return subCategoriesByParent.values.lazy.compactMap { $0.first { $0.id == id } }.first?.iconName
+    }
+
+    /// Kategorinin alt kategorileri (sıralı).
+    func subCategories(of category: TransactionCategory) -> [SubCategoryRecord] {
+        subCategoriesByParent[category.id] ?? []
+    }
+
+    // MARK: İşlemler
+
+    func reload() {
+        let txDescriptor = FetchDescriptor<TransactionRecord>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)])
+        transactions = ((try? context.fetch(txDescriptor)) ?? []).map(\.item)
+        accounts = (try? context.fetch(FetchDescriptor<AccountRecord>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
+        let subs = (try? context.fetch(FetchDescriptor<SubCategoryRecord>(sortBy: [SortDescriptor(\.sortOrder)]))) ?? []
+        subCategoriesByParent = Dictionary(grouping: subs, by: \.parentCategoryId)
+    }
+
+    /// Yeni kaydı ekler veya aynı kimlikli kaydı günceller. Gösterim kopyası değil, özgün kayıt verilmelidir.
+    func upsert(_ item: TransactionItem) {
+        var stored = item
+        if let original = item.originalAmount {
+            stored.amount = original
+            stored.originalAmount = nil
+        }
+        let id = stored.id
+        let descriptor = FetchDescriptor<TransactionRecord>(predicate: #Predicate { $0.id == id })
+        if let existing = try? context.fetch(descriptor).first {
+            existing.update(from: stored)
+        } else {
+            context.insert(TransactionRecord(item: stored))
+        }
+        save()
+    }
+
+    func delete(ids: Set<String>) {
+        guard !ids.isEmpty else { return }
+        let all = (try? context.fetch(FetchDescriptor<TransactionRecord>())) ?? []
+        for record in all where ids.contains(record.id) { context.delete(record) }
+        save()
+    }
+
+    /// Gösterim kopyasından saklanan özgün kaydı bulur.
+    func original(of item: TransactionItem) -> TransactionItem {
+        transactions.first { $0.id == item.id } ?? item
+    }
+
+    // MARK: Profil ve tercihler
+
+    /// Ana para birimini değiştirir. Limitler ve birikim ana birimde tutulduğu için kurla çevrilir
+    /// (Android `MainCurrencyChangeDialog` davranışı). Kayıtlar kendi biriminde kalır.
+    func setMainCurrency(_ currency: AppCurrency) {
+        let old = mainCurrency
+        guard old != currency else { return }
+        if let currentRates = rates.rates, currentRates.canConvert(from: old.code, to: currency.code) {
+            func convert(_ value: Double) -> Double {
+                Money.round(currentRates.convert(value, from: old.code, to: currency.code) ?? value, fractionDigits: currency.fractionDigits)
+            }
+            categoryLimits = categoryLimits.mapValues(convert)
+            savingsTarget = convert(savingsTarget)
+            savingsCurrent = convert(savingsCurrent)
+            savingsContributions = savingsContributions.map {
+                SavingsContribution(id: $0.id, amount: convert($0.amount), timestampMillis: $0.timestampMillis)
+            }
+            prefs.set(Self.encodeLimits(categoryLimits), forKey: "category_limits_json")
+            prefs.set(savingsTarget, forKey: "savings_target")
+            prefs.set(savingsCurrent, forKey: "savings_current")
+            prefs.set(try? JSONEncoder().encode(savingsContributions), forKey: "savings_contributions_json")
+        }
+        currencySetting = currency.displayLabel
+        prefs.set(currencySetting, forKey: "currency")
+        applyGlobalPreferences()
+    }
+
+    func setCountry(_ country: AppCountry) {
+        countrySetting = country.storageName
+        prefs.set(countrySetting, forKey: "profile_country")
+        applyGlobalPreferences()
+    }
+
+    func setCategoryLimit(_ category: TransactionCategory, _ value: Double?) {
+        guard category.canHaveLimit else { return }
+        if let value, value > 0 { categoryLimits[category] = value } else { categoryLimits.removeValue(forKey: category) }
+        prefs.set(Self.encodeLimits(categoryLimits), forKey: "category_limits_json")
+    }
+
+    func setSavingsTarget(_ value: Double) {
+        savingsTarget = max(value, 0)
+        prefs.set(savingsTarget, forKey: "savings_target")
+    }
+
+    func addSavingsContribution(_ amount: Double) {
+        guard amount > 0 else { return }
+        savingsContributions.append(SavingsContribution(amount: amount, timestampMillis: .nowMillis))
+        savingsCurrent += amount
+        prefs.set(savingsCurrent, forKey: "savings_current")
+        prefs.set(try? JSONEncoder().encode(savingsContributions), forKey: "savings_contributions_json")
+    }
+
+    /// Tüm işlemleri, hesapları (ana hesap hariç) ve kişisel verileri siler.
+    func resetAllData() {
+        try? context.delete(model: TransactionRecord.self)
+        try? context.delete(model: AssetTradeRecord.self)
+        try? context.delete(model: AssetRecord.self)
+        let others = (try? context.fetch(FetchDescriptor<AccountRecord>())) ?? []
+        for account in others where account.id != AccountBalances.defaultAccountId { context.delete(account) }
+        categoryLimits = [:]
+        savingsContributions = []
+        savingsTarget = 0
+        savingsCurrent = 0
+        for key in ["category_limits_json", "savings_contributions_json", "savings_target", "savings_current"] {
+            prefs.removeObject(forKey: key)
+        }
+        save()
+    }
+
+    // MARK: Yardımcılar
+
+    private func save() {
+        try? context.save()
+        reload()
+    }
+
+    private func seedCategoriesIfNeeded() {
+        let existing = Set(((try? context.fetch(FetchDescriptor<CategoryRecord>())) ?? []).map(\.id))
+        let existingSubs = Set(((try? context.fetch(FetchDescriptor<SubCategoryRecord>())) ?? []).map(\.id))
+        for (index, seed) in DefaultCategories.seeds.enumerated() {
+            if !existing.contains(seed.id) {
+                context.insert(CategoryRecord(id: seed.id, type: seed.type.rawValue, nameKey: seed.id,
+                                              iconName: seed.icon, colorHex: seed.color, sortOrder: index))
+            }
+            for (subIndex, sub) in seed.subCategories.enumerated() {
+                let id = "\(seed.id)_\(sub.key)"
+                if !existingSubs.contains(id) {
+                    context.insert(SubCategoryRecord(id: id, parentCategoryId: seed.id, nameKey: id,
+                                                     iconName: sub.icon, sortOrder: subIndex))
+                }
+            }
+        }
+        try? context.save()
+    }
+
+    /// İlk açılışta ana para biriminde, silinemeyen "Ana hesap" oluşturulur.
+    private func ensureDefaultAccount() {
+        let id = AccountBalances.defaultAccountId
+        let descriptor = FetchDescriptor<AccountRecord>(predicate: #Predicate { $0.id == id })
+        if (try? context.fetch(descriptor).first) == nil {
+            context.insert(AccountRecord(id: id, name: "", type: AccountType.BANK.rawValue,
+                                         currencyCode: mainCurrency.code, openingBalance: 0,
+                                         colorHex: "#10B981", sortOrder: 0))
+            try? context.save()
+        }
+    }
+
+    private func saveDashboardCards() {
+        prefs.set(try? JSONEncoder().encode(dashboardCards), forKey: "dashboard_cards_json")
+    }
+
+    private static func decodeDashboardCards(_ data: Data?) -> [DashboardCardItem] {
+        guard let saved = decode([DashboardCardItem].self, data), !saved.isEmpty else { return DashboardCardItem.defaults }
+        // Sonradan eklenen kart türleri listenin sonuna eklenir.
+        let missing = DashboardCardType.allCases.filter { type in !saved.contains { $0.type == type } }
+        return saved + missing.map { DashboardCardItem(type: $0) }
+    }
+
+    /// Android ile aynı biçim: {"exp_dining": 1500.0, ...}
+    private static func encodeLimits(_ limits: [TransactionCategory: Double]) -> String {
+        let dict = Dictionary(uniqueKeysWithValues: limits.map { ($0.key.id, $0.value) })
+        let data = (try? JSONSerialization.data(withJSONObject: dict)) ?? Data("{}".utf8)
+        return String(data: data, encoding: .utf8) ?? "{}"
+    }
+
+    private static func decodeLimits(_ raw: String?) -> [TransactionCategory: Double] {
+        guard let raw, let data = raw.data(using: .utf8),
+              let dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return [:] }
+        var result: [TransactionCategory: Double] = [:]
+        for (key, value) in dict {
+            guard let category = TransactionCategory.fromLegacyName(key), category.canHaveLimit,
+                  let number = (value as? NSNumber)?.doubleValue, number > 0 else { continue }
+            result[category] = number
+        }
+        return result
+    }
+
+    private static func decode<T: Decodable>(_ type: T.Type, _ data: Data?) -> T? {
+        guard let data else { return nil }
+        return try? JSONDecoder().decode(type, from: data)
+    }
+}

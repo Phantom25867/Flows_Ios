@@ -1,0 +1,585 @@
+profil_resmi_guncellendi	Profil resmi güncellendi.
+gorsel_kaydedilemedi	Görsel kaydedilemedi.
+kamera_baslatilamadi	Kamera başlatılamadı.
+fotograf_cekmek_icin_kamera	Fotoğraf çekmek için kamera izni gerekiyor.
+son	Son: 
+henuz_yedek_alinmadi	Henüz yedek alınmadı
+dosya_okunamadi	Dosya okunamadı.
+yedek_geri_yuklendi	Yedek geri yüklendi.
+gecersiz_yedek_dosyasi	Geçersiz yedek dosyası.
+geri	Geri
+ayarlar	Ayarlar
+profil_resmini_degistir	Profil Resmini Değiştir
+profili_duzenle	Profili Düzenle
+cikis_yap	Çıkış Yap
+genel_tercihler	Genel Tercihler
+bolgesel_ayarlar	Bölgesel Ayarlar
+para_birimi_dil_ve	Para birimi, dil ve ülke tercihleri
+ana_para_birimi	Ana Para Birimi
+doviz_kurlari	Döviz Kurları
+farkli_para_birimindeki_islemler	Farklı para birimindeki işlemler günlük kurla çevrilir
+yenile	Yenile
+uygulama_dili	Uygulama Dili
+ulke	Ülke
+bildirimler	Bildirimler
+butce_ve_odeme_hatirlatici	Bütçe ve ödeme hatırlatıcı bildirimleri
+kapali	Kapalı
+acik	Açık
+n_2_acik	%1$s/2 açık
+bildirim_izni_kapali	Bildirim izni kapalı
+uyarilarin_telefonuna_gelmesi	Uyarıların telefonuna gelmesi için izin ver
+izin_ver	İzin ver
+butce_siniri_uyarilari	Bütçe Sınırı Uyarıları
+kategori_limitinin_80_ine	Kategori limitinin %80'ine ulaşınca ve aşılınca bildirim al
+odeme_hatirlaticilari	Ödeme Hatırlatıcıları
+sabit_odemeler_vadesinden_gun#one	Sabit ödemeler vadesinden %1$s gün önce hatırlatılır
+sabit_odemeler_vadesinden_gun#other	Sabit ödemeler vadesinden %1$s gün önce hatırlatılır
+butce_ve_gorunum	Bütçe ve Görünüm
+butce_ayarlari	Bütçe Ayarları
+butce_donemi_ve_yaklasan	Bütçe dönemi ve yaklaşan ödemeler
+gun	%1$s. gün
+butce_donem_baslangici	Bütçe Dönem Başlangıcı
+aylik_butce_dongusunun_basladigi	Aylık bütçe döngüsünün başladığı gün
+yaklasan_odemeler	Yaklaşan Ödemeler
+odemeler_karti_ve_hatirlaticilar	Ödemeler kartı ve hatırlatıcılar kaç gün önceden
+gizlilik	Gizlilik
+tutarlarin_ekranda_nasil_gorunec	Tutarların ekranda nasıl görüneceği
+gizli	Gizli
+gorunur	Görünür
+bakiyeleri_gizle	Bakiyeleri Gizle
+ana_ekranda_tutarlari_olarak	Ana ekranda tutarları ••••• olarak maskele
+veri_ve_yedekleme	Veri ve Yedekleme
+yedekleme_ve_disa_aktarma	Yedekleme ve Dışa Aktarma
+yedek_olustur	Yedek Oluştur
+tum_verilerini_json_dosyasi	Tüm verilerini JSON dosyası olarak paylaş
+yedek_olusturulamadi	Yedek oluşturulamadı.
+yedekten_geri_yukle	Yedekten Geri Yükle
+daha_once_disa_aktarilan	Daha önce dışa aktarılan JSON dosyasını yükle
+csv_olarak_disa_aktar	CSV Olarak Dışa Aktar
+kayit_excel_uyumlu_csv#one	%1$s kayıt Excel uyumlu CSV olarak paylaşılır
+kayit_excel_uyumlu_csv#other	%1$s kayıt Excel uyumlu CSV olarak paylaşılır
+csv_olusturulamadi	CSV oluşturulamadı.
+hesap	Hesap
+verileri_sifirla_veya_oturumu	Verileri sıfırla veya oturumu kapat
+tum_verileri_sifirla	Tüm Verileri Sıfırla
+tum_islemleri_limitleri_ve	Tüm işlemleri, limitleri ve birikimleri temizle
+hesaptan_cikis_yap	Hesaptan Çıkış Yap
+oturumu_kapat_ve_giris	Oturumu kapat ve giriş ekranına dön
+profil_resmi	Profil Resmi
+galeriden_sec	Galeriden Seç
+cihazindaki_fotograflardan_birin	Cihazındaki fotoğraflardan birini seç
+kamerayla_cek	Kamerayla Çek
+yeni_bir_profil_fotografi	Yeni bir profil fotoğrafı çek
+vazgec	Vazgeç
+para_birimi_secin	Para Birimi Seçin
+iptal	İptal
+uygulama_dili_secin	Uygulama Dili Seçin
+ulke_secin	Ülke Seçin
+n_3_gun	3 Gün
+en_yakin_3_gunu	En yakın 3 günü göster
+n_7_gun	7 Gün
+en_yakin_7_gunu	En yakın 7 günü göster
+tum_ay	Tüm Ay
+tum_yaklasan_odemeleri_goster	Tüm yaklaşan ödemeleri göster
+verileri_sifirla	Verileri Sıfırla?
+tum_islemler_birikimler_ve	Tüm işlemler, birikimler ve kategori limitleri silinecek. Bu adımın geri dönüşü yok.
+devam_et	Devam Et
+son_onay	Son Onay
+silme_islemini_onayliyor_musunuz	Silme işlemini onaylıyor musunuz?
+tum_veriler_sifirlandi	Tüm veriler sıfırlandı.
+evet_sifirla	Evet, Sıfırla
+ad_soyad	Ad Soyad
+e_posta	E-posta
+kaydet	Kaydet
+kapat	Kapat
+her_ayin_gunu_yeni	Her ayın %1$s. günü yeni bütçe dönemi başlar.
+kategori_limitlerini_duzenle	Kategori limitlerini düzenle →
+tamam	Tamam
+gun_2#one	%1$s Gün
+gun_2#other	%1$s Gün
+tarih	Tarih
+baslik	Başlık
+kategori	Kategori
+tur	Tür
+tutar	Tutar
+odeme_yontemi	Ödeme Yöntemi
+tekrarlayan	Tekrarlayan
+gelir	Gelir
+gider	Gider
+daralt	Daralt
+genislet	Genişlet
+butce	Bütçe
+aylik_gelir_gider_ve	Aylık gelir, gider ve kalan bütçe özeti
+birikim	Birikim
+hedeflenen_birikim_ve_kumbara	Hedeflenen birikim ve kumbara durumu
+odemeler	Ödemeler
+yaklasan_faturalar_ve_sabit	Yaklaşan faturalar ve sabit ödemeler
+kartlarim	Kartlarım
+bu_ay_kredi_kartiyla	Bu ay kredi kartıyla yapılan harcamalar
+kategori_limitleri	Kategori Limitleri
+market_yakit_ve_fatura	Market, yakıt ve fatura harcama sınırları
+finansal_hedefler	Finansal Hedefler
+kisa_ve_uzun_vadeli	Kısa ve uzun vadeli tasarruf hedefleri
+kredi_karti	Kredi Kartı
+banka_karti	Banka Kartı
+nakit	Nakit
+diger	Diğer
+tumu	Tümü
+gelirler	Gelirler
+giderler	Giderler
+ai_fisli	AI Fişli
+sabit_tekrarlayan	Sabit / Tekrarlayan
+aylik_gorunum	Aylık Görünüm
+son_6_ay_trend	Son 6 Ay Trend
+bugun	Bugün
+dun	Dün
+limiti_asildi	%1$s limiti aşıldı
+bu_donem_harcadin_limitin	Bu dönem %1$s harcadın; limitin %2$s.
+limitinin_80_ine_ulastin	%1$s limitinin %%80'ine ulaştın
+kalan_limit	Kalan: %1$s (limit %2$s).
+silindi	"%1$s" silindi
+geri_al	Geri Al
+islem_silindi#one	%1$s işlem silindi
+islem_silindi#other	%1$s işlem silindi
+bugune_tekrarlandi	"%1$s" bugüne tekrarlandı
+ana_para_birimi_olarak	Ana para birimi %1$s (%2$s) olarak ayarlandı
+birikim_kumbarasina_eklendi	Birikim kumbarasına %1$s eklendi
+odendi_olarak_islendi	"%1$s" ödendi olarak işlendi
+kurlar_guncelleniyor	Kurlar güncelleniyor…
+kurlar_alinamadi_internet_baglan	Kurlar alınamadı · İnternet bağlantını kontrol et
+kurlar_henuz_alinmadi	Kurlar henüz alınmadı
+son_guncelleme_basarisiz	 · Son güncelleme başarısız
+guncellendi_kaynak	Güncellendi: %1$s · Kaynak: %2$s%3$s
+para_birimi_de_degissin	Para birimi de değişsin mi?
+icin_yaygin_para_birimi	%1$s için yaygın para birimi %2$s (%3$s). 
+ana_para_birimini_yapmak	Ana para birimini %1$s yapmak ister misin? 
+istersen_ile_devam_edebilirsin	İstersen %1$s ile devam edebilirsin; sayı biçimi yine de %2$s kurallarına göre gösterilir.
+kullan	%1$s kullan
+ile_devam_et	%1$s ile devam et
+ana_para_birimi_2	Ana para birimi: %1$s → %2$s
+guncel_doviz_kurlari_aliniyor	Güncel döviz kurları alınıyor…
+mevcut_tutarlari_cevirmek_icin	Mevcut tutarları çevirmek için döviz kuru gerekiyor ama kurlar alınamadı. İnternet bağlantını kontrol edip tekrar dene.
+guncel_kur_1	Güncel kur: 1 %1$s = %2$s %3$s
+kayitlari_oldugu_gibi_koru	Kayıtları olduğu gibi koru (önerilen)
+eski_islemlerin_olarak_kalir	Eski işlemlerin %1$s olarak kalır. Toplamlar, bütçe ve raporlar %2$s cinsinden, günlük kurla çevrilerek gösterilir. Yeni işlemler %3$s ile girilir.
+tum_kayitlari_ya_cevir	Tüm kayıtları %1$s'ya çevir
+butun_islemler_bugunku_kurla	Bütün işlemler bugünkü kurla kalıcı olarak %1$s'ya dönüştürülür. Bu işlem geri alınamaz.
+kategori_limitlerin_ve_birikim	Kategori limitlerin ve birikim hedefin her iki durumda da %1$s'ya çevrilir.
+uygula	Uygula
+tekrar_dene	Tekrar dene
+app_logo	App Logo
+kartlari_duzenle	Kartları Düzenle
+genel_bakis	Genel Bakış
+islemler	İşlemler
+raporlar	Raporlar
+gider_ekle	Gider Ekle
+gelir_ekle	Gelir Ekle
+net_akis	Net Akış
+tasarruf_orani	Tasarruf Oranı
+islem_adedi	İşlem Adedi
+onceki_ayin_ayni_gunune	önceki ayın aynı gününe kadar
+onceki_aya_gore	önceki aya göre
+n_6_aylik_gelir_gider	6 Aylık Gelir / Gider Akışı
+net	Net: %1$s
+kategori_dagilimi	Kategori Dağılımı
+secili_donemde_gider_kaydi	Seçili dönemde gider kaydı bulunmuyor.
+secili_donemde_gelir_kaydi	Seçili dönemde gelir kaydı bulunmuyor.
+toplam_gider	Toplam Gider
+toplam_gelir	Toplam Gelir
+odeme_yontemi_kirilimi	Ödeme Yöntemi Kırılımı
+gider_bazli	Gider Bazlı
+onceki_aya_ait_gider	Önceki aya ait gider verisi bulunmuyor.
+daha_fazla_gider_olustu	%1$s %2$s daha fazla gider oluştu.
+daha_az_gider_olustu	%1$s %2$s daha az gider oluştu.
+giderlerin_ayni_seviyede	Giderlerin %1$s aynı seviyede.
+ozet_icgoruler	Özet İçgörüler
+bu_ay_en_yuksek	Bu ay en yüksek gider kalemi: %1$s.
+gelirler_giderleri_tutarinda	Gelirler giderleri %1$s tutarında karşılıyor.
+giderler_gelirleri_tutarinda	Giderler gelirleri %1$s tutarında aştı.
+limit_tanimli_harcama	Limit tanımlı harcama: %1$s / %2$s
+kategoriye_dokunarak_aylik_limit	Kategoriye dokunarak aylık limit belirle
+duzenle	Düzenle
+limit_yok	%1$s · Limit yok
+birikim_bilgileri	Birikim bilgileri
+mevcut_birikim	Mevcut birikim (%1$s)
+hedef_tutar	Hedef tutar (%1$s)
+harcanabilir_net_butce	Harcanabilir Net Bütçe
+butce_asimi	Bütçe Aşımı
+gun_kaldi_gunluk_guvenli#one	%1$s gün kaldı • Günlük güvenli limit: %2$s
+gun_kaldi_gunluk_guvenli#other	%1$s gün kaldı • Günlük güvenli limit: %2$s
+bu_ay_icin_henuz	Bu ay için henüz gelir veya gider eklenmedi
+mevcut_giderler_ve_planli	Mevcut giderler ve planlı ödemeler gelirini aşıyor
+donem_sonu_net_butce	Dönem sonu net bütçe dengesi
+kullanim	Kullanım
+gelir_2	Gelir %1$s
+sabit	Sabit %1$s
+degisken	Değişken %1$s
+birikim_2	Birikim %1$s
+ay_tamamlandi_gider_ve	Ay %%%1$s tamamlandı, gider ve ayrılan bütçe %%%2$s seviyesinde.
+kalan	Kalan: %1$s
+asim	Aşım: %1$s
+harcanan_limit_tanimlanmadi	Harcanan: %1$s • Limit tanımlanmadı
+harcamasi_ekle	%1$s harcaması ekle
+aylik_limiti	%1$s Aylık Limiti
+bu_ayki_mevcut_harcama	Bu ayki mevcut harcama: %1$s
+aylik_tavan_tutar	Aylık Tavan Tutar (%1$s)
+limiti_kaldir	Limiti Kaldır
+limiti_kaydet	Limiti Kaydet
+sabit_planli_odemeler	Sabit & Planlı Ödemeler
+ilk_tekrarlayan_islemi_ekledigin	İlk tekrarlayan işlemi eklediğinde planlanan ödemelerin burada görünür.
+her_gun	Her gün
+her	Her %1$s
+ayin_gunu	Ayın %1$s. günü
+odeme	Ödeme: %1$s / %2$s
+tamamlandi	Tamamlandı
+odeme_ekle	Ödeme Ekle
+kumbara_birikim_hedefi	Kumbara & Birikim Hedefi
+hedef_belirlenmedi	%1$s · Hedef belirlenmedi
+birikim_hedefini_duzenle	Birikim hedefini düzenle
+hedef_tamam	Hedef tamam
+kategoriyi_kaldir	Kategoriyi Kaldır
+onceki_ay	Önceki Ay
+sonraki_ay	Sonraki Ay
+secimi_iptal_et	Seçimi İptal Et
+islem_secildi#one	%1$s işlem seçildi
+islem_secildi#other	%1$s işlem seçildi
+toplu_sil	Toplu Sil
+aciklama_kategori_veya_not	Açıklama, kategori veya not ara...
+temizle	Temizle
+kategori_filtresi	Kategori Filtresi
+tekrarla	Tekrarla
+sil	Sil
+ai_fatura_ile_eklendi	AI Fatura ile Eklendi
+sabit_islem	Sabit İşlem
+not_mevcut	Not Mevcut
+filtreye_uygun_islem_bulunamadi	Filtreye uygun işlem bulunamadı
+bu_donemde_henuz_islem	Bu dönemde henüz işlem yok
+arama_kelimesini_veya_secili	Arama kelimesini veya seçili filtreleri temizleyerek tüm kayıtları görebilirsin.
+genel_bakis_ekranindaki_gelir	Genel Bakış ekranındaki Gelir (+) veya Gider (-) butonlarıyla kayıt ekleyebilirsin.
+filtreleri_temizle	Filtreleri Temizle
+kategoriye_gore_filtrele	Kategoriye Göre Filtrele
+tum_kategoriler	Tüm Kategoriler
+cekilen_fis_fotografi	Çekilen fiş fotoğrafı
+fis_fotografi_tam_ekran	Fiş Fotoğrafı (Tam ekran için dokun)
+fis_fotografi_tam_ekran_2	Fiş fotoğrafı tam ekran
+yeni_islem_ekle	Yeni İşlem Ekle
+islemi_duzenle	İşlemi Düzenle
+islemi_sil	İşlemi Sil
+gelir_3	Gelir (+)
+gider_2	Gider (-)
+para_birimini_degistir	Para birimini değiştir
+aciklama_istege_bagli	Açıklama (isteğe bağlı)
+orn_migros_market_akaryakit	Örn: Migros Market, Akaryakıt...
+kategori_ekle	Kategori ekle
+ekle	Ekle
+alt_kategori_sec	Alt kategori seç
+secili	Seçili
+n_1_4_kategori_adini	1/4: Kategori Adını Girin
+kategori_adi	Kategori Adı
+ileri_simge_sec	İleri (Simge Seç)
+n_2_4_kategori_simgesini	2/4: Kategori Simgesini Seçin
+simge_ara	Simge ara...
+ileri_alt_kategoriye_gec	İleri (Alt Kategoriye Geç)
+n_3_4_alt_kategori	3/4: Alt Kategori Adını Girin
+alt_kategori_adi	Alt Kategori Adı
+ileri_alt_kategori_simgesi	İleri (Alt Kategori Simgesi)
+atla_sadece_kategori	Atla / Sadece Kategori
+n_4_4_alt_kategori	4/4: Alt Kategori Simgesini Seçin
+tamamla_kaydet	Tamamla & Kaydet
+tekrarlama_ayarlari	Tekrarlama ayarları
+gunluk	Günlük
+haftalik	Haftalık
+aylik	Aylık
+islem_kaydedilmedi	İşlem Kaydedilmedi
+islemi_kaydetmeden_cikiyorsunuz	İşlemi kaydetmeden çıkıyorsunuz. Kaydedilsin mi yoksa silinsin mi?
+kaydi_sil	Kaydı Sil
+doviz_kuru_alinamadi_farkli#one	Döviz kuru alınamadı: farklı para birimindeki %1$s işlem toplamlara çevrilmeden ekleniyor. İnternete bağlanınca otomatik düzelir.
+doviz_kuru_alinamadi_farkli#other	Döviz kuru alınamadı: farklı para birimindeki %1$s işlem toplamlara çevrilmeden ekleniyor. İnternete bağlanınca otomatik düzelir.
+kucult	Küçült
+buyut	Büyüt
+hedef	Hedef: %%%1$s
+hedef_belirlenmedi_2	Hedef belirlenmedi
+odeme_gun_icinde	%1$s · %2$s
+gun_icinde_odeme_yok#one	%1$s gün içinde ödeme yok
+gun_icinde_odeme_yok#other	%1$s gün içinde ödeme yok
+bu_ay_kredi_kartiyla_2	Bu ay kredi kartıyla harcanan
+kalan_kategori_butcesi	Kalan kategori bütçesi
+limit_tanimlanmadi	Limit tanımlanmadı
+birikim_hedefi	Birikim hedefi: %1$s
+gunluk_harcama_onerisi	Günlük Harcama Önerisi
+oneri_icin_bu_aya	Öneri için bu aya ait gelirini ekle.
+haftalik_harcama_onerisi	Haftalık Harcama Önerisi
+aylik_harcama_onerisi	Aylık Harcama Önerisi
+gun_3	%1$s / gün
+bu_ayki_harcanabilir_butcen	Bu ayki harcanabilir bütçen tükendi.
+hafta	%1$s / hafta
+ay	%1$s / ay
+giderler_ve_planli_odemeler	Giderler ve planlı ödemeler gelirini aşıyor.
+ay_sonuna_kadar_kalan#one	Ay sonuna kadar kalan %1$s gün için güvenli limitin.
+ay_sonuna_kadar_kalan#other	Ay sonuna kadar kalan %1$s gün için güvenli limitin.
+onumuzdeki_gun_icin_harcanabilir#one	Önümüzdeki %1$s gün için harcanabilir tutar.
+onumuzdeki_gun_icin_harcanabilir#other	Önümüzdeki %1$s gün için harcanabilir tutar.
+giderler_planli_odemeler_ve	Giderler, planlı ödemeler ve birikim düşüldükten sonra kalan.
+son_islemler	Son İşlemler
+tumu_2	Tümü →
+henuz_islem_kaydi_bulunmuyor	Henüz işlem kaydı bulunmuyor.
+ana_ekran_kartlarini_yonet	Ana Ekran Kartlarını Yönet
+gorunmesini_istedigin_kartlari	Görünmesini istediğin kartları açıp kapat. Kartların yerini değiştirmek için ana ekranda karta uzun basıp sürükle.
+hizli_islem_ekle	Hızlı İşlem Ekle
+fis_analiz_ediliyor	Fiş analiz ediliyor...
+fis_tara	Fiş Tara
+sesle_yaz	Sesle Yaz
+elle_gir	Elle Gir
+harcama	Harcama
+aylik_butce_grafigi	Aylık Bütçe Grafiği
+son_6_aylik_gelir	Son 6 Aylık Gelir & Gider Trendi
+yeni_hesap_olustur	Yeni Hesap Oluştur
+hesabiniza_giris_yapin	Hesabınıza Giriş Yapın
+bulut_finans_panelinize_erismek	Bulut finans panelinize erişmek için bilgilerinizi girin.
+giris_yap	Giriş Yap
+e_posta_adresi	E-posta Adresi
+sifre	Şifre
+sifreyi_gizle	Şifreyi Gizle
+sifreyi_goster	Şifreyi Göster
+sifremi_unuttum	Şifremi Unuttum
+lutfen_once_e_posta	Lütfen önce e-posta adresinizi girin.
+sifre_sifirlama_baglantisi_adres	Şifre sıfırlama bağlantısı %1$s adresine gönderildi.
+lutfen_e_posta_ve	Lütfen e-posta ve şifrenizi doldurun.
+sifre_en_az_6	Şifre en az 6 karakter olmalıdır.
+hesabiniz_olusturuldu	Hesabınız oluşturuldu.
+basariyla_giris_yapildi	Başarıyla giriş yapıldı.
+hesap_olustur	Hesap Oluştur →
+giris_yap_2	Giriş Yap →
+veya_alternatif_giris	 veya alternatif giriş 
+google_ile_giris_yakinda	Google ile giriş yakında eklenecek.
+google_ile_giris	Google ile Giriş
+app_logo_large	App Logo Large
+kullanici_bilgisi_alinamadi	Kullanıcı bilgisi alınamadı
+kayit_tamamlanamadi	Kayıt tamamlanamadı
+sifre_cok_zayif_en	Şifre çok zayıf. En az 6 karakter kullanın.
+bu_e_posta_adresiyle	Bu e-posta adresiyle zaten bir hesap var.
+bu_e_posta_adresine	Bu e-posta adresine ait hesap bulunamadı.
+e_posta_veya_sifre	E-posta veya şifre hatalı.
+internet_baglantisi_yok_lutfen	İnternet bağlantısı yok. Lütfen tekrar deneyin.
+cok_fazla_deneme_yapildi	Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.
+beklenmeyen_bir_hata_olustu	Beklenmeyen bir hata oluştu.
+bugun_2	bugün
+yarin	yarın
+gun_sonra#one	%1$s gün sonra
+gun_sonra#other	%1$s gün sonra
+yaklasan_odeme	Yaklaşan ödeme: %1$s
+tutarindaki_odemen	%1$s tutarındaki ödemen %2$s.
+kategori_limitine_yaklasildigind	Kategori limitine yaklaşıldığında veya aşıldığında
+yaklasan_sabit_odemeler	Yaklaşan sabit ödemeler
+fotograf_cozulemedi_lutfen_yenid	Fotoğraf çözülemedi. Lütfen yeniden çekin.
+fis_uzerindeki_metin_okunamadi	Fiş üzerindeki metin okunamadı. Daha net bir fotoğrafla tekrar deneyin.
+secilen_fotograf_okunamadi	Seçilen fotoğraf okunamadı.
+bilinmeyen_hata	bilinmeyen hata
+kamera_acilamadi	Kamera açılamadı: %1$s
+fotograf_kaydedilemedi	Fotoğraf kaydedilemedi: %1$s
+kamera_kullanilamiyor	Kamera kullanılamıyor
+fis_taramasi_icin_kamera	Fiş taraması için kamera izni gerekiyor
+tekrar_dene_2	Tekrar Dene
+izin_ver_2	İzin Ver
+gider_eklemeye_don	Gider eklemeye dön
+galeri	Galeri
+payment_count#one	%1$s ödeme
+payment_count#other	%1$s ödeme
+within_days#one	%1$s gün içinde
+within_days#other	%1$s gün içinde
+cihaz_dili	Cihaz dili (%1$s)
+voice_prompt	Harcamanı söyle (ör. 150 TL market)
+exp_dining	Beslenme
+exp_dining_groceries	Market & Süpermarket
+exp_dining_restaurants	Restoran & Dışarıda Yemek
+exp_dining_cafes	Kafe & Kahve
+exp_dining_online_food	Online Yemek Siparişi
+exp_dining_nightlife	Bar & Gece Hayatı
+exp_housing	Konut
+exp_housing_rent_mortgage	Kira & Konut Kredisi
+exp_housing_dues	Aidat & Site Yönetimi
+exp_housing_electricity	Elektrik
+exp_housing_gas_heating	Doğalgaz & Isınma
+exp_housing_water_waste	Su & Atık Yönetimi
+exp_housing_internet_tv	İnternet & TV
+exp_housing_mobile_phone	Cep Telefonu
+exp_housing_renovation_furniture	Ev Tadilatı & Mobilya
+exp_transport	Ulaşım
+exp_transport_fuel_ev_charging	Yakıt & Elektrikli Şarj
+exp_transport_public_transit	Toplu Taşıma
+exp_transport_taxi_rideshare	Taksi & Paylaşımlı Yolculuk
+exp_transport_parking_tolls	Otopark & Geçiş Ücretleri
+exp_transport_maintenance_repair	Araç Bakım & Onarım
+exp_transport_insurance_registration	Araç Sigortası & Ruhsat
+exp_transport_loan_leasing	Araç Kredisi & Kiralama
+exp_shopping	Alışveriş
+exp_shopping_apparel_footwear	Giyim & Ayakkabı
+exp_shopping_electronics_software	Elektronik & Yazılım
+exp_shopping_cosmetics_personal_care	Kozmetik & Kişisel Bakım
+exp_shopping_hair_salon	Kuaför & Güzellik Salonu
+exp_subscriptions	Abonelikler
+exp_subscriptions_streaming_media	Yayın & Medya Platformları
+exp_subscriptions_cloud_productivity	Bulut & Üretkenlik
+exp_subscriptions_memberships	Üyelikler
+exp_health	Sağlık
+exp_health_pharmacy_medicine	Eczane & İlaç
+exp_health_doctor_dentist	Doktor & Diş Hekimi
+exp_health_sports_fitness	Spor & Fitness
+exp_health_eyewear_medical_devices	Gözlük & Medikal Cihazlar
+exp_lifestyle	Yaşam
+exp_lifestyle_flights_lodging	Uçuş & Konaklama
+exp_lifestyle_cinema_concert_events	Sinema, Konser & Etkinlik
+exp_lifestyle_hobbies_games	Hobi & Oyun
+exp_lifestyle_books_publications	Kitap & Yayınlar
+exp_finance	Finans
+exp_finance_taxes_fees	Vergiler & Resmi Harçlar
+exp_finance_debt_loan_payments	Borç & Kredi Ödemeleri
+exp_finance_bank_fees_interest	Banka Masrafları & Faiz
+exp_finance_insurance	Sigorta (Sağlık, Hayat, Konut)
+exp_finance_investments_savings	Yatırım & Birikim
+exp_family	Aile
+exp_family_education_courses	Eğitim & Kurslar
+exp_family_child_care	Çocuk & Bakım
+exp_family_pets_vet	Evcil Hayvan & Veteriner
+exp_family_gifts_donations	Hediye & Bağış
+exp_general	Diğer
+exp_general_uncategorized	Sınıflandırılmamış Harcamalar
+inc_salary	Maaş
+inc_salary_primary_salary	Ana Maaş
+inc_salary_bonus_commission	İkramiye & Prim
+inc_salary_overtime	Fazla Mesai
+inc_business	İş
+inc_business_freelance	Serbest Çalışma
+inc_business_sales_trade	Satış & Ticaret
+inc_business_customer_collections	Müşteri Tahsilatı
+inc_investments	Yatırım
+inc_investments_dividends	Temettü
+inc_investments_interest_returns	Faiz & Getiri
+inc_investments_trading_profit	Alım Satım Karı
+inc_rental	Kira
+inc_rental_residential	Konut Kirası
+inc_rental_commercial_other	Ticari & Diğer Kira
+inc_digital	Dijital
+inc_digital_apps_software	Uygulama & Yazılım
+inc_digital_content_royalties	İçerik & Telif
+inc_digital_products	Dijital Ürünler
+inc_benefits	Sosyal
+inc_benefits_government_support	Devlet Desteği
+inc_benefits_pension_insurance	Emeklilik & Sigorta
+inc_benefits_scholarships_education	Burs & Eğitim
+inc_other	Diğer
+inc_other_gifts_allowance	Hediye & Harçlık
+inc_other_refunds_reimbursements	İade & Geri Ödeme
+inc_other_miscellaneous	Çeşitli Gelirler
+acc_title	Hesaplar
+acc_card_desc	Hesap bakiyeleri ve toplam varlık
+acc_default_name	Ana hesap
+acc_type_cash	Nakit
+acc_type_bank	Banka hesabı
+acc_type_credit	Kredi kartı
+acc_type_savings	Birikim hesabı
+acc_count#one	%1$s hesap
+acc_count#other	%1$s hesap
+acc_total	Toplam bakiye
+acc_total_hint	Tüm hesaplar %1$s cinsinden
+acc_approx	Bazı kurlar alınamadı; toplam tahminidir.
+acc_add	Hesap ekle
+acc_edit	Hesabı düzenle
+acc_name	Hesap adı
+acc_name_hint	Örn. Euro hesabı
+acc_type	Hesap türü
+acc_currency	Para birimi
+acc_currency_locked	Bu hesapta kayıt olduğu için para birimi değiştirilemez.
+acc_opening	Açılış bakiyesi
+acc_opening_debt	Mevcut borç
+acc_opening_hint	Uygulamayı kullanmaya başlamadan önce hesapta olan tutar.
+acc_delete	Hesabı sil
+acc_archive	Arşivle
+acc_unarchive	Arşivden çıkar
+acc_archived_section	Arşivlenmiş hesaplar
+acc_has_records	Bu hesapta kayıtlar var, silinemez. Gizlemek için arşivleyebilirsin.
+acc_default_locked	Ana hesap silinemez ve arşivlenemez.
+acc_field	Hesap
+transfer	Transfer
+transfer_new	Transfer yap
+transfer_edit	Transferi düzenle
+transfer_from	Gönderen hesap
+transfer_to	Alan hesap
+transfer_amount	Gönderilen tutar
+transfer_received	Hesaba geçen tutar
+transfer_rate	Kur: 1 %1$s = %2$s %3$s
+transfer_same_account	Gönderen ve alan hesap farklı olmalı.
+transfer_info	Transferler gelir veya gider sayılmaz; bütçeyi ve raporları etkilemez.
+transfer_need_two	Transfer için en az iki hesap gerekir.
+transfer_note	Not (isteğe bağlı)
+inv_title	Yatırımlar
+inv_card_desc	Altın, hisse ve kripto portföyün
+inv_card_empty	Altın, hisse veya kripto ekle
+inv_add	Yatırım ekle
+inv_refresh	Fiyatları yenile
+inv_total	Portföy değeri
+inv_profit	Kâr/zarar
+inv_approx	bazı fiyatlar eksik
+inv_empty	Henüz yatırım yok. Altın, hisse veya kripto ekle; fiyatlar internetten otomatik güncellenir.
+inv_closed_section	Kapanan pozisyonlar
+inv_updated	Son güncelleme: %1$s
+inv_refresh_failed	Bazı fiyatlar güncellenemedi; son bilinen fiyatlar gösteriliyor.
+inv_sources	Fiyat kaynakları: %1$s. Fiyatlar bilgi amaçlıdır ve gecikmeli olabilir.
+inv_today	Bugün %1$s
+inv_tab_metals	Altın ve gümüş
+inv_tab_stocks	Hisse ve fon
+inv_tab_crypto	Kripto
+inv_search_stock_hint	Şirket adı veya sembol (ör. THYAO)
+inv_search_crypto_hint	Kripto ara (ör. Bitcoin)
+inv_search_failed	Arama yapılamadı. İnternet bağlantını kontrol et.
+inv_no_results	Sonuç bulunamadı
+inv_popular	Popüler
+inv_buy	Al
+inv_sell	Sat
+inv_buy_title	Alım: %1$s
+inv_sell_title	Satış: %1$s
+inv_quantity	Miktar
+inv_unit_price	Birim fiyat
+inv_total_amount	Toplam: %1$s
+inv_current_price	Güncel fiyat: %1$s
+inv_price_loading	Güncel fiyat alınıyor…
+inv_price_unavailable	Güncel fiyat alınamadı; fiyatı kendin girebilirsin.
+inv_available	Eldeki miktar: %1$s
+inv_sell_too_much	Eldeki miktardan fazlası satılamaz
+inv_link_account	Hesap bakiyesine yansıt
+inv_link_account_hint	Alımda tutar hesaptan düşer, satışta hesaba eklenir.
+inv_cash_out	Hesaptan çıkacak: %1$s
+inv_cash_in	Hesaba girecek: %1$s
+inv_no_rate	Bu hesabın para birimi için kur bulunamadı.
+inv_avg_cost	Ortalama maliyet
+inv_value	Değer
+inv_realized	Gerçekleşen kâr/zarar
+inv_trades	Alım ve satımlar
+inv_trade_buy	Alım
+inv_trade_sell	Satış
+inv_delete_asset	Varlığı sil
+inv_delete_asset_confirm	%1$s ve tüm alım/satım kayıtları silinsin mi?
+inv_kind_gold	Altın
+inv_kind_silver	Gümüş
+inv_kind_crypto	Kripto para
+inv_unit_gram	gram
+inv_unit_ounce	ons
+inv_unit_piece	adet
+inv_count#one	%1$s varlık
+inv_count#other	%1$s varlık
+metal_gold_gram	Gram altın
+metal_gold_quarter	Çeyrek altın
+metal_gold_half	Yarım altın
+metal_gold_full	Tam altın
+metal_gold_ata	Ata altın (Cumhuriyet)
+metal_gold_ata5	Ata beşli
+metal_gold_gremse	Gremse altın
+metal_gold_22k	22 ayar bilezik (gram)
+metal_gold_18k	18 ayar altın (gram)
+metal_gold_14k	14 ayar altın (gram)
+metal_silver_gram	Gram gümüş
+metal_gold_ounce	Altın (ons)
+metal_silver_ounce	Gümüş (ons)
+ios_hide_card	Kartı gizle
+ios_add_hint	Sağ alttaki + düğmesiyle gelir veya gider ekleyebilirsin.
+ios_repeat_day	Tekrar günü
