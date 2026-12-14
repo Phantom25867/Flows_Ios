@@ -14,10 +14,13 @@ struct DriveApiError: Error {
 }
 
 /// Google Drive REST v3 yardımcıları (Android `DriveApi` saf kısmı). Yalnızca "drive.file" yetkisi:
-/// uygulama Drive'da sadece kendi oluşturduğu dosyaları görür. Yedekler görünür bir "GoFlows" klasörüne yazılır.
+/// uygulama Drive'da sadece kendi oluşturduğu dosyaları görür. Yedekler görünür bir "Flows" klasörüne yazılır
+/// (eski "GoFlows" klasörü ilk kullanımda yeniden adlandırılır; Android ile aynı).
 enum DriveApi {
     static let scope = "https://www.googleapis.com/auth/drive.file"
-    static let folderName = "GoFlows"
+    static let folderName = "Flows"
+    /// Uygulamanın eski adıyla açılmış klasör.
+    static let legacyFolderName = "GoFlows"
     static let folderMime = "application/vnd.google-apps.folder"
     static let api = "https://www.googleapis.com/drive/v3"
     static let upload = "https://www.googleapis.com/upload/drive/v3/files"
@@ -27,8 +30,8 @@ enum DriveApi {
         value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "'", with: "\\'")
     }
 
-    static func folderQuery() -> String {
-        "name = '\(escapeQuery(folderName))' and mimeType = '\(folderMime)' and trashed = false and 'root' in parents"
+    static func folderQuery(_ name: String = folderName) -> String {
+        "name = '\(escapeQuery(name))' and mimeType = '\(folderMime)' and trashed = false and 'root' in parents"
     }
 
     static func backupsQuery(_ folderId: String) -> String {
@@ -87,6 +90,9 @@ enum DriveApi {
         return text + "}"
     }
 
+    /// Yalnızca adı değiştiren PATCH gövdesi.
+    static func renameMetadata(name: String) -> String { "{\"name\":\(jsonString(name))}" }
+
     private static func jsonString(_ value: String) -> String {
         var out = "\""
         for scalar in value.unicodeScalars {
@@ -111,13 +117,13 @@ enum DriveApi {
         return Int64((date.timeIntervalSince1970 * 1000).rounded())
     }
 
-    /// Dil bağımsız, sıralanabilir dosya adı: GoFlows-2026-12-14_11-20.json
+    /// Dil bağımsız, sıralanabilir dosya adı: Flows-2026-12-14_11-20.json
     static func backupFileName(now: Date = Date(), timeZone: TimeZone = .current) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = timeZone
         formatter.dateFormat = "yyyy-MM-dd_HH-mm"
-        return "GoFlows-" + formatter.string(from: now) + ".json"
+        return "Flows-" + formatter.string(from: now) + ".json"
     }
 
     /// URL sorgu değeri kodlama (boşluk %20).

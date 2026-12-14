@@ -8,12 +8,15 @@ import UniformTypeIdentifiers
 struct SettingsView: View {
     @Bindable var store: FinanceStore
     let onLogout: () -> Void
+    /// Hesap silme için (Firebase yapılandırılmamışsa nil).
+    var auth: AuthManager? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.requestReview) private var requestReview
     @State private var confirmReset = false
     @State private var confirmResetFinal = false
     @State private var confirmLogout = false
+    @State private var showDeleteAccount = false
     @State private var toast: String?
     @State private var shareFile: ShareFile?
     @State private var importing = false
@@ -66,6 +69,14 @@ struct SettingsView: View {
                 Section {
                     Button(L("tum_verileri_sifirla"), role: .destructive) { confirmReset = true }
                     Button(L("hesaptan_cikis_yap"), role: .destructive) { confirmLogout = true }
+                    if auth?.isFirebaseConfigured == true {
+                        Button(role: .destructive) { showDeleteAccount = true } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(L("hesabi_sil"))
+                                Text(L("hesabi_sil_aciklama")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                            }
+                        }
+                    }
                 } header: {
                     Text(L("oturum_ve_veriler"))
                 } footer: {
@@ -276,6 +287,14 @@ struct SettingsView: View {
                 Button(L("vazgec"), role: .cancel) {}
             } message: {
                 Text(L("silme_islemini_onayliyor_musunuz"))
+            }
+            .sheet(isPresented: $showDeleteAccount) {
+                if let auth {
+                    DeleteAccountView(store: store, auth: auth) {
+                        dismiss()
+                        onLogout()
+                    }
+                }
             }
             .alert(L("hesaptan_cikis_yap"), isPresented: $confirmLogout) {
                 Button(L("cikis_yap"), role: .destructive) {

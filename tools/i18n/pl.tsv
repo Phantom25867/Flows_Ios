@@ -715,3 +715,13 @@ ios_usage_camera	Aparat służy do skanowania paragonów.
 ios_lock_hint	Przy każdym otwarciu aplikacji wymagany jest Face ID, Touch ID lub kod urządzenia.
 ios_lock_unavailable	Na tym urządzeniu nie skonfigurowano Face ID, Touch ID ani kodu.
 ios_rate_hint	Podziel się opinią w App Store
+hesabi_sil	Usuń konto
+hesabi_sil_aciklama	Trwale usuwa Twoje konto i wszystkie dane w chmurze
+hesabi_sil_uyari	Twoje konto i wszystkie dane w chmurze (transakcje, kategorie, budżet, konta, inwestycje, ustawienia) zostaną trwale usunięte. Dane na tym urządzeniu również zostaną usunięte. Kopie zapasowe na Dysku Google nie zostaną usunięte. Tej operacji nie można cofnąć.
+hesap_silme_sifre	Twoje hasło do potwierdzenia
+hesap_silme_google	Aby potwierdzić, musisz ponownie zalogować się kontem Google.
+kalici_olarak_sil	Usuń trwale
+hesap_silinemedi	Nie udało się usunąć konta. Sprawdź połączenie z internetem i spróbuj ponownie.
+hesap_silindi	Twoje konto zostało usunięte.
+google_giris_yapilandirilmadi	Logowanie przez Google nie jest jeszcze skonfigurowane w tej wersji.
+google_giris_basarisiz	Logowanie przez Google nie powiodło się. Spróbuj ponownie.

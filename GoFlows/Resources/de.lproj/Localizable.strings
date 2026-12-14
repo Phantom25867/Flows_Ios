@@ -261,6 +261,8 @@
 "gizli" = "Verborgen";
 "gizlilik" = "Datenschutz";
 "gizlilik_aciklama" = "Beträge ausblenden und App-Sperre";
+"google_giris_basarisiz" = "Anmeldung mit Google fehlgeschlagen. Bitte versuche es erneut.";
+"google_giris_yapilandirilmadi" = "Die Anmeldung mit Google ist in dieser Version noch nicht eingerichtet.";
 "google_ile_giris" = "Mit Google anmelden";
 "google_ile_giris_yakinda" = "Die Anmeldung mit Google kommt bald.";
 "gorsel_kaydedilemedi" = "Bild konnte nicht gespeichert werden.";
@@ -301,10 +303,17 @@
 "her" = "Jeden %1$@";
 "her_ayin_gunu_yeni" = "Ein neuer Budgetzeitraum beginnt am %1$@. Tag jedes Monats.";
 "her_gun" = "Täglich";
+"hesabi_sil" = "Konto löschen";
+"hesabi_sil_aciklama" = "Löscht dein Konto und alle deine Cloud-Daten dauerhaft";
+"hesabi_sil_uyari" = "Dein Konto und alle deine Cloud-Daten (Buchungen, Kategorien, Budget, Konten, Investments, Einstellungen) werden dauerhaft gelöscht. Auch die Daten auf diesem Gerät werden gelöscht. Deine Google-Drive-Sicherungen bleiben erhalten. Dies kann nicht rückgängig gemacht werden.";
 "hesabiniz_olusturuldu" = "Dein Konto wurde erstellt.";
 "hesabiniza_giris_yapin" = "Bei deinem Konto anmelden";
 "hesap" = "Konto";
 "hesap_olustur" = "Konto erstellen →";
+"hesap_silindi" = "Dein Konto wurde gelöscht.";
+"hesap_silinemedi" = "Das Konto konnte nicht gelöscht werden. Prüfe deine Internetverbindung und versuche es erneut.";
+"hesap_silme_google" = "Zur Bestätigung wirst du gebeten, dich erneut mit deinem Google-Konto anzumelden.";
+"hesap_silme_sifre" = "Dein Passwort zur Bestätigung";
 "hesaptan_cikis_yap" = "Abmelden";
 "hizli_islem_ekle" = "Schnell hinzufügen";
 "icin_yaygin_para_birimi" = "Die übliche Währung in %1$@ ist %2$@ (%3$@).";
@@ -432,6 +441,7 @@
 "kalan" = "Verbleibend: %1$@";
 "kalan_kategori_butcesi" = "Verbleibendes Kategoriebudget";
 "kalan_limit" = "Verbleibend: %1$@ (Limit %2$@).";
+"kalici_olarak_sil" = "Endgültig löschen";
 "kamera_acilamadi" = "Kamera konnte nicht geöffnet werden: %1$@";
 "kamera_baslatilamadi" = "Kamera konnte nicht gestartet werden.";
 "kamera_kullanilamiyor" = "Kamera nicht verfügbar";

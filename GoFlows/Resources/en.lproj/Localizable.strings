@@ -261,6 +261,8 @@
 "gizli" = "Hidden";
 "gizlilik" = "Privacy";
 "gizlilik_aciklama" = "Hide amounts and app lock";
+"google_giris_basarisiz" = "Google sign-in failed. Please try again.";
+"google_giris_yapilandirilmadi" = "Google sign-in is not configured in this version yet.";
 "google_ile_giris" = "Sign in with Google";
 "google_ile_giris_yakinda" = "Google sign-in is coming soon.";
 "gorsel_kaydedilemedi" = "Couldn't save the image.";
@@ -301,10 +303,17 @@
 "her" = "Every %1$@";
 "her_ayin_gunu_yeni" = "A new budget period starts on day %1$@ of each month.";
 "her_gun" = "Every day";
+"hesabi_sil" = "Delete account";
+"hesabi_sil_aciklama" = "Permanently deletes your account and all your cloud data";
+"hesabi_sil_uyari" = "Your account and all your cloud data (transactions, categories, budget, accounts, investments, settings) will be permanently deleted. Data on this device is deleted too. Your Google Drive backups are not deleted. This cannot be undone.";
 "hesabiniz_olusturuldu" = "Your account has been created.";
 "hesabiniza_giris_yapin" = "Sign In to Your Account";
 "hesap" = "Account";
 "hesap_olustur" = "Create Account →";
+"hesap_silindi" = "Your account has been deleted.";
+"hesap_silinemedi" = "The account could not be deleted. Check your internet connection and try again.";
+"hesap_silme_google" = "You will be asked to sign in with your Google account again to confirm.";
+"hesap_silme_sifre" = "Your password to confirm";
 "hesaptan_cikis_yap" = "Sign Out";
 "hizli_islem_ekle" = "Quick Add";
 "icin_yaygin_para_birimi" = "The usual currency in %1$@ is %2$@ (%3$@).";
@@ -432,6 +441,7 @@
 "kalan" = "Remaining: %1$@";
 "kalan_kategori_butcesi" = "Remaining category budget";
 "kalan_limit" = "Remaining: %1$@ (limit %2$@).";
+"kalici_olarak_sil" = "Delete permanently";
 "kamera_acilamadi" = "Couldn't open the camera: %1$@";
 "kamera_baslatilamadi" = "Couldn't start the camera.";
 "kamera_kullanilamiyor" = "Camera unavailable";

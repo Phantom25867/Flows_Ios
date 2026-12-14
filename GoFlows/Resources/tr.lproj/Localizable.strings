@@ -261,6 +261,8 @@
 "gizli" = "Gizli";
 "gizlilik" = "Gizlilik";
 "gizlilik_aciklama" = "Tutarları gizleme ve uygulama kilidi";
+"google_giris_basarisiz" = "Google ile giriş yapılamadı. Lütfen tekrar dene.";
+"google_giris_yapilandirilmadi" = "Google ile giriş bu sürümde henüz yapılandırılmadı.";
 "google_ile_giris" = "Google ile Giriş";
 "google_ile_giris_yakinda" = "Google ile giriş yakında eklenecek.";
 "gorsel_kaydedilemedi" = "Görsel kaydedilemedi.";
@@ -301,10 +303,17 @@
 "her" = "Her %1$@";
 "her_ayin_gunu_yeni" = "Her ayın %1$@. günü yeni bütçe dönemi başlar.";
 "her_gun" = "Her gün";
+"hesabi_sil" = "Hesabı sil";
+"hesabi_sil_aciklama" = "Hesabın ve buluttaki bütün verilerin kalıcı olarak silinir";
+"hesabi_sil_uyari" = "Hesabın ve buluttaki bütün verilerin (işlemler, kategoriler, bütçe, hesaplar, yatırımlar, ayarlar) kalıcı olarak silinir. Bu cihazdaki veriler de silinir. Google Drive yedeklerin silinmez. Bu işlem geri alınamaz.";
 "hesabiniz_olusturuldu" = "Hesabınız oluşturuldu.";
 "hesabiniza_giris_yapin" = "Hesabınıza Giriş Yapın";
 "hesap" = "Hesap";
 "hesap_olustur" = "Hesap Oluştur →";
+"hesap_silindi" = "Hesabın silindi.";
+"hesap_silinemedi" = "Hesap silinemedi. İnternet bağlantını kontrol edip tekrar dene.";
+"hesap_silme_google" = "Onaylamak için Google hesabınla yeniden giriş yapman istenecek.";
+"hesap_silme_sifre" = "Onaylamak için şifren";
 "hesaptan_cikis_yap" = "Hesaptan Çıkış Yap";
 "hizli_islem_ekle" = "Hızlı İşlem Ekle";
 "icin_yaygin_para_birimi" = "%1$@ için yaygın para birimi %2$@ (%3$@). ";
@@ -432,6 +441,7 @@
 "kalan" = "Kalan: %1$@";
 "kalan_kategori_butcesi" = "Kalan kategori bütçesi";
 "kalan_limit" = "Kalan: %1$@ (limit %2$@).";
+"kalici_olarak_sil" = "Kalıcı olarak sil";
 "kamera_acilamadi" = "Kamera açılamadı: %1$@";
 "kamera_baslatilamadi" = "Kamera başlatılamadı.";
 "kamera_kullanilamiyor" = "Kamera kullanılamıyor";

@@ -670,3 +670,13 @@ ios_usage_camera	영수증을 스캔하기 위해 카메라를 사용합니다.
 ios_lock_hint	앱을 열 때마다 Face ID, Touch ID 또는 기기 암호가 필요합니다.
 ios_lock_unavailable	이 기기에 Face ID, Touch ID 또는 암호가 설정되어 있지 않습니다.
 ios_rate_hint	App Store에서 의견을 남겨 주세요
+hesabi_sil	계정 삭제
+hesabi_sil_aciklama	계정과 클라우드의 모든 데이터를 영구적으로 삭제합니다
+hesabi_sil_uyari	계정과 클라우드의 모든 데이터(거래, 카테고리, 예산, 계좌, 투자, 설정)가 영구적으로 삭제됩니다. 이 기기의 데이터도 삭제됩니다. Google 드라이브 백업은 삭제되지 않습니다. 이 작업은 되돌릴 수 없습니다.
+hesap_silme_sifre	확인을 위한 비밀번호
+hesap_silme_google	확인을 위해 Google 계정으로 다시 로그인하라는 요청이 표시됩니다.
+kalici_olarak_sil	영구 삭제
+hesap_silinemedi	계정을 삭제하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.
+hesap_silindi	계정이 삭제되었습니다.
+google_giris_yapilandirilmadi	이 버전에서는 아직 Google 로그인이 설정되지 않았습니다.
+google_giris_basarisiz	Google로 로그인하지 못했습니다. 다시 시도하세요.

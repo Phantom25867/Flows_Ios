@@ -3,6 +3,8 @@ import Observation
 import FirebaseAuth
 import FirebaseCore
 import FirebaseFirestore
+import GoogleSignIn
+import UIKit
 
 struct UserProfile: Equatable {
     var uid: String = ""
@@ -52,6 +54,70 @@ final class AuthManager {
         return syncProfileToFirestore(result.user, isNewUser: true, customDisplayName: name)
     }
 
+    // MARK: Google ile giriş
+
+    /// Google hesabı seçtirip kimlik jetonunu döndürür. GoogleService-Info.plist'teki iOS istemcisi kullanılır.
+    private func googleCredential() async throws -> AuthCredential {
+        if GIDSignIn.sharedInstance.configuration == nil {
+            guard let clientID = FirebaseApp.app()?.options.clientID else { throw GoogleAuthError.notConfigured }
+            GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
+        }
+        guard let presenter = Self.topViewController() else { throw GoogleAuthError.notConfigured }
+        let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: presenter)
+        guard let idToken = result.user.idToken?.tokenString else { throw GoogleAuthError.missingToken }
+        return GoogleAuthProvider.credential(withIDToken: idToken, accessToken: result.user.accessToken.tokenString)
+    }
+
+    /// Google ile giriş (Android `signInWithGoogle`); yeni kullanıcıysa profil belgesi oluşturulur.
+    func signInWithGoogle() async throws -> UserProfile {
+        let credential = try await googleCredential()
+        let result = try await Auth.auth().signIn(with: credential)
+        currentUserId = result.user.uid
+        return syncProfileToFirestore(result.user, isNewUser: result.additionalUserInfo?.isNewUser ?? false)
+    }
+
+    // MARK: Hesap silme
+
+    /// Hesap şifreyle mi açıldı? (Değilse yeniden doğrulama Google ile yapılır.)
+    var usesPassword: Bool {
+        guard let user = currentUser else { return true }
+        let providers = user.providerData.map(\.providerID)
+        return providers.contains("password") || !providers.contains("google.com")
+    }
+
+    /// Hesap silmeden önce Firebase yakın zamanda giriş ister.
+    func reauthenticate(password: String?) async throws {
+        guard let user = currentUser else { throw GoogleAuthError.notSignedIn }
+        let credential: AuthCredential
+        if let password {
+            credential = EmailAuthProvider.credential(withEmail: user.email ?? "", password: password)
+        } else {
+            credential = try await googleCredential()
+        }
+        _ = try await user.reauthenticate(with: credential)
+    }
+
+    /// Firebase kullanıcısını siler ve oturumu kapatır (bulut verisi önce silinmiş olmalı).
+    func deleteCurrentUser() async throws {
+        guard let user = currentUser else { throw GoogleAuthError.notSignedIn }
+        try await user.delete()
+        if GIDSignIn.sharedInstance.currentUser != nil { GIDSignIn.sharedInstance.signOut() }
+        currentUserId = nil
+    }
+
+    static func isGoogleCancelled(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        return nsError.domain == GIDSignInError.errorDomain && nsError.code == GIDSignInError.Code.canceled.rawValue
+    }
+
+    private static func topViewController() -> UIViewController? {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let scene = scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
+        var top = scene?.windows.first { $0.isKeyWindow }?.rootViewController
+        while let presented = top?.presentedViewController { top = presented }
+        return top
+    }
+
     func sendPasswordReset(email: String) async throws {
         try await Auth.auth().sendPasswordReset(withEmail: email.trimmingCharacters(in: .whitespaces))
     }
@@ -91,7 +157,11 @@ final class AuthManager {
 
     /// Firebase hatalarını kullanıcıya gösterilecek mesaja çevirir.
     static func errorMessage(_ error: Error) -> String {
+        if let googleError = error as? GoogleAuthError {
+            return googleError == .notConfigured ? L("google_giris_yapilandirilmadi") : L("google_giris_basarisiz")
+        }
         let nsError = error as NSError
+        if nsError.domain == GIDSignInError.errorDomain { return L("google_giris_basarisiz") }
         guard nsError.domain == "FIRAuthErrorDomain", let code = AuthErrorCode(rawValue: nsError.code) else {
             return error.localizedDescription.isEmpty ? L("beklenmeyen_bir_hata_olustu") : error.localizedDescription
         }
@@ -105,4 +175,8 @@ final class AuthManager {
         default: return error.localizedDescription
         }
     }
+}
+
+enum GoogleAuthError: Error, Equatable {
+    case notConfigured, missingToken, notSignedIn
 }

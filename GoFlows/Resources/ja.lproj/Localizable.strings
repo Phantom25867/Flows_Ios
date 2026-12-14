@@ -258,6 +258,8 @@
 "gizli" = "非表示";
 "gizlilik" = "プライバシー";
 "gizlilik_aciklama" = "金額の非表示とアプリロック";
+"google_giris_basarisiz" = "Google でログインできませんでした。もう一度お試しください。";
+"google_giris_yapilandirilmadi" = "このバージョンでは Google ログインがまだ設定されていません。";
 "google_ile_giris" = "Google でログイン";
 "google_ile_giris_yakinda" = "Google でのログインは近日対応予定です。";
 "gorsel_kaydedilemedi" = "画像を保存できませんでした。";
@@ -294,10 +296,17 @@
 "her" = "毎週%1$@";
 "her_ayin_gunu_yeni" = "毎月%1$@日に新しい予算期間が始まります。";
 "her_gun" = "毎日";
+"hesabi_sil" = "アカウントを削除";
+"hesabi_sil_aciklama" = "アカウントとクラウド上のすべてのデータを完全に削除します";
+"hesabi_sil_uyari" = "アカウントとクラウド上のすべてのデータ（取引、カテゴリ、予算、口座、投資、設定）が完全に削除されます。この端末のデータも削除されます。Google ドライブのバックアップは削除されません。この操作は元に戻せません。";
 "hesabiniz_olusturuldu" = "アカウントを作成しました。";
 "hesabiniza_giris_yapin" = "アカウントにログイン";
 "hesap" = "アカウント";
 "hesap_olustur" = "アカウントを作成 →";
+"hesap_silindi" = "アカウントを削除しました。";
+"hesap_silinemedi" = "アカウントを削除できませんでした。インターネット接続を確認して、もう一度お試しください。";
+"hesap_silme_google" = "確認のため、Google アカウントでもう一度ログインするよう求められます。";
+"hesap_silme_sifre" = "確認のためのパスワード";
 "hesaptan_cikis_yap" = "ログアウト";
 "hizli_islem_ekle" = "クイック追加";
 "icin_yaygin_para_birimi" = "%1$@で一般的な通貨は%2$@（%3$@）です。";
@@ -422,6 +431,7 @@
 "kalan" = "残り: %1$@";
 "kalan_kategori_butcesi" = "カテゴリの残り予算";
 "kalan_limit" = "残り: %1$@（上限 %2$@）";
+"kalici_olarak_sil" = "完全に削除";
 "kamera_acilamadi" = "カメラを開けませんでした: %1$@";
 "kamera_baslatilamadi" = "カメラを起動できませんでした。";
 "kamera_kullanilamiyor" = "カメラを使用できません";

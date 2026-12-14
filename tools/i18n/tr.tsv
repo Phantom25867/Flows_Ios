@@ -685,3 +685,13 @@ ios_usage_camera	Fişlerini taramak için kamera kullanılır.
 ios_lock_hint	Uygulama her açıldığında Face ID, Touch ID veya cihaz parolası istenir.
 ios_lock_unavailable	Bu cihazda Face ID, Touch ID veya parola ayarlı değil.
 ios_rate_hint	App Store'da görüşünü paylaş
+hesabi_sil	Hesabı sil
+hesabi_sil_aciklama	Hesabın ve buluttaki bütün verilerin kalıcı olarak silinir
+hesabi_sil_uyari	Hesabın ve buluttaki bütün verilerin (işlemler, kategoriler, bütçe, hesaplar, yatırımlar, ayarlar) kalıcı olarak silinir. Bu cihazdaki veriler de silinir. Google Drive yedeklerin silinmez. Bu işlem geri alınamaz.
+hesap_silme_sifre	Onaylamak için şifren
+hesap_silme_google	Onaylamak için Google hesabınla yeniden giriş yapman istenecek.
+kalici_olarak_sil	Kalıcı olarak sil
+hesap_silinemedi	Hesap silinemedi. İnternet bağlantını kontrol edip tekrar dene.
+hesap_silindi	Hesabın silindi.
+google_giris_yapilandirilmadi	Google ile giriş bu sürümde henüz yapılandırılmadı.
+google_giris_basarisiz	Google ile giriş yapılamadı. Lütfen tekrar dene.

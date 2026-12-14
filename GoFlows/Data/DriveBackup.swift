@@ -82,16 +82,27 @@ enum DriveBackup {
 
     // MARK: - REST
 
-    /// "GoFlows" klasörünü bulur, yoksa oluşturur.
+    /// "Flows" klasörünü bulur, yoksa oluşturur. Eski adla ("GoFlows") açılmış klasör varsa yeni klasör
+    /// açılmaz, o klasör yeniden adlandırılır; böylece önceki yedekler listede kalır (Android `ensureFolder`).
     private static func ensureFolder(_ token: String) async throws -> String {
-        let found = DriveApi.parseFirstId(try await request(
-            token, "GET", "\(DriveApi.api)/files?spaces=drive&fields=\(DriveApi.enc("files(id)"))&q=\(DriveApi.enc(DriveApi.folderQuery()))"))
-        if let found { return found }
+        if let found = try await findFolder(token, DriveApi.folderName) { return found }
+        if let legacy = try await findFolder(token, DriveApi.legacyFolderName) {
+            // Ad değiştirilemezse de (ör. geçici ağ hatası) eski klasör kullanılmaya devam eder.
+            _ = try? await request(token, "PATCH", "\(DriveApi.api)/files/\(DriveApi.enc(legacy))?fields=id",
+                                   body: Data(DriveApi.renameMetadata(name: DriveApi.folderName).utf8),
+                                   contentType: "application/json; charset=UTF-8")
+            return legacy
+        }
         let created = try await request(token, "POST", "\(DriveApi.api)/files?fields=id",
                                         body: Data(DriveApi.fileMetadata(name: DriveApi.folderName, parentId: nil, mime: DriveApi.folderMime).utf8),
                                         contentType: "application/json; charset=UTF-8")
         guard let id = DriveApi.parseId(created) else { throw DriveApiError(code: -1, message: "folder id missing") }
         return id
+    }
+
+    private static func findFolder(_ token: String, _ name: String) async throws -> String? {
+        DriveApi.parseFirstId(try await request(
+            token, "GET", "\(DriveApi.api)/files?spaces=drive&fields=\(DriveApi.enc("files(id)"))&q=\(DriveApi.enc(DriveApi.folderQuery(name)))"))
     }
 
     private static func upload(_ token: String, folderId: String, fileName: String, content: String) async throws -> DriveBackupFile {

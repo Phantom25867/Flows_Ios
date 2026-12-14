@@ -258,6 +258,8 @@
 "gizli" = "숨김";
 "gizlilik" = "개인정보 보호";
 "gizlilik_aciklama" = "금액 숨기기 및 앱 잠금";
+"google_giris_basarisiz" = "Google로 로그인하지 못했습니다. 다시 시도하세요.";
+"google_giris_yapilandirilmadi" = "이 버전에서는 아직 Google 로그인이 설정되지 않았습니다.";
 "google_ile_giris" = "Google로 로그인";
 "google_ile_giris_yakinda" = "Google 로그인은 곧 지원될 예정입니다.";
 "gorsel_kaydedilemedi" = "이미지를 저장할 수 없습니다.";
@@ -294,10 +296,17 @@
 "her" = "매주 %1$@";
 "her_ayin_gunu_yeni" = "매월 %1$@일에 새 예산 기간이 시작됩니다.";
 "her_gun" = "매일";
+"hesabi_sil" = "계정 삭제";
+"hesabi_sil_aciklama" = "계정과 클라우드의 모든 데이터를 영구적으로 삭제합니다";
+"hesabi_sil_uyari" = "계정과 클라우드의 모든 데이터(거래, 카테고리, 예산, 계좌, 투자, 설정)가 영구적으로 삭제됩니다. 이 기기의 데이터도 삭제됩니다. Google 드라이브 백업은 삭제되지 않습니다. 이 작업은 되돌릴 수 없습니다.";
 "hesabiniz_olusturuldu" = "계정이 생성되었습니다.";
 "hesabiniza_giris_yapin" = "계정에 로그인";
 "hesap" = "계정";
 "hesap_olustur" = "계정 만들기 →";
+"hesap_silindi" = "계정이 삭제되었습니다.";
+"hesap_silinemedi" = "계정을 삭제하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.";
+"hesap_silme_google" = "확인을 위해 Google 계정으로 다시 로그인하라는 요청이 표시됩니다.";
+"hesap_silme_sifre" = "확인을 위한 비밀번호";
 "hesaptan_cikis_yap" = "계정에서 로그아웃";
 "hizli_islem_ekle" = "빠른 추가";
 "icin_yaygin_para_birimi" = "%1$@에서 일반적으로 쓰는 통화는 %2$@(%3$@)입니다.";
@@ -422,6 +431,7 @@
 "kalan" = "남은 금액: %1$@";
 "kalan_kategori_butcesi" = "남은 카테고리 예산";
 "kalan_limit" = "남은 금액: %1$@ (한도 %2$@)";
+"kalici_olarak_sil" = "영구 삭제";
 "kamera_acilamadi" = "카메라를 열 수 없습니다: %1$@";
 "kamera_baslatilamadi" = "카메라를 시작할 수 없습니다.";
 "kamera_kullanilamiyor" = "카메라를 사용할 수 없습니다";
