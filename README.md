@@ -65,4 +65,5 @@ simülatörde çalıştırır.
 - [x] Aşama 1: giriş, Genel Bakış, İşlemler, işlem düzenleyici, Ayarlar, 10 dil
 - [x] Aşama 2: Bütçe ve kategori limitleri, birikim hedefi, Raporlar
 - [x] Aşama 3: Hesaplar ve transferler, Yatırımlar
-- [ ] Aşama 4: Fiş tarama (Vision), sesle gider, bildirimler, Face ID, JSON yedek
+- [x] Aşama 4: Fiş tarama (VisionKit + Vision), sesle gider, bildirimler, Face ID, JSON yedek ve CSV
+- [x] Android ile eşitleme: 10 renk teması, açık/koyu mod, yeni ayar düzeni (Android ffbec28)
