@@ -47,7 +47,6 @@ gizli	Masqué
 gorunur	Visible
 bakiyeleri_gizle	Masquer les soldes
 ana_ekranda_tutarlari_olarak	Masquer les montants par ••••• sur l'écran d'accueil
-veri_ve_yedekleme	Données et sauvegarde
 yedekleme_ve_disa_aktarma	Sauvegarde et export
 yedek_olustur	Créer une sauvegarde
 tum_verilerini_json_dosyasi	Partager toutes vos données en fichier JSON
@@ -660,6 +659,35 @@ kaynak_kripto	Cours des cryptomonnaies
 kaynak_hisse	Cours des actions et fonds
 uygulamayi_degerlendir	Noter l’application
 uygulamayi_degerlendir_aciklama	Donnez votre avis sur Google Play
+tema	Thème
+tema_aciklama	Mode clair, sombre et thème de couleur
+oturum_ve_veriler	Session et données
+yedegi_eposta_ile_gonder	M’envoyer par e-mail
+yedek_eposta_aciklama	Envoie le fichier de sauvegarde en pièce jointe
+yedek_eposta_konu	Sauvegarde GoFlows
+yedek_eposta_metin	Votre sauvegarde GoFlows est jointe. Pour la restaurer, ouvrez Paramètres > Compte > Restaurer une sauvegarde dans l’app.
+eposta_uygulamasi_yok	Aucune app de messagerie trouvée sur cet appareil
+drive_baglan	Connecter Google Drive
+drive_baglan_aciklama	Conservez vos sauvegardes dans votre Drive
+drive_yedekle	Sauvegarder sur Drive
+drive_son_yedek	%1$s • Dernière sauvegarde : %2$s
+drive_yedek_yok	%1$s • Aucune sauvegarde Drive
+drive_geri_yukle	Restaurer depuis Drive
+drive_geri_yukle_aciklama	Choisissez une de vos sauvegardes Drive
+drive_baglantiyi_kes	Déconnecter Drive
+drive_isleniyor	En cours…
+drive_baglandi	Google Drive connecté
+drive_yedeklendi	Sauvegarde enregistrée sur Google Drive
+drive_baglanti_hatasi	Connexion à Google Drive impossible. Réessayez plus tard.
+drive_ag_hatasi	Google Drive est injoignable. Vérifiez votre connexion.
+drive_yedekler	Sauvegardes Drive
+drive_yedek_bulunamadi	Aucune sauvegarde sur Drive
+yedek_geri_yuklensin_mi	Restaurer cette sauvegarde ?
+yedek_geri_yukle_uyari	Vos données actuelles seront remplacées par la sauvegarde du %1$s.
+geri_yukle	Restaurer
+drive_baglanti_kesilsin_mi	Déconnecter Google Drive ?
+drive_baglanti_kes_uyari	Vos sauvegardes sur Drive sont conservées ; vous pouvez vous reconnecter à tout moment.
+baglantiyi_kes	Déconnecter
 ios_hide_card	Masquer la carte
 ios_add_hint	Utilise le bouton + en bas à droite pour ajouter un revenu ou une dépense.
 ios_repeat_day	Jour de répétition

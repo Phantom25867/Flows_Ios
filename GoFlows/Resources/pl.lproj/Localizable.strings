@@ -66,6 +66,7 @@
 "aylik_harcama_onerisi" = "Sugerowany wydatek miesięczny";
 "aylik_limiti" = "Limit miesięczny: %1$@";
 "aylik_tavan_tutar" = "Limit miesięczny (%1$@)";
+"baglantiyi_kes" = "Odłącz";
 "bakiyeleri_gizle" = "Ukryj salda";
 "banka_karti" = "Karta debetowa";
 "basariyla_giris_yapildi" = "Zalogowano pomyślnie.";
@@ -127,6 +128,23 @@
 "doviz_kuru_alinamadi_farkli#many" = "Nie udało się pobrać kursów: %1$@ transakcji w innych walutach jest doliczanych do sum bez przeliczenia. Naprawi się to automatycznie po połączeniu z internetem.";
 "doviz_kuru_alinamadi_farkli#one" = "Nie udało się pobrać kursów: %1$@ transakcja w innej walucie jest doliczana do sum bez przeliczenia. Naprawi się to automatycznie po połączeniu z internetem.";
 "doviz_kuru_alinamadi_farkli#other" = "Nie udało się pobrać kursów: %1$@ transakcji w innych walutach jest doliczane do sum bez przeliczenia. Naprawi się to automatycznie po połączeniu z internetem.";
+"drive_ag_hatasi" = "Brak dostępu do Dysku Google. Sprawdź połączenie.";
+"drive_baglan" = "Połącz z Dyskiem Google";
+"drive_baglan_aciklama" = "Przechowuj kopie na własnym Dysku";
+"drive_baglandi" = "Połączono z Dyskiem Google";
+"drive_baglanti_hatasi" = "Nie udało się połączyć z Dyskiem Google. Spróbuj później.";
+"drive_baglanti_kes_uyari" = "Kopie na Dysku zostaną zachowane; możesz połączyć się ponownie w każdej chwili.";
+"drive_baglanti_kesilsin_mi" = "Odłączyć Dysk Google?";
+"drive_baglantiyi_kes" = "Odłącz Dysk";
+"drive_geri_yukle" = "Przywróć z Dysku";
+"drive_geri_yukle_aciklama" = "Wybierz jedną z kopii na Dysku";
+"drive_isleniyor" = "Trwa…";
+"drive_son_yedek" = "%1$@ • Ostatnia kopia: %2$@";
+"drive_yedek_bulunamadi" = "Brak kopii na Dysku";
+"drive_yedek_yok" = "%1$@ • Brak kopii na Dysku";
+"drive_yedekle" = "Kopia na Dysk";
+"drive_yedeklendi" = "Kopię zapisano na Dysku Google";
+"drive_yedekler" = "Kopie na Dysku";
 "dun" = "Wczoraj";
 "duzenle" = "Edytuj";
 "e_posta" = "E-mail";
@@ -136,6 +154,7 @@
 "elle_gir" = "Wpisz ręcznie";
 "en_yakin_3_gunu" = "Pokaż najbliższe 3 dni";
 "en_yakin_7_gunu" = "Pokaż najbliższe 7 dni";
+"eposta_uygulamasi_yok" = "Nie znaleziono aplikacji pocztowej";
 "eski_islemlerin_olarak_kalir" = "Dotychczasowe transakcje pozostaną w %1$@. Sumy, budżet i raporty będą pokazywane w %2$@ po kursie dziennym. Nowe transakcje będą wprowadzane w %3$@.";
 "evet_sifirla" = "Tak, zresetuj";
 "exp_dining" = "Jedzenie";
@@ -232,6 +251,7 @@
 "genislet" = "Rozwiń";
 "geri" = "Wstecz";
 "geri_al" = "Cofnij";
+"geri_yukle" = "Przywróć";
 "gider" = "Wydatek";
 "gider_2" = "Wydatek (-)";
 "gider_bazli" = "Według wydatków";
@@ -538,6 +558,7 @@
 "onumuzdeki_gun_icin_harcanabilir#one" = "Kwota do wydania na najbliższy %1$@ dzień.";
 "onumuzdeki_gun_icin_harcanabilir#other" = "Kwota do wydania na najbliższe %1$@ dnia.";
 "orn_migros_market_akaryakit" = "Np. supermarket, paliwo...";
+"oturum_ve_veriler" = "Sesja i dane";
 "oturumu_kapat_ve_giris" = "Wyloguj się i wróć do ekranu logowania";
 "ozel_alt_kategori_silme_notu" = "Wpisy z tej podkategorii pozostaną w swojej kategorii, bez podkategorii.";
 "ozel_kategori_basili_tut" = "Przytrzymaj własną kategorię, aby zmienić jej nazwę lub ją usunąć.";
@@ -600,6 +621,8 @@
 "tekrarla" = "Powtórz";
 "tekrarlama_ayarlari" = "Ustawienia powtarzania";
 "tekrarlayan" = "Cykliczna";
+"tema" = "Motyw";
+"tema_aciklama" = "Tryb jasny, ciemny i motyw kolorystyczny";
 "tema_ametist" = "Ametyst";
 "tema_bakir" = "Miedź";
 "tema_civit" = "Indygo";
@@ -658,7 +681,6 @@
 "vazgec" = "Anuluj";
 "veri_kaynaklari" = "Źródła danych";
 "veri_kaynaklari_aciklama" = "Kursy walut i ceny inwestycji";
-"veri_ve_yedekleme" = "Dane i kopia zapasowa";
 "verileri_sifirla" = "Zresetować dane?";
 "verileri_sifirla_veya_oturumu" = "Zresetuj dane lub wyloguj się";
 "veya_alternatif_giris" = " lub zaloguj się przez";
@@ -680,7 +702,13 @@
 "yaklasan_odemeler" = "Nadchodzące płatności";
 "yaklasan_sabit_odemeler" = "Nadchodzące stałe płatności";
 "yarin" = "jutro";
+"yedegi_eposta_ile_gonder" = "Wyślij do siebie e-mailem";
+"yedek_eposta_aciklama" = "Wysyła plik kopii jako załącznik";
+"yedek_eposta_konu" = "Kopia zapasowa GoFlows";
+"yedek_eposta_metin" = "Kopia GoFlows jest w załączniku. Aby ją przywrócić, otwórz w aplikacji Ustawienia > Konto > Przywróć kopię.";
+"yedek_geri_yukle_uyari" = "Obecne dane zostaną zastąpione kopią z %1$@.";
 "yedek_geri_yuklendi" = "Kopia zapasowa przywrócona.";
+"yedek_geri_yuklensin_mi" = "Przywrócić tę kopię?";
 "yedek_olustur" = "Utwórz kopię zapasową";
 "yedek_olusturulamadi" = "Nie udało się utworzyć kopii zapasowej.";
 "yedekleme_ve_disa_aktarma" = "Kopia zapasowa i eksport";

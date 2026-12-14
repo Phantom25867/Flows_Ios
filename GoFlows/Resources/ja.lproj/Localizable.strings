@@ -60,6 +60,7 @@
 "aylik_harcama_onerisi" = "1か月の支出目安";
 "aylik_limiti" = "%1$@の月間上限";
 "aylik_tavan_tutar" = "月間上限額（%1$@）";
+"baglantiyi_kes" = "接続を解除";
 "bakiyeleri_gizle" = "残高を隠す";
 "banka_karti" = "デビットカード";
 "basariyla_giris_yapildi" = "ログインしました。";
@@ -118,6 +119,23 @@
 "dosya_okunamadi" = "ファイルを読み込めませんでした。";
 "doviz_kurlari" = "為替レート";
 "doviz_kuru_alinamadi_farkli#other" = "為替レートを取得できません: 他の通貨の取引%1$@件は換算せずに合計に加えています。オンラインになると自動で修正されます。";
+"drive_ag_hatasi" = "Google ドライブにアクセスできません。接続を確認してください。";
+"drive_baglan" = "Google ドライブに接続";
+"drive_baglan_aciklama" = "バックアップを自分のドライブに保存";
+"drive_baglandi" = "Google ドライブに接続しました";
+"drive_baglanti_hatasi" = "Google ドライブに接続できませんでした。後でもう一度お試しください。";
+"drive_baglanti_kes_uyari" = "ドライブのバックアップは削除されません。いつでも再接続できます。";
+"drive_baglanti_kesilsin_mi" = "Google ドライブの接続を解除しますか？";
+"drive_baglantiyi_kes" = "ドライブの接続を解除";
+"drive_geri_yukle" = "ドライブから復元";
+"drive_geri_yukle_aciklama" = "ドライブのバックアップを選択";
+"drive_isleniyor" = "処理中…";
+"drive_son_yedek" = "%1$@ • 最終バックアップ: %2$@";
+"drive_yedek_bulunamadi" = "ドライブにバックアップはまだありません";
+"drive_yedek_yok" = "%1$@ • ドライブのバックアップはまだありません";
+"drive_yedekle" = "ドライブにバックアップ";
+"drive_yedeklendi" = "Google ドライブに保存しました";
+"drive_yedekler" = "ドライブのバックアップ";
 "dun" = "昨日";
 "duzenle" = "編集";
 "e_posta" = "メール";
@@ -127,6 +145,7 @@
 "elle_gir" = "手入力";
 "en_yakin_3_gunu" = "今後3日間を表示";
 "en_yakin_7_gunu" = "今後7日間を表示";
+"eposta_uygulamasi_yok" = "この端末にメールアプリがありません";
 "eski_islemlerin_olarak_kalir" = "過去の取引は%1$@のまま残ります。合計・予算・レポートはその日のレートで%2$@に換算して表示されます。新しい取引は%3$@で入力します。";
 "evet_sifirla" = "リセットする";
 "exp_dining" = "食費";
@@ -223,6 +242,7 @@
 "genislet" = "展開";
 "geri" = "戻る";
 "geri_al" = "元に戻す";
+"geri_yukle" = "復元";
 "gider" = "支出";
 "gider_2" = "支出（-）";
 "gider_bazli" = "支出ベース";
@@ -502,6 +522,7 @@
 "oneri_icin_bu_aya" = "目安を表示するには今月の収入を追加してください。";
 "onumuzdeki_gun_icin_harcanabilir#other" = "今後%1$@日間に使える金額です。";
 "orn_migros_market_akaryakit" = "例: スーパー、ガソリン...";
+"oturum_ve_veriler" = "セッションとデータ";
 "oturumu_kapat_ve_giris" = "ログアウトしてログイン画面に戻ります";
 "ozel_alt_kategori_silme_notu" = "このサブカテゴリの記録はカテゴリに残り、サブカテゴリのみ解除されます。";
 "ozel_kategori_basili_tut" = "カスタムカテゴリを長押しすると、名前の変更や削除ができます。";
@@ -558,6 +579,8 @@
 "tekrarla" = "繰り返す";
 "tekrarlama_ayarlari" = "繰り返しの設定";
 "tekrarlayan" = "繰り返し";
+"tema" = "テーマ";
+"tema_aciklama" = "ライト・ダークモードとカラーテーマ";
 "tema_ametist" = "アメジスト";
 "tema_bakir" = "カッパー";
 "tema_civit" = "インディゴ";
@@ -616,7 +639,6 @@
 "vazgec" = "キャンセル";
 "veri_kaynaklari" = "データ提供元";
 "veri_kaynaklari_aciklama" = "為替レートと投資価格";
-"veri_ve_yedekleme" = "データとバックアップ";
 "verileri_sifirla" = "データをリセットしますか？";
 "verileri_sifirla_veya_oturumu" = "データのリセットまたはログアウト";
 "veya_alternatif_giris" = " または次の方法でログイン";
@@ -635,7 +657,13 @@
 "yaklasan_odemeler" = "今後の支払い";
 "yaklasan_sabit_odemeler" = "今後の固定支払い";
 "yarin" = "明日";
+"yedegi_eposta_ile_gonder" = "自分にメールで送る";
+"yedek_eposta_aciklama" = "バックアップファイルをメールに添付して送信";
+"yedek_eposta_konu" = "GoFlowsのバックアップ";
+"yedek_eposta_metin" = "GoFlowsのバックアップを添付しました。復元するにはアプリの「設定 > アカウント > バックアップから復元」を開いてください。";
+"yedek_geri_yukle_uyari" = "現在のデータは %1$@ のバックアップに置き換えられます。";
 "yedek_geri_yuklendi" = "バックアップを復元しました。";
+"yedek_geri_yuklensin_mi" = "このバックアップを復元しますか？";
 "yedek_olustur" = "バックアップを作成";
 "yedek_olusturulamadi" = "バックアップを作成できませんでした。";
 "yedekleme_ve_disa_aktarma" = "バックアップとエクスポート";

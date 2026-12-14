@@ -64,6 +64,7 @@
 "aylik_harcama_onerisi" = "Sugestão de gasto mensal";
 "aylik_limiti" = "Limite mensal de %1$@";
 "aylik_tavan_tutar" = "Teto mensal (%1$@)";
+"baglantiyi_kes" = "Desconectar";
 "bakiyeleri_gizle" = "Ocultar saldos";
 "banka_karti" = "Cartão de débito";
 "basariyla_giris_yapildi" = "Login realizado com sucesso.";
@@ -124,6 +125,23 @@
 "doviz_kuru_alinamadi_farkli#many" = "Não foi possível obter as cotações: %1$@ transações em outras moedas entram nos totais sem conversão. Isso se corrige automaticamente quando você estiver on-line.";
 "doviz_kuru_alinamadi_farkli#one" = "Não foi possível obter as cotações: %1$@ transação em outra moeda entra nos totais sem conversão. Isso se corrige automaticamente quando você estiver on-line.";
 "doviz_kuru_alinamadi_farkli#other" = "Não foi possível obter as cotações: %1$@ transações em outras moedas entram nos totais sem conversão. Isso se corrige automaticamente quando você estiver on-line.";
+"drive_ag_hatasi" = "Não foi possível acessar o Google Drive. Verifique sua conexão.";
+"drive_baglan" = "Conectar ao Google Drive";
+"drive_baglan_aciklama" = "Guarde seus backups no seu Drive";
+"drive_baglandi" = "Google Drive conectado";
+"drive_baglanti_hatasi" = "Não foi possível conectar ao Google Drive. Tente mais tarde.";
+"drive_baglanti_kes_uyari" = "Seus backups no Drive são mantidos; você pode reconectar quando quiser.";
+"drive_baglanti_kesilsin_mi" = "Desconectar o Google Drive?";
+"drive_baglantiyi_kes" = "Desconectar o Drive";
+"drive_geri_yukle" = "Restaurar do Drive";
+"drive_geri_yukle_aciklama" = "Escolha um dos seus backups no Drive";
+"drive_isleniyor" = "Processando…";
+"drive_son_yedek" = "%1$@ • Último backup: %2$@";
+"drive_yedek_bulunamadi" = "Ainda não há backups no Drive";
+"drive_yedek_yok" = "%1$@ • Nenhum backup no Drive ainda";
+"drive_yedekle" = "Fazer backup no Drive";
+"drive_yedeklendi" = "Backup salvo no Google Drive";
+"drive_yedekler" = "Backups no Drive";
 "dun" = "Ontem";
 "duzenle" = "Editar";
 "e_posta" = "E-mail";
@@ -133,6 +151,7 @@
 "elle_gir" = "Digitar manualmente";
 "en_yakin_3_gunu" = "Mostrar os próximos 3 dias";
 "en_yakin_7_gunu" = "Mostrar os próximos 7 dias";
+"eposta_uygulamasi_yok" = "Nenhum app de e-mail encontrado neste aparelho";
 "eski_islemlerin_olarak_kalir" = "Suas transações anteriores continuam em %1$@. Totais, orçamento e relatórios são exibidos em %2$@, convertidos pela cotação do dia. Novas transações são registradas em %3$@.";
 "evet_sifirla" = "Sim, redefinir";
 "exp_dining" = "Alimentação";
@@ -229,6 +248,7 @@
 "genislet" = "Expandir";
 "geri" = "Voltar";
 "geri_al" = "Desfazer";
+"geri_yukle" = "Restaurar";
 "gider" = "Despesa";
 "gider_2" = "Despesa (-)";
 "gider_bazli" = "Com base nas despesas";
@@ -526,6 +546,7 @@
 "onumuzdeki_gun_icin_harcanabilir#one" = "Quanto você pode gastar em %1$@ dia.";
 "onumuzdeki_gun_icin_harcanabilir#other" = "Quanto você pode gastar nos próximos %1$@ dias.";
 "orn_migros_market_akaryakit" = "Ex.: mercado, combustível...";
+"oturum_ve_veriler" = "Sessão e dados";
 "oturumu_kapat_ve_giris" = "Sair e voltar para a tela de login";
 "ozel_alt_kategori_silme_notu" = "Os lançamentos desta subcategoria continuam na categoria, sem subcategoria.";
 "ozel_kategori_basili_tut" = "Toque e segure uma categoria personalizada para renomeá-la ou excluí-la.";
@@ -586,6 +607,8 @@
 "tekrarla" = "Repetir";
 "tekrarlama_ayarlari" = "Configurações de repetição";
 "tekrarlayan" = "Recorrente";
+"tema" = "Tema";
+"tema_aciklama" = "Modo claro, escuro e tema de cores";
 "tema_ametist" = "Ametista";
 "tema_bakir" = "Cobre";
 "tema_civit" = "Índigo";
@@ -644,7 +667,6 @@
 "vazgec" = "Cancelar";
 "veri_kaynaklari" = "Fontes de dados";
 "veri_kaynaklari_aciklama" = "Câmbio e preços de investimentos";
-"veri_ve_yedekleme" = "Dados e backup";
 "verileri_sifirla" = "Redefinir dados?";
 "verileri_sifirla_veya_oturumu" = "Redefinir dados ou sair";
 "veya_alternatif_giris" = " ou entre com";
@@ -665,7 +687,13 @@
 "yaklasan_odemeler" = "Próximos pagamentos";
 "yaklasan_sabit_odemeler" = "Próximos pagamentos fixos";
 "yarin" = "amanhã";
+"yedegi_eposta_ile_gonder" = "Enviar para meu e-mail";
+"yedek_eposta_aciklama" = "Envia o arquivo de backup como anexo";
+"yedek_eposta_konu" = "Backup do GoFlows";
+"yedek_eposta_metin" = "Seu backup do GoFlows está anexado. Para restaurar, abra Configurações > Conta > Restaurar backup no app.";
+"yedek_geri_yukle_uyari" = "Seus dados atuais serão substituídos pelo backup de %1$@.";
 "yedek_geri_yuklendi" = "Backup restaurado.";
+"yedek_geri_yuklensin_mi" = "Restaurar este backup?";
 "yedek_olustur" = "Criar backup";
 "yedek_olusturulamadi" = "Não foi possível criar o backup.";
 "yedekleme_ve_disa_aktarma" = "Backup e exportação";

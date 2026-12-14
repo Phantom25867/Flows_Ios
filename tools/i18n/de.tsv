@@ -46,7 +46,6 @@ gizli	Verborgen
 gorunur	Sichtbar
 bakiyeleri_gizle	Salden verbergen
 ana_ekranda_tutarlari_olarak	Beträge auf dem Startbildschirm als ••••• maskieren
-veri_ve_yedekleme	Daten & Sicherung
 yedekleme_ve_disa_aktarma	Sichern und Exportieren
 yedek_olustur	Sicherung erstellen
 tum_verilerini_json_dosyasi	Alle Daten als JSON-Datei teilen
@@ -645,6 +644,35 @@ kaynak_kripto	Kryptokurse
 kaynak_hisse	Aktien- und Fondskurse
 uygulamayi_degerlendir	App bewerten
 uygulamayi_degerlendir_aciklama	Teile deine Meinung bei Google Play
+tema	Design
+tema_aciklama	Hell-, Dunkelmodus und Farbschema
+oturum_ve_veriler	Sitzung & Daten
+yedegi_eposta_ile_gonder	An dich selbst mailen
+yedek_eposta_aciklama	Sendet die Sicherungsdatei als E-Mail-Anhang
+yedek_eposta_konu	GoFlows-Sicherung
+yedek_eposta_metin	Deine GoFlows-Sicherung ist angehängt. Zum Wiederherstellen öffne in der App Einstellungen > Konto > Aus Sicherung wiederherstellen.
+eposta_uygulamasi_yok	Keine E-Mail-App auf diesem Gerät gefunden
+drive_baglan	Google Drive verbinden
+drive_baglan_aciklama	Bewahre deine Sicherungen in deinem Drive auf
+drive_yedekle	In Drive sichern
+drive_son_yedek	%1$s • Letzte Sicherung: %2$s
+drive_yedek_yok	%1$s • Noch keine Drive-Sicherung
+drive_geri_yukle	Aus Drive wiederherstellen
+drive_geri_yukle_aciklama	Wähle eine deiner Drive-Sicherungen
+drive_baglantiyi_kes	Drive trennen
+drive_isleniyor	Läuft…
+drive_baglandi	Google Drive verbunden
+drive_yedeklendi	Sicherung in Google Drive gespeichert
+drive_baglanti_hatasi	Verbindung zu Google Drive fehlgeschlagen. Versuche es später erneut.
+drive_ag_hatasi	Google Drive nicht erreichbar. Prüfe deine Internetverbindung.
+drive_yedekler	Drive-Sicherungen
+drive_yedek_bulunamadi	Noch keine Sicherungen in Drive
+yedek_geri_yuklensin_mi	Diese Sicherung wiederherstellen?
+yedek_geri_yukle_uyari	Deine aktuellen Daten werden durch die Sicherung vom %1$s ersetzt.
+geri_yukle	Wiederherstellen
+drive_baglanti_kesilsin_mi	Google Drive trennen?
+drive_baglanti_kes_uyari	Deine Sicherungen in Drive bleiben erhalten; du kannst dich jederzeit neu verbinden.
+baglantiyi_kes	Trennen
 ios_hide_card	Karte ausblenden
 ios_add_hint	Mit der +-Taste unten rechts kannst du Einnahmen oder Ausgaben hinzufügen.
 ios_repeat_day	Wiederholungstag

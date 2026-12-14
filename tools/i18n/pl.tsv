@@ -48,7 +48,6 @@ gizli	Ukryte
 gorunur	Widoczne
 bakiyeleri_gizle	Ukryj salda
 ana_ekranda_tutarlari_olarak	Maskuj kwoty jako ••••• na ekranie głównym
-veri_ve_yedekleme	Dane i kopia zapasowa
 yedekleme_ve_disa_aktarma	Kopia zapasowa i eksport
 yedek_olustur	Utwórz kopię zapasową
 tum_verilerini_json_dosyasi	Udostępnij wszystkie dane jako plik JSON
@@ -675,6 +674,35 @@ kaynak_kripto	Ceny kryptowalut
 kaynak_hisse	Ceny akcji i funduszy
 uygulamayi_degerlendir	Oceń aplikację
 uygulamayi_degerlendir_aciklama	Podziel się opinią w Google Play
+tema	Motyw
+tema_aciklama	Tryb jasny, ciemny i motyw kolorystyczny
+oturum_ve_veriler	Sesja i dane
+yedegi_eposta_ile_gonder	Wyślij do siebie e-mailem
+yedek_eposta_aciklama	Wysyła plik kopii jako załącznik
+yedek_eposta_konu	Kopia zapasowa GoFlows
+yedek_eposta_metin	Kopia GoFlows jest w załączniku. Aby ją przywrócić, otwórz w aplikacji Ustawienia > Konto > Przywróć kopię.
+eposta_uygulamasi_yok	Nie znaleziono aplikacji pocztowej
+drive_baglan	Połącz z Dyskiem Google
+drive_baglan_aciklama	Przechowuj kopie na własnym Dysku
+drive_yedekle	Kopia na Dysk
+drive_son_yedek	%1$s • Ostatnia kopia: %2$s
+drive_yedek_yok	%1$s • Brak kopii na Dysku
+drive_geri_yukle	Przywróć z Dysku
+drive_geri_yukle_aciklama	Wybierz jedną z kopii na Dysku
+drive_baglantiyi_kes	Odłącz Dysk
+drive_isleniyor	Trwa…
+drive_baglandi	Połączono z Dyskiem Google
+drive_yedeklendi	Kopię zapisano na Dysku Google
+drive_baglanti_hatasi	Nie udało się połączyć z Dyskiem Google. Spróbuj później.
+drive_ag_hatasi	Brak dostępu do Dysku Google. Sprawdź połączenie.
+drive_yedekler	Kopie na Dysku
+drive_yedek_bulunamadi	Brak kopii na Dysku
+yedek_geri_yuklensin_mi	Przywrócić tę kopię?
+yedek_geri_yukle_uyari	Obecne dane zostaną zastąpione kopią z %1$s.
+geri_yukle	Przywróć
+drive_baglanti_kesilsin_mi	Odłączyć Dysk Google?
+drive_baglanti_kes_uyari	Kopie na Dysku zostaną zachowane; możesz połączyć się ponownie w każdej chwili.
+baglantiyi_kes	Odłącz
 ios_hide_card	Ukryj kartę
 ios_add_hint	Użyj przycisku + w prawym dolnym rogu, aby dodać przychód lub wydatek.
 ios_repeat_day	Dzień powtórzenia

@@ -47,7 +47,6 @@ gizli	Nascosto
 gorunur	Visibile
 bakiyeleri_gizle	Nascondi saldi
 ana_ekranda_tutarlari_olarak	Nascondi gli importi come ••••• nella schermata principale
-veri_ve_yedekleme	Dati e backup
 yedekleme_ve_disa_aktarma	Backup ed esportazione
 yedek_olustur	Crea backup
 tum_verilerini_json_dosyasi	Condividi tutti i tuoi dati come file JSON
@@ -660,6 +659,35 @@ kaynak_kripto	Prezzi delle criptovalute
 kaynak_hisse	Prezzi di azioni e fondi
 uygulamayi_degerlendir	Valuta l’app
 uygulamayi_degerlendir_aciklama	Condividi la tua opinione su Google Play
+tema	Tema
+tema_aciklama	Modalità chiara, scura e tema colori
+oturum_ve_veriler	Sessione e dati
+yedegi_eposta_ile_gonder	Invia a te stesso via email
+yedek_eposta_aciklama	Invia il file di backup come allegato
+yedek_eposta_konu	Backup di GoFlows
+yedek_eposta_metin	Il backup di GoFlows è in allegato. Per ripristinarlo apri Impostazioni > Account > Ripristina backup nell’app.
+eposta_uygulamasi_yok	Nessuna app email trovata sul dispositivo
+drive_baglan	Collega Google Drive
+drive_baglan_aciklama	Conserva i backup nel tuo Drive
+drive_yedekle	Backup su Drive
+drive_son_yedek	%1$s • Ultimo backup: %2$s
+drive_yedek_yok	%1$s • Nessun backup su Drive
+drive_geri_yukle	Ripristina da Drive
+drive_geri_yukle_aciklama	Scegli uno dei backup su Drive
+drive_baglantiyi_kes	Scollega Drive
+drive_isleniyor	In corso…
+drive_baglandi	Google Drive collegato
+drive_yedeklendi	Backup salvato su Google Drive
+drive_baglanti_hatasi	Impossibile collegarsi a Google Drive. Riprova più tardi.
+drive_ag_hatasi	Google Drive non raggiungibile. Controlla la connessione.
+drive_yedekler	Backup su Drive
+drive_yedek_bulunamadi	Ancora nessun backup su Drive
+yedek_geri_yuklensin_mi	Ripristinare questo backup?
+yedek_geri_yukle_uyari	I dati attuali saranno sostituiti dal backup del %1$s.
+geri_yukle	Ripristina
+drive_baglanti_kesilsin_mi	Scollegare Google Drive?
+drive_baglanti_kes_uyari	I backup su Drive restano; puoi ricollegarti quando vuoi.
+baglantiyi_kes	Scollega
 ios_hide_card	Nascondi scheda
 ios_add_hint	Usa il pulsante + in basso a destra per aggiungere un'entrata o una spesa.
 ios_repeat_day	Giorno di ripetizione

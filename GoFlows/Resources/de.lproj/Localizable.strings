@@ -62,6 +62,7 @@
 "aylik_harcama_onerisi" = "Monatliche Ausgabenempfehlung";
 "aylik_limiti" = "Monatslimit für %1$@";
 "aylik_tavan_tutar" = "Monatliches Limit (%1$@)";
+"baglantiyi_kes" = "Trennen";
 "bakiyeleri_gizle" = "Salden verbergen";
 "banka_karti" = "Debitkarte";
 "basariyla_giris_yapildi" = "Erfolgreich angemeldet.";
@@ -121,6 +122,23 @@
 "doviz_kurlari" = "Wechselkurse";
 "doviz_kuru_alinamadi_farkli#one" = "Wechselkurse nicht verfügbar: %1$@ Buchung in einer anderen Währung fließt noch nicht umgerechnet in die Summen ein. Das korrigiert sich automatisch, sobald du online bist.";
 "doviz_kuru_alinamadi_farkli#other" = "Wechselkurse nicht verfügbar: %1$@ Buchungen in anderen Währungen fließen noch nicht umgerechnet in die Summen ein. Das korrigiert sich automatisch, sobald du online bist.";
+"drive_ag_hatasi" = "Google Drive nicht erreichbar. Prüfe deine Internetverbindung.";
+"drive_baglan" = "Google Drive verbinden";
+"drive_baglan_aciklama" = "Bewahre deine Sicherungen in deinem Drive auf";
+"drive_baglandi" = "Google Drive verbunden";
+"drive_baglanti_hatasi" = "Verbindung zu Google Drive fehlgeschlagen. Versuche es später erneut.";
+"drive_baglanti_kes_uyari" = "Deine Sicherungen in Drive bleiben erhalten; du kannst dich jederzeit neu verbinden.";
+"drive_baglanti_kesilsin_mi" = "Google Drive trennen?";
+"drive_baglantiyi_kes" = "Drive trennen";
+"drive_geri_yukle" = "Aus Drive wiederherstellen";
+"drive_geri_yukle_aciklama" = "Wähle eine deiner Drive-Sicherungen";
+"drive_isleniyor" = "Läuft…";
+"drive_son_yedek" = "%1$@ • Letzte Sicherung: %2$@";
+"drive_yedek_bulunamadi" = "Noch keine Sicherungen in Drive";
+"drive_yedek_yok" = "%1$@ • Noch keine Drive-Sicherung";
+"drive_yedekle" = "In Drive sichern";
+"drive_yedeklendi" = "Sicherung in Google Drive gespeichert";
+"drive_yedekler" = "Drive-Sicherungen";
 "dun" = "Gestern";
 "duzenle" = "Bearbeiten";
 "e_posta" = "E-Mail";
@@ -130,6 +148,7 @@
 "elle_gir" = "Manuell eingeben";
 "en_yakin_3_gunu" = "Die nächsten 3 Tage anzeigen";
 "en_yakin_7_gunu" = "Die nächsten 7 Tage anzeigen";
+"eposta_uygulamasi_yok" = "Keine E-Mail-App auf diesem Gerät gefunden";
 "eski_islemlerin_olarak_kalir" = "Bisherige Buchungen bleiben in %1$@. Summen, Budget und Berichte werden in %2$@ zum Tageskurs angezeigt. Neue Buchungen werden in %3$@ erfasst.";
 "evet_sifirla" = "Ja, zurücksetzen";
 "exp_dining" = "Essen & Trinken";
@@ -226,6 +245,7 @@
 "genislet" = "Ausklappen";
 "geri" = "Zurück";
 "geri_al" = "Rückgängig";
+"geri_yukle" = "Wiederherstellen";
 "gider" = "Ausgabe";
 "gider_2" = "Ausgabe (-)";
 "gider_bazli" = "Nach Ausgaben";
@@ -514,6 +534,7 @@
 "onumuzdeki_gun_icin_harcanabilir#one" = "Verfügbarer Betrag für den nächsten %1$@ Tag.";
 "onumuzdeki_gun_icin_harcanabilir#other" = "Verfügbarer Betrag für die nächsten %1$@ Tage.";
 "orn_migros_market_akaryakit" = "z. B. Supermarkt, Tanken...";
+"oturum_ve_veriler" = "Sitzung & Daten";
 "oturumu_kapat_ve_giris" = "Abmelden und zur Anmeldung zurückkehren";
 "ozel_alt_kategori_silme_notu" = "Buchungen dieser Unterkategorie bleiben in ihrer Kategorie, verlieren aber die Unterkategorie.";
 "ozel_kategori_basili_tut" = "Eine eigene Kategorie lange drücken, um sie umzubenennen oder zu löschen.";
@@ -572,6 +593,8 @@
 "tekrarla" = "Wiederholen";
 "tekrarlama_ayarlari" = "Wiederholungseinstellungen";
 "tekrarlayan" = "Wiederkehrend";
+"tema" = "Design";
+"tema_aciklama" = "Hell-, Dunkelmodus und Farbschema";
 "tema_ametist" = "Amethyst";
 "tema_bakir" = "Kupfer";
 "tema_civit" = "Indigo";
@@ -630,7 +653,6 @@
 "vazgec" = "Abbrechen";
 "veri_kaynaklari" = "Datenquellen";
 "veri_kaynaklari_aciklama" = "Wechselkurse und Anlagekurse";
-"veri_ve_yedekleme" = "Daten & Sicherung";
 "verileri_sifirla" = "Daten zurücksetzen?";
 "verileri_sifirla_veya_oturumu" = "Daten zurücksetzen oder abmelden";
 "veya_alternatif_giris" = " oder anmelden mit";
@@ -650,7 +672,13 @@
 "yaklasan_odemeler" = "Anstehende Zahlungen";
 "yaklasan_sabit_odemeler" = "Anstehende Fixkosten";
 "yarin" = "morgen";
+"yedegi_eposta_ile_gonder" = "An dich selbst mailen";
+"yedek_eposta_aciklama" = "Sendet die Sicherungsdatei als E-Mail-Anhang";
+"yedek_eposta_konu" = "GoFlows-Sicherung";
+"yedek_eposta_metin" = "Deine GoFlows-Sicherung ist angehängt. Zum Wiederherstellen öffne in der App Einstellungen > Konto > Aus Sicherung wiederherstellen.";
+"yedek_geri_yukle_uyari" = "Deine aktuellen Daten werden durch die Sicherung vom %1$@ ersetzt.";
 "yedek_geri_yuklendi" = "Sicherung wiederhergestellt.";
+"yedek_geri_yuklensin_mi" = "Diese Sicherung wiederherstellen?";
 "yedek_olustur" = "Sicherung erstellen";
 "yedek_olusturulamadi" = "Sicherung konnte nicht erstellt werden.";
 "yedekleme_ve_disa_aktarma" = "Sichern und Exportieren";

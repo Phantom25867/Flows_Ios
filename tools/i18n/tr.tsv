@@ -46,7 +46,6 @@ gizli	Gizli
 gorunur	Görünür
 bakiyeleri_gizle	Bakiyeleri Gizle
 ana_ekranda_tutarlari_olarak	Ana ekranda tutarları ••••• olarak maskele
-veri_ve_yedekleme	Veri ve Yedekleme
 yedekleme_ve_disa_aktarma	Yedekleme ve Dışa Aktarma
 yedek_olustur	Yedek Oluştur
 tum_verilerini_json_dosyasi	Tüm verilerini JSON dosyası olarak paylaş
@@ -645,6 +644,35 @@ kaynak_kripto	Kripto para fiyatları
 kaynak_hisse	Hisse ve fon fiyatları
 uygulamayi_degerlendir	Uygulamayı değerlendir
 uygulamayi_degerlendir_aciklama	Google Play'de görüşünü paylaş
+tema	Tema
+tema_aciklama	Açık, koyu mod ve renk teması
+oturum_ve_veriler	Oturum ve Veriler
+yedegi_eposta_ile_gonder	Kendine e-posta ile gönder
+yedek_eposta_aciklama	Yedek dosyasını e-posta ekinde gönderir
+yedek_eposta_konu	GoFlows yedeği
+yedek_eposta_metin	GoFlows verilerinin yedeği ektedir. Geri yüklemek için uygulamada Ayarlar > Hesap > Yedekten geri yükle adımını kullan.
+eposta_uygulamasi_yok	Bu cihazda e-posta uygulaması bulunamadı
+drive_baglan	Google Drive'a bağlan
+drive_baglan_aciklama	Yedeklerini kendi Drive hesabında sakla
+drive_yedekle	Drive'a yedekle
+drive_son_yedek	%1$s • Son yedek: %2$s
+drive_yedek_yok	%1$s • Henüz Drive yedeği yok
+drive_geri_yukle	Drive'dan geri yükle
+drive_geri_yukle_aciklama	Drive'daki yedeklerinden birini seç
+drive_baglantiyi_kes	Drive bağlantısını kes
+drive_isleniyor	İşleniyor…
+drive_baglandi	Google Drive bağlandı
+drive_yedeklendi	Yedek Google Drive'a kaydedildi
+drive_baglanti_hatasi	Google Drive'a bağlanılamadı. Daha sonra tekrar dene.
+drive_ag_hatasi	Google Drive'a ulaşılamadı. İnternet bağlantını kontrol et.
+drive_yedekler	Drive yedekleri
+drive_yedek_bulunamadi	Drive'da henüz yedek yok
+yedek_geri_yuklensin_mi	Yedek geri yüklensin mi?
+yedek_geri_yukle_uyari	Şu anki verilerin %1$s tarihli yedekle değiştirilecek.
+geri_yukle	Geri yükle
+drive_baglanti_kesilsin_mi	Drive bağlantısı kesilsin mi?
+drive_baglanti_kes_uyari	Drive'daki yedeklerin silinmez; istediğin zaman yeniden bağlanabilirsin.
+baglantiyi_kes	Bağlantıyı kes
 ios_hide_card	Kartı gizle
 ios_add_hint	Sağ alttaki + düğmesiyle gelir veya gider ekleyebilirsin.
 ios_repeat_day	Tekrar günü

@@ -1,0 +1,143 @@
+import FirebaseCore
+import Foundation
+import GoogleSignIn
+import UIKit
+
+/// Google Drive yedeğinin iOS tarafı (Android `DriveBackup`): Google ile oturum (yalnızca drive.file yetkisi)
+/// ve Drive REST çağrıları. Erişim jetonu saklanmaz; her işlemden önce Google Sign-In'den taze jeton alınır.
+/// Bağlı hesabın e-postası ve son Drive yedeği zamanı kullanıcının kendi tercihlerinde tutulur.
+@MainActor
+enum DriveBackup {
+    private static let emailKey = "drive_account_email"
+    private static let lastBackupKey = "drive_last_backup_at"
+
+    static func connectedEmail(_ prefs: UserDefaults) -> String? {
+        let email = prefs.string(forKey: emailKey)
+        return (email?.isEmpty ?? true) ? nil : email
+    }
+
+    static func lastBackupAt(_ prefs: UserDefaults) -> Int64 { Int64(prefs.double(forKey: lastBackupKey)) }
+
+    /// GoogleService-Info.plist'teki iOS OAuth istemcisiyle yapılandırır.
+    private static func configure() -> Bool {
+        if GIDSignIn.sharedInstance.configuration != nil { return true }
+        guard let clientID = FirebaseApp.app()?.options.clientID else { return false }
+        GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
+        return true
+    }
+
+    /// Hesap seçimi ve izin ekranı; başarıda bağlanan hesabın e-postasını kaydedip döndürür.
+    static func connect(prefs: UserDefaults, hint: String?) async throws -> String {
+        guard configure(), let presenter = topViewController() else { throw DriveApiError(code: -1, message: "not configured") }
+        let result = try await GIDSignIn.sharedInstance.signIn(withPresenting: presenter, hint: hint, additionalScopes: [DriveApi.scope])
+        let user = result.user
+        if !(user.grantedScopes ?? []).contains(DriveApi.scope) {
+            throw DriveApiError(code: 403, message: "scope not granted")
+        }
+        let email = user.profile?.email ?? ""
+        prefs.set(email, forKey: emailKey)
+        return email
+    }
+
+    /// Geçerli erişim jetonu; gerekirse oturum sessizce geri yüklenir ve jeton yenilenir.
+    private static func token() async throws -> String {
+        guard configure() else { throw DriveApiError(code: -1, message: "not configured") }
+        let user: GIDGoogleUser
+        if let current = GIDSignIn.sharedInstance.currentUser {
+            user = current
+        } else {
+            user = try await GIDSignIn.sharedInstance.restorePreviousSignIn()
+        }
+        let refreshed = try await user.refreshTokensIfNeeded()
+        return refreshed.accessToken.tokenString
+    }
+
+    static func backup(prefs: UserDefaults, json: String) async throws -> DriveBackupFile {
+        let token = try await token()
+        let folder = try await ensureFolder(token)
+        let file = try await upload(token, folderId: folder, fileName: DriveApi.backupFileName(), content: json)
+        prefs.set(Double(Int64.nowMillis), forKey: lastBackupKey)
+        return file
+    }
+
+    static func listBackups() async throws -> [DriveBackupFile] {
+        let token = try await token()
+        let folder = try await ensureFolder(token)
+        let query = "\(DriveApi.api)/files?spaces=drive&pageSize=50&orderBy=\(DriveApi.enc("modifiedTime desc"))"
+            + "&fields=\(DriveApi.enc("files(id,name,modifiedTime,size)"))&q=\(DriveApi.enc(DriveApi.backupsQuery(folder)))"
+        return DriveApi.parseBackupList(try await request(token, "GET", query))
+    }
+
+    static func download(_ fileId: String) async throws -> String {
+        let token = try await token()
+        return try await request(token, "GET", "\(DriveApi.api)/files/\(DriveApi.enc(fileId))?alt=media")
+    }
+
+    /// Google'daki izni geri alır (başarısız olsa da) ve yerel bağlantı bilgisini siler.
+    static func disconnect(prefs: UserDefaults) async {
+        if configure() { try? await GIDSignIn.sharedInstance.disconnect() }
+        prefs.removeObject(forKey: emailKey)
+        prefs.removeObject(forKey: lastBackupKey)
+    }
+
+    // MARK: - REST
+
+    /// "GoFlows" klasörünü bulur, yoksa oluşturur.
+    private static func ensureFolder(_ token: String) async throws -> String {
+        let found = DriveApi.parseFirstId(try await request(
+            token, "GET", "\(DriveApi.api)/files?spaces=drive&fields=\(DriveApi.enc("files(id)"))&q=\(DriveApi.enc(DriveApi.folderQuery()))"))
+        if let found { return found }
+        let created = try await request(token, "POST", "\(DriveApi.api)/files?fields=id",
+                                        body: Data(DriveApi.fileMetadata(name: DriveApi.folderName, parentId: nil, mime: DriveApi.folderMime).utf8),
+                                        contentType: "application/json; charset=UTF-8")
+        guard let id = DriveApi.parseId(created) else { throw DriveApiError(code: -1, message: "folder id missing") }
+        return id
+    }
+
+    private static func upload(_ token: String, folderId: String, fileName: String, content: String) async throws -> DriveBackupFile {
+        let boundary = "goflows-\(UUID().uuidString)"
+        let body = DriveApi.multipartBody(boundary: boundary,
+                                          metadataJson: DriveApi.fileMetadata(name: fileName, parentId: folderId, mime: "application/json"),
+                                          content: content, contentMime: "application/json; charset=UTF-8")
+        let response = try await request(token, "POST", "\(DriveApi.upload)?uploadType=multipart&fields=\(DriveApi.enc("id,name,modifiedTime,size"))",
+                                         body: body, contentType: "multipart/related; boundary=\(boundary)")
+        guard let file = DriveApi.parseBackupList("{\"files\":[\(response)]}").first else {
+            throw DriveApiError(code: -1, message: "upload response missing id")
+        }
+        return file
+    }
+
+    private static func request(_ token: String, _ method: String, _ url: String, body: Data? = nil, contentType: String? = nil) async throws -> String {
+        guard let url = URL(string: url) else { throw DriveApiError(code: -1, message: "bad url") }
+        var request = URLRequest(url: url, timeoutInterval: 30)
+        request.httpMethod = method
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        if let body {
+            request.httpBody = body
+            request.setValue(contentType ?? "application/octet-stream", forHTTPHeaderField: "Content-Type")
+        }
+        let (data, response) = try await URLSession.shared.data(for: request)
+        let text = String(decoding: data, as: UTF8.self)
+        let code = (response as? HTTPURLResponse)?.statusCode ?? -1
+        guard (200..<300).contains(code) else { throw DriveApiError(code: code, message: DriveApi.parseErrorMessage(text) ?? "HTTP \(code)") }
+        return text
+    }
+
+    private static func topViewController() -> UIViewController? {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive } ?? UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        var top = scene?.windows.first { $0.isKeyWindow }?.rootViewController
+        while let presented = top?.presentedViewController { top = presented }
+        return top
+    }
+
+    /// Ağ hatası mı (Android: drive_ag_hatasi), yoksa bağlantı/izin hatası mı (drive_baglanti_hatasi)?
+    static func isNetworkError(_ error: Error) -> Bool { (error as NSError).domain == NSURLErrorDomain }
+
+    /// Kullanıcı Google penceresini kapattıysa sessiz kalınır.
+    static func isCancelled(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        return nsError.domain == GIDSignInError.errorDomain && nsError.code == GIDSignInError.Code.canceled.rawValue
+    }
+}

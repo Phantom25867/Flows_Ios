@@ -21,6 +21,9 @@ packages:
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
     from: "13.0.0"
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS
+    from: "9.0.0"
 
 targets:
   GoFlows:
@@ -35,6 +38,8 @@ targets:
         product: FirebaseAuth
       - package: Firebase
         product: FirebaseFirestore
+      - package: GoogleSignIn
+        product: GoogleSignIn
     info:
       path: GoFlows/Info.plist
       properties:
@@ -54,6 +59,11 @@ targets:
         NSMicrophoneUsageDescription: The microphone is used so you can add expenses by voice.
         NSSpeechRecognitionUsageDescription: Your spoken expense is turned into text to find the amount and category.
         NSCameraUsageDescription: The camera is used to scan your receipts.
+        # Google Drive yedeği: Google ile oturum dönüşü (GoogleService-Info.plist'teki REVERSED_CLIENT_ID).
+        CFBundleURLTypes:
+          - CFBundleURLName: GoogleSignIn
+            CFBundleURLSchemes: [com.googleusercontent.apps.151874442608-e2s8l8u0as479huq12e88uiin4odqeql]
+        LSApplicationQueriesSchemes: [mailto]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gokhan.goflows

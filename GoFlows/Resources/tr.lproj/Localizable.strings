@@ -62,6 +62,7 @@
 "aylik_harcama_onerisi" = "Aylık Harcama Önerisi";
 "aylik_limiti" = "%1$@ Aylık Limiti";
 "aylik_tavan_tutar" = "Aylık Tavan Tutar (%1$@)";
+"baglantiyi_kes" = "Bağlantıyı kes";
 "bakiyeleri_gizle" = "Bakiyeleri Gizle";
 "banka_karti" = "Banka Kartı";
 "basariyla_giris_yapildi" = "Başarıyla giriş yapıldı.";
@@ -121,6 +122,23 @@
 "doviz_kurlari" = "Döviz Kurları";
 "doviz_kuru_alinamadi_farkli#one" = "Döviz kuru alınamadı: farklı para birimindeki %1$@ işlem toplamlara çevrilmeden ekleniyor. İnternete bağlanınca otomatik düzelir.";
 "doviz_kuru_alinamadi_farkli#other" = "Döviz kuru alınamadı: farklı para birimindeki %1$@ işlem toplamlara çevrilmeden ekleniyor. İnternete bağlanınca otomatik düzelir.";
+"drive_ag_hatasi" = "Google Drive'a ulaşılamadı. İnternet bağlantını kontrol et.";
+"drive_baglan" = "Google Drive'a bağlan";
+"drive_baglan_aciklama" = "Yedeklerini kendi Drive hesabında sakla";
+"drive_baglandi" = "Google Drive bağlandı";
+"drive_baglanti_hatasi" = "Google Drive'a bağlanılamadı. Daha sonra tekrar dene.";
+"drive_baglanti_kes_uyari" = "Drive'daki yedeklerin silinmez; istediğin zaman yeniden bağlanabilirsin.";
+"drive_baglanti_kesilsin_mi" = "Drive bağlantısı kesilsin mi?";
+"drive_baglantiyi_kes" = "Drive bağlantısını kes";
+"drive_geri_yukle" = "Drive'dan geri yükle";
+"drive_geri_yukle_aciklama" = "Drive'daki yedeklerinden birini seç";
+"drive_isleniyor" = "İşleniyor…";
+"drive_son_yedek" = "%1$@ • Son yedek: %2$@";
+"drive_yedek_bulunamadi" = "Drive'da henüz yedek yok";
+"drive_yedek_yok" = "%1$@ • Henüz Drive yedeği yok";
+"drive_yedekle" = "Drive'a yedekle";
+"drive_yedeklendi" = "Yedek Google Drive'a kaydedildi";
+"drive_yedekler" = "Drive yedekleri";
 "dun" = "Dün";
 "duzenle" = "Düzenle";
 "e_posta" = "E-posta";
@@ -130,6 +148,7 @@
 "elle_gir" = "Elle Gir";
 "en_yakin_3_gunu" = "En yakın 3 günü göster";
 "en_yakin_7_gunu" = "En yakın 7 günü göster";
+"eposta_uygulamasi_yok" = "Bu cihazda e-posta uygulaması bulunamadı";
 "eski_islemlerin_olarak_kalir" = "Eski işlemlerin %1$@ olarak kalır. Toplamlar, bütçe ve raporlar %2$@ cinsinden, günlük kurla çevrilerek gösterilir. Yeni işlemler %3$@ ile girilir.";
 "evet_sifirla" = "Evet, Sıfırla";
 "exp_dining" = "Beslenme";
@@ -226,6 +245,7 @@
 "genislet" = "Genişlet";
 "geri" = "Geri";
 "geri_al" = "Geri Al";
+"geri_yukle" = "Geri yükle";
 "gider" = "Gider";
 "gider_2" = "Gider (-)";
 "gider_bazli" = "Gider Bazlı";
@@ -514,6 +534,7 @@
 "onumuzdeki_gun_icin_harcanabilir#one" = "Önümüzdeki %1$@ gün için harcanabilir tutar.";
 "onumuzdeki_gun_icin_harcanabilir#other" = "Önümüzdeki %1$@ gün için harcanabilir tutar.";
 "orn_migros_market_akaryakit" = "Örn: Migros Market, Akaryakıt...";
+"oturum_ve_veriler" = "Oturum ve Veriler";
 "oturumu_kapat_ve_giris" = "Oturumu kapat ve giriş ekranına dön";
 "ozel_alt_kategori_silme_notu" = "Bu alt kategorideki kayıtlar kategorisinde kalır, yalnızca alt kategorisi boşalır.";
 "ozel_kategori_basili_tut" = "Özel bir kategoriyi yeniden adlandırmak ya da silmek için üzerine basılı tut.";
@@ -572,6 +593,8 @@
 "tekrarla" = "Tekrarla";
 "tekrarlama_ayarlari" = "Tekrarlama ayarları";
 "tekrarlayan" = "Tekrarlayan";
+"tema" = "Tema";
+"tema_aciklama" = "Açık, koyu mod ve renk teması";
 "tema_ametist" = "Ametist";
 "tema_bakir" = "Bakır";
 "tema_civit" = "Çivit";
@@ -630,7 +653,6 @@
 "vazgec" = "Vazgeç";
 "veri_kaynaklari" = "Veri kaynakları";
 "veri_kaynaklari_aciklama" = "Döviz kurları ve yatırım fiyatları";
-"veri_ve_yedekleme" = "Veri ve Yedekleme";
 "verileri_sifirla" = "Verileri Sıfırla?";
 "verileri_sifirla_veya_oturumu" = "Verileri sıfırla veya oturumu kapat";
 "veya_alternatif_giris" = " veya alternatif giriş ";
@@ -650,7 +672,13 @@
 "yaklasan_odemeler" = "Yaklaşan Ödemeler";
 "yaklasan_sabit_odemeler" = "Yaklaşan sabit ödemeler";
 "yarin" = "yarın";
+"yedegi_eposta_ile_gonder" = "Kendine e-posta ile gönder";
+"yedek_eposta_aciklama" = "Yedek dosyasını e-posta ekinde gönderir";
+"yedek_eposta_konu" = "GoFlows yedeği";
+"yedek_eposta_metin" = "GoFlows verilerinin yedeği ektedir. Geri yüklemek için uygulamada Ayarlar > Hesap > Yedekten geri yükle adımını kullan.";
+"yedek_geri_yukle_uyari" = "Şu anki verilerin %1$@ tarihli yedekle değiştirilecek.";
 "yedek_geri_yuklendi" = "Yedek geri yüklendi.";
+"yedek_geri_yuklensin_mi" = "Yedek geri yüklensin mi?";
 "yedek_olustur" = "Yedek Oluştur";
 "yedek_olusturulamadi" = "Yedek oluşturulamadı.";
 "yedekleme_ve_disa_aktarma" = "Yedekleme ve Dışa Aktarma";

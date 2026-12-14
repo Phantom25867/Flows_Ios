@@ -1,3 +1,4 @@
+import MessageUI
 import StoreKit
 import SwiftUI
 import UIKit
@@ -17,6 +18,12 @@ struct SettingsView: View {
     @State private var shareFile: ShareFile?
     @State private var importing = false
     @State private var notificationsDenied = false
+    @State private var mailFile: ShareFile?
+    @State private var driveEmail: String?
+    @State private var driveBusy = false
+    @State private var driveFiles: [DriveBackupFile]?
+    @State private var pendingDriveRestore: DriveBackupFile?
+    @State private var confirmDriveDisconnect = false
     @AppStorage("goflows_last_backup_at") private var lastBackupAt: Double = 0
 
     var body: some View {
@@ -38,15 +45,47 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Picker(L("tema_modu"), selection: Binding(get: { ThemeState.shared.mode }, set: { ThemeState.shared.setMode($0) })) {
-                        ForEach(ThemeMode.allCases) { Text($0.label).tag($0) }
+                    Button { exportBackup() } label: {
+                        SettingsActionLabel(title: L("yedek_olustur"), subtitle: backupSubtitle, symbol: "square.and.arrow.down.on.square")
                     }
-                    .pickerStyle(.segmented)
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(L("renk_temasi")).font(.subheadline).foregroundStyle(GFColor.textSecondary)
-                        ThemePickerGrid()
+                    Button { emailBackup() } label: {
+                        SettingsActionLabel(title: L("yedegi_eposta_ile_gonder"), subtitle: L("yedek_eposta_aciklama"), symbol: "envelope")
                     }
-                    .padding(.vertical, 4)
+                    driveRows
+                    Button { importing = true } label: {
+                        SettingsActionLabel(title: L("yedekten_geri_yukle"), subtitle: L("daha_once_disa_aktarilan"), symbol: "icloud.and.arrow.down")
+                    }
+                    Button { exportCsv() } label: {
+                        SettingsActionLabel(title: L("csv_olarak_disa_aktar"), subtitle: LP("kayit_excel_uyumlu_csv", store.transactions.count),
+                                            symbol: "tablecells")
+                    }
+                } header: {
+                    Text(L("yedekleme_ve_disa_aktarma"))
+                }
+
+                Section {
+                    Button(L("tum_verileri_sifirla"), role: .destructive) { confirmReset = true }
+                    Button(L("hesaptan_cikis_yap"), role: .destructive) { confirmLogout = true }
+                } header: {
+                    Text(L("oturum_ve_veriler"))
+                } footer: {
+                    Text(L("verileri_sifirla_veya_oturumu"))
+                }
+
+                Section {
+                    DisclosureGroup {
+                        Picker(L("tema_modu"), selection: Binding(get: { ThemeState.shared.mode }, set: { ThemeState.shared.setMode($0) })) {
+                            ForEach(ThemeMode.allCases) { Text($0.label).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(L("renk_temasi")).font(.subheadline).foregroundStyle(GFColor.textSecondary)
+                            ThemePickerGrid()
+                        }
+                        .padding(.vertical, 4)
+                    } label: {
+                        SettingsActionLabel(title: L("tema"), subtitle: L("tema_aciklama"), symbol: "paintpalette")
+                    }
                 } header: {
                     Text(L("gorunum"))
                 }
@@ -154,30 +193,6 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Button { exportBackup() } label: {
-                        SettingsActionLabel(title: L("yedek_olustur"), subtitle: backupSubtitle, symbol: "square.and.arrow.down.on.square")
-                    }
-                    Button { importing = true } label: {
-                        SettingsActionLabel(title: L("yedekten_geri_yukle"), subtitle: L("daha_once_disa_aktarilan"), symbol: "icloud.and.arrow.down")
-                    }
-                    Button { exportCsv() } label: {
-                        SettingsActionLabel(title: L("csv_olarak_disa_aktar"), subtitle: LP("kayit_excel_uyumlu_csv", store.transactions.count),
-                                            symbol: "tablecells")
-                    }
-                } header: {
-                    Text(L("yedekleme_ve_disa_aktarma"))
-                }
-
-                Section {
-                    Button(L("tum_verileri_sifirla"), role: .destructive) { confirmReset = true }
-                    Button(L("hesaptan_cikis_yap"), role: .destructive) { confirmLogout = true }
-                } header: {
-                    Text(L("veri_ve_yedekleme"))
-                } footer: {
-                    Text(L("verileri_sifirla_veya_oturumu"))
-                }
-
-                Section {
                     HStack {
                         SettingsActionLabel(title: L("surum"), subtitle: appVersion, symbol: "info.circle")
                     }
@@ -211,6 +226,38 @@ struct SettingsView: View {
             .sheet(item: $shareFile) { file in
                 ActivityView(items: [file.url]).ignoresSafeArea()
             }
+            .sheet(item: $mailFile) { file in
+                MailComposeView(recipient: store.profileEmail, subject: L("yedek_eposta_konu"),
+                                body: L("yedek_eposta_metin"), attachment: file.url)
+                    .ignoresSafeArea()
+            }
+            .sheet(isPresented: Binding(get: { driveFiles != nil }, set: { if !$0 { driveFiles = nil } })) {
+                DriveBackupList(files: driveFiles ?? []) { file in
+                    driveFiles = nil
+                    pendingDriveRestore = file
+                }
+            }
+            .alert(L("yedek_geri_yuklensin_mi"), isPresented: Binding(get: { pendingDriveRestore != nil },
+                                                                      set: { if !$0 { pendingDriveRestore = nil } })) {
+                Button(L("geri_yukle"), role: .destructive) {
+                    if let file = pendingDriveRestore { restoreFromDrive(file) }
+                }
+                Button(L("vazgec"), role: .cancel) {}
+            } message: {
+                Text(L("yedek_geri_yukle_uyari", formatDate(pendingDriveRestore?.modifiedAtMillis ?? 0)))
+            }
+            .alert(L("drive_baglanti_kesilsin_mi"), isPresented: $confirmDriveDisconnect) {
+                Button(L("baglantiyi_kes"), role: .destructive) {
+                    Task {
+                        await DriveBackup.disconnect(prefs: store.prefs)
+                        driveEmail = nil
+                    }
+                }
+                Button(L("vazgec"), role: .cancel) {}
+            } message: {
+                Text(L("drive_baglanti_kes_uyari"))
+            }
+            .task { driveEmail = DriveBackup.connectedEmail(store.prefs) }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .data, .plainText]) { result in
                 importBackup(result)
             }
@@ -276,6 +323,94 @@ struct SettingsView: View {
         } else {
             toast = L("yedek_olusturulamadi")
         }
+    }
+
+    /// Yedeği kendi e-posta adresine ek olarak gönderir (Android: yalnızca e-posta uygulamaları).
+    private func emailBackup() {
+        guard MFMailComposeViewController.canSendMail() else {
+            toast = L("eposta_uygulamasi_yok")
+            return
+        }
+        if let url = writeTemporary(name: DriveApi.backupFileName(), content: store.makeBackup()) {
+            mailFile = ShareFile(url: url)
+            lastBackupAt = Double(Int64.nowMillis)
+        } else {
+            toast = L("yedek_olusturulamadi")
+        }
+    }
+
+    @ViewBuilder
+    private var driveRows: some View {
+        if let email = driveEmail {
+            Button { backupToDrive() } label: {
+                let last = DriveBackup.lastBackupAt(store.prefs)
+                SettingsActionLabel(title: L("drive_yedekle"),
+                                    subtitle: driveBusy ? L("drive_isleniyor")
+                                        : last > 0 ? L("drive_son_yedek", email, formatDate(last)) : L("drive_yedek_yok", email),
+                                    symbol: "externaldrive.badge.icloud")
+            }
+            .disabled(driveBusy)
+            Button { listDriveBackups() } label: {
+                SettingsActionLabel(title: L("drive_geri_yukle"), subtitle: L("drive_geri_yukle_aciklama"), symbol: "arrow.down.doc")
+            }
+            .disabled(driveBusy)
+            Button { confirmDriveDisconnect = true } label: {
+                SettingsActionLabel(title: L("drive_baglantiyi_kes"), subtitle: email, symbol: "link.badge.plus")
+            }
+            .disabled(driveBusy)
+        } else {
+            Button { connectDrive() } label: {
+                SettingsActionLabel(title: L("drive_baglan"), subtitle: driveBusy ? L("drive_isleniyor") : L("drive_baglan_aciklama"),
+                                    symbol: "externaldrive.badge.icloud")
+            }
+            .disabled(driveBusy)
+        }
+    }
+
+    private func runDrive(_ work: @escaping @MainActor () async throws -> Void) {
+        driveBusy = true
+        Task {
+            defer { driveBusy = false }
+            do {
+                try await work()
+            } catch let error where DriveBackup.isCancelled(error) {
+                // Kullanıcı Google penceresini kapattı.
+            } catch {
+                toast = DriveBackup.isNetworkError(error) ? L("drive_ag_hatasi") : L("drive_baglanti_hatasi")
+            }
+        }
+    }
+
+    private func connectDrive() {
+        runDrive {
+            driveEmail = try await DriveBackup.connect(prefs: store.prefs, hint: store.profileEmail.isEmpty ? nil : store.profileEmail)
+            toast = L("drive_baglandi")
+        }
+    }
+
+    private func backupToDrive() {
+        runDrive {
+            _ = try await DriveBackup.backup(prefs: store.prefs, json: store.makeBackup())
+            toast = L("drive_yedeklendi")
+        }
+    }
+
+    private func listDriveBackups() {
+        runDrive {
+            let files = try await DriveBackup.listBackups()
+            if files.isEmpty { toast = L("drive_yedek_bulunamadi") } else { driveFiles = files }
+        }
+    }
+
+    private func restoreFromDrive(_ file: DriveBackupFile) {
+        runDrive {
+            let text = try await DriveBackup.download(file.id)
+            toast = store.restoreBackup(text) ? L("yedek_geri_yuklendi") : L("gecersiz_yedek_dosyasi")
+        }
+    }
+
+    private func formatDate(_ millis: Int64) -> String {
+        Date(millis: millis).formatted(.dateTime.day().month().year().hour().minute().locale(L10n.locale))
     }
 
     private func exportCsv() {
@@ -388,6 +523,68 @@ private struct ThemePickerGrid: View {
                 .accessibilityLabel(theme.label)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             }
+        }
+    }
+}
+
+/// Drive'daki yedeklerin listesi; biri seçilince geri yükleme onayı sorulur.
+private struct DriveBackupList: View {
+    let files: [DriveBackupFile]
+    let onSelect: (DriveBackupFile) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List(files) { file in
+                Button { onSelect(file) } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(Date(millis: file.modifiedAtMillis).formatted(.dateTime.day().month().year().hour().minute().locale(L10n.locale)))
+                            .foregroundStyle(GFColor.textPrimary)
+                        Text(file.name + " · " + ByteCountFormatter.string(fromByteCount: file.sizeBytes, countStyle: .file))
+                            .font(.caption).foregroundStyle(GFColor.textSecondary)
+                    }
+                }
+            }
+            .navigationTitle(L("drive_yedekler"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(L("vazgec")) { dismiss() } }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+/// Yedeği ek olarak taşıyan e-posta penceresi.
+private struct MailComposeView: UIViewControllerRepresentable {
+    let recipient: String
+    let subject: String
+    let body: String
+    let attachment: URL
+    @Environment(\.dismiss) private var dismiss
+
+    func makeUIViewController(context: Context) -> MFMailComposeViewController {
+        let controller = MFMailComposeViewController()
+        controller.mailComposeDelegate = context.coordinator
+        if !recipient.isEmpty { controller.setToRecipients([recipient]) }
+        controller.setSubject(subject)
+        controller.setMessageBody(body, isHTML: false)
+        if let data = try? Data(contentsOf: attachment) {
+            controller.addAttachmentData(data, mimeType: "application/json", fileName: attachment.lastPathComponent)
+        }
+        return controller
+    }
+
+    func updateUIViewController(_ controller: MFMailComposeViewController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator { Coordinator(dismiss: dismiss) }
+
+    final class Coordinator: NSObject, MFMailComposeViewControllerDelegate {
+        let dismiss: DismissAction
+        init(dismiss: DismissAction) { self.dismiss = dismiss }
+
+        func mailComposeController(_ controller: MFMailComposeViewController, didFinishWith result: MFMailComposeResult, error: Error?) {
+            dismiss()
         }
     }
 }

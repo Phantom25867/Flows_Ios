@@ -47,7 +47,6 @@ gizli	Oculto
 gorunur	Visible
 bakiyeleri_gizle	Ocultar saldos
 ana_ekranda_tutarlari_olarak	Ocultar importes como ••••• en la pantalla principal
-veri_ve_yedekleme	Datos y copia de seguridad
 yedekleme_ve_disa_aktarma	Copia de seguridad y exportación
 yedek_olustur	Crear copia de seguridad
 tum_verilerini_json_dosyasi	Comparte todos tus datos como archivo JSON
@@ -660,6 +659,35 @@ kaynak_kripto	Precios de criptomonedas
 kaynak_hisse	Precios de acciones y fondos
 uygulamayi_degerlendir	Valorar la app
 uygulamayi_degerlendir_aciklama	Comparte tu opinión en Google Play
+tema	Tema
+tema_aciklama	Modo claro, oscuro y tema de color
+oturum_ve_veriler	Sesión y datos
+yedegi_eposta_ile_gonder	Enviármelo por correo
+yedek_eposta_aciklama	Envía el archivo de copia como adjunto
+yedek_eposta_konu	Copia de seguridad de GoFlows
+yedek_eposta_metin	Tu copia de GoFlows va adjunta. Para restaurarla, abre Ajustes > Cuenta > Restaurar copia en la app.
+eposta_uygulamasi_yok	No se encontró ninguna app de correo
+drive_baglan	Conectar Google Drive
+drive_baglan_aciklama	Guarda tus copias en tu propio Drive
+drive_yedekle	Copia en Drive
+drive_son_yedek	%1$s • Última copia: %2$s
+drive_yedek_yok	%1$s • Aún no hay copias en Drive
+drive_geri_yukle	Restaurar desde Drive
+drive_geri_yukle_aciklama	Elige una de tus copias en Drive
+drive_baglantiyi_kes	Desconectar Drive
+drive_isleniyor	Procesando…
+drive_baglandi	Google Drive conectado
+drive_yedeklendi	Copia guardada en Google Drive
+drive_baglanti_hatasi	No se pudo conectar con Google Drive. Inténtalo más tarde.
+drive_ag_hatasi	No se pudo acceder a Google Drive. Revisa tu conexión.
+drive_yedekler	Copias en Drive
+drive_yedek_bulunamadi	Aún no hay copias en Drive
+yedek_geri_yuklensin_mi	¿Restaurar esta copia?
+yedek_geri_yukle_uyari	Tus datos actuales se sustituirán por la copia del %1$s.
+geri_yukle	Restaurar
+drive_baglanti_kesilsin_mi	¿Desconectar Google Drive?
+drive_baglanti_kes_uyari	Tus copias en Drive se conservan; puedes volver a conectar cuando quieras.
+baglantiyi_kes	Desconectar
 ios_hide_card	Ocultar tarjeta
 ios_add_hint	Usa el botón + de abajo a la derecha para añadir un ingreso o un gasto.
 ios_repeat_day	Día de repetición

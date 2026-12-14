@@ -1,6 +1,7 @@
 import SwiftUI
 import UserNotifications
 import FirebaseCore
+import GoogleSignIn
 
 @main
 struct GoFlowsApp: App {
@@ -32,6 +33,8 @@ private struct ThemedRoot: View {
             .onChange(of: colorScheme, initial: true) { _, scheme in
                 theme.systemDark = scheme == .dark
             }
+            // Google Drive bağlantısı: Google oturum penceresinden dönüş.
+            .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
     }
 }
 

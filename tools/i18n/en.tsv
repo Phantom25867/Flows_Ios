@@ -46,7 +46,6 @@ gizli	Hidden
 gorunur	Visible
 bakiyeleri_gizle	Hide Balances
 ana_ekranda_tutarlari_olarak	Mask amounts as ••••• on the home screen
-veri_ve_yedekleme	Data & Backup
 yedekleme_ve_disa_aktarma	Backup and Export
 yedek_olustur	Create Backup
 tum_verilerini_json_dosyasi	Share all your data as a JSON file
@@ -645,6 +644,35 @@ kaynak_kripto	Crypto prices
 kaynak_hisse	Stock and fund prices
 uygulamayi_degerlendir	Rate the app
 uygulamayi_degerlendir_aciklama	Share your feedback on Google Play
+tema	Theme
+tema_aciklama	Light, dark mode and color theme
+oturum_ve_veriler	Session & Data
+yedegi_eposta_ile_gonder	Email it to yourself
+yedek_eposta_aciklama	Sends the backup file as an email attachment
+yedek_eposta_konu	GoFlows backup
+yedek_eposta_metin	Your GoFlows backup is attached. To restore it, open Settings > Account > Restore from backup in the app.
+eposta_uygulamasi_yok	No email app found on this device
+drive_baglan	Connect Google Drive
+drive_baglan_aciklama	Keep your backups in your own Drive
+drive_yedekle	Back up to Drive
+drive_son_yedek	%1$s • Last backup: %2$s
+drive_yedek_yok	%1$s • No Drive backup yet
+drive_geri_yukle	Restore from Drive
+drive_geri_yukle_aciklama	Choose one of your Drive backups
+drive_baglantiyi_kes	Disconnect Drive
+drive_isleniyor	Working…
+drive_baglandi	Google Drive connected
+drive_yedeklendi	Backup saved to Google Drive
+drive_baglanti_hatasi	Couldn't connect to Google Drive. Please try again later.
+drive_ag_hatasi	Couldn't reach Google Drive. Check your internet connection.
+drive_yedekler	Drive backups
+drive_yedek_bulunamadi	No backups in Drive yet
+yedek_geri_yuklensin_mi	Restore this backup?
+yedek_geri_yukle_uyari	Your current data will be replaced with the backup from %1$s.
+geri_yukle	Restore
+drive_baglanti_kesilsin_mi	Disconnect Google Drive?
+drive_baglanti_kes_uyari	Your backups in Drive are kept; you can reconnect any time.
+baglantiyi_kes	Disconnect
 ios_hide_card	Hide card
 ios_add_hint	Use the + button at the bottom right to add income or an expense.
 ios_repeat_day	Repeat day

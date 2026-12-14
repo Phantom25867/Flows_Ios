@@ -60,6 +60,7 @@
 "aylik_harcama_onerisi" = "월간 지출 가이드";
 "aylik_limiti" = "%1$@ 월 한도";
 "aylik_tavan_tutar" = "월 상한액 (%1$@)";
+"baglantiyi_kes" = "연결 해제";
 "bakiyeleri_gizle" = "잔액 숨기기";
 "banka_karti" = "체크카드";
 "basariyla_giris_yapildi" = "로그인했습니다.";
@@ -118,6 +119,23 @@
 "dosya_okunamadi" = "파일을 읽을 수 없습니다.";
 "doviz_kurlari" = "환율";
 "doviz_kuru_alinamadi_farkli#other" = "환율을 가져올 수 없음: 다른 통화의 거래 %1$@건이 환산되지 않은 채 합계에 더해집니다. 인터넷에 연결되면 자동으로 수정됩니다.";
+"drive_ag_hatasi" = "Google 드라이브에 접속할 수 없습니다. 인터넷 연결을 확인하세요.";
+"drive_baglan" = "Google 드라이브 연결";
+"drive_baglan_aciklama" = "내 드라이브에 백업 보관";
+"drive_baglandi" = "Google 드라이브가 연결되었습니다";
+"drive_baglanti_hatasi" = "Google 드라이브에 연결하지 못했습니다. 나중에 다시 시도하세요.";
+"drive_baglanti_kes_uyari" = "드라이브의 백업은 유지되며 언제든 다시 연결할 수 있습니다.";
+"drive_baglanti_kesilsin_mi" = "Google 드라이브 연결을 해제할까요?";
+"drive_baglantiyi_kes" = "드라이브 연결 해제";
+"drive_geri_yukle" = "드라이브에서 복원";
+"drive_geri_yukle_aciklama" = "드라이브 백업 중 하나를 선택";
+"drive_isleniyor" = "처리 중…";
+"drive_son_yedek" = "%1$@ • 마지막 백업: %2$@";
+"drive_yedek_bulunamadi" = "드라이브에 아직 백업이 없습니다";
+"drive_yedek_yok" = "%1$@ • 아직 드라이브 백업 없음";
+"drive_yedekle" = "드라이브에 백업";
+"drive_yedeklendi" = "Google 드라이브에 백업했습니다";
+"drive_yedekler" = "드라이브 백업";
 "dun" = "어제";
 "duzenle" = "수정";
 "e_posta" = "이메일";
@@ -127,6 +145,7 @@
 "elle_gir" = "직접 입력";
 "en_yakin_3_gunu" = "앞으로 3일 표시";
 "en_yakin_7_gunu" = "앞으로 7일 표시";
+"eposta_uygulamasi_yok" = "이 기기에 이메일 앱이 없습니다";
 "eski_islemlerin_olarak_kalir" = "이전 거래는 %1$@(으)로 유지됩니다. 합계, 예산, 보고서는 당일 환율로 환산해 %2$@(으)로 표시됩니다. 새 거래는 %3$@(으)로 입력됩니다.";
 "evet_sifirla" = "초기화";
 "exp_dining" = "식비";
@@ -223,6 +242,7 @@
 "genislet" = "펼치기";
 "geri" = "뒤로";
 "geri_al" = "실행 취소";
+"geri_yukle" = "복원";
 "gider" = "지출";
 "gider_2" = "지출 (-)";
 "gider_bazli" = "지출 기준";
@@ -502,6 +522,7 @@
 "oneri_icin_bu_aya" = "가이드를 보려면 이번 달 수입을 추가하세요.";
 "onumuzdeki_gun_icin_harcanabilir#other" = "앞으로 %1$@일 동안 쓸 수 있는 금액입니다.";
 "orn_migros_market_akaryakit" = "예: 마트, 주유...";
+"oturum_ve_veriler" = "세션 및 데이터";
 "oturumu_kapat_ve_giris" = "로그아웃하고 로그인 화면으로 돌아갑니다";
 "ozel_alt_kategori_silme_notu" = "이 하위 카테고리의 내역은 카테고리에 남고 하위 카테고리만 해제됩니다.";
 "ozel_kategori_basili_tut" = "사용자 지정 카테고리를 길게 누르면 이름을 바꾸거나 삭제할 수 있습니다.";
@@ -558,6 +579,8 @@
 "tekrarla" = "반복";
 "tekrarlama_ayarlari" = "반복 설정";
 "tekrarlayan" = "반복";
+"tema" = "테마";
+"tema_aciklama" = "라이트·다크 모드 및 색상 테마";
 "tema_ametist" = "자수정";
 "tema_bakir" = "코퍼";
 "tema_civit" = "인디고";
@@ -616,7 +639,6 @@
 "vazgec" = "취소";
 "veri_kaynaklari" = "데이터 출처";
 "veri_kaynaklari_aciklama" = "환율 및 투자 시세";
-"veri_ve_yedekleme" = "데이터 및 백업";
 "verileri_sifirla" = "데이터를 초기화할까요?";
 "verileri_sifirla_veya_oturumu" = "데이터 초기화 또는 로그아웃";
 "veya_alternatif_giris" = " 또는 다른 방법으로 로그인";
@@ -635,7 +657,13 @@
 "yaklasan_odemeler" = "예정된 결제";
 "yaklasan_sabit_odemeler" = "예정된 고정 결제";
 "yarin" = "내일";
+"yedegi_eposta_ile_gonder" = "내 이메일로 보내기";
+"yedek_eposta_aciklama" = "백업 파일을 이메일 첨부로 보냅니다";
+"yedek_eposta_konu" = "GoFlows 백업";
+"yedek_eposta_metin" = "GoFlows 백업이 첨부되어 있습니다. 복원하려면 앱에서 설정 > 계정 > 백업에서 복원을 여세요.";
+"yedek_geri_yukle_uyari" = "현재 데이터가 %1$@ 백업으로 바뀝니다.";
 "yedek_geri_yuklendi" = "백업을 복원했습니다.";
+"yedek_geri_yuklensin_mi" = "이 백업을 복원할까요?";
 "yedek_olustur" = "백업 만들기";
 "yedek_olusturulamadi" = "백업을 만들 수 없습니다.";
 "yedekleme_ve_disa_aktarma" = "백업 및 내보내기";

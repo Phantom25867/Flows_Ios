@@ -45,7 +45,6 @@ gizli	非表示
 gorunur	表示
 bakiyeleri_gizle	残高を隠す
 ana_ekranda_tutarlari_olarak	ホーム画面の金額を ••••• で隠します
-veri_ve_yedekleme	データとバックアップ
 yedekleme_ve_disa_aktarma	バックアップとエクスポート
 yedek_olustur	バックアップを作成
 tum_verilerini_json_dosyasi	すべてのデータを JSON ファイルで共有
@@ -630,6 +629,35 @@ kaynak_kripto	暗号資産価格
 kaynak_hisse	株式・投資信託価格
 uygulamayi_degerlendir	アプリを評価
 uygulamayi_degerlendir_aciklama	Google Playで感想を共有
+tema	テーマ
+tema_aciklama	ライト・ダークモードとカラーテーマ
+oturum_ve_veriler	セッションとデータ
+yedegi_eposta_ile_gonder	自分にメールで送る
+yedek_eposta_aciklama	バックアップファイルをメールに添付して送信
+yedek_eposta_konu	GoFlowsのバックアップ
+yedek_eposta_metin	GoFlowsのバックアップを添付しました。復元するにはアプリの「設定 > アカウント > バックアップから復元」を開いてください。
+eposta_uygulamasi_yok	この端末にメールアプリがありません
+drive_baglan	Google ドライブに接続
+drive_baglan_aciklama	バックアップを自分のドライブに保存
+drive_yedekle	ドライブにバックアップ
+drive_son_yedek	%1$s • 最終バックアップ: %2$s
+drive_yedek_yok	%1$s • ドライブのバックアップはまだありません
+drive_geri_yukle	ドライブから復元
+drive_geri_yukle_aciklama	ドライブのバックアップを選択
+drive_baglantiyi_kes	ドライブの接続を解除
+drive_isleniyor	処理中…
+drive_baglandi	Google ドライブに接続しました
+drive_yedeklendi	Google ドライブに保存しました
+drive_baglanti_hatasi	Google ドライブに接続できませんでした。後でもう一度お試しください。
+drive_ag_hatasi	Google ドライブにアクセスできません。接続を確認してください。
+drive_yedekler	ドライブのバックアップ
+drive_yedek_bulunamadi	ドライブにバックアップはまだありません
+yedek_geri_yuklensin_mi	このバックアップを復元しますか？
+yedek_geri_yukle_uyari	現在のデータは %1$s のバックアップに置き換えられます。
+geri_yukle	復元
+drive_baglanti_kesilsin_mi	Google ドライブの接続を解除しますか？
+drive_baglanti_kes_uyari	ドライブのバックアップは削除されません。いつでも再接続できます。
+baglantiyi_kes	接続を解除
 ios_hide_card	カードを非表示
 ios_add_hint	右下の＋ボタンで収入や支出を追加できます。
 ios_repeat_day	繰り返し日

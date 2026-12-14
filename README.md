@@ -55,6 +55,16 @@ Android'de olduğu gibi her Firebase kullanıcısının verisi cihazda ayrı tut
 (`goflows_<uid>.store` ve `goflows_prefs_<uid>`). Firestore'a yalnızca `users/{uid}` profil belgesi yazılır;
 işlemler cihazlar arasında henüz eşitlenmez.
 
+## Yedekleme
+
+Ayarlar > Hesap > Yedekleme ve Dışa Aktarma: JSON yedek (paylaş), kendine e-posta, Google Drive ve CSV.
+Yedek biçimi Android ile aynıdır; Android'de alınan yedek iPhone'a geri yüklenebilir.
+
+Google Drive yalnızca `drive.file` yetkisini kullanır ve yedekleri Drive'da görünür bir `GoFlows` klasörüne yazar.
+iOS istemcisi `GoogleService-Info.plist` içindeki `CLIENT_ID` ile çalışır; Google Cloud projesi `flowsbudget`'ta
+Drive API ve OAuth izin ekranı (Android için zaten açılmış olmalı) etkin olmalı. URL şeması (`REVERSED_CLIENT_ID`)
+`project.yml`'dedir; plist değişirse onu da güncelle.
+
 ## CI
 
 `.github/workflows/ios.yml` her push'ta macOS üzerinde projeyi üretir, imzasız derler ve testleri

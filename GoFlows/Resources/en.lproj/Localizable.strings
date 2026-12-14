@@ -62,6 +62,7 @@
 "aylik_harcama_onerisi" = "Monthly Spending Guide";
 "aylik_limiti" = "%1$@ Monthly Limit";
 "aylik_tavan_tutar" = "Monthly Cap (%1$@)";
+"baglantiyi_kes" = "Disconnect";
 "bakiyeleri_gizle" = "Hide Balances";
 "banka_karti" = "Debit Card";
 "basariyla_giris_yapildi" = "Signed in successfully.";
@@ -121,6 +122,23 @@
 "doviz_kurlari" = "Exchange Rates";
 "doviz_kuru_alinamadi_farkli#one" = "Couldn't get exchange rates: %1$@ transaction in another currency is not yet converted into the totals. It will fix itself once you're online.";
 "doviz_kuru_alinamadi_farkli#other" = "Couldn't get exchange rates: %1$@ transactions in other currencies are not yet converted into the totals. It will fix itself once you're online.";
+"drive_ag_hatasi" = "Couldn't reach Google Drive. Check your internet connection.";
+"drive_baglan" = "Connect Google Drive";
+"drive_baglan_aciklama" = "Keep your backups in your own Drive";
+"drive_baglandi" = "Google Drive connected";
+"drive_baglanti_hatasi" = "Couldn't connect to Google Drive. Please try again later.";
+"drive_baglanti_kes_uyari" = "Your backups in Drive are kept; you can reconnect any time.";
+"drive_baglanti_kesilsin_mi" = "Disconnect Google Drive?";
+"drive_baglantiyi_kes" = "Disconnect Drive";
+"drive_geri_yukle" = "Restore from Drive";
+"drive_geri_yukle_aciklama" = "Choose one of your Drive backups";
+"drive_isleniyor" = "Working…";
+"drive_son_yedek" = "%1$@ • Last backup: %2$@";
+"drive_yedek_bulunamadi" = "No backups in Drive yet";
+"drive_yedek_yok" = "%1$@ • No Drive backup yet";
+"drive_yedekle" = "Back up to Drive";
+"drive_yedeklendi" = "Backup saved to Google Drive";
+"drive_yedekler" = "Drive backups";
 "dun" = "Yesterday";
 "duzenle" = "Edit";
 "e_posta" = "Email";
@@ -130,6 +148,7 @@
 "elle_gir" = "Enter Manually";
 "en_yakin_3_gunu" = "Show the next 3 days";
 "en_yakin_7_gunu" = "Show the next 7 days";
+"eposta_uygulamasi_yok" = "No email app found on this device";
 "eski_islemlerin_olarak_kalir" = "Your past transactions stay in %1$@. Totals, budget and reports are shown in %2$@, converted at the daily rate. New transactions are entered in %3$@.";
 "evet_sifirla" = "Yes, Reset";
 "exp_dining" = "Food & Dining";
@@ -226,6 +245,7 @@
 "genislet" = "Expand";
 "geri" = "Back";
 "geri_al" = "Undo";
+"geri_yukle" = "Restore";
 "gider" = "Expense";
 "gider_2" = "Expense (-)";
 "gider_bazli" = "By expense";
@@ -514,6 +534,7 @@
 "onumuzdeki_gun_icin_harcanabilir#one" = "What you can spend over the next %1$@ day.";
 "onumuzdeki_gun_icin_harcanabilir#other" = "What you can spend over the next %1$@ days.";
 "orn_migros_market_akaryakit" = "e.g. Supermarket, Fuel...";
+"oturum_ve_veriler" = "Session & Data";
 "oturumu_kapat_ve_giris" = "Sign out and return to the sign-in screen";
 "ozel_alt_kategori_silme_notu" = "Records in this subcategory will stay in their category without a subcategory.";
 "ozel_kategori_basili_tut" = "Long-press a custom category to rename or delete it.";
@@ -572,6 +593,8 @@
 "tekrarla" = "Repeat";
 "tekrarlama_ayarlari" = "Repeat settings";
 "tekrarlayan" = "Recurring";
+"tema" = "Theme";
+"tema_aciklama" = "Light, dark mode and color theme";
 "tema_ametist" = "Amethyst";
 "tema_bakir" = "Copper";
 "tema_civit" = "Indigo";
@@ -630,7 +653,6 @@
 "vazgec" = "Cancel";
 "veri_kaynaklari" = "Data sources";
 "veri_kaynaklari_aciklama" = "Exchange rates and investment prices";
-"veri_ve_yedekleme" = "Data & Backup";
 "verileri_sifirla" = "Reset Data?";
 "verileri_sifirla_veya_oturumu" = "Reset data or sign out";
 "veya_alternatif_giris" = " or sign in with";
@@ -650,7 +672,13 @@
 "yaklasan_odemeler" = "Upcoming Payments";
 "yaklasan_sabit_odemeler" = "Upcoming recurring payments";
 "yarin" = "tomorrow";
+"yedegi_eposta_ile_gonder" = "Email it to yourself";
+"yedek_eposta_aciklama" = "Sends the backup file as an email attachment";
+"yedek_eposta_konu" = "GoFlows backup";
+"yedek_eposta_metin" = "Your GoFlows backup is attached. To restore it, open Settings > Account > Restore from backup in the app.";
+"yedek_geri_yukle_uyari" = "Your current data will be replaced with the backup from %1$@.";
 "yedek_geri_yuklendi" = "Backup restored.";
+"yedek_geri_yuklensin_mi" = "Restore this backup?";
 "yedek_olustur" = "Create Backup";
 "yedek_olusturulamadi" = "Couldn't create the backup.";
 "yedekleme_ve_disa_aktarma" = "Backup and Export";
