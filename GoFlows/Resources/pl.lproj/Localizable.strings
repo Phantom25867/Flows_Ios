@@ -428,7 +428,7 @@
 "ios_repeat_day" = "Dzień powtórzenia";
 "ios_subcategory_optional" = "Podkategoria (opcjonalnie)";
 "ios_usage_camera" = "Aparat służy do skanowania paragonów.";
-"ios_usage_faceid" = "GoFlows używa Face ID do odblokowania Twoich danych finansowych.";
+"ios_usage_faceid" = "Flows używa Face ID do odblokowania Twoich danych finansowych.";
 "ios_usage_microphone" = "Mikrofon służy do dodawania wydatków głosem.";
 "ios_usage_speech" = "Wypowiedziany wydatek jest zamieniany na tekst, aby rozpoznać kwotę i kategorię.";
 "iptal" = "Anuluj";
@@ -488,7 +488,7 @@
 "kaynak_metal" = "Ceny złota i srebra";
 "kilidi_ac" = "Odblokuj";
 "kilit_aciklama" = "Potwierdź tożsamość, aby kontynuować";
-"kilit_baslik" = "GoFlows jest zablokowany";
+"kilit_baslik" = "Flows jest zablokowany";
 "kilit_etkin" = "Blokada wł.";
 "kimligini_dogrula" = "Potwierdź tożsamość";
 "kisa_ve_uzun_vadeli" = "Krótko- i długoterminowe cele oszczędnościowe";
@@ -704,8 +704,8 @@
 "yarin" = "jutro";
 "yedegi_eposta_ile_gonder" = "Wyślij do siebie e-mailem";
 "yedek_eposta_aciklama" = "Wysyła plik kopii jako załącznik";
-"yedek_eposta_konu" = "Kopia zapasowa GoFlows";
-"yedek_eposta_metin" = "Kopia GoFlows jest w załączniku. Aby ją przywrócić, otwórz w aplikacji Ustawienia > Konto > Przywróć kopię.";
+"yedek_eposta_konu" = "Kopia zapasowa Flows";
+"yedek_eposta_metin" = "Kopia Flows jest w załączniku. Aby ją przywrócić, otwórz w aplikacji Ustawienia > Konto > Przywróć kopię.";
 "yedek_geri_yukle_uyari" = "Obecne dane zostaną zastąpione kopią z %1$@.";
 "yedek_geri_yuklendi" = "Kopia zapasowa przywrócona.";
 "yedek_geri_yuklensin_mi" = "Przywrócić tę kopię?";

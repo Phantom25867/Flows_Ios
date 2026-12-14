@@ -5,6 +5,10 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
 
 ## Kurallar
 
+- Uygulamanın adı **Flows** (Aralık 2026). Kullanıcıya görünen her yerde "Flows" yazılır; Android tsv'leri
+  eşitlenirken metinlerdeki "GoFlows" → "Flows" yapılır. Bundle ID (`com.gokhan.goflows`), Xcode target/klasör adları,
+  Drive klasörü `GoFlows` ve yedek dosya adları (Android ile ortak) değişmez.
+
 - Kullanıcıyla Türkçe konuş. Kod yorumları Türkçe.
 - Kullanıcıya görünen metin kodda sabit yazılmaz: `tools/i18n/<dil>.tsv` (10 dil) + `python3 tools/i18n/generate_ios.py`.
   Android ile ortak anahtarlar korunur; iOS'a özgü yeni anahtarlar `ios_` önekiyle eklenir. Belirteçler `%1$s`

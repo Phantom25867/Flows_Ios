@@ -412,7 +412,7 @@
 "ios_repeat_day" = "Tekrar günü";
 "ios_subcategory_optional" = "Alt kategori (isteğe bağlı)";
 "ios_usage_camera" = "Fişlerini taramak için kamera kullanılır.";
-"ios_usage_faceid" = "GoFlows, finans verilerinin kilidini açmak için Face ID kullanır.";
+"ios_usage_faceid" = "Flows, finans verilerinin kilidini açmak için Face ID kullanır.";
 "ios_usage_microphone" = "Harcamalarını sesle ekleyebilmen için mikrofon kullanılır.";
 "ios_usage_speech" = "Söylediğin harcama metne çevrilerek tutar ve kategori bulunur.";
 "iptal" = "İptal";
@@ -466,7 +466,7 @@
 "kaynak_metal" = "Altın ve gümüş fiyatları";
 "kilidi_ac" = "Kilidi aç";
 "kilit_aciklama" = "Devam etmek için kimliğini doğrula";
-"kilit_baslik" = "GoFlows kilitli";
+"kilit_baslik" = "Flows kilitli";
 "kilit_etkin" = "Kilit etkin";
 "kimligini_dogrula" = "Kimliğini doğrula";
 "kisa_ve_uzun_vadeli" = "Kısa ve uzun vadeli tasarruf hedefleri";
@@ -674,8 +674,8 @@
 "yarin" = "yarın";
 "yedegi_eposta_ile_gonder" = "Kendine e-posta ile gönder";
 "yedek_eposta_aciklama" = "Yedek dosyasını e-posta ekinde gönderir";
-"yedek_eposta_konu" = "GoFlows yedeği";
-"yedek_eposta_metin" = "GoFlows verilerinin yedeği ektedir. Geri yüklemek için uygulamada Ayarlar > Hesap > Yedekten geri yükle adımını kullan.";
+"yedek_eposta_konu" = "Flows yedeği";
+"yedek_eposta_metin" = "Flows verilerinin yedeği ektedir. Geri yüklemek için uygulamada Ayarlar > Hesap > Yedekten geri yükle adımını kullan.";
 "yedek_geri_yukle_uyari" = "Şu anki verilerin %1$@ tarihli yedekle değiştirilecek.";
 "yedek_geri_yuklendi" = "Yedek geri yüklendi.";
 "yedek_geri_yuklensin_mi" = "Yedek geri yüklensin mi?";

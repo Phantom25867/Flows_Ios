@@ -660,7 +660,7 @@ uygulama_kilidi	Blokada aplikacji
 uygulama_kilidi_aciklama	Wymaga odcisku palca, twarzy lub blokady ekranu
 uygulama_kilidi_kullanilamaz	Najpierw ustaw blokadę ekranu (PIN, wzór lub odcisk palca)
 kimligini_dogrula	Potwierdź tożsamość
-kilit_baslik	GoFlows jest zablokowany
+kilit_baslik	Flows jest zablokowany
 kilit_aciklama	Potwierdź tożsamość, aby kontynuować
 kilidi_ac	Odblokuj
 hakkinda	O aplikacji
@@ -679,8 +679,8 @@ tema_aciklama	Tryb jasny, ciemny i motyw kolorystyczny
 oturum_ve_veriler	Sesja i dane
 yedegi_eposta_ile_gonder	Wyślij do siebie e-mailem
 yedek_eposta_aciklama	Wysyła plik kopii jako załącznik
-yedek_eposta_konu	Kopia zapasowa GoFlows
-yedek_eposta_metin	Kopia GoFlows jest w załączniku. Aby ją przywrócić, otwórz w aplikacji Ustawienia > Konto > Przywróć kopię.
+yedek_eposta_konu	Kopia zapasowa Flows
+yedek_eposta_metin	Kopia Flows jest w załączniku. Aby ją przywrócić, otwórz w aplikacji Ustawienia > Konto > Przywróć kopię.
 eposta_uygulamasi_yok	Nie znaleziono aplikacji pocztowej
 drive_baglan	Połącz z Dyskiem Google
 drive_baglan_aciklama	Przechowuj kopie na własnym Dysku
@@ -708,7 +708,7 @@ ios_add_hint	Użyj przycisku + w prawym dolnym rogu, aby dodać przychód lub wy
 ios_repeat_day	Dzień powtórzenia
 ios_icon	Ikona
 ios_subcategory_optional	Podkategoria (opcjonalnie)
-ios_usage_faceid	GoFlows używa Face ID do odblokowania Twoich danych finansowych.
+ios_usage_faceid	Flows używa Face ID do odblokowania Twoich danych finansowych.
 ios_usage_microphone	Mikrofon służy do dodawania wydatków głosem.
 ios_usage_speech	Wypowiedziany wydatek jest zamieniany na tekst, aby rozpoznać kwotę i kategorię.
 ios_usage_camera	Aparat służy do skanowania paragonów.

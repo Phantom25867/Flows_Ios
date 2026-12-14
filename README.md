@@ -1,4 +1,4 @@
-# GoFlows iOS
+# Flows iOS
 
 GoFlows kişisel finans uygulamasının iPhone sürümü (SwiftUI, iOS 17+). Android sürümü
 [Flows_Android](https://github.com/Phantom25867/Flows_Android) ile aynı veri modelini, kategori

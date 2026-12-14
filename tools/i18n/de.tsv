@@ -630,7 +630,7 @@ uygulama_kilidi	App-Sperre
 uygulama_kilidi_aciklama	Fordert beim Öffnen Fingerabdruck, Gesicht oder Displaysperre
 uygulama_kilidi_kullanilamaz	Richte zuerst eine Displaysperre (PIN, Muster oder Fingerabdruck) ein
 kimligini_dogrula	Identität bestätigen
-kilit_baslik	GoFlows ist gesperrt
+kilit_baslik	Flows ist gesperrt
 kilit_aciklama	Bestätige deine Identität, um fortzufahren
 kilidi_ac	Entsperren
 hakkinda	Über
@@ -649,8 +649,8 @@ tema_aciklama	Hell-, Dunkelmodus und Farbschema
 oturum_ve_veriler	Sitzung & Daten
 yedegi_eposta_ile_gonder	An dich selbst mailen
 yedek_eposta_aciklama	Sendet die Sicherungsdatei als E-Mail-Anhang
-yedek_eposta_konu	GoFlows-Sicherung
-yedek_eposta_metin	Deine GoFlows-Sicherung ist angehängt. Zum Wiederherstellen öffne in der App Einstellungen > Konto > Aus Sicherung wiederherstellen.
+yedek_eposta_konu	Flows-Sicherung
+yedek_eposta_metin	Deine Flows-Sicherung ist angehängt. Zum Wiederherstellen öffne in der App Einstellungen > Konto > Aus Sicherung wiederherstellen.
 eposta_uygulamasi_yok	Keine E-Mail-App auf diesem Gerät gefunden
 drive_baglan	Google Drive verbinden
 drive_baglan_aciklama	Bewahre deine Sicherungen in deinem Drive auf
@@ -678,7 +678,7 @@ ios_add_hint	Mit der +-Taste unten rechts kannst du Einnahmen oder Ausgaben hinz
 ios_repeat_day	Wiederholungstag
 ios_icon	Symbol
 ios_subcategory_optional	Unterkategorie (optional)
-ios_usage_faceid	GoFlows verwendet Face ID, um deine Finanzdaten zu entsperren.
+ios_usage_faceid	Flows verwendet Face ID, um deine Finanzdaten zu entsperren.
 ios_usage_microphone	Das Mikrofon wird verwendet, damit du Ausgaben per Sprache hinzufügen kannst.
 ios_usage_speech	Deine gesprochene Ausgabe wird in Text umgewandelt, um Betrag und Kategorie zu erkennen.
 ios_usage_camera	Die Kamera wird zum Scannen deiner Belege verwendet.

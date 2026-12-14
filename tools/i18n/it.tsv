@@ -645,7 +645,7 @@ uygulama_kilidi	Blocco app
 uygulama_kilidi_aciklama	Richiede impronta, volto o blocco schermo all’apertura
 uygulama_kilidi_kullanilamaz	Imposta prima un blocco schermo (PIN, sequenza o impronta)
 kimligini_dogrula	Verifica la tua identità
-kilit_baslik	GoFlows è bloccato
+kilit_baslik	Flows è bloccato
 kilit_aciklama	Verifica la tua identità per continuare
 kilidi_ac	Sblocca
 hakkinda	Informazioni
@@ -664,8 +664,8 @@ tema_aciklama	Modalità chiara, scura e tema colori
 oturum_ve_veriler	Sessione e dati
 yedegi_eposta_ile_gonder	Invia a te stesso via email
 yedek_eposta_aciklama	Invia il file di backup come allegato
-yedek_eposta_konu	Backup di GoFlows
-yedek_eposta_metin	Il backup di GoFlows è in allegato. Per ripristinarlo apri Impostazioni > Account > Ripristina backup nell’app.
+yedek_eposta_konu	Backup di Flows
+yedek_eposta_metin	Il backup di Flows è in allegato. Per ripristinarlo apri Impostazioni > Account > Ripristina backup nell’app.
 eposta_uygulamasi_yok	Nessuna app email trovata sul dispositivo
 drive_baglan	Collega Google Drive
 drive_baglan_aciklama	Conserva i backup nel tuo Drive
@@ -693,7 +693,7 @@ ios_add_hint	Usa il pulsante + in basso a destra per aggiungere un'entrata o una
 ios_repeat_day	Giorno di ripetizione
 ios_icon	Icona
 ios_subcategory_optional	Sottocategoria (facoltativa)
-ios_usage_faceid	GoFlows usa Face ID per sbloccare i tuoi dati finanziari.
+ios_usage_faceid	Flows usa Face ID per sbloccare i tuoi dati finanziari.
 ios_usage_microphone	Il microfono serve per aggiungere spese con la voce.
 ios_usage_speech	La spesa detta a voce viene trascritta per trovare importo e categoria.
 ios_usage_camera	La fotocamera serve per scansionare gli scontrini.

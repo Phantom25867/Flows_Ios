@@ -91,7 +91,7 @@ def main():
         # İzin açıklamaları (Info.plist) da çevrilir: InfoPlist.strings.
         with open(os.path.join(out_dir, "InfoPlist.strings"), "w", encoding="utf-8") as f:
             f.write("/* tools/i18n/generate_ios.py tarafından üretildi. */\n\n")
-            f.write("\"CFBundleDisplayName\" = \"GoFlows\";\n")
+            f.write("\"CFBundleDisplayName\" = \"Flows\";\n")
             for plist_key, key in INFO_PLIST_KEYS.items():
                 f.write(f"\"{plist_key}\" = \"{to_ios(data[key])}\";\n")
     if errors:

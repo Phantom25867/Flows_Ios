@@ -412,7 +412,7 @@
 "ios_repeat_day" = "Wiederholungstag";
 "ios_subcategory_optional" = "Unterkategorie (optional)";
 "ios_usage_camera" = "Die Kamera wird zum Scannen deiner Belege verwendet.";
-"ios_usage_faceid" = "GoFlows verwendet Face ID, um deine Finanzdaten zu entsperren.";
+"ios_usage_faceid" = "Flows verwendet Face ID, um deine Finanzdaten zu entsperren.";
 "ios_usage_microphone" = "Das Mikrofon wird verwendet, damit du Ausgaben per Sprache hinzufügen kannst.";
 "ios_usage_speech" = "Deine gesprochene Ausgabe wird in Text umgewandelt, um Betrag und Kategorie zu erkennen.";
 "iptal" = "Abbrechen";
@@ -466,7 +466,7 @@
 "kaynak_metal" = "Gold- und Silberpreise";
 "kilidi_ac" = "Entsperren";
 "kilit_aciklama" = "Bestätige deine Identität, um fortzufahren";
-"kilit_baslik" = "GoFlows ist gesperrt";
+"kilit_baslik" = "Flows ist gesperrt";
 "kilit_etkin" = "Sperre an";
 "kimligini_dogrula" = "Identität bestätigen";
 "kisa_ve_uzun_vadeli" = "Kurz- und langfristige Sparziele";
@@ -674,8 +674,8 @@
 "yarin" = "morgen";
 "yedegi_eposta_ile_gonder" = "An dich selbst mailen";
 "yedek_eposta_aciklama" = "Sendet die Sicherungsdatei als E-Mail-Anhang";
-"yedek_eposta_konu" = "GoFlows-Sicherung";
-"yedek_eposta_metin" = "Deine GoFlows-Sicherung ist angehängt. Zum Wiederherstellen öffne in der App Einstellungen > Konto > Aus Sicherung wiederherstellen.";
+"yedek_eposta_konu" = "Flows-Sicherung";
+"yedek_eposta_metin" = "Deine Flows-Sicherung ist angehängt. Zum Wiederherstellen öffne in der App Einstellungen > Konto > Aus Sicherung wiederherstellen.";
 "yedek_geri_yukle_uyari" = "Deine aktuellen Daten werden durch die Sicherung vom %1$@ ersetzt.";
 "yedek_geri_yuklendi" = "Sicherung wiederhergestellt.";
 "yedek_geri_yuklensin_mi" = "Diese Sicherung wiederherstellen?";

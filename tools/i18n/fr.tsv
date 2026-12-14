@@ -645,7 +645,7 @@ uygulama_kilidi	Verrouillage de l’app
 uygulama_kilidi_aciklama	Demande l’empreinte, le visage ou le verrouillage à l’ouverture
 uygulama_kilidi_kullanilamaz	Configurez d’abord un verrouillage d’écran (code, schéma ou empreinte)
 kimligini_dogrula	Confirmez votre identité
-kilit_baslik	GoFlows est verrouillé
+kilit_baslik	Flows est verrouillé
 kilit_aciklama	Confirmez votre identité pour continuer
 kilidi_ac	Déverrouiller
 hakkinda	À propos
@@ -664,8 +664,8 @@ tema_aciklama	Mode clair, sombre et thème de couleur
 oturum_ve_veriler	Session et données
 yedegi_eposta_ile_gonder	M’envoyer par e-mail
 yedek_eposta_aciklama	Envoie le fichier de sauvegarde en pièce jointe
-yedek_eposta_konu	Sauvegarde GoFlows
-yedek_eposta_metin	Votre sauvegarde GoFlows est jointe. Pour la restaurer, ouvrez Paramètres > Compte > Restaurer une sauvegarde dans l’app.
+yedek_eposta_konu	Sauvegarde Flows
+yedek_eposta_metin	Votre sauvegarde Flows est jointe. Pour la restaurer, ouvrez Paramètres > Compte > Restaurer une sauvegarde dans l’app.
 eposta_uygulamasi_yok	Aucune app de messagerie trouvée sur cet appareil
 drive_baglan	Connecter Google Drive
 drive_baglan_aciklama	Conservez vos sauvegardes dans votre Drive
@@ -693,7 +693,7 @@ ios_add_hint	Utilise le bouton + en bas à droite pour ajouter un revenu ou une 
 ios_repeat_day	Jour de répétition
 ios_icon	Icône
 ios_subcategory_optional	Sous-catégorie (facultatif)
-ios_usage_faceid	GoFlows utilise Face ID pour déverrouiller tes données financières.
+ios_usage_faceid	Flows utilise Face ID pour déverrouiller tes données financières.
 ios_usage_microphone	Le micro est utilisé pour ajouter des dépenses à la voix.
 ios_usage_speech	Ta dépense dictée est convertie en texte pour trouver le montant et la catégorie.
 ios_usage_camera	L’appareil photo sert à scanner tes tickets.

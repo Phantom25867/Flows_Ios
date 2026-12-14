@@ -43,7 +43,7 @@ targets:
     info:
       path: GoFlows/Info.plist
       properties:
-        CFBundleDisplayName: GoFlows
+        CFBundleDisplayName: Flows
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, tr, de, fr, es, pt-BR, it, pl, ja, ko]
@@ -55,7 +55,7 @@ targets:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # Çevirileri InfoPlist.strings'tedir (tools/i18n); buradakiler yedek İngilizce metindir.
-        NSFaceIDUsageDescription: GoFlows uses Face ID to unlock your financial data.
+        NSFaceIDUsageDescription: Flows uses Face ID to unlock your financial data.
         NSMicrophoneUsageDescription: The microphone is used so you can add expenses by voice.
         NSSpeechRecognitionUsageDescription: Your spoken expense is turned into text to find the amount and category.
         NSCameraUsageDescription: The camera is used to scan your receipts.

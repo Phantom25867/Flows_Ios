@@ -420,7 +420,7 @@
 "ios_repeat_day" = "Jour de répétition";
 "ios_subcategory_optional" = "Sous-catégorie (facultatif)";
 "ios_usage_camera" = "L’appareil photo sert à scanner tes tickets.";
-"ios_usage_faceid" = "GoFlows utilise Face ID pour déverrouiller tes données financières.";
+"ios_usage_faceid" = "Flows utilise Face ID pour déverrouiller tes données financières.";
 "ios_usage_microphone" = "Le micro est utilisé pour ajouter des dépenses à la voix.";
 "ios_usage_speech" = "Ta dépense dictée est convertie en texte pour trouver le montant et la catégorie.";
 "iptal" = "Annuler";
@@ -477,7 +477,7 @@
 "kaynak_metal" = "Prix de l’or et de l’argent";
 "kilidi_ac" = "Déverrouiller";
 "kilit_aciklama" = "Confirmez votre identité pour continuer";
-"kilit_baslik" = "GoFlows est verrouillé";
+"kilit_baslik" = "Flows est verrouillé";
 "kilit_etkin" = "Verrouillé";
 "kimligini_dogrula" = "Confirmez votre identité";
 "kisa_ve_uzun_vadeli" = "Objectifs d'épargne à court et long terme";
@@ -689,8 +689,8 @@
 "yarin" = "demain";
 "yedegi_eposta_ile_gonder" = "M’envoyer par e-mail";
 "yedek_eposta_aciklama" = "Envoie le fichier de sauvegarde en pièce jointe";
-"yedek_eposta_konu" = "Sauvegarde GoFlows";
-"yedek_eposta_metin" = "Votre sauvegarde GoFlows est jointe. Pour la restaurer, ouvrez Paramètres > Compte > Restaurer une sauvegarde dans l’app.";
+"yedek_eposta_konu" = "Sauvegarde Flows";
+"yedek_eposta_metin" = "Votre sauvegarde Flows est jointe. Pour la restaurer, ouvrez Paramètres > Compte > Restaurer une sauvegarde dans l’app.";
 "yedek_geri_yukle_uyari" = "Vos données actuelles seront remplacées par la sauvegarde du %1$@.";
 "yedek_geri_yuklendi" = "Sauvegarde restaurée.";
 "yedek_geri_yuklensin_mi" = "Restaurer cette sauvegarde ?";

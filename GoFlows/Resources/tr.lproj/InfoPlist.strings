@@ -1,7 +1,7 @@
 /* tools/i18n/generate_ios.py tarafından üretildi. */
 
-"CFBundleDisplayName" = "GoFlows";
-"NSFaceIDUsageDescription" = "GoFlows, finans verilerinin kilidini açmak için Face ID kullanır.";
+"CFBundleDisplayName" = "Flows";
+"NSFaceIDUsageDescription" = "Flows, finans verilerinin kilidini açmak için Face ID kullanır.";
 "NSMicrophoneUsageDescription" = "Harcamalarını sesle ekleyebilmen için mikrofon kullanılır.";
 "NSSpeechRecognitionUsageDescription" = "Söylediğin harcama metne çevrilerek tutar ve kategori bulunur.";
 "NSCameraUsageDescription" = "Fişlerini taramak için kamera kullanılır.";

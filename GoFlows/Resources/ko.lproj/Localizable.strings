@@ -404,7 +404,7 @@
 "ios_repeat_day" = "반복 요일/일";
 "ios_subcategory_optional" = "하위 카테고리 (선택)";
 "ios_usage_camera" = "영수증을 스캔하기 위해 카메라를 사용합니다.";
-"ios_usage_faceid" = "GoFlows는 Face ID로 금융 데이터의 잠금을 해제합니다.";
+"ios_usage_faceid" = "Flows는 Face ID로 금융 데이터의 잠금을 해제합니다.";
 "ios_usage_microphone" = "음성으로 지출을 추가할 수 있도록 마이크를 사용합니다.";
 "ios_usage_speech" = "말한 지출을 텍스트로 변환해 금액과 카테고리를 찾습니다.";
 "iptal" = "취소";
@@ -455,7 +455,7 @@
 "kaynak_metal" = "금·은 시세";
 "kilidi_ac" = "잠금 해제";
 "kilit_aciklama" = "계속하려면 본인 확인을 해 주세요";
-"kilit_baslik" = "GoFlows가 잠겨 있습니다";
+"kilit_baslik" = "Flows가 잠겨 있습니다";
 "kilit_etkin" = "잠금 사용";
 "kimligini_dogrula" = "본인 확인";
 "kisa_ve_uzun_vadeli" = "단기 및 장기 저축 목표";
@@ -659,8 +659,8 @@
 "yarin" = "내일";
 "yedegi_eposta_ile_gonder" = "내 이메일로 보내기";
 "yedek_eposta_aciklama" = "백업 파일을 이메일 첨부로 보냅니다";
-"yedek_eposta_konu" = "GoFlows 백업";
-"yedek_eposta_metin" = "GoFlows 백업이 첨부되어 있습니다. 복원하려면 앱에서 설정 > 계정 > 백업에서 복원을 여세요.";
+"yedek_eposta_konu" = "Flows 백업";
+"yedek_eposta_metin" = "Flows 백업이 첨부되어 있습니다. 복원하려면 앱에서 설정 > 계정 > 백업에서 복원을 여세요.";
 "yedek_geri_yukle_uyari" = "현재 데이터가 %1$@ 백업으로 바뀝니다.";
 "yedek_geri_yuklendi" = "백업을 복원했습니다.";
 "yedek_geri_yuklensin_mi" = "이 백업을 복원할까요?";

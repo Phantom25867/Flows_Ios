@@ -420,7 +420,7 @@
 "ios_repeat_day" = "Giorno di ripetizione";
 "ios_subcategory_optional" = "Sottocategoria (facoltativa)";
 "ios_usage_camera" = "La fotocamera serve per scansionare gli scontrini.";
-"ios_usage_faceid" = "GoFlows usa Face ID per sbloccare i tuoi dati finanziari.";
+"ios_usage_faceid" = "Flows usa Face ID per sbloccare i tuoi dati finanziari.";
 "ios_usage_microphone" = "Il microfono serve per aggiungere spese con la voce.";
 "ios_usage_speech" = "La spesa detta a voce viene trascritta per trovare importo e categoria.";
 "iptal" = "Annulla";
@@ -477,7 +477,7 @@
 "kaynak_metal" = "Prezzi di oro e argento";
 "kilidi_ac" = "Sblocca";
 "kilit_aciklama" = "Verifica la tua identità per continuare";
-"kilit_baslik" = "GoFlows è bloccato";
+"kilit_baslik" = "Flows è bloccato";
 "kilit_etkin" = "Blocco attivo";
 "kimligini_dogrula" = "Verifica la tua identità";
 "kisa_ve_uzun_vadeli" = "Obiettivi di risparmio a breve e lungo termine";
@@ -689,8 +689,8 @@
 "yarin" = "domani";
 "yedegi_eposta_ile_gonder" = "Invia a te stesso via email";
 "yedek_eposta_aciklama" = "Invia il file di backup come allegato";
-"yedek_eposta_konu" = "Backup di GoFlows";
-"yedek_eposta_metin" = "Il backup di GoFlows è in allegato. Per ripristinarlo apri Impostazioni > Account > Ripristina backup nell’app.";
+"yedek_eposta_konu" = "Backup di Flows";
+"yedek_eposta_metin" = "Il backup di Flows è in allegato. Per ripristinarlo apri Impostazioni > Account > Ripristina backup nell’app.";
 "yedek_geri_yukle_uyari" = "I dati attuali saranno sostituiti dal backup del %1$@.";
 "yedek_geri_yuklendi" = "Backup ripristinato.";
 "yedek_geri_yuklensin_mi" = "Ripristinare questo backup?";

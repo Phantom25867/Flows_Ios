@@ -412,7 +412,7 @@
 "ios_repeat_day" = "Repeat day";
 "ios_subcategory_optional" = "Subcategory (optional)";
 "ios_usage_camera" = "The camera is used to scan your receipts.";
-"ios_usage_faceid" = "GoFlows uses Face ID to unlock your financial data.";
+"ios_usage_faceid" = "Flows uses Face ID to unlock your financial data.";
 "ios_usage_microphone" = "The microphone is used so you can add expenses by voice.";
 "ios_usage_speech" = "Your spoken expense is turned into text to find the amount and category.";
 "iptal" = "Cancel";
@@ -466,7 +466,7 @@
 "kaynak_metal" = "Gold and silver prices";
 "kilidi_ac" = "Unlock";
 "kilit_aciklama" = "Verify your identity to continue";
-"kilit_baslik" = "GoFlows is locked";
+"kilit_baslik" = "Flows is locked";
 "kilit_etkin" = "Lock on";
 "kimligini_dogrula" = "Verify it’s you";
 "kisa_ve_uzun_vadeli" = "Short- and long-term savings goals";
@@ -674,8 +674,8 @@
 "yarin" = "tomorrow";
 "yedegi_eposta_ile_gonder" = "Email it to yourself";
 "yedek_eposta_aciklama" = "Sends the backup file as an email attachment";
-"yedek_eposta_konu" = "GoFlows backup";
-"yedek_eposta_metin" = "Your GoFlows backup is attached. To restore it, open Settings > Account > Restore from backup in the app.";
+"yedek_eposta_konu" = "Flows backup";
+"yedek_eposta_metin" = "Your Flows backup is attached. To restore it, open Settings > Account > Restore from backup in the app.";
 "yedek_geri_yukle_uyari" = "Your current data will be replaced with the backup from %1$@.";
 "yedek_geri_yuklendi" = "Backup restored.";
 "yedek_geri_yuklensin_mi" = "Restore this backup?";

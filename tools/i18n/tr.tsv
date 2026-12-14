@@ -630,7 +630,7 @@ uygulama_kilidi	Uygulama kilidi
 uygulama_kilidi_aciklama	Açılışta parmak izi, yüz veya ekran kilidi ister
 uygulama_kilidi_kullanilamaz	Önce cihazında bir ekran kilidi (PIN, desen veya parmak izi) ayarla
 kimligini_dogrula	Kimliğini doğrula
-kilit_baslik	GoFlows kilitli
+kilit_baslik	Flows kilitli
 kilit_aciklama	Devam etmek için kimliğini doğrula
 kilidi_ac	Kilidi aç
 hakkinda	Hakkında
@@ -649,8 +649,8 @@ tema_aciklama	Açık, koyu mod ve renk teması
 oturum_ve_veriler	Oturum ve Veriler
 yedegi_eposta_ile_gonder	Kendine e-posta ile gönder
 yedek_eposta_aciklama	Yedek dosyasını e-posta ekinde gönderir
-yedek_eposta_konu	GoFlows yedeği
-yedek_eposta_metin	GoFlows verilerinin yedeği ektedir. Geri yüklemek için uygulamada Ayarlar > Hesap > Yedekten geri yükle adımını kullan.
+yedek_eposta_konu	Flows yedeği
+yedek_eposta_metin	Flows verilerinin yedeği ektedir. Geri yüklemek için uygulamada Ayarlar > Hesap > Yedekten geri yükle adımını kullan.
 eposta_uygulamasi_yok	Bu cihazda e-posta uygulaması bulunamadı
 drive_baglan	Google Drive'a bağlan
 drive_baglan_aciklama	Yedeklerini kendi Drive hesabında sakla
@@ -678,7 +678,7 @@ ios_add_hint	Sağ alttaki + düğmesiyle gelir veya gider ekleyebilirsin.
 ios_repeat_day	Tekrar günü
 ios_icon	Simge
 ios_subcategory_optional	Alt kategori (isteğe bağlı)
-ios_usage_faceid	GoFlows, finans verilerinin kilidini açmak için Face ID kullanır.
+ios_usage_faceid	Flows, finans verilerinin kilidini açmak için Face ID kullanır.
 ios_usage_microphone	Harcamalarını sesle ekleyebilmen için mikrofon kullanılır.
 ios_usage_speech	Söylediğin harcama metne çevrilerek tutar ve kategori bulunur.
 ios_usage_camera	Fişlerini taramak için kamera kullanılır.

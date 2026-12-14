@@ -630,7 +630,7 @@ uygulama_kilidi	App lock
 uygulama_kilidi_aciklama	Asks for fingerprint, face or screen lock on open
 uygulama_kilidi_kullanilamaz	Set up a screen lock (PIN, pattern or fingerprint) on your device first
 kimligini_dogrula	Verify it’s you
-kilit_baslik	GoFlows is locked
+kilit_baslik	Flows is locked
 kilit_aciklama	Verify your identity to continue
 kilidi_ac	Unlock
 hakkinda	About
@@ -649,8 +649,8 @@ tema_aciklama	Light, dark mode and color theme
 oturum_ve_veriler	Session & Data
 yedegi_eposta_ile_gonder	Email it to yourself
 yedek_eposta_aciklama	Sends the backup file as an email attachment
-yedek_eposta_konu	GoFlows backup
-yedek_eposta_metin	Your GoFlows backup is attached. To restore it, open Settings > Account > Restore from backup in the app.
+yedek_eposta_konu	Flows backup
+yedek_eposta_metin	Your Flows backup is attached. To restore it, open Settings > Account > Restore from backup in the app.
 eposta_uygulamasi_yok	No email app found on this device
 drive_baglan	Connect Google Drive
 drive_baglan_aciklama	Keep your backups in your own Drive
@@ -678,7 +678,7 @@ ios_add_hint	Use the + button at the bottom right to add income or an expense.
 ios_repeat_day	Repeat day
 ios_icon	Icon
 ios_subcategory_optional	Subcategory (optional)
-ios_usage_faceid	GoFlows uses Face ID to unlock your financial data.
+ios_usage_faceid	Flows uses Face ID to unlock your financial data.
 ios_usage_microphone	The microphone is used so you can add expenses by voice.
 ios_usage_speech	Your spoken expense is turned into text to find the amount and category.
 ios_usage_camera	The camera is used to scan your receipts.

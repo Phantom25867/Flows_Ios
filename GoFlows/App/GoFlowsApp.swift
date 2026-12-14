@@ -120,7 +120,7 @@ struct SplashView: View {
     var body: some View {
         VStack(spacing: 16) {
             AppLogo(size: 84)
-            Text("GoFlows")
+            Text("Flows")
                 .font(.system(size: 30, weight: .heavy, design: .rounded))
                 .foregroundStyle(GFColor.textPrimary)
         }

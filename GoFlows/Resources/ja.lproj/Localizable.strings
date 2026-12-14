@@ -404,7 +404,7 @@
 "ios_repeat_day" = "繰り返し日";
 "ios_subcategory_optional" = "サブカテゴリ（任意）";
 "ios_usage_camera" = "レシートをスキャンするためにカメラを使用します。";
-"ios_usage_faceid" = "GoFlows は Face ID を使って家計データのロックを解除します。";
+"ios_usage_faceid" = "Flows は Face ID を使って家計データのロックを解除します。";
 "ios_usage_microphone" = "音声で支出を追加するためにマイクを使用します。";
 "ios_usage_speech" = "話した支出をテキストに変換し、金額とカテゴリを見つけます。";
 "iptal" = "キャンセル";
@@ -455,7 +455,7 @@
 "kaynak_metal" = "金・銀価格";
 "kilidi_ac" = "ロック解除";
 "kilit_aciklama" = "続行するには本人確認を行ってください";
-"kilit_baslik" = "GoFlowsはロックされています";
+"kilit_baslik" = "Flowsはロックされています";
 "kilit_etkin" = "ロック中";
 "kimligini_dogrula" = "本人確認";
 "kisa_ve_uzun_vadeli" = "短期・長期の貯蓄目標";
@@ -659,8 +659,8 @@
 "yarin" = "明日";
 "yedegi_eposta_ile_gonder" = "自分にメールで送る";
 "yedek_eposta_aciklama" = "バックアップファイルをメールに添付して送信";
-"yedek_eposta_konu" = "GoFlowsのバックアップ";
-"yedek_eposta_metin" = "GoFlowsのバックアップを添付しました。復元するにはアプリの「設定 > アカウント > バックアップから復元」を開いてください。";
+"yedek_eposta_konu" = "Flowsのバックアップ";
+"yedek_eposta_metin" = "Flowsのバックアップを添付しました。復元するにはアプリの「設定 > アカウント > バックアップから復元」を開いてください。";
 "yedek_geri_yukle_uyari" = "現在のデータは %1$@ のバックアップに置き換えられます。";
 "yedek_geri_yuklendi" = "バックアップを復元しました。";
 "yedek_geri_yuklensin_mi" = "このバックアップを復元しますか？";
