@@ -6,8 +6,9 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
 ## Kurallar
 
 - Uygulamanın adı **Flows** (Aralık 2026). Kullanıcıya görünen her yerde "Flows" yazılır; Android tsv'leri
-  eşitlenirken metinlerdeki "GoFlows" → "Flows" yapılır. Bundle ID (`com.gokhan.goflows`), Xcode target/klasör adları,
-  Drive klasörü `GoFlows` ve yedek dosya adları (Android ile ortak) değişmez.
+  eşitlenirken metinlerdeki "GoFlows" → "Flows" yapılır. Bundle ID (`com.gokhan.goflows`), Xcode target/klasör adları
+  ve depolama adları değişmez. Drive klasörü Android'deki gibi `Flows`'tur; eski `GoFlows` klasörü ilk kullanımda
+  yeniden adlandırılır.
 
 - Kullanıcıyla Türkçe konuş. Kod yorumları Türkçe.
 - Kullanıcıya görünen metin kodda sabit yazılmaz: `tools/i18n/<dil>.tsv` (10 dil) + `python3 tools/i18n/generate_ios.py`.
@@ -19,3 +20,16 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
   çevrilir. Yazma yolları gösterim kopyasını değil `store.original(of:)` ile özgün kaydı kullanır.
 - `GoFlows/Domain` saf Swift kalır (SwiftUI/SwiftData/Firebase yok) ki Linux'ta da `swift test` ile test edilebilsin.
 - Mac yoksa derleme doğrulaması GitHub Actions (`.github/workflows/ios.yml`) ile yapılır.
+
+## Bulut eşitlemesi ve hesap silme
+
+- Firestore asıl kaynaktır; SwiftData ve UserDefaults yerel kopyadır. Veri modeli ve güvenlik kuralları Flows_Web
+  deposundadır (`docs/veri-modeli.md`, `firestore.rules`); `Domain/CloudModels.swift` onlarla (ve Android
+  `CloudModels.kt` ile) uyumlu kalmalı, yalnızca alan eklenir. Yazımlar `updatedBy: "ios"` taşır.
+- `Domain/CloudMirror.swift` (saf, test edilir) iki yönlü eşitlemeyi yapar: bir cihazın bir koleksiyondaki ilk
+  eşitlemesinde (`cloud_synced_<koleksiyon>`) sunucu görüntüsü beklenir, bulut kazanır ve yalnızca yereldekiler
+  yüklenir; sonrasında bulut silmeleri yerele yansır. `Data/CloudSync.swift` Firestore'a bağlar; `FinanceStore`
+  her `save()` ve ayar değişikliğinde `cloud?.localChanged()` çağırır.
+- Hesap silme (Ayarlar → Oturum ve veriler → Hesabı sil): yeniden doğrulama (şifre ya da Google), eşitlemeyi
+  durdurma, `CloudSync.deleteAllUserData`, Firebase kullanıcısını silme, `FinanceStore.deleteLocalData`.
+- Google ile giriş `AuthManager.signInWithGoogle` (GoogleSignIn + GoogleService-Info.plist'teki iOS istemcisi).

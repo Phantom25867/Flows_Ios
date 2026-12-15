@@ -670,3 +670,13 @@ ios_usage_camera	レシートをスキャンするためにカメラを使用し
 ios_lock_hint	アプリを開くたびに Face ID、Touch ID またはパスコードが必要です。
 ios_lock_unavailable	このデバイスには Face ID、Touch ID またはパスコードが設定されていません。
 ios_rate_hint	App Storeで感想を共有
+hesabi_sil	アカウントを削除
+hesabi_sil_aciklama	アカウントとクラウド上のすべてのデータを完全に削除します
+hesabi_sil_uyari	アカウントとクラウド上のすべてのデータ（取引、カテゴリ、予算、口座、投資、設定）が完全に削除されます。この端末のデータも削除されます。Google ドライブのバックアップは削除されません。この操作は元に戻せません。
+hesap_silme_sifre	確認のためのパスワード
+hesap_silme_google	確認のため、Google アカウントでもう一度ログインするよう求められます。
+kalici_olarak_sil	完全に削除
+hesap_silinemedi	アカウントを削除できませんでした。インターネット接続を確認して、もう一度お試しください。
+hesap_silindi	アカウントを削除しました。
+google_giris_yapilandirilmadi	このバージョンでは Google ログインがまだ設定されていません。
+google_giris_basarisiz	Google でログインできませんでした。もう一度お試しください。

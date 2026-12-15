@@ -15,6 +15,8 @@ final class FinanceStore {
     let prefs: UserDefaults
     let rates = ExchangeRateRepository.shared
     let prices = PriceRepository.shared
+    /// Firestore eşitlemesi (MainView açıkken çalışır; bkz. `startCloudSync`).
+    @ObservationIgnored private(set) var cloud: CloudSync?
 
     // MARK: Durum
 
@@ -43,6 +45,7 @@ final class FinanceStore {
         didSet {
             settings.save()
             applyGlobalPreferences()
+            if settings.sharedPart != oldValue.sharedPart { cloud?.localChanged() }
         }
     }
 
@@ -412,29 +415,34 @@ final class FinanceStore {
         currencySetting = currency.displayLabel
         prefs.set(currencySetting, forKey: "currency")
         applyGlobalPreferences()
+        cloud?.localChanged()
     }
 
     func setCountry(_ country: AppCountry) {
         countrySetting = country.storageName
         prefs.set(countrySetting, forKey: "profile_country")
         applyGlobalPreferences()
+        cloud?.localChanged()
     }
 
     func setCategoryLimit(_ category: TransactionCategory, _ value: Double?) {
         guard category.canHaveLimit else { return }
         if let value, value > 0 { categoryLimits[category] = value } else { categoryLimits.removeValue(forKey: category) }
         prefs.set(Self.encodeLimits(categoryLimits), forKey: "category_limits_json")
+        cloud?.localChanged()
     }
 
     func setSavingsTarget(_ value: Double) {
         savingsTarget = max(value, 0)
         prefs.set(savingsTarget, forKey: "savings_target")
+        cloud?.localChanged()
     }
 
     func setSavingsCurrent(_ value: Double) {
         guard value.isFinite, value >= 0 else { return }
         savingsCurrent = value
         prefs.set(savingsCurrent, forKey: "savings_current")
+        cloud?.localChanged()
     }
 
     /// Kumbaraya ekler; hedefi aşan kısım eklenmez (Android ile aynı). Eklenen tutarı döndürür.
@@ -447,6 +455,7 @@ final class FinanceStore {
         savingsCurrent = min(savingsCurrent + toAdd, savingsTarget)
         prefs.set(savingsCurrent, forKey: "savings_current")
         prefs.set(try? JSONEncoder().encode(savingsContributions), forKey: "savings_contributions_json")
+        cloud?.localChanged()
         return toAdd
     }
 
@@ -624,6 +633,7 @@ final class FinanceStore {
     private func save() {
         try? context.save()
         reload()
+        cloud?.localChanged()
     }
 
     /// Yerleşik kategorileri ekler; var olanların simge, renk ve sırası güncellenir (Android `upsertCategories`).
@@ -700,5 +710,318 @@ final class FinanceStore {
     private static func decode<T: Decodable>(_ type: T.Type, _ data: Data?) -> T? {
         guard let data else { return nil }
         return try? JSONDecoder().decode(type, from: data)
+    }
+}
+
+// MARK: - Bulut eşitlemesi
+
+/// Ayarların cihazlar arasında ortak olan kısmı (kilit, bakiye gizleme gibi cihaz ayarları hariç).
+extension AppSettings {
+    var sharedPart: [Int] {
+        [budgetStartDay, storyHorizonDays, budgetAlertsEnabled ? 1 : 0, paymentRemindersEnabled ? 1 : 0]
+    }
+}
+
+extension FinanceStore {
+    /// Firestore eşitlemesini başlatır (Android `CloudSyncEffects` + `startCloudSync`).
+    func startCloudSync() {
+        guard cloud == nil else { return }
+        let sync = CloudSync(uid: userId, store: self)
+        cloud = sync
+        sync.start()
+    }
+
+    func stopCloudSync() {
+        cloud?.stop()
+        cloud = nil
+    }
+
+    // MARK: Yerel durumun bulut görünümü
+
+    func cloudTransactions() -> [CloudTransaction] { transactions.map(CloudTransaction.init(item:)) }
+
+    func cloudCategories() -> [CloudCategory] {
+        customCategories.map {
+            CloudCategory(id: $0.id, type: $0.type, name: $0.nameKey, iconName: $0.iconName, colorHex: $0.colorHex, sortOrder: $0.sortOrder)
+        }
+    }
+
+    func cloudSubCategories() -> [CloudSubCategory] {
+        subCategoriesByParent.values.joined().filter(\.isCustom).map {
+            CloudSubCategory(id: $0.id, parentCategoryId: $0.parentCategoryId, name: $0.nameKey, iconName: $0.iconName, sortOrder: $0.sortOrder)
+        }
+    }
+
+    func cloudAccounts() -> [CloudAccount] {
+        accounts.map {
+            CloudAccount(id: $0.id, name: $0.name, type: $0.type, currencyCode: $0.currencyCode, openingBalance: $0.openingBalance,
+                         colorHex: $0.colorHex, sortOrder: $0.sortOrder, isArchived: $0.isArchived, createdAt: $0.createdAt)
+        }
+    }
+
+    func cloudAssets() -> [CloudAsset] {
+        assets.map {
+            CloudAsset(id: $0.id, kind: $0.kind, source: $0.source, symbol: $0.symbol, name: $0.name, unit: $0.unit,
+                       currencyCode: $0.currencyCode, sortOrder: $0.sortOrder, createdAt: $0.createdAt)
+        }
+    }
+
+    func cloudTrades() -> [CloudTrade] {
+        trades.map {
+            CloudTrade(id: $0.id, assetId: $0.assetId, side: $0.side, quantity: $0.quantity, unitPrice: $0.unitPrice,
+                       timestamp: $0.timestamp, accountId: $0.accountId, cashAmount: $0.cashAmount, note: $0.note)
+        }
+    }
+
+    func cloudContributions() -> [CloudContribution] {
+        savingsContributions.map { CloudContribution(id: $0.id, amount: $0.amount, timestamp: $0.timestampMillis) }
+    }
+
+    func cloudBudget() -> CloudBudget {
+        CloudBudget(categoryLimits: Dictionary(categoryLimits.map { ($0.key.id, $0.value) }, uniquingKeysWith: { first, _ in first }),
+                    savingsTarget: savingsTarget, savingsCurrent: savingsCurrent)
+    }
+
+    func cloudSettings() -> CloudSettings {
+        CloudSettings(mainCurrency: mainCurrency.code, country: country.localeTag,
+                      budgetStartDay: settings.budgetStartDay, storyHorizonDays: settings.storyHorizonDays,
+                      budgetAlertsEnabled: settings.budgetAlertsEnabled, paymentRemindersEnabled: settings.paymentRemindersEnabled)
+    }
+
+    // MARK: Buluttan gelen değişiklikleri uygulama
+    // Her fonksiyon uygulayamadığı kayıtların kimliklerini döndürür (sonra yeniden denenir).
+
+    func applyCloudTransactions(_ upserts: [CloudTransaction], deletes: [String]) -> Set<String> {
+        let rows = (try? context.fetch(FetchDescriptor<TransactionRecord>())) ?? []
+        let byId = Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for doc in upserts {
+            if let existing = byId[doc.id] {
+                // Fiş görseli yalnızca bu cihazdadır; korunur.
+                existing.update(from: doc.item(receiptUri: existing.receiptUri))
+            } else {
+                context.insert(TransactionRecord(item: doc.item(receiptUri: nil)))
+            }
+        }
+        for id in deletes { if let row = byId[id] { context.delete(row) } }
+        save()
+        return []
+    }
+
+    func applyCloudCategories(_ upserts: [CloudCategory], deletes: [String]) -> Set<String> {
+        let all = (try? context.fetch(FetchDescriptor<CategoryRecord>())) ?? []
+        let byId = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var skipped = Set<String>()
+        for doc in upserts {
+            if let existing = byId[doc.id] {
+                // Yerleşik kategori kimliğiyle gelen özel kategori kabul edilmez.
+                guard existing.isCustom else { skipped.insert(doc.id); continue }
+                existing.type = doc.type
+                existing.nameKey = doc.name
+                existing.iconName = doc.iconName
+                existing.colorHex = doc.colorHex
+                existing.sortOrder = doc.sortOrder
+            } else {
+                context.insert(CategoryRecord(id: doc.id, type: doc.type, nameKey: doc.name, iconName: doc.iconName,
+                                              colorHex: doc.colorHex, isCustom: true, sortOrder: doc.sortOrder))
+            }
+        }
+        if !deletes.isEmpty {
+            let rows = (try? context.fetch(FetchDescriptor<TransactionRecord>())) ?? []
+            let subs = (try? context.fetch(FetchDescriptor<SubCategoryRecord>())) ?? []
+            for id in deletes {
+                guard let record = byId[id], record.isCustom else { continue }
+                // Kayıtlar türüne uygun "Diğer" kategorisine taşınır (yerel silmeyle aynı).
+                let fallback = TransactionCategory.fallback(for: TransactionType(rawValue: record.type) ?? .EXPENSE)
+                for row in rows where row.categoryId == id {
+                    row.categoryId = fallback.id
+                    row.subCategoryId = nil
+                }
+                for sub in subs where sub.parentCategoryId == id { context.delete(sub) }
+                context.delete(record)
+            }
+        }
+        save()
+        return skipped
+    }
+
+    func applyCloudSubCategories(_ upserts: [CloudSubCategory], deletes: [String]) -> Set<String> {
+        let all = (try? context.fetch(FetchDescriptor<SubCategoryRecord>())) ?? []
+        let byId = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let categoryIds = Set(((try? context.fetch(FetchDescriptor<CategoryRecord>())) ?? []).map(\.id))
+        var skipped = Set<String>()
+        for doc in upserts {
+            // Üst kategorisi henüz gelmemişse sonra yeniden denenir.
+            guard categoryIds.contains(doc.parentCategoryId) else { skipped.insert(doc.id); continue }
+            if let existing = byId[doc.id] {
+                guard existing.isCustom else { skipped.insert(doc.id); continue }
+                existing.parentCategoryId = doc.parentCategoryId
+                existing.nameKey = doc.name
+                existing.iconName = doc.iconName
+                existing.sortOrder = doc.sortOrder
+            } else {
+                context.insert(SubCategoryRecord(id: doc.id, parentCategoryId: doc.parentCategoryId, nameKey: doc.name,
+                                                 iconName: doc.iconName, isCustom: true, sortOrder: doc.sortOrder))
+            }
+        }
+        if !deletes.isEmpty {
+            let rows = (try? context.fetch(FetchDescriptor<TransactionRecord>())) ?? []
+            for id in deletes {
+                guard let record = byId[id], record.isCustom else { continue }
+                for row in rows where row.subCategoryId == id { row.subCategoryId = nil }
+                context.delete(record)
+            }
+        }
+        save()
+        return skipped
+    }
+
+    func applyCloudAccounts(_ upserts: [CloudAccount], deletes: [String]) -> Set<String> {
+        let all = (try? context.fetch(FetchDescriptor<AccountRecord>())) ?? []
+        let byId = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for doc in upserts {
+            let archived = doc.isArchived && doc.id != AccountBalances.defaultAccountId
+            if let existing = byId[doc.id] {
+                existing.name = doc.name
+                existing.type = doc.type
+                existing.currencyCode = doc.currencyCode
+                existing.openingBalance = doc.openingBalance
+                existing.colorHex = doc.colorHex
+                existing.sortOrder = doc.sortOrder
+                existing.isArchived = archived
+                existing.createdAt = doc.createdAt
+            } else {
+                context.insert(AccountRecord(id: doc.id, name: doc.name, type: doc.type, currencyCode: doc.currencyCode,
+                                             openingBalance: doc.openingBalance, colorHex: doc.colorHex, sortOrder: doc.sortOrder,
+                                             isArchived: archived, createdAt: doc.createdAt))
+            }
+        }
+        // Ana hesap hiçbir zaman silinmez.
+        for id in deletes where id != AccountBalances.defaultAccountId {
+            if let record = byId[id] { context.delete(record) }
+        }
+        save()
+        return []
+    }
+
+    func applyCloudAssets(_ upserts: [CloudAsset], deletes: [String]) -> Set<String> {
+        let all = (try? context.fetch(FetchDescriptor<AssetRecord>())) ?? []
+        let byId = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var skipped = Set<String>()
+        for doc in upserts {
+            // Aynı kaynak + sembol + birimde başka kimlikli varlık varsa (Android'deki tekil kısıt) atlanır.
+            if all.contains(where: { $0.id != doc.id && $0.source == doc.source && $0.symbol == doc.symbol && $0.currencyCode == doc.currencyCode }) {
+                skipped.insert(doc.id)
+                continue
+            }
+            if let existing = byId[doc.id] {
+                existing.kind = doc.kind
+                existing.source = doc.source
+                existing.symbol = doc.symbol
+                existing.name = doc.name
+                existing.unit = doc.unit
+                existing.currencyCode = doc.currencyCode
+                existing.sortOrder = doc.sortOrder
+                existing.createdAt = doc.createdAt
+            } else {
+                context.insert(AssetRecord(id: doc.id, kind: doc.kind, source: doc.source, symbol: doc.symbol, name: doc.name,
+                                           unit: doc.unit, currencyCode: doc.currencyCode, sortOrder: doc.sortOrder, createdAt: doc.createdAt))
+            }
+        }
+        if !deletes.isEmpty {
+            let allTrades = (try? context.fetch(FetchDescriptor<AssetTradeRecord>())) ?? []
+            for id in deletes {
+                guard let record = byId[id] else { continue }
+                for trade in allTrades where trade.assetId == id { context.delete(trade) }
+                context.delete(record)
+            }
+        }
+        save()
+        return skipped
+    }
+
+    func applyCloudTrades(_ upserts: [CloudTrade], deletes: [String]) -> Set<String> {
+        let all = (try? context.fetch(FetchDescriptor<AssetTradeRecord>())) ?? []
+        let byId = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let assetIds = Set(((try? context.fetch(FetchDescriptor<AssetRecord>())) ?? []).map(\.id))
+        var skipped = Set<String>()
+        for doc in upserts {
+            // Varlığı henüz gelmemişse sonra yeniden denenir.
+            guard assetIds.contains(doc.assetId) else { skipped.insert(doc.id); continue }
+            if let existing = byId[doc.id] {
+                existing.assetId = doc.assetId
+                existing.side = doc.side
+                existing.quantity = doc.quantity
+                existing.unitPrice = doc.unitPrice
+                existing.timestamp = doc.timestamp
+                existing.accountId = doc.accountId
+                existing.cashAmount = doc.cashAmount
+                existing.note = doc.note
+            } else {
+                context.insert(AssetTradeRecord(id: doc.id, assetId: doc.assetId, side: doc.side, quantity: doc.quantity,
+                                                unitPrice: doc.unitPrice, timestamp: doc.timestamp, accountId: doc.accountId,
+                                                cashAmount: doc.cashAmount, note: doc.note))
+            }
+        }
+        for id in deletes { if let record = byId[id] { context.delete(record) } }
+        save()
+        return skipped
+    }
+
+    func applyCloudContributions(_ upserts: [CloudContribution], deletes: [String]) -> Set<String> {
+        var list = savingsContributions.filter { !Set(deletes).contains($0.id) }
+        for doc in upserts {
+            let item = SavingsContribution(id: doc.id, amount: doc.amount, timestampMillis: doc.timestamp)
+            if let index = list.firstIndex(where: { $0.id == doc.id }) { list[index] = item } else { list.append(item) }
+        }
+        savingsContributions = list.sorted { $0.timestampMillis < $1.timestampMillis }
+        prefs.set(try? JSONEncoder().encode(savingsContributions), forKey: "savings_contributions_json")
+        return []
+    }
+
+    func applyCloudBudget(_ budget: CloudBudget) {
+        var limits: [TransactionCategory: Double] = [:]
+        for (key, value) in budget.categoryLimits {
+            if let category = TransactionCategory.fromLegacyName(key), category.canHaveLimit, value > 0 { limits[category] = value }
+        }
+        categoryLimits = limits
+        savingsTarget = budget.savingsTarget
+        savingsCurrent = budget.savingsCurrent
+        prefs.set(Self.encodeLimits(categoryLimits), forKey: "category_limits_json")
+        prefs.set(savingsTarget, forKey: "savings_target")
+        prefs.set(savingsCurrent, forKey: "savings_current")
+    }
+
+    func applyCloudSettings(_ shared: CloudSettings) {
+        // Ana birim çevrilmeden alınır: limitler ve birikim zaten bulutta yeni birimdedir.
+        if let currency = AppCurrency.fromCode(shared.mainCurrency), currency != mainCurrency {
+            currencySetting = currency.displayLabel
+            prefs.set(currencySetting, forKey: "currency")
+        }
+        if let newCountry = AppCountry.allCases.first(where: { $0.localeTag == shared.country }), newCountry != country {
+            countrySetting = newCountry.storageName
+            prefs.set(countrySetting, forKey: "profile_country")
+        }
+        var next = settings
+        next.budgetStartDay = shared.budgetStartDay
+        next.storyHorizonDays = shared.storyHorizonDays
+        next.budgetAlertsEnabled = shared.budgetAlertsEnabled
+        next.paymentRemindersEnabled = shared.paymentRemindersEnabled
+        if next != settings { settings = next }
+        applyGlobalPreferences()
+    }
+
+    // MARK: Hesap silme
+
+    /// Bu kullanıcının yerel verisini (SwiftData dosyası ve UserDefaults alanı) siler.
+    func deleteLocalData() {
+        stopCloudSync()
+        try? context.delete(model: TransactionRecord.self)
+        try? context.delete(model: AssetTradeRecord.self)
+        try? context.delete(model: AssetRecord.self)
+        try? context.delete(model: AccountRecord.self)
+        try? context.delete(model: SubCategoryRecord.self)
+        try? context.delete(model: CategoryRecord.self)
+        try? context.save()
+        UserDataStore.deleteUserDefaults(for: userId)
     }
 }

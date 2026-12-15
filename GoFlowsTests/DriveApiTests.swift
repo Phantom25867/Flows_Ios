@@ -38,6 +38,13 @@ final class DriveApiTests: XCTestCase {
                        #"{"name":"GoFlows","mimeType":"application/vnd.google-apps.folder"}"#)
     }
 
+    func testKlasorAdiVeYenidenAdlandirma() {
+        XCTAssertEqual(DriveApi.folderName, "Flows")
+        XCTAssertTrue(DriveApi.folderQuery().hasPrefix("name = 'Flows'"))
+        XCTAssertTrue(DriveApi.folderQuery(DriveApi.legacyFolderName).hasPrefix("name = 'GoFlows'"))
+        XCTAssertEqual(DriveApi.renameMetadata(name: "Flows"), #"{"name":"Flows"}"#)
+    }
+
     func testMultipartGovdesi() {
         let text = String(decoding: DriveApi.multipartBody(boundary: "B", metadataJson: #"{"name":"x"}"#, content: #"{"v":1}"#,
                                                           contentMime: "application/json"), as: UTF8.self)
@@ -53,6 +60,6 @@ final class DriveApiTests: XCTestCase {
 
     func testDosyaAdi() {
         let date = Date(timeIntervalSince1970: 1_797_240_600) // 2026-12-14 09:30 UTC
-        XCTAssertEqual(DriveApi.backupFileName(now: date, timeZone: TimeZone(identifier: "UTC")!), "GoFlows-2026-12-14_09-30.json")
+        XCTAssertEqual(DriveApi.backupFileName(now: date, timeZone: TimeZone(identifier: "UTC")!), "Flows-2026-12-14_09-30.json")
     }
 }

@@ -264,6 +264,8 @@
 "gizli" = "Masqué";
 "gizlilik" = "Confidentialité";
 "gizlilik_aciklama" = "Masquer les montants et verrouillage";
+"google_giris_basarisiz" = "La connexion avec Google a échoué. Veuillez réessayer.";
+"google_giris_yapilandirilmadi" = "La connexion avec Google n'est pas encore configurée dans cette version.";
 "google_ile_giris" = "Se connecter avec Google";
 "google_ile_giris_yakinda" = "La connexion avec Google arrive bientôt.";
 "gorsel_kaydedilemedi" = "Impossible d'enregistrer l'image.";
@@ -308,10 +310,17 @@
 "her" = "Chaque %1$@";
 "her_ayin_gunu_yeni" = "Une nouvelle période budgétaire commence le %1$@ de chaque mois.";
 "her_gun" = "Tous les jours";
+"hesabi_sil" = "Supprimer le compte";
+"hesabi_sil_aciklama" = "Supprime définitivement votre compte et toutes vos données dans le cloud";
+"hesabi_sil_uyari" = "Votre compte et toutes vos données dans le cloud (transactions, catégories, budget, comptes, investissements, réglages) seront définitivement supprimés. Les données de cet appareil seront aussi supprimées. Vos sauvegardes Google Drive ne sont pas supprimées. Cette action est irréversible.";
 "hesabiniz_olusturuldu" = "Votre compte a été créé.";
 "hesabiniza_giris_yapin" = "Connectez-vous à votre compte";
 "hesap" = "Compte";
 "hesap_olustur" = "Créer un compte →";
+"hesap_silindi" = "Votre compte a été supprimé.";
+"hesap_silinemedi" = "Impossible de supprimer le compte. Vérifiez votre connexion Internet et réessayez.";
+"hesap_silme_google" = "Pour confirmer, vous devrez vous reconnecter avec votre compte Google.";
+"hesap_silme_sifre" = "Votre mot de passe pour confirmer";
 "hesaptan_cikis_yap" = "Se déconnecter";
 "hizli_islem_ekle" = "Ajout rapide";
 "icin_yaygin_para_birimi" = "La devise habituelle pour %1$@ est %2$@ (%3$@).";
@@ -442,6 +451,7 @@
 "kalan" = "Reste : %1$@";
 "kalan_kategori_butcesi" = "Budget de catégorie restant";
 "kalan_limit" = "Reste : %1$@ (limite %2$@).";
+"kalici_olarak_sil" = "Supprimer définitivement";
 "kamera_acilamadi" = "Impossible d'ouvrir l'appareil photo : %1$@";
 "kamera_baslatilamadi" = "Impossible de démarrer l'appareil photo.";
 "kamera_kullanilamiyor" = "Appareil photo indisponible";

@@ -81,7 +81,10 @@ private struct MainContainer: View {
     var body: some View {
         Group {
             if let store {
-                MainView(store: store, onLogout: { auth.signOut() })
+                MainView(store: store, onLogout: {
+                    store.stopCloudSync()
+                    auth.signOut()
+                }, auth: auth)
                     .overlay {
                         if locked && store.settings.biometricLockEnabled {
                             LockScreen { withAnimation(.easeOut(duration: 0.2)) { locked = false } }
@@ -97,6 +100,7 @@ private struct MainContainer: View {
                 ProgressView()
             }
         }
+        .onDisappear { store?.stopCloudSync() }
         .task {
             guard store == nil else { return }
             do {
@@ -108,6 +112,8 @@ private struct MainContainer: View {
                     }
                 }
                 store = newStore
+                // Telefon, web ve Android aynı veriyi Firestore üzerinden paylaşır.
+                if auth.isFirebaseConfigured { newStore.startCloudSync() }
                 await newStore.refreshRates()
             } catch {
                 loadError = error.localizedDescription

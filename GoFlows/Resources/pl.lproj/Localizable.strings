@@ -267,6 +267,8 @@
 "gizli" = "Ukryte";
 "gizlilik" = "Prywatność";
 "gizlilik_aciklama" = "Ukrywanie kwot i blokada aplikacji";
+"google_giris_basarisiz" = "Logowanie przez Google nie powiodło się. Spróbuj ponownie.";
+"google_giris_yapilandirilmadi" = "Logowanie przez Google nie jest jeszcze skonfigurowane w tej wersji.";
 "google_ile_giris" = "Zaloguj się przez Google";
 "google_ile_giris_yakinda" = "Logowanie przez Google wkrótce.";
 "gorsel_kaydedilemedi" = "Nie udało się zapisać obrazu.";
@@ -315,10 +317,17 @@
 "her" = "Co tydzień: %1$@";
 "her_ayin_gunu_yeni" = "Nowy okres budżetowy zaczyna się %1$@. dnia każdego miesiąca.";
 "her_gun" = "Codziennie";
+"hesabi_sil" = "Usuń konto";
+"hesabi_sil_aciklama" = "Trwale usuwa Twoje konto i wszystkie dane w chmurze";
+"hesabi_sil_uyari" = "Twoje konto i wszystkie dane w chmurze (transakcje, kategorie, budżet, konta, inwestycje, ustawienia) zostaną trwale usunięte. Dane na tym urządzeniu również zostaną usunięte. Kopie zapasowe na Dysku Google nie zostaną usunięte. Tej operacji nie można cofnąć.";
 "hesabiniz_olusturuldu" = "Twoje konto zostało utworzone.";
 "hesabiniza_giris_yapin" = "Zaloguj się na swoje konto";
 "hesap" = "Konto";
 "hesap_olustur" = "Utwórz konto →";
+"hesap_silindi" = "Twoje konto zostało usunięte.";
+"hesap_silinemedi" = "Nie udało się usunąć konta. Sprawdź połączenie z internetem i spróbuj ponownie.";
+"hesap_silme_google" = "Aby potwierdzić, musisz ponownie zalogować się kontem Google.";
+"hesap_silme_sifre" = "Twoje hasło do potwierdzenia";
 "hesaptan_cikis_yap" = "Wyloguj się z konta";
 "hizli_islem_ekle" = "Szybkie dodawanie";
 "icin_yaygin_para_birimi" = "Typowa waluta dla kraju %1$@ to %2$@ (%3$@).";
@@ -452,6 +461,7 @@
 "kalan" = "Pozostało: %1$@";
 "kalan_kategori_butcesi" = "Pozostały budżet kategorii";
 "kalan_limit" = "Pozostało: %1$@ (limit %2$@).";
+"kalici_olarak_sil" = "Usuń trwale";
 "kamera_acilamadi" = "Nie udało się otworzyć aparatu: %1$@";
 "kamera_baslatilamadi" = "Nie udało się uruchomić aparatu.";
 "kamera_kullanilamiyor" = "Aparat niedostępny";

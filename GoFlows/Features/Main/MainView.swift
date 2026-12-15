@@ -6,6 +6,7 @@ import SwiftUI
 struct MainView: View {
     let store: FinanceStore
     let onLogout: () -> Void
+    var auth: AuthManager? = nil
 
     enum Tab: Hashable { case overview, transactions, budget, reports }
 
@@ -126,7 +127,7 @@ struct MainView: View {
             Button(L("tamam"), role: .cancel) {}
         }
         .sheet(isPresented: $showSettings) {
-            SettingsView(store: store, onLogout: onLogout)
+            SettingsView(store: store, onLogout: onLogout, auth: auth)
         }
     }
 

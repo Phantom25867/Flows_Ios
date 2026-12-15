@@ -123,6 +123,26 @@ struct LoginView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(GFColor.textMuted)
                 }
+
+                HStack(spacing: 10) {
+                    Rectangle().fill(GFColor.divider).frame(height: 1)
+                    Text(L("veya_alternatif_giris").trimmingCharacters(in: .whitespaces))
+                        .font(.caption)
+                        .foregroundStyle(GFColor.textSecondary)
+                        .fixedSize()
+                    Rectangle().fill(GFColor.divider).frame(height: 1)
+                }
+
+                Button(action: signInWithGoogle) {
+                    HStack(spacing: 10) {
+                        Text(verbatim: "G").font(.headline.bold())
+                        Text(L("google_ile_giris")).font(.headline)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
+                    .foregroundStyle(GFColor.textPrimary)
+                }
+                .disabled(isLoading || !auth.isFirebaseConfigured)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 32)
@@ -166,6 +186,24 @@ struct LoginView: View {
                 if !profile.displayName.isEmpty { prefs.set(profile.displayName, forKey: "profile_name") }
             } catch {
                 show(AuthManager.errorMessage(error), error: true)
+            }
+        }
+    }
+
+    /// Google ile giriş (Android `LoginScreen` Google düğmesi).
+    private func signInWithGoogle() {
+        focused = nil
+        message = nil
+        isLoading = true
+        Task {
+            defer { isLoading = false }
+            do {
+                let profile = try await auth.signInWithGoogle()
+                let prefs = UserDataStore.userDefaults(for: profile.uid)
+                if !profile.email.isEmpty { prefs.set(profile.email, forKey: "profile_email") }
+                if !profile.displayName.isEmpty { prefs.set(profile.displayName, forKey: "profile_name") }
+            } catch {
+                if !AuthManager.isGoogleCancelled(error) { show(AuthManager.errorMessage(error), error: true) }
             }
         }
     }

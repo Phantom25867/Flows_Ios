@@ -264,6 +264,8 @@
 "gizli" = "Oculto";
 "gizlilik" = "Privacidade";
 "gizlilik_aciklama" = "Ocultar valores e bloqueio do app";
+"google_giris_basarisiz" = "Não foi possível entrar com o Google. Tente novamente.";
+"google_giris_yapilandirilmadi" = "O login com Google ainda não está configurado nesta versão.";
 "google_ile_giris" = "Entrar com o Google";
 "google_ile_giris_yakinda" = "O login com Google chegará em breve.";
 "gorsel_kaydedilemedi" = "Não foi possível salvar a imagem.";
@@ -308,10 +310,17 @@
 "her" = "Semanal · %1$@";
 "her_ayin_gunu_yeni" = "Um novo período de orçamento começa no dia %1$@ de cada mês.";
 "her_gun" = "Todos os dias";
+"hesabi_sil" = "Excluir conta";
+"hesabi_sil_aciklama" = "Exclui permanentemente sua conta e todos os seus dados na nuvem";
+"hesabi_sil_uyari" = "Sua conta e todos os seus dados na nuvem (transações, categorias, orçamento, contas, investimentos, configurações) serão excluídos permanentemente. Os dados deste aparelho também serão excluídos. Seus backups no Google Drive não são excluídos. Esta ação não pode ser desfeita.";
 "hesabiniz_olusturuldu" = "Sua conta foi criada.";
 "hesabiniza_giris_yapin" = "Entre na sua conta";
 "hesap" = "Conta";
 "hesap_olustur" = "Criar conta →";
+"hesap_silindi" = "Sua conta foi excluída.";
+"hesap_silinemedi" = "Não foi possível excluir a conta. Verifique sua conexão com a internet e tente novamente.";
+"hesap_silme_google" = "Para confirmar, você precisará entrar novamente com sua conta Google.";
+"hesap_silme_sifre" = "Sua senha para confirmar";
 "hesaptan_cikis_yap" = "Sair da conta";
 "hizli_islem_ekle" = "Adição rápida";
 "icin_yaygin_para_birimi" = "A moeda usual de %1$@ é %2$@ (%3$@).";
@@ -442,6 +451,7 @@
 "kalan" = "Restante: %1$@";
 "kalan_kategori_butcesi" = "Orçamento de categoria restante";
 "kalan_limit" = "Restante: %1$@ (limite %2$@).";
+"kalici_olarak_sil" = "Excluir permanentemente";
 "kamera_acilamadi" = "Não foi possível abrir a câmera: %1$@";
 "kamera_baslatilamadi" = "Não foi possível iniciar a câmera.";
 "kamera_kullanilamiyor" = "Câmera indisponível";

@@ -264,6 +264,8 @@
 "gizli" = "Oculto";
 "gizlilik" = "Privacidad";
 "gizlilik_aciklama" = "Ocultar importes y bloqueo de la app";
+"google_giris_basarisiz" = "No se pudo iniciar sesión con Google. Inténtalo de nuevo.";
+"google_giris_yapilandirilmadi" = "El inicio de sesión con Google aún no está configurado en esta versión.";
 "google_ile_giris" = "Iniciar sesión con Google";
 "google_ile_giris_yakinda" = "El inicio de sesión con Google llegará pronto.";
 "gorsel_kaydedilemedi" = "No se pudo guardar la imagen.";
@@ -308,10 +310,17 @@
 "her" = "Cada %1$@";
 "her_ayin_gunu_yeni" = "Cada mes, el día %1$@ empieza un nuevo periodo de presupuesto.";
 "her_gun" = "Cada día";
+"hesabi_sil" = "Eliminar cuenta";
+"hesabi_sil_aciklama" = "Elimina de forma permanente tu cuenta y todos tus datos en la nube";
+"hesabi_sil_uyari" = "Tu cuenta y todos tus datos en la nube (movimientos, categorías, presupuesto, cuentas, inversiones, ajustes) se eliminarán de forma permanente. También se eliminarán los datos de este dispositivo. Tus copias de seguridad de Google Drive no se eliminan. Esta acción no se puede deshacer.";
 "hesabiniz_olusturuldu" = "Se ha creado tu cuenta.";
 "hesabiniza_giris_yapin" = "Inicia sesión en tu cuenta";
 "hesap" = "Cuenta";
 "hesap_olustur" = "Crear cuenta →";
+"hesap_silindi" = "Tu cuenta se ha eliminado.";
+"hesap_silinemedi" = "No se pudo eliminar la cuenta. Revisa tu conexión a Internet e inténtalo de nuevo.";
+"hesap_silme_google" = "Para confirmar, se te pedirá que vuelvas a iniciar sesión con tu cuenta de Google.";
+"hesap_silme_sifre" = "Tu contraseña para confirmar";
 "hesaptan_cikis_yap" = "Cerrar sesión";
 "hizli_islem_ekle" = "Añadir rápido";
 "icin_yaygin_para_birimi" = "La moneda habitual en %1$@ es %2$@ (%3$@).";
@@ -442,6 +451,7 @@
 "kalan" = "Restante: %1$@";
 "kalan_kategori_butcesi" = "Presupuesto de categoría restante";
 "kalan_limit" = "Restante: %1$@ (límite %2$@).";
+"kalici_olarak_sil" = "Eliminar definitivamente";
 "kamera_acilamadi" = "No se pudo abrir la cámara: %1$@";
 "kamera_baslatilamadi" = "No se pudo iniciar la cámara.";
 "kamera_kullanilamiyor" = "Cámara no disponible";

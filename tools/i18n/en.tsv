@@ -685,3 +685,13 @@ ios_usage_camera	The camera is used to scan your receipts.
 ios_lock_hint	Face ID, Touch ID or your device passcode is required each time the app opens.
 ios_lock_unavailable	Face ID, Touch ID or a passcode is not set up on this device.
 ios_rate_hint	Share your thoughts on the App Store
+hesabi_sil	Delete account
+hesabi_sil_aciklama	Permanently deletes your account and all your cloud data
+hesabi_sil_uyari	Your account and all your cloud data (transactions, categories, budget, accounts, investments, settings) will be permanently deleted. Data on this device is deleted too. Your Google Drive backups are not deleted. This cannot be undone.
+hesap_silme_sifre	Your password to confirm
+hesap_silme_google	You will be asked to sign in with your Google account again to confirm.
+kalici_olarak_sil	Delete permanently
+hesap_silinemedi	The account could not be deleted. Check your internet connection and try again.
+hesap_silindi	Your account has been deleted.
+google_giris_yapilandirilmadi	Google sign-in is not configured in this version yet.
+google_giris_basarisiz	Google sign-in failed. Please try again.
