@@ -232,6 +232,7 @@
 "fam_err_code_expired" = "Bu davet kodunun süresi dolmuş. Yeni bir kod iste.";
 "fam_err_code_invalid" = "Kod 6 karakter olmalı (harf ve rakam).";
 "fam_err_code_not_found" = "Bu davet kodu bulunamadı.";
+"fam_err_denied" = "Sunucu bu işlemi kabul etmedi. Uygulamayı güncelleyip tekrar dene; sürerse bize yaz.";
 "fam_err_full" = "Katılınamadı: aile dolu olabilir ya da kod artık geçerli değil.";
 "fam_err_generic" = "İşlem tamamlanamadı. Lütfen tekrar dene.";
 "fam_err_offline" = "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.";

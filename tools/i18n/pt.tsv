@@ -782,4 +782,5 @@ fam_err_code_not_found	Este código de convite não foi encontrado.
 fam_err_code_expired	Este código de convite expirou. Peça um novo.
 fam_err_already	Você já participa de uma família. Saia dela primeiro.
 fam_err_full	Não foi possível entrar: a família pode estar cheia ou o código não vale mais.
+fam_err_denied	O servidor não aceitou esta ação. Atualize o app e tente de novo; se continuar, fale com a gente.
 fam_sync_error	Algumas alterações da família não foram salvas. Toque para fechar.

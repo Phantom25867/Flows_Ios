@@ -210,7 +210,8 @@ struct FamilyView: View {
         switch error as? FamilyRepository.FamilyError {
         case .some(.offline): return L("fam_err_offline")
         case .some(.alreadyInFamily): return L("fam_err_already")
-        default: return L("fam_err_generic")
+        default:
+            return FamilyRepository.isPermissionDenied(error) ? L("fam_err_denied") : L("fam_err_generic")
         }
     }
 }

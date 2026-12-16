@@ -232,6 +232,7 @@
 "fam_err_code_expired" = "Dieser Einladungscode ist abgelaufen. Bitte um einen neuen.";
 "fam_err_code_invalid" = "Der Code muss 6 Zeichen haben (Buchstaben und Ziffern).";
 "fam_err_code_not_found" = "Dieser Einladungscode wurde nicht gefunden.";
+"fam_err_denied" = "Der Server hat diese Aktion nicht angenommen. Aktualisiere die App und versuch es erneut; wenn es weiter passiert, schreib uns.";
 "fam_err_full" = "Beitritt fehlgeschlagen: Die Familie ist vielleicht voll oder der Code nicht mehr gültig.";
 "fam_err_generic" = "Das hat nicht geklappt. Bitte versuch es erneut.";
 "fam_err_offline" = "Keine Verbindung. Prüfe dein Internet und versuch es erneut.";

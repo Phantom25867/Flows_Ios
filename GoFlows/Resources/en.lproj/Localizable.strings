@@ -232,6 +232,7 @@
 "fam_err_code_expired" = "This invite code has expired. Ask for a new one.";
 "fam_err_code_invalid" = "The code must be 6 characters (letters and digits).";
 "fam_err_code_not_found" = "This invite code wasn't found.";
+"fam_err_denied" = "The server didn't accept this action. Update the app and try again; if it keeps happening, let us know.";
 "fam_err_full" = "Couldn't join: the family may be full or the code is no longer valid.";
 "fam_err_generic" = "Couldn't complete this. Please try again.";
 "fam_err_offline" = "Couldn't connect. Check your internet and try again.";

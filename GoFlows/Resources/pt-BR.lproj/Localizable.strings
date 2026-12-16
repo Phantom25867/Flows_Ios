@@ -235,6 +235,7 @@
 "fam_err_code_expired" = "Este código de convite expirou. Peça um novo.";
 "fam_err_code_invalid" = "O código deve ter 6 caracteres (letras e números).";
 "fam_err_code_not_found" = "Este código de convite não foi encontrado.";
+"fam_err_denied" = "O servidor não aceitou esta ação. Atualize o app e tente de novo; se continuar, fale com a gente.";
 "fam_err_full" = "Não foi possível entrar: a família pode estar cheia ou o código não vale mais.";
 "fam_err_generic" = "Não foi possível concluir. Tente de novo.";
 "fam_err_offline" = "Não foi possível conectar. Verifique sua internet e tente de novo.";

@@ -369,7 +369,12 @@ final class FamilyRepository {
         return copy
     }
 
-    private static func firestoreCode(_ error: Error) -> FirestoreErrorCode.Code? {
+    /// Sunucu kuralları işlemi reddetti mi (ör. kurallar güncel değil)?
+    nonisolated static func isPermissionDenied(_ error: Error) -> Bool {
+        firestoreCode(error) == .permissionDenied
+    }
+
+    nonisolated private static func firestoreCode(_ error: Error) -> FirestoreErrorCode.Code? {
         let ns = error as NSError
         guard ns.domain == FirestoreErrorDomain else { return nil }
         return FirestoreErrorCode.Code(rawValue: ns.code)

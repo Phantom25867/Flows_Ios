@@ -235,6 +235,7 @@
 "fam_err_code_expired" = "Ce code d'invitation a expiré. Demandes-en un nouveau.";
 "fam_err_code_invalid" = "Le code doit comporter 6 caractères (lettres et chiffres).";
 "fam_err_code_not_found" = "Ce code d'invitation est introuvable.";
+"fam_err_denied" = "Le serveur n'a pas accepté cette action. Mets l'appli à jour et réessaie ; si cela continue, écris-nous.";
 "fam_err_full" = "Impossible de rejoindre : la famille est peut-être complète ou le code n'est plus valable.";
 "fam_err_generic" = "Action impossible. Réessaie.";
 "fam_err_offline" = "Connexion impossible. Vérifie ta connexion Internet et réessaie.";

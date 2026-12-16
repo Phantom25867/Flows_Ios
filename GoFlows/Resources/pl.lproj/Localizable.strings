@@ -238,6 +238,7 @@
 "fam_err_code_expired" = "Ten kod zaproszenia wygasł. Poproś o nowy.";
 "fam_err_code_invalid" = "Kod musi mieć 6 znaków (litery i cyfry).";
 "fam_err_code_not_found" = "Nie znaleziono tego kodu zaproszenia.";
+"fam_err_denied" = "Serwer nie przyjął tej operacji. Zaktualizuj aplikację i spróbuj ponownie; jeśli to się powtarza, napisz do nas.";
 "fam_err_full" = "Nie udało się dołączyć: rodzina może być pełna albo kod jest już nieważny.";
 "fam_err_generic" = "Nie udało się. Spróbuj ponownie.";
 "fam_err_offline" = "Brak połączenia. Sprawdź internet i spróbuj ponownie.";

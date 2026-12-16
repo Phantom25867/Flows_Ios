@@ -782,4 +782,5 @@ fam_err_code_not_found	No se encontró este código de invitación.
 fam_err_code_expired	Este código de invitación ha caducado. Pide uno nuevo.
 fam_err_already	Ya perteneces a una familia. Sal de ella primero.
 fam_err_full	No se pudo unir: la familia puede estar completa o el código ya no es válido.
+fam_err_denied	El servidor no aceptó esta acción. Actualiza la app y vuelve a intentarlo; si sigue pasando, escríbenos.
 fam_sync_error	Algunos cambios de la familia no se pudieron guardar. Toca para cerrar.

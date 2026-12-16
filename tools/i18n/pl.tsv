@@ -797,4 +797,5 @@ fam_err_code_not_found	Nie znaleziono tego kodu zaproszenia.
 fam_err_code_expired	Ten kod zaproszenia wygasł. Poproś o nowy.
 fam_err_already	Należysz już do rodziny. Najpierw ją opuść.
 fam_err_full	Nie udało się dołączyć: rodzina może być pełna albo kod jest już nieważny.
+fam_err_denied	Serwer nie przyjął tej operacji. Zaktualizuj aplikację i spróbuj ponownie; jeśli to się powtarza, napisz do nas.
 fam_sync_error	Nie udało się zapisać niektórych zmian rodziny. Dotknij, aby zamknąć.
