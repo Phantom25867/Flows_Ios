@@ -768,3 +768,5 @@ fam_err_code_expired	Bu davet kodunun süresi dolmuş. Yeni bir kod iste.
 fam_err_already	Zaten bir aileye üyesin. Önce o aileden ayrılmalısın.
 fam_err_full	Katılınamadı: aile dolu olabilir ya da kod artık geçerli değil.
 fam_sync_error	Bazı aile değişiklikleri kaydedilemedi. Dokunarak kapat.
+region_setup_country_hint	Uygulamayı kullandığın ülkeyi seç. Tutarlar bu ülkenin biçiminde gösterilir.
+region_setup_currency_hint	Seçtiğin ülkenin para birimini önerdik. İstersen değiştir; sonra Ayarlar'dan da değiştirebilirsin.

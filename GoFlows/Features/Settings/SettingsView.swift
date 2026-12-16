@@ -104,14 +104,16 @@ struct SettingsView: View {
 
                 Section {
                     Picker(L("ana_para_birimi"), selection: Binding(get: { store.mainCurrency }, set: { store.setMainCurrency($0) })) {
-                        ForEach(AppCurrency.byUsage) { currency in
+                        // İlk açılışta seçilen para birimi en üstte, kalanı kullanım sırasıyla.
+                        ForEach(AppCurrency.pickerOrder(pinned: store.regionSetupCurrency)) { currency in
                             Text("\(currency.symbol)  \(currency.displayName(locale: L10n.locale))").tag(currency)
                         }
                     }
                     .pickerStyle(.navigationLink)
 
                     Picker(L("ulke"), selection: Binding(get: { store.country }, set: { store.setCountry($0) })) {
-                        ForEach(AppCountry.sorted(for: L10n.locale)) { country in
+                        // İlk açılışta seçilen ülke en üstte, kalanı alfabetik.
+                        ForEach(AppCountry.sorted(for: L10n.locale).pinnedFirst(store.regionSetupCountry)) { country in
                             Text(country.displayName(locale: L10n.locale)).tag(country)
                         }
                     }

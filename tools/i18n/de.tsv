@@ -768,3 +768,5 @@ fam_err_code_expired	Dieser Einladungscode ist abgelaufen. Bitte um einen neuen.
 fam_err_already	Du gehörst schon zu einer Familie. Verlasse sie zuerst.
 fam_err_full	Beitritt fehlgeschlagen: Die Familie ist vielleicht voll oder der Code nicht mehr gültig.
 fam_sync_error	Einige Familienänderungen konnten nicht gespeichert werden. Zum Schließen tippen.
+region_setup_country_hint	Wähle das Land, in dem du die App nutzt. Beträge werden im Format dieses Landes angezeigt.
+region_setup_currency_hint	Wir haben die Währung deines Landes vorgeschlagen. Ändere sie bei Bedarf; das geht auch später in den Einstellungen.

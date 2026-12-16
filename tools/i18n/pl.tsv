@@ -798,3 +798,5 @@ fam_err_code_expired	Ten kod zaproszenia wygasł. Poproś o nowy.
 fam_err_already	Należysz już do rodziny. Najpierw ją opuść.
 fam_err_full	Nie udało się dołączyć: rodzina może być pełna albo kod jest już nieważny.
 fam_sync_error	Nie udało się zapisać niektórych zmian rodziny. Dotknij, aby zamknąć.
+region_setup_country_hint	Wybierz kraj, w którym korzystasz z aplikacji. Kwoty będą wyświetlane w formacie tego kraju.
+region_setup_currency_hint	Zaproponowaliśmy walutę Twojego kraju. Zmień ją, jeśli chcesz; możesz to też zrobić później w Ustawieniach.

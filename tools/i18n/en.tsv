@@ -768,3 +768,5 @@ fam_err_code_expired	This invite code has expired. Ask for a new one.
 fam_err_already	You already belong to a family. Leave it first.
 fam_err_full	Couldn't join: the family may be full or the code is no longer valid.
 fam_sync_error	Some family changes couldn't be saved. Tap to dismiss.
+region_setup_country_hint	Choose the country where you use the app. Amounts are shown in that country's format.
+region_setup_currency_hint	We suggested your country's currency. Change it if you like; you can also change it later in Settings.

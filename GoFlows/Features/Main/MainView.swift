@@ -134,6 +134,11 @@ struct MainView: View {
         .sheet(isPresented: $showSettings) {
             SettingsView(store: store, onLogout: onLogout, auth: auth)
         }
+        // İlk açılışta ülke ve para birimi sorulur; bu cihazda ayarı olan ya da bulutta
+        // ayar belgesi bulunan hesaplara gösterilmez.
+        .fullScreenCover(isPresented: Binding(get: { store.needsRegionSetup }, set: { _ in })) {
+            RegionSetupView(store: store)
+        }
     }
 
     private var notificationInputs: NotificationInputs {

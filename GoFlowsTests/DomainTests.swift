@@ -258,4 +258,29 @@ final class BudgetTests: XCTestCase {
         XCTAssertEqual(s.safeToSpend, 7500)
         XCTAssertGreaterThan(s.dailySafeLimit, 0)
     }
+
+    func testIlkAcilistaUlkeAppStoreSonraCihazBolgesindenTahminEdilir() {
+        XCTAssertEqual(AppCountry.firstLaunchGuess(storefront: "DEU", regionCode: "TR"), .GERMANY)
+        XCTAssertEqual(AppCountry.firstLaunchGuess(storefront: "tur", regionCode: "US"), .TURKEY)
+        // Desteklenmeyen vitrin (Arjantin) atlanır, cihaz bölgesine düşülür.
+        XCTAssertEqual(AppCountry.firstLaunchGuess(storefront: "ARG", regionCode: "JP"), .JAPAN)
+        XCTAssertEqual(AppCountry.firstLaunchGuess(storefront: nil, regionCode: nil), .USA)
+        // Her desteklenen ülkenin vitrin kodu var.
+        for country in AppCountry.allCases {
+            let alpha3 = AppCountry.storefrontCode(for: country)
+            XCTAssertNotNil(alpha3, "\(country)")
+            XCTAssertEqual(AppCountry.fromStorefront(alpha3), country)
+        }
+    }
+
+    func testIlkSecimListedeEnUsteAlinirKalaniSirasiniKorur() {
+        let order = AppCurrency.pickerOrder(pinned: .TRY)
+        XCTAssertEqual(order.first, .TRY)
+        XCTAssertEqual(Array(order.dropFirst()), AppCurrency.byUsage.filter { $0 != .TRY })
+        XCTAssertEqual(AppCurrency.pickerOrder(pinned: nil), AppCurrency.byUsage)
+        XCTAssertEqual([1, 2, 3].pinnedFirst(3), [3, 1, 2])
+        XCTAssertEqual([1, 2, 3].pinnedFirst(9), [1, 2, 3])
+        XCTAssertEqual(AppCountry.fromStorage(AppCountry.TURKEY.storageName), .TURKEY)
+        XCTAssertNil(AppCountry.fromStorage("Narnia"))
+    }
 }

@@ -40,6 +40,8 @@ final class CloudSync {
     private var contributionMirror: CollectionMirror<CloudContribution>?
     private var budgetMirror: DocMirror<CloudBudget>?
     private var settingsMirror: DocMirror<CloudSettings>?
+    /// Ayar belgesinin ilk sunucu yanıtı görüldü mü (yerel yazımdan önceki hâli gösterir).
+    private var settingsServerSeen = false
 
     init(uid: String, store: FinanceStore) {
         self.uid = uid
@@ -108,6 +110,10 @@ final class CloudSync {
         }
         listenDoc(settingsDoc) { [weak self] data, fromCache in
             guard let self, let store = self.store else { return }
+            if !fromCache && !self.settingsServerSeen {
+                self.settingsServerSeen = true
+                if data != nil { store.cloudSettingsExist() }
+            }
             self.settingsMirror?.onRemote(data.map { CloudSettings.from($0, fallback: store.cloudSettings()) }, fromCache: fromCache)
         }
     }
@@ -124,6 +130,7 @@ final class CloudSync {
         contributionMirror = nil
         budgetMirror = nil
         settingsMirror = nil
+        settingsServerSeen = false
     }
 
     /// Yerel veri değişti (SwiftData kaydı ya da UserDefaults alanları); farklar buluta yazılır.

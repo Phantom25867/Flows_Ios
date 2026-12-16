@@ -783,3 +783,5 @@ fam_err_code_expired	Este código de invitación ha caducado. Pide uno nuevo.
 fam_err_already	Ya perteneces a una familia. Sal de ella primero.
 fam_err_full	No se pudo unir: la familia puede estar completa o el código ya no es válido.
 fam_sync_error	Algunos cambios de la familia no se pudieron guardar. Toca para cerrar.
+region_setup_country_hint	Elige el país donde usas la app. Los importes se muestran con el formato de ese país.
+region_setup_currency_hint	Te sugerimos la moneda de tu país. Cámbiala si quieres; también puedes hacerlo más tarde en Ajustes.
