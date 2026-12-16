@@ -435,16 +435,21 @@ struct CloudBudget: Equatable {
     var categoryLimits: [String: Double]
     var savingsTarget: Double
     var savingsCurrent: Double
+    /// Dönemin tamamı için toplam harcama sınırı; 0 ise yok. Telefon ve web'de konur.
+    var monthlyLimit: Double = 0
 
-    var isEmpty: Bool { categoryLimits.isEmpty && savingsTarget == 0 && savingsCurrent == 0 }
+    var isEmpty: Bool { categoryLimits.isEmpty && savingsTarget == 0 && savingsCurrent == 0 && monthlyLimit == 0 }
 
     func toMap() -> [String: Any] {
-        [
+        var map: [String: Any] = [
             "categoryLimits": categoryLimits.filter { $0.value.isFinite && $0.value > 0 }.mapValues(CloudModels.money),
             "savingsTarget": CloudModels.money(savingsTarget),
             "savingsCurrent": CloudModels.money(savingsCurrent),
             "updatedBy": CloudModels.source
         ]
+        // Yalnızca konduysa yazılır; yazılmazsa başka cihazda konan sınır silinmiş olurdu.
+        if monthlyLimit.isFinite && monthlyLimit > 0 { map["monthlyLimit"] = CloudModels.money(monthlyLimit) }
+        return map
     }
 
     static func from(_ d: [String: Any]) -> CloudBudget {
@@ -454,7 +459,8 @@ struct CloudBudget: Equatable {
         }
         return CloudBudget(categoryLimits: limits,
                            savingsTarget: CloudModels.double(d["savingsTarget"]).map { max($0, 0) } ?? 0,
-                           savingsCurrent: CloudModels.double(d["savingsCurrent"]).map { max($0, 0) } ?? 0)
+                           savingsCurrent: CloudModels.double(d["savingsCurrent"]).map { max($0, 0) } ?? 0,
+                           monthlyLimit: CloudModels.double(d["monthlyLimit"]).map { max($0, 0) } ?? 0)
     }
 }
 

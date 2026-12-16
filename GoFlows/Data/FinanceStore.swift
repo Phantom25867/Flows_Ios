@@ -40,6 +40,8 @@ final class FinanceStore {
     private(set) var categoryLimits: [TransactionCategory: Double] = [:]
     private(set) var savingsTarget: Double
     private(set) var savingsCurrent: Double
+    /// Aylık toplam bütçe (telefon ve web'de konur); burada korunur ve buluta geri yazılır.
+    private(set) var monthlyLimit: Double
     private(set) var savingsContributions: [SavingsContribution] = []
     var dashboardCards: [DashboardCardItem] { didSet { saveDashboardCards() } }
 
@@ -66,6 +68,7 @@ final class FinanceStore {
         countrySetting = prefs.string(forKey: "profile_country") ?? deviceCountry.storageName
         savingsTarget = prefs.object(forKey: "savings_target") as? Double ?? 0
         savingsCurrent = prefs.object(forKey: "savings_current") as? Double ?? 0
+        monthlyLimit = prefs.object(forKey: "monthly_limit") as? Double ?? 0
         settings = AppSettings.load()
         dashboardCards = Self.decodeDashboardCards(prefs.data(forKey: "dashboard_cards_json"))
 
@@ -406,6 +409,8 @@ final class FinanceStore {
             categoryLimits = categoryLimits.mapValues(convert)
             savingsTarget = convert(savingsTarget)
             savingsCurrent = convert(savingsCurrent)
+            monthlyLimit = convert(monthlyLimit)
+            prefs.set(monthlyLimit, forKey: "monthly_limit")
             savingsContributions = savingsContributions.map {
                 SavingsContribution(id: $0.id, amount: convert($0.amount), timestampMillis: $0.timestampMillis)
             }
@@ -481,7 +486,8 @@ final class FinanceStore {
         savingsContributions = []
         savingsTarget = 0
         savingsCurrent = 0
-        for key in ["category_limits_json", "savings_contributions_json", "savings_target", "savings_current"] {
+        monthlyLimit = 0
+        for key in ["category_limits_json", "savings_contributions_json", "savings_target", "savings_current", "monthly_limit"] {
             prefs.removeObject(forKey: key)
         }
         save()
@@ -792,7 +798,7 @@ extension FinanceStore {
 
     func cloudBudget() -> CloudBudget {
         CloudBudget(categoryLimits: Dictionary(categoryLimits.map { ($0.key.id, $0.value) }, uniquingKeysWith: { first, _ in first }),
-                    savingsTarget: savingsTarget, savingsCurrent: savingsCurrent)
+                    savingsTarget: savingsTarget, savingsCurrent: savingsCurrent, monthlyLimit: monthlyLimit)
     }
 
     func cloudSettings() -> CloudSettings {
@@ -999,6 +1005,8 @@ extension FinanceStore {
         categoryLimits = limits
         savingsTarget = budget.savingsTarget
         savingsCurrent = budget.savingsCurrent
+        monthlyLimit = budget.monthlyLimit
+        prefs.set(monthlyLimit, forKey: "monthly_limit")
         prefs.set(Self.encodeLimits(categoryLimits), forKey: "category_limits_json")
         prefs.set(savingsTarget, forKey: "savings_target")
         prefs.set(savingsCurrent, forKey: "savings_current")

@@ -152,4 +152,11 @@ final class CloudSyncTests: XCTestCase {
         mirror.onLocal()
         XCTAssertEqual(pushed.last?.savingsCurrent, 200)
     }
+
+    func testMonthlyLimitRoundTripsAndIsOmittedWhenUnset() {
+        let withLimit = CloudBudget(categoryLimits: [:], savingsTarget: 0, savingsCurrent: 0, monthlyLimit: 25000).toMap()
+        XCTAssertEqual(CloudBudget.from(withLimit).monthlyLimit, 25000)
+        let without = CloudBudget(categoryLimits: [:], savingsTarget: 0, savingsCurrent: 0).toMap()
+        XCTAssertNil(without["monthlyLimit"])
+    }
 }
