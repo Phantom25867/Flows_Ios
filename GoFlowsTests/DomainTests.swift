@@ -40,6 +40,18 @@ final class CurrencyModelsTests: XCTestCase {
         XCTAssertEqual(AppCountry.deviceDefault(regionCode: "DE"), .GERMANY)
         XCTAssertEqual(AppCountry.deviceDefault(regionCode: "XX"), .USA)
     }
+
+    func testSecimListesiEnCokKullanilandanEnAzaSiralidir() {
+        // Android (AppCurrency.byUsage) ve web (CURRENCIES) ile aynı sıra.
+        XCTAssertEqual(AppCurrency.byUsage.map(\.code), [
+            "USD", "EUR", "JPY", "GBP", "CNY", "CHF", "AUD", "CAD", "HKD", "SGD",
+            "INR", "KRW", "SEK", "MXN", "NZD", "NOK", "TWD", "BRL", "ZAR", "PLN",
+            "DKK", "TRY", "HUF", "CZK", "RON", "AZN",
+        ])
+        // Her para birimi listede bir kez yer alır; yeni eklenen unutulmaz.
+        XCTAssertEqual(Set(AppCurrency.byUsage), Set(AppCurrency.allCases))
+        XCTAssertEqual(AppCurrency.byUsage.count, AppCurrency.allCases.count)
+    }
 }
 
 final class AccountBalancesTests: XCTestCase {

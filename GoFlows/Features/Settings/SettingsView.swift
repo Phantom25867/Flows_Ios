@@ -104,7 +104,7 @@ struct SettingsView: View {
 
                 Section {
                     Picker(L("ana_para_birimi"), selection: Binding(get: { store.mainCurrency }, set: { store.setMainCurrency($0) })) {
-                        ForEach(AppCurrency.sorted(for: L10n.locale)) { currency in
+                        ForEach(AppCurrency.byUsage) { currency in
                             Text("\(currency.symbol)  \(currency.displayName(locale: L10n.locale))").tag(currency)
                         }
                     }

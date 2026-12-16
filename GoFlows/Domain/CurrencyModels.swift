@@ -105,12 +105,15 @@ enum AppCurrency: String, CaseIterable, Identifiable, Codable {
         return allCases.first { trimmed.hasPrefix($0.symbol) } ?? .TRY
     }
 
-    /// Seçim listesi için [locale] diline göre alfabetik sıralı para birimleri.
-    static func sorted(for locale: Locale) -> [AppCurrency] {
-        allCases.sorted {
-            $0.displayName(locale: locale).compare($1.displayName(locale: locale), locale: locale) == .orderedAscending
-        }
-    }
+    /// Seçim listelerindeki sıra: dünyada en çok kullanılandan en aza (BIS Üç Yıllık Anketi,
+    /// Nisan 2025, döviz işlem hacmi payı). CZK, RON ve AZN ankette ayrı yer almadığı için sondadır.
+    /// Android (`AppCurrency.byUsage`) ve web (`src/lib/currency.ts` CURRENCIES) aynı sırayı kullanır;
+    /// değiştirirsen üçünü birlikte değiştir.
+    static let byUsage: [AppCurrency] = [
+        .USD, .EUR, .JPY, .GBP, .CNY, .CHF, .AUD, .CAD, .HKD, .SGD,
+        .INR, .KRW, .SEK, .MXN, .NZD, .NOK, .TWD, .BRL, .ZAR, .PLN,
+        .DKK, .TRY, .HUF, .CZK, .RON, .AZN,
+    ]
 }
 
 /// Ülke tercihi: varsayılan para birimini ve sayı biçimini belirler (Android `AppCountry`).

@@ -207,7 +207,7 @@ private struct AccountEditorView: View {
 
                 Section {
                     Picker(L("acc_currency"), selection: $currency) {
-                        ForEach(AppCurrency.sorted(for: L10n.locale)) { option in
+                        ForEach(AppCurrency.byUsage) { option in
                             Text("\(option.symbol)  \(option.displayName(locale: L10n.locale))").tag(option)
                         }
                     }
