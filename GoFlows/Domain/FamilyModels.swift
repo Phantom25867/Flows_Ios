@@ -1,0 +1,349 @@
+import Foundation
+
+/// Aile bütçesinin saf modelleri ve Firestore dönüşümleri (Android `FamilyModels.kt` karşılığı;
+/// Firebase ve SwiftUI bağımlılığı yok, birim testli).
+///
+/// Alanlar ve sınırlar Flows_Web deposundaki `docs/veri-modeli.md` → "Aile bütçesi" ve
+/// `firestore.rules` (match /households, /invites) ile birebir aynıdır:
+/// - `households/{hid}`: ad, yönetici, üyeler (en çok 6), üye adları, ailenin para birimi
+/// - `households/{hid}/transactions/{txId}`: kişisel işlem alanları + `createdBy`; hesap her zaman `"family"`,
+///   kategori yalnızca yerleşik kategori, transfer yok
+/// - `households/{hid}/budget/current`: aile limitleri (ailenin para biriminde), birikim alanları 0
+/// - `invites/{code}`: 6 karakterlik davet kodu, en çok 7 gün geçerli
+///
+/// `updatedAt` (sunucu zaman damgası) ve `FieldValue` kullanan güncellemeler `Data/FamilyRepository.swift` içindedir.
+enum FamilyModels {
+    static let maxMembers = 6
+    static let familyAccountId = "family"
+    static let maxNameLength = 60
+    static let maxMemberNameLength = 100
+
+    static let inviteLength = 6
+    /// Davet kodu alfabesi: `A–Z` ve `2–9`; karışan `0 O 1 I L` yok (kurallar: `^[A-HJKMNP-Z2-9]{6}$`).
+    static let inviteAlphabet = Array("ABCDEFGHJKMNPQRSTUVWXYZ23456789")
+    /// Kurallar en çok 7 gün kabul eder; cihaz saati biraz ileride olsa da reddedilmesin diye pay bırakılır.
+    static let inviteValidityMillis: Int64 = 7 * 24 * 60 * 60 * 1000 - 10 * 60 * 1000
+
+    /// Aile işlemlerinde kullanılabilen yerleşik gider kategorileri (uygulamadaki sırayla).
+    static let expenseCategoryIds = [
+        "exp_dining", "exp_housing", "exp_transport", "exp_shopping", "exp_subscriptions",
+        "exp_health", "exp_lifestyle", "exp_finance", "exp_family", "exp_general"
+    ]
+
+    /// Aile işlemlerinde kullanılabilen yerleşik gelir kategorileri.
+    static let incomeCategoryIds = [
+        "inc_salary", "inc_business", "inc_investments", "inc_rental", "inc_digital", "inc_benefits", "inc_other"
+    ]
+
+    static let fallbackExpenseCategory = "exp_general"
+    static let fallbackIncomeCategory = "inc_other"
+
+    private static func isCurrencyCode(_ value: String) -> Bool {
+        value.count == 3 && value.allSatisfy { $0.isASCII && $0.isUppercase && $0.isLetter }
+    }
+
+    // MARK: Aile belgesi
+
+    struct Household: Equatable, Sendable {
+        var id: String
+        var name: String
+        var ownerUid: String
+        var memberUids: [String]
+        var memberNames: [String: String]
+        var mainCurrency: String
+        var joinCode: String?
+        var createdAt: Int64
+
+        var isFull: Bool { memberUids.count >= FamilyModels.maxMembers }
+
+        func isOwner(_ uid: String) -> Bool { ownerUid == uid }
+
+        func isMember(_ uid: String) -> Bool { memberUids.contains(uid) }
+
+        /// Üyenin görünen adı; ayrılmış üyede ya da ad yoksa nil.
+        func nameOf(_ uid: String) -> String? {
+            guard memberUids.contains(uid), let name = memberNames[uid],
+                  !name.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
+            return name
+        }
+
+        /// Yönetici ayrılırken yöneticiliği alacak üye: kalanların en eskisi. `memberUids` katılma
+        /// sırasıyla tutulur (`arrayUnion` sona ekler), bu yüzden listedeki ilk diğer üye en eskisidir.
+        func successor(for uid: String) -> String? { memberUids.first { $0 != uid } }
+    }
+
+    static func household(id docId: String, _ d: [String: Any]) -> Household? {
+        guard let name = CloudModels.nonEmpty(d["name"]),
+              let owner = CloudModels.nonEmpty(d["ownerUid"]) else { return nil }
+        var members: [String] = []
+        for case let uid as String in (d["memberUids"] as? [Any]) ?? [] where !members.contains(uid) {
+            members.append(uid)
+        }
+        guard !members.isEmpty else { return nil }
+        var names: [String: String] = [:]
+        for (key, value) in (d["memberNames"] as? [String: Any]) ?? [:] {
+            if let text = value as? String { names[key] = text }
+        }
+        let currency = CloudModels.string(d["mainCurrency"]).flatMap { isCurrencyCode($0) ? $0 : nil } ?? "TRY"
+        return Household(
+            id: docId,
+            name: name,
+            ownerUid: owner,
+            memberUids: members,
+            memberNames: names,
+            mainCurrency: currency,
+            joinCode: CloudModels.nonEmpty(d["joinCode"]),
+            createdAt: CloudModels.int64(d["createdAt"]) ?? 0
+        )
+    }
+
+    static func cleanFamilyName(_ name: String) -> String {
+        String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxNameLength))
+    }
+
+    static func cleanMemberName(_ name: String) -> String {
+        String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxMemberNameLength))
+    }
+
+    /// Yeni aile belgesi: kuran kişi tek üye ve yöneticidir, `joinCode` yazılmaz (kurallar oluştururken
+    /// reddeder). `updatedAt` yazım sırasında eklenir.
+    static func newHouseholdMap(id: String, name: String, ownerUid: String, ownerName: String,
+                                mainCurrency: String, createdAt: Int64) -> [String: Any] {
+        let clean = cleanFamilyName(name)
+        let currency = mainCurrency.uppercased()
+        return [
+            "id": id,
+            "name": clean.isEmpty ? "?" : clean,
+            "ownerUid": ownerUid,
+            "memberUids": [ownerUid],
+            "memberNames": [ownerUid: cleanMemberName(ownerName)],
+            "mainCurrency": isCurrencyCode(currency) ? currency : "TRY",
+            "createdAt": max(createdAt, 0),
+            "updatedBy": CloudModels.source
+        ]
+    }
+
+    /// `updateData` ile tek üyenin adını yazmak/silmek için alan yolu (`memberNames.<uid>`).
+    static func memberNameField(_ uid: String) -> String { "memberNames.\(uid)" }
+
+    // MARK: Aile işlemleri
+
+    /// Aile işlemi: kişisel işlem alanları + ekleyen üyenin uid'i.
+    struct FamilyTransaction: Equatable, Identifiable {
+        var item: TransactionItem
+        var createdBy: String
+
+        var id: String { item.id }
+    }
+
+    static func isBuiltInCategory(_ categoryId: String, type: TransactionType) -> Bool {
+        switch type {
+        case .EXPENSE: return expenseCategoryIds.contains(categoryId)
+        case .INCOME: return incomeCategoryIds.contains(categoryId)
+        case .TRANSFER: return false
+        }
+    }
+
+    /// Kaydı aile alanının kurallarına getirir: transfer gidere çevrilir, hesap `"family"` olur,
+    /// yerleşik olmayan kategori "Diğer"e düşer, alt kategori ve transfer alanları boşaltılır,
+    /// fiş yolu (cihaza özel) atılır.
+    static func normalize(_ item: TransactionItem) -> TransactionItem {
+        var copy = item
+        let type: TransactionType = item.type == .TRANSFER ? .EXPENSE : item.type
+        let categoryId = isBuiltInCategory(item.categoryId, type: type)
+            ? item.categoryId
+            : (type == .INCOME ? fallbackIncomeCategory : fallbackExpenseCategory)
+        copy.type = type
+        copy.categoryId = categoryId
+        copy.category = TransactionCategory.fromId(categoryId) ?? .fallback(for: type)
+        copy.subCategoryId = nil
+        copy.accountId = familyAccountId
+        copy.receiptUri = nil
+        copy.transferToAccountId = nil
+        copy.transferToAmount = nil
+        copy.originalAmount = nil
+        return copy
+    }
+
+    static func transactionToMap(_ tx: FamilyTransaction) -> [String: Any] {
+        var map = CloudTransaction(item: normalize(tx.item)).toMap()
+        map["createdBy"] = tx.createdBy
+        return map
+    }
+
+    /// Bozuk belge ya da (aile alanında olmaması gereken) transfer nil döner.
+    static func transaction(id docId: String, _ d: [String: Any]) -> FamilyTransaction? {
+        guard let cloud = CloudTransaction.from(id: docId, d), cloud.type != TransactionType.TRANSFER.rawValue else { return nil }
+        return FamilyTransaction(item: normalize(cloud.item(receiptUri: nil)), createdBy: CloudModels.string(d["createdBy"]) ?? "")
+    }
+
+    // MARK: Aile limitleri
+
+    /// Limit belgesi: yalnızca yerleşik gider kategorileri; aile birikimi kullanılmaz (0).
+    static func budgetToMap(_ categoryLimits: [String: Double]) -> [String: Any] {
+        CloudBudget(categoryLimits: categoryLimits.filter { expenseCategoryIds.contains($0.key) },
+                    savingsTarget: 0, savingsCurrent: 0).toMap()
+    }
+
+    static func limits(from d: [String: Any]?) -> [String: Double] {
+        guard let d else { return [:] }
+        return CloudBudget.from(d).categoryLimits.filter { expenseCategoryIds.contains($0.key) }
+    }
+
+    // MARK: Davet kodları
+
+    struct Invite: Equatable, Sendable {
+        var code: String
+        var householdId: String
+        var createdBy: String
+        var createdAt: Int64
+        var expiresAt: Int64
+
+        func isValid(now: Int64) -> Bool { expiresAt > now }
+    }
+
+    static func generateInviteCode() -> String {
+        var generator = SystemRandomNumberGenerator()
+        return generateInviteCode(using: &generator)
+    }
+
+    static func generateInviteCode<G: RandomNumberGenerator>(using generator: inout G) -> String {
+        String((0..<inviteLength).map { _ in inviteAlphabet[Int.random(in: 0..<inviteAlphabet.count, using: &generator)] })
+    }
+
+    static func isValidInviteCode(_ code: String) -> Bool {
+        code.count == inviteLength && code.allSatisfy { inviteAlphabet.contains($0) }
+    }
+
+    /// Kullanıcının yazdığı kodu sadeleştirir: boşluk ve tireler atılır, büyük harfe çevrilir.
+    static func normalizeInviteCode(_ input: String) -> String {
+        String(input.uppercased().filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(inviteLength))
+    }
+
+    static func newInvite(code: String, householdId: String, createdBy: String, now: Int64) -> Invite {
+        Invite(code: code, householdId: householdId, createdBy: createdBy, createdAt: now, expiresAt: now + inviteValidityMillis)
+    }
+
+    /// Davet belgesi; kurallar bu beş alan dışında alan kabul etmez (`updatedAt` yok).
+    static func inviteToMap(_ invite: Invite) -> [String: Any] {
+        [
+            "code": invite.code,
+            "householdId": invite.householdId,
+            "createdBy": invite.createdBy,
+            "createdAt": invite.createdAt,
+            "expiresAt": invite.expiresAt
+        ]
+    }
+
+    static func invite(code docId: String, _ d: [String: Any]) -> Invite? {
+        guard let householdId = CloudModels.nonEmpty(d["householdId"]),
+              let expiresAt = CloudModels.int64(d["expiresAt"]) else { return nil }
+        return Invite(code: docId, householdId: householdId, createdBy: CloudModels.string(d["createdBy"]) ?? "",
+                      createdAt: CloudModels.int64(d["createdAt"]) ?? 0, expiresAt: expiresAt)
+    }
+
+    // MARK: Özet
+
+    struct MemberTotal: Equatable {
+        var uid: String
+        /// Ayrılmış üyede nil ("Eski üye" yazılır).
+        var name: String?
+        var isCurrentMember: Bool
+        var expense: Double
+        var income: Double
+    }
+
+    struct CategoryTotal: Equatable {
+        var categoryId: String
+        var spent: Double
+        var limit: Double?
+
+        /// Harcamanın limite oranı; limit yoksa nil.
+        var ratio: Double? { limit.flatMap { $0 > 0 ? spent / $0 : nil } }
+    }
+
+    struct Summary: Equatable {
+        var currency: String
+        var income: Double
+        var expense: Double
+        var members: [MemberTotal]
+        var categories: [CategoryTotal]
+        /// Kuru bulunamadığı için toplama girmeyen kayıt sayısı.
+        var unconvertedCount: Int
+
+        var totalLimit: Double { categories.reduce(0) { $0 + ($1.limit ?? 0) } }
+    }
+
+    /// Bu bütçe döneminin aile özeti, ailenin para biriminde.
+    ///
+    /// [periodOf] bir anın ait olduğu bütçe dönemini verir (uygulamada `BudgetPeriod.yearMonth(of:)`,
+    /// bütçe başlangıç gününe göre kayar). Yalnızca gelir / gider sayılır. Üyeler `memberUids` sırasıyla
+    /// (harcamasız üyeler de) gelir, ardından ayrılmış üyelerin kayıtları. Kategoriler: harcaması ya da
+    /// limiti olan yerleşik gider kategorileri, harcamaya göre çoktan aza.
+    static func summarize(
+        transactions: [FamilyTransaction],
+        household: Household,
+        limits: [String: Double],
+        rates: ExchangeRates?,
+        period: YearMonth,
+        periodOf: (Int64) -> YearMonth
+    ) -> Summary {
+        let currency = household.mainCurrency
+        var income = 0.0
+        var expense = 0.0
+        var unconverted = 0
+        var memberExpense: [String: Double] = [:]
+        var memberIncome: [String: Double] = [:]
+        var memberOrder: [String] = []
+        var categorySpent: [String: Double] = [:]
+
+        for tx in transactions {
+            let e = tx.item
+            guard e.type == .INCOME || e.type == .EXPENSE, periodOf(e.timestampMillis) == period else { continue }
+            let amount: Double? = e.currencyCode.caseInsensitiveCompare(currency) == .orderedSame
+                ? e.amount
+                : rates?.convert(e.amount, from: e.currencyCode, to: currency)
+            guard let amount, amount.isFinite else {
+                unconverted += 1
+                continue
+            }
+            if !memberOrder.contains(tx.createdBy) { memberOrder.append(tx.createdBy) }
+            if e.type == .EXPENSE {
+                expense += amount
+                memberExpense[tx.createdBy, default: 0] += amount
+                categorySpent[e.categoryId, default: 0] += amount
+            } else {
+                income += amount
+                memberIncome[tx.createdBy, default: 0] += amount
+            }
+        }
+
+        let current = household.memberUids.map { uid in
+            MemberTotal(uid: uid, name: household.nameOf(uid), isCurrentMember: true,
+                        expense: memberExpense[uid] ?? 0, income: memberIncome[uid] ?? 0)
+        }
+        let former = memberOrder
+            .filter { !household.memberUids.contains($0) }
+            .map { uid in
+                MemberTotal(uid: uid, name: nil, isCurrentMember: false,
+                            expense: memberExpense[uid] ?? 0, income: memberIncome[uid] ?? 0)
+            }
+            .enumerated()
+            .sorted { $0.element.expense != $1.element.expense ? $0.element.expense > $1.element.expense : $0.offset < $1.offset }
+            .map(\.element)
+
+        let validLimits = limits.filter { expenseCategoryIds.contains($0.key) && $0.value.isFinite && $0.value > 0 }
+        func order(_ id: String) -> Int { expenseCategoryIds.firstIndex(of: id) ?? Int.max }
+        let ids = Set(categorySpent.keys).union(validLimits.keys)
+        let categories = ids
+            .map { CategoryTotal(categoryId: $0, spent: categorySpent[$0] ?? 0, limit: validLimits[$0]) }
+            .sorted { a, b in
+                if a.spent != b.spent { return a.spent > b.spent }
+                if order(a.categoryId) != order(b.categoryId) { return order(a.categoryId) < order(b.categoryId) }
+                return a.categoryId < b.categoryId
+            }
+
+        return Summary(currency: currency, income: income, expense: expense,
+                       members: current + former, categories: categories, unconvertedCount: unconverted)
+    }
+}

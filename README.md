@@ -77,3 +77,4 @@ simülatörde çalıştırır.
 - [x] Aşama 3: Hesaplar ve transferler, Yatırımlar
 - [x] Aşama 4: Fiş tarama (VisionKit + Vision), sesle gider, bildirimler, Face ID, JSON yedek ve CSV
 - [x] Android ile eşitleme: 10 renk teması, açık/koyu mod, yeni ayar düzeni (Android ffbec28)
+- [x] Aile bütçesi: ortak aile alanı (kurma, davet koduyla katılma, ortak işlemler, limitler, üyeler); Genel Bakış'taki Aile kartı ve Ayarlar → Bütçe'den açılır

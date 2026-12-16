@@ -695,3 +695,76 @@ hesap_silinemedi	Das Konto konnte nicht gelöscht werden. Prüfe deine Internetv
 hesap_silindi	Dein Konto wurde gelöscht.
 google_giris_yapilandirilmadi	Die Anmeldung mit Google ist in dieser Version noch nicht eingerichtet.
 google_giris_basarisiz	Anmeldung mit Google fehlgeschlagen. Bitte versuche es erneut.
+fam_title	Familienbudget
+fam_card_desc	Gemeinsame Ausgaben und Limits mit deiner Familie
+fam_card_empty	Familie gründen oder mit Code beitreten
+fam_settings_subtitle	Gemeinsame Ausgaben, Limits und Mitglieder
+fam_intro_title	Ein gemeinsames Budget mit deiner Familie
+fam_intro_text	Der Familienbereich ist von deinem persönlichen Budget getrennt. Mitglieder sehen und erfassen gemeinsame Ausgaben, und jeder Eintrag zeigt, wer ihn hinzugefügt hat. Eine Familie hat bis zu 6 Mitglieder, und du kannst einer Familie angehören.
+fam_create_title	Familie gründen
+fam_name_label	Name der Familie
+fam_name_hint	z. B. Unser Zuhause
+fam_currency_label	Familienwährung (Summen und Limits)
+fam_join_title	Mit Einladungscode beitreten
+fam_join_hint	Gib den 6-stelligen Code ein, den dir ein Familienmitglied geschickt hat.
+fam_code_label	Einladungscode
+fam_join_button	Beitreten
+fam_joined	Du bist der Familie beigetreten.
+fam_loading	Familie wird geladen … Eine Internetverbindung ist nötig.
+fam_tab_summary	Übersicht
+fam_tab_transactions	Einträge
+fam_tab_limits	Limits
+fam_tab_members	Mitglieder
+fam_period_expense	Familienausgaben in diesem Zeitraum
+fam_period_income	Einnahmen: %1$s
+fam_unconverted	Einträge ohne Wechselkurs sind nicht in der Summe: %1$s
+fam_by_member	Nach Mitglied
+fam_by_category	Nach Kategorie
+fam_no_spending	In diesem Zeitraum gibt es noch keine Familienausgaben.
+fam_former_member	Ehemaliges Mitglied
+fam_unnamed_member	Mitglied
+fam_you_suffix	%1$s (du)
+fam_admin_badge	Admin
+fam_limit_of	%1$s / %2$s
+fam_no_transactions	Noch keine Familieneinträge. Füge den ersten mit + oben rechts hinzu.
+fam_added_by	Hinzugefügt von %1$s
+fam_tx_add	Familieneintrag hinzufügen
+fam_tx_edit	Familieneintrag bearbeiten
+fam_tx_title	Beschreibung
+fam_tx_amount	Betrag
+fam_tx_category	Kategorie
+fam_tx_date	Datum
+fam_tx_note	Notiz
+fam_tx_delete	Eintrag löschen
+fam_tx_delete_confirm	Dieser Eintrag wird für alle Familienmitglieder gelöscht.
+fam_limits_hint	Limits gelten in der Familienwährung (%1$s). Lass den Betrag leer, um ein Limit zu entfernen.
+fam_limit_none	Kein Limit
+fam_limit_set_title	Limit für %1$s
+fam_limit_amount	Limit pro Zeitraum
+fam_members_count	Mitglieder: %1$s/%2$s
+fam_rename	Familie umbenennen
+fam_invite_title	Mitglieder einladen
+fam_invite_text	Der Code ist 7 Tage gültig und kann von mehreren Personen genutzt werden. Du teilst ihn selbst; die App schickt niemandem etwas.
+fam_invite_create	Einladungscode erstellen
+fam_invite_valid_until	Gültig bis %1$s
+fam_invite_share	Code teilen
+fam_invite_share_message	Tritt unserem Familienbudget "%1$s" in Flows bei: Öffne Familienbudget → Mit Einladungscode beitreten und gib %2$s ein (7 Tage gültig)
+fam_invite_full	Die Familie ist voll: höchstens 6 Mitglieder.
+fam_make_admin	Zum Admin machen
+fam_make_admin_confirm	%1$s zum Admin machen? Du wirst dann normales Mitglied.
+fam_remove_member	Aus der Familie entfernen
+fam_remove_confirm	%1$s aus der Familie entfernen? Hinzugefügte Einträge bleiben in der Familie.
+fam_leave	Familie verlassen
+fam_leave_confirm	Wenn du gehst, siehst du die gemeinsamen Einträge nicht mehr. Deine Einträge bleiben in der Familie.
+fam_leave_confirm_admin	%1$s wird Admin. Wenn du gehst, siehst du die gemeinsamen Einträge nicht mehr; deine Einträge bleiben in der Familie.
+fam_leave_confirm_last	Du bist das einzige Mitglied. Wenn du gehst, werden die Familie und alle Einträge endgültig gelöscht.
+fam_delete	Familie löschen
+fam_delete_confirm	Die Familie mit allen gemeinsamen Einträgen und Limits wird für alle endgültig gelöscht.
+fam_err_offline	Keine Verbindung. Prüfe dein Internet und versuch es erneut.
+fam_err_generic	Das hat nicht geklappt. Bitte versuch es erneut.
+fam_err_code_invalid	Der Code muss 6 Zeichen haben (Buchstaben und Ziffern).
+fam_err_code_not_found	Dieser Einladungscode wurde nicht gefunden.
+fam_err_code_expired	Dieser Einladungscode ist abgelaufen. Bitte um einen neuen.
+fam_err_already	Du gehörst schon zu einer Familie. Verlasse sie zuerst.
+fam_err_full	Beitritt fehlgeschlagen: Die Familie ist vielleicht voll oder der Code nicht mehr gültig.
+fam_sync_error	Einige Familienänderungen konnten nicht gespeichert werden. Zum Schließen tippen.

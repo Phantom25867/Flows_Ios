@@ -710,3 +710,76 @@ hesap_silinemedi	No se pudo eliminar la cuenta. Revisa tu conexión a Internet e
 hesap_silindi	Tu cuenta se ha eliminado.
 google_giris_yapilandirilmadi	El inicio de sesión con Google aún no está configurado en esta versión.
 google_giris_basarisiz	No se pudo iniciar sesión con Google. Inténtalo de nuevo.
+fam_title	Presupuesto familiar
+fam_card_desc	Gastos y límites compartidos con tu familia
+fam_card_empty	Crea una familia o únete con un código
+fam_settings_subtitle	Gastos compartidos, límites y miembros
+fam_intro_title	Un presupuesto compartido con tu familia
+fam_intro_text	El espacio familiar está separado de tu presupuesto personal. Los miembros ven y añaden juntos los gastos compartidos, y cada registro muestra quién lo añadió. Una familia tiene hasta 6 miembros y puedes pertenecer a una sola familia.
+fam_create_title	Crear familia
+fam_name_label	Nombre de la familia
+fam_name_hint	p. ej. Nuestra casa
+fam_currency_label	Moneda de la familia (totales y límites)
+fam_join_title	Unirse con un código de invitación
+fam_join_hint	Introduce el código de 6 caracteres que te compartió un miembro de la familia.
+fam_code_label	Código de invitación
+fam_join_button	Unirse
+fam_joined	Te uniste a la familia.
+fam_loading	Cargando la familia… Se necesita conexión a internet.
+fam_tab_summary	Resumen
+fam_tab_transactions	Registros
+fam_tab_limits	Límites
+fam_tab_members	Miembros
+fam_period_expense	Gasto familiar de este periodo
+fam_period_income	Ingresos: %1$s
+fam_unconverted	Registros sin tipo de cambio fuera del total: %1$s
+fam_by_member	Por miembro
+fam_by_category	Por categoría
+fam_no_spending	Aún no hay gastos familiares en este periodo.
+fam_former_member	Antiguo miembro
+fam_unnamed_member	Miembro
+fam_you_suffix	%1$s (tú)
+fam_admin_badge	Admin
+fam_limit_of	%1$s / %2$s
+fam_no_transactions	Aún no hay registros familiares. Añade el primero con + arriba a la derecha.
+fam_added_by	Añadido por %1$s
+fam_tx_add	Añadir registro familiar
+fam_tx_edit	Editar registro familiar
+fam_tx_title	Descripción
+fam_tx_amount	Importe
+fam_tx_category	Categoría
+fam_tx_date	Fecha
+fam_tx_note	Nota
+fam_tx_delete	Eliminar registro
+fam_tx_delete_confirm	Este registro se eliminará para todos los miembros de la familia.
+fam_limits_hint	Los límites están en la moneda de la familia (%1$s). Deja el importe vacío para quitar uno.
+fam_limit_none	Sin límite
+fam_limit_set_title	Límite de %1$s
+fam_limit_amount	Límite por periodo
+fam_members_count	Miembros: %1$s/%2$s
+fam_rename	Cambiar nombre de la familia
+fam_invite_title	Invitar miembros
+fam_invite_text	El código es válido 7 días y pueden usarlo varias personas. Lo compartes tú; la aplicación no envía nada a nadie.
+fam_invite_create	Crear código de invitación
+fam_invite_valid_until	Válido hasta el %1$s
+fam_invite_share	Compartir código
+fam_invite_share_message	Únete a nuestro presupuesto familiar "%1$s" en Flows: abre Presupuesto familiar → Unirse con un código de invitación e introduce %2$s (válido 7 días)
+fam_invite_full	La familia está completa: hasta 6 miembros.
+fam_make_admin	Hacer admin
+fam_make_admin_confirm	¿Hacer admin a %1$s? Pasarás a ser un miembro normal.
+fam_remove_member	Quitar de la familia
+fam_remove_confirm	¿Quitar a %1$s de la familia? Sus registros se quedan en la familia.
+fam_leave	Salir de la familia
+fam_leave_confirm	Si sales, ya no verás los registros compartidos. Los que añadiste se quedan en la familia.
+fam_leave_confirm_admin	%1$s pasará a ser admin. Si sales, ya no verás los registros compartidos; los que añadiste se quedan en la familia.
+fam_leave_confirm_last	Eres el único miembro. Si sales, la familia y todos sus registros se eliminarán para siempre.
+fam_delete	Eliminar familia
+fam_delete_confirm	La familia, todos los registros compartidos y los límites se eliminarán para siempre para todos.
+fam_err_offline	No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.
+fam_err_generic	No se pudo completar. Inténtalo de nuevo.
+fam_err_code_invalid	El código debe tener 6 caracteres (letras y números).
+fam_err_code_not_found	No se encontró este código de invitación.
+fam_err_code_expired	Este código de invitación ha caducado. Pide uno nuevo.
+fam_err_already	Ya perteneces a una familia. Sal de ella primero.
+fam_err_full	No se pudo unir: la familia puede estar completa o el código ya no es válido.
+fam_sync_error	Algunos cambios de la familia no se pudieron guardar. Toca para cerrar.

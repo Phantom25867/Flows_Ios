@@ -31,5 +31,8 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
   yüklenir; sonrasında bulut silmeleri yerele yansır. `Data/CloudSync.swift` Firestore'a bağlar; `FinanceStore`
   her `save()` ve ayar değişikliğinde `cloud?.localChanged()` çağırır.
 - Hesap silme (Ayarlar → Oturum ve veriler → Hesabı sil): yeniden doğrulama (şifre ya da Google), eşitlemeyi
-  durdurma, `CloudSync.deleteAllUserData`, Firebase kullanıcısını silme, `FinanceStore.deleteLocalData`.
+  durdurma, aileden çıkma (`FamilyRepository.leaveAllForAccountDeletion`), `CloudSync.deleteAllUserData`, Firebase kullanıcısını silme, `FinanceStore.deleteLocalData`.
+- Aile bütçesi: `Domain/FamilyModels.swift` (saf, test edilir), `Data/FamilyRepository.swift` (`households`,
+  `invites`), `Features/Family/FamilyView.swift`. Üyelik güncellemeleri `updateData` + arrayUnion/arrayRemove ile yapılır;
+  aile işlemleri `createdBy` taşır, hesap `"family"`, yalnızca yerleşik kategoriler, transfer yok.
 - Google ile giriş `AuthManager.signInWithGoogle` (GoogleSignIn + GoogleService-Info.plist'teki iOS istemcisi).

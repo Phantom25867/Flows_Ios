@@ -17,6 +17,8 @@ final class FinanceStore {
     let prices = PriceRepository.shared
     /// Firestore eşitlemesi (MainView açıkken çalışır; bkz. `startCloudSync`).
     @ObservationIgnored private(set) var cloud: CloudSync?
+    /// Aile bütçesi (ortak alan); eşitlemeyle birlikte başlar ve durur (bkz. `startCloudSync`).
+    private(set) var family: FamilyRepository?
 
     // MARK: Durum
 
@@ -729,11 +731,22 @@ extension FinanceStore {
         let sync = CloudSync(uid: userId, store: self)
         cloud = sync
         sync.start()
+        // Ailenin dinlenmesi ana ekran açıkken sürer (Android `family.start()`).
+        let familyRepository = family ?? FamilyRepository(uid: userId, prefs: prefs)
+        family = familyRepository
+        familyRepository.start()
     }
 
     func stopCloudSync() {
         cloud?.stop()
         cloud = nil
+        family?.stop()
+    }
+
+    /// Aile ekranında üyenin görünen adı (profil adı, yoksa e-postanın @ öncesi).
+    var familyMemberName: String {
+        let name = profileName.trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? (profileEmail.components(separatedBy: "@").first ?? "") : name
     }
 
     // MARK: Yerel durumun bulut görünümü

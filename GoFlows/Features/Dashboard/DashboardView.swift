@@ -129,6 +129,8 @@ struct DashboardFigures {
     let accountsTotalApproximate: Bool
     let accountCount: Int
     let portfolio: PortfolioSummary
+    /// Aile kartı; aile yoksa nil.
+    let family: FamilyCardSummary?
 
     var savingsPercent: Int? {
         savingsTarget > 0 ? Int((savingsCurrent / savingsTarget * 100).rounded()) : nil
@@ -159,6 +161,7 @@ struct DashboardFigures {
         accountsTotalApproximate = approximate
         accountCount = store.activeAccounts.count
         portfolio = store.portfolio
+        family = store.family.flatMap { FamilyCardSummary(repository: $0, rates: store.rates.rates, fallback: store.mainCurrency) }
     }
 }
 
@@ -189,6 +192,12 @@ private struct DashboardCardView: View {
                         (figures.portfolio.approximate ? "≈ " : "") + Money.format(figures.portfolio.total),
                         figures.portfolio.count > 0 ? LP("inv_count", figures.portfolio.count) : L("inv_card_empty"),
                         GFColor.gold)
+            case .family:
+                compact(L("fam_title"),
+                        figures.family.map { Money.format($0.expense, currency: $0.currency) } ?? "—",
+                        figures.family.map { "\($0.name) · " + L("fam_members_count", $0.memberCount, FamilyModels.maxMembers) }
+                            ?? L("fam_card_empty"),
+                        FamilyColors.accent)
             case .cards:
                 compact(L("kartlarim"), Money.format(figures.creditCardSpending), L("bu_ay_kredi_kartiyla_2"), GFColor.green)
             case .limits:

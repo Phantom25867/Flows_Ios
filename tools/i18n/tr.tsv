@@ -695,3 +695,76 @@ hesap_silinemedi	Hesap silinemedi. İnternet bağlantını kontrol edip tekrar d
 hesap_silindi	Hesabın silindi.
 google_giris_yapilandirilmadi	Google ile giriş bu sürümde henüz yapılandırılmadı.
 google_giris_basarisiz	Google ile giriş yapılamadı. Lütfen tekrar dene.
+fam_title	Aile bütçesi
+fam_card_desc	Ailenle ortak harcamalar ve limitler
+fam_card_empty	Aile kur ya da davetle katıl
+fam_settings_subtitle	Ailenle ortak harcamalar, limitler ve üyeler
+fam_intro_title	Ailenle ortak bütçe
+fam_intro_text	Aile alanı kişisel bütçenden ayrıdır. Üyeler ortak harcamaları birlikte görür ve ekler; her kayıt kimin eklediğini gösterir. Bir ailede en çok 6 üye olur ve bir aileye üye olabilirsin.
+fam_create_title	Aile oluştur
+fam_name_label	Aile adı
+fam_name_hint	Örn. Evimiz
+fam_currency_label	Ailenin para birimi (toplamlar ve limitler)
+fam_join_title	Davet koduyla katıl
+fam_join_hint	Aileden birinin seninle paylaştığı 6 karakterlik kodu gir.
+fam_code_label	Davet kodu
+fam_join_button	Katıl
+fam_joined	Aileye katıldın.
+fam_loading	Aile bilgisi yükleniyor… İnternet bağlantısı gerekir.
+fam_tab_summary	Özet
+fam_tab_transactions	İşlemler
+fam_tab_limits	Limitler
+fam_tab_members	Üyeler
+fam_period_expense	Bu dönemin aile harcaması
+fam_period_income	Gelir: %1$s
+fam_unconverted	Kuru bulunamayan kayıtlar toplama girmedi: %1$s
+fam_by_member	Üyelere göre
+fam_by_category	Kategorilere göre
+fam_no_spending	Bu dönemde henüz aile harcaması yok.
+fam_former_member	Eski üye
+fam_unnamed_member	Üye
+fam_you_suffix	%1$s (sen)
+fam_admin_badge	Yönetici
+fam_limit_of	%1$s / %2$s
+fam_no_transactions	Henüz aile işlemi yok. İlk kaydı sağ üstteki + ile ekle.
+fam_added_by	%1$s ekledi
+fam_tx_add	Aile işlemi ekle
+fam_tx_edit	Aile işlemini düzenle
+fam_tx_title	Açıklama
+fam_tx_amount	Tutar
+fam_tx_category	Kategori
+fam_tx_date	Tarih
+fam_tx_note	Not
+fam_tx_delete	İşlemi sil
+fam_tx_delete_confirm	Bu kayıt bütün aile üyeleri için silinir.
+fam_limits_hint	Limitler ailenin para biriminde (%1$s). Kaldırmak için tutarı boş bırak.
+fam_limit_none	Limit yok
+fam_limit_set_title	%1$s limiti
+fam_limit_amount	Dönemlik limit
+fam_members_count	Üyeler: %1$s/%2$s
+fam_rename	Aile adını değiştir
+fam_invite_title	Üye davet et
+fam_invite_text	Kod 7 gün geçerlidir ve birden çok kişi kullanabilir. Kodu sen paylaşırsın; uygulama kimseye bir şey göndermez.
+fam_invite_create	Davet kodu oluştur
+fam_invite_valid_until	Son geçerlilik: %1$s
+fam_invite_share	Kodu paylaş
+fam_invite_share_message	Flows'taki "%1$s" aile bütçemize katıl: Aile bütçesi → Davet koduyla katıl bölümüne şu kodu gir: %2$s (7 gün geçerli)
+fam_invite_full	Aile dolu: en çok 6 üye olabilir.
+fam_make_admin	Yönetici yap
+fam_make_admin_confirm	Yöneticilik %1$s adlı üyeye geçsin mi? Sen normal üye olursun.
+fam_remove_member	Aileden çıkar
+fam_remove_confirm	%1$s aileden çıkarılsın mı? Eklediği kayıtlar ailede kalır.
+fam_leave	Aileden ayrıl
+fam_leave_confirm	Ayrılırsan ortak kayıtları artık göremezsin. Eklediğin kayıtlar ailede kalır.
+fam_leave_confirm_admin	Yöneticilik %1$s adlı üyeye geçer. Ayrılırsan ortak kayıtları artık göremezsin; eklediğin kayıtlar ailede kalır.
+fam_leave_confirm_last	Ailedeki tek üye sensin. Ayrılırsan aile ve bütün kayıtları kalıcı olarak silinir.
+fam_delete	Aileyi sil
+fam_delete_confirm	Aile, bütün ortak kayıtları ve limitleri herkes için kalıcı olarak silinir.
+fam_err_offline	Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.
+fam_err_generic	İşlem tamamlanamadı. Lütfen tekrar dene.
+fam_err_code_invalid	Kod 6 karakter olmalı (harf ve rakam).
+fam_err_code_not_found	Bu davet kodu bulunamadı.
+fam_err_code_expired	Bu davet kodunun süresi dolmuş. Yeni bir kod iste.
+fam_err_already	Zaten bir aileye üyesin. Önce o aileden ayrılmalısın.
+fam_err_full	Katılınamadı: aile dolu olabilir ya da kod artık geçerli değil.
+fam_sync_error	Bazı aile değişiklikleri kaydedilemedi. Dokunarak kapat.

@@ -15,6 +15,7 @@ struct MainView: View {
     @State private var showSettings = false
     @State private var showAccounts = false
     @State private var showInvestments = false
+    @State private var showFamily = false
     @State private var showVoice = false
     @State private var showScanner = false
     @State private var showPhotoPicker = false
@@ -74,6 +75,10 @@ struct MainView: View {
         }
         .sheet(isPresented: $showInvestments) {
             InvestmentsView(store: store)
+        }
+        // Aile bütçesi (ortak alan): Genel Bakış kartından ve Ayarlar'dan açılır.
+        .sheet(isPresented: $showFamily) {
+            FamilyView(store: store)
         }
         .sheet(isPresented: $showAccounts) {
             AccountsView(store: store, onNewTransfer: {
@@ -170,6 +175,7 @@ struct MainView: View {
         case .budget, .limits, .savings, .goals, .payments: selectedTab = .budget
         case .cards: selectedTab = .reports
         case .investments: showInvestments = true
+        case .family: showFamily = true
         }
     }
 

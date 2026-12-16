@@ -710,3 +710,76 @@ hesap_silinemedi	Impossibile eliminare l'account. Controlla la connessione a Int
 hesap_silindi	Il tuo account è stato eliminato.
 google_giris_yapilandirilmadi	L'accesso con Google non è ancora configurato in questa versione.
 google_giris_basarisiz	Accesso con Google non riuscito. Riprova.
+fam_title	Budget familiare
+fam_card_desc	Spese e limiti condivisi con la tua famiglia
+fam_card_empty	Crea una famiglia o unisciti con un codice
+fam_settings_subtitle	Spese condivise, limiti e membri
+fam_intro_title	Un budget condiviso con la tua famiglia
+fam_intro_text	Lo spazio famiglia è separato dal tuo budget personale. I membri vedono e aggiungono insieme le spese comuni e ogni movimento mostra chi l'ha aggiunto. Una famiglia ha fino a 6 membri e puoi far parte di una sola famiglia.
+fam_create_title	Crea famiglia
+fam_name_label	Nome della famiglia
+fam_name_hint	es. Casa nostra
+fam_currency_label	Valuta della famiglia (totali e limiti)
+fam_join_title	Unisciti con un codice d'invito
+fam_join_hint	Inserisci il codice di 6 caratteri che un membro della famiglia ti ha condiviso.
+fam_code_label	Codice d'invito
+fam_join_button	Unisciti
+fam_joined	Ti sei unito alla famiglia.
+fam_loading	Caricamento della famiglia… Serve una connessione a Internet.
+fam_tab_summary	Riepilogo
+fam_tab_transactions	Movimenti
+fam_tab_limits	Limiti
+fam_tab_members	Membri
+fam_period_expense	Spese familiari di questo periodo
+fam_period_income	Entrate: %1$s
+fam_unconverted	Movimenti senza tasso di cambio esclusi dal totale: %1$s
+fam_by_member	Per membro
+fam_by_category	Per categoria
+fam_no_spending	Ancora nessuna spesa familiare in questo periodo.
+fam_former_member	Ex membro
+fam_unnamed_member	Membro
+fam_you_suffix	%1$s (tu)
+fam_admin_badge	Admin
+fam_limit_of	%1$s / %2$s
+fam_no_transactions	Ancora nessun movimento familiare. Aggiungi il primo con + in alto a destra.
+fam_added_by	Aggiunto da %1$s
+fam_tx_add	Aggiungi movimento familiare
+fam_tx_edit	Modifica movimento familiare
+fam_tx_title	Descrizione
+fam_tx_amount	Importo
+fam_tx_category	Categoria
+fam_tx_date	Data
+fam_tx_note	Nota
+fam_tx_delete	Elimina movimento
+fam_tx_delete_confirm	Questo movimento verrà eliminato per tutti i membri della famiglia.
+fam_limits_hint	I limiti sono nella valuta della famiglia (%1$s). Lascia vuoto l'importo per rimuoverne uno.
+fam_limit_none	Nessun limite
+fam_limit_set_title	Limite %1$s
+fam_limit_amount	Limite per periodo
+fam_members_count	Membri: %1$s/%2$s
+fam_rename	Rinomina famiglia
+fam_invite_title	Invita membri
+fam_invite_text	Il codice è valido 7 giorni e possono usarlo più persone. Lo condividi tu; l'app non invia nulla a nessuno.
+fam_invite_create	Crea codice d'invito
+fam_invite_valid_until	Valido fino al %1$s
+fam_invite_share	Condividi codice
+fam_invite_share_message	Unisciti al nostro budget familiare "%1$s" su Flows: apri Budget familiare → Unisciti con un codice d'invito e inserisci %2$s (valido 7 giorni)
+fam_invite_full	La famiglia è al completo: massimo 6 membri.
+fam_make_admin	Rendi admin
+fam_make_admin_confirm	Rendere %1$s admin? Diventerai un membro normale.
+fam_remove_member	Rimuovi dalla famiglia
+fam_remove_confirm	Rimuovere %1$s dalla famiglia? I movimenti aggiunti restano nella famiglia.
+fam_leave	Esci dalla famiglia
+fam_leave_confirm	Se esci, non vedrai più i movimenti condivisi. Quelli che hai aggiunto restano nella famiglia.
+fam_leave_confirm_admin	%1$s diventerà admin. Se esci, non vedrai più i movimenti condivisi; quelli che hai aggiunto restano nella famiglia.
+fam_leave_confirm_last	Sei l'unico membro. Se esci, la famiglia e tutti i suoi movimenti verranno eliminati definitivamente.
+fam_delete	Elimina famiglia
+fam_delete_confirm	La famiglia, tutti i movimenti condivisi e i limiti verranno eliminati definitivamente per tutti.
+fam_err_offline	Impossibile connettersi. Controlla la connessione e riprova.
+fam_err_generic	Operazione non riuscita. Riprova.
+fam_err_code_invalid	Il codice deve avere 6 caratteri (lettere e cifre).
+fam_err_code_not_found	Codice d'invito non trovato.
+fam_err_code_expired	Questo codice d'invito è scaduto. Chiedine uno nuovo.
+fam_err_already	Fai già parte di una famiglia. Esci prima da quella.
+fam_err_full	Impossibile unirsi: la famiglia potrebbe essere al completo o il codice non è più valido.
+fam_sync_error	Alcune modifiche della famiglia non sono state salvate. Tocca per chiudere.

@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State private var confirmResetFinal = false
     @State private var confirmLogout = false
     @State private var showDeleteAccount = false
+    @State private var showFamily = false
     @State private var toast: String?
     @State private var shareFile: ShareFile?
     @State private var importing = false
@@ -135,6 +136,11 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    if store.family != nil {
+                        Button { showFamily = true } label: {
+                            SettingsActionLabel(title: L("fam_title"), subtitle: L("fam_settings_subtitle"), symbol: "figure.2.and.child.holdinghands")
+                        }
+                    }
                     Picker(L("butce_donem_baslangici"), selection: $store.settings.budgetStartDay) {
                         ForEach(1...28, id: \.self) { Text(L("gun", $0)).tag($0) }
                     }
@@ -287,6 +293,9 @@ struct SettingsView: View {
                 Button(L("vazgec"), role: .cancel) {}
             } message: {
                 Text(L("silme_islemini_onayliyor_musunuz"))
+            }
+            .sheet(isPresented: $showFamily) {
+                FamilyView(store: store)
             }
             .sheet(isPresented: $showDeleteAccount) {
                 if let auth {

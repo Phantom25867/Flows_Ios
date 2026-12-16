@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Hesabı silme (Android `DeleteAccountDialog`): yeniden doğrulama (şifre ya da Google), buluttaki
-/// bütün verinin silinmesi, Firebase kullanıcısının silinmesi ve bu cihazdaki verinin temizlenmesi.
+/// Hesabı silme (Android `DeleteAccountDialog`): yeniden doğrulama (şifre ya da Google), aileden çıkma,
+/// buluttaki bütün verinin silinmesi, Firebase kullanıcısının silinmesi ve bu cihazdaki verinin temizlenmesi.
 /// App Store kuralı gereği hesap uygulamanın içinden silinebilmelidir.
 struct DeleteAccountView: View {
     let store: FinanceStore
@@ -77,6 +77,10 @@ struct DeleteAccountView: View {
             // 2) Eşitleme durdurulur ki silinen veri geri yazılmasın; sonra bulut ve kullanıcı silinir.
             store.stopCloudSync()
             do {
+                // Kişisel veriden önce aileden çıkılır: tek üyeyse aile silinir, yöneticiyse yöneticilik
+                // en eski diğer üyeye devredilir (docs/veri-modeli.md → "Aile ve hesap silme").
+                let family = store.family ?? FamilyRepository(uid: uid, prefs: store.prefs)
+                try await family.leaveAllForAccountDeletion()
                 try await CloudSync.deleteAllUserData(uid: uid)
                 try await auth.deleteCurrentUser()
             } catch {
