@@ -53,11 +53,9 @@ extension FamilyRepository {
                                       periodOf: { BudgetPeriod.yearMonth(of: $0, startDay: startDay) })
     }
 
-    /// Üyenin görünen adı; ayrılmış üyede "Eski üye".
+    /// Üyenin görünen adı; ayrılmış üyede saklanan adıyla "Cem (eski üye)", ad saklanmadıysa "Eski üye".
     func memberDisplayName(_ memberUid: String) -> String {
-        guard let household else { return L("fam_former_member") }
-        if household.isMember(memberUid) { return household.nameOf(memberUid) ?? L("fam_unnamed_member") }
-        return L("fam_former_member")
+        household?.displayName(of: memberUid) ?? L("fam_former_member")
     }
 }
 
@@ -434,7 +432,7 @@ private struct FamilySummaryTab: View {
                 FamilySectionTitle(text: L("fam_by_member"))
                 ForEach(summary.members, id: \.uid) { member in
                     HStack {
-                        Text(member.name ?? (member.isCurrentMember ? L("fam_unnamed_member") : L("fam_former_member")))
+                        Text(repository.memberDisplayName(member.uid))
                             .font(.subheadline)
                             .foregroundStyle(member.isCurrentMember ? GFColor.textPrimary : GFColor.textSecondary)
                             .lineLimit(1)
@@ -720,19 +718,33 @@ private struct FamilyLimitsTab: View {
     var body: some View {
         let summary = repository.periodSummary(rates: rates)
         let spentById = Dictionary(uniqueKeysWithValues: (summary?.categories ?? []).map { ($0.categoryId, $0.spent) })
+        // Limitleri yalnızca yönetici değiştirir; diğer üyeler yalnızca görür (kilit ve açıklama).
+        let canEdit = repository.canEditLimits
         List {
             Section {
                 ForEach(FamilyModels.expenseCategoryIds.compactMap { TransactionCategory.fromId($0) }) { category in
                     let spent = spentById[category.id] ?? 0
                     let limit = repository.limits[category.id]
-                    Button {
-                        limitText = limit.map { Money.inputText($0) } ?? ""
-                        editing = category
-                    } label: {
+                    if canEdit {
+                        Button {
+                            limitText = limit.map { Money.inputText($0) } ?? ""
+                            editing = category
+                        } label: {
+                            row(category, spent: spent, limit: limit)
+                        }
+                        .buttonStyle(.plain)
+                        .listRowBackground(GFColor.card)
+                    } else {
                         row(category, spent: spent, limit: limit)
+                            .listRowBackground(GFColor.card)
                     }
-                    .buttonStyle(.plain)
-                    .listRowBackground(GFColor.card)
+                }
+            } header: {
+                if !canEdit {
+                    Label(L("fam_limits_owner_only"), systemImage: "lock")
+                        .font(.caption)
+                        .foregroundStyle(GFColor.textSecondary)
+                        .textCase(nil)
                 }
             } footer: {
                 Text(L("fam_limits_hint", currency.code))
@@ -770,6 +782,10 @@ private struct FamilyLimitsTab: View {
 
     private func saveLimit() {
         guard let category = editing else { return }
+        guard repository.canEditLimits else {
+            editing = nil
+            return
+        }
         var updated = repository.limits
         if let value = Money.parseInput(limitText) {
             updated[category.id] = value
@@ -810,6 +826,9 @@ private struct FamilyMembersTab: View {
     @State private var confirm: Confirm?
     @State private var renaming = false
     @State private var newName = ""
+    /// Dışa aktarılan CSV dosyası (paylaşım sayfasıyla açılır).
+    @State private var exportFile: ShareFile?
+    @State private var exportFailed = false
 
     private var myUid: String { repository.uid }
     private var iAmOwner: Bool { household.isOwner(myUid) }
@@ -821,9 +840,13 @@ private struct FamilyMembersTab: View {
                 memberList
                 periodCard
                 inviteCard
+                exportCard
                 dangerCard
             }
             .padding(16)
+        }
+        .sheet(item: $exportFile) { file in
+            ActivityView(items: [file.url]).ignoresSafeArea()
         }
         .alert(L("fam_rename"), isPresented: $renaming) {
             TextField(L("fam_name_label"), text: $newName)
@@ -835,9 +858,13 @@ private struct FamilyMembersTab: View {
         }
         .alert(confirmTitle, isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }), presenting: confirm) { item in
             Button(confirmTitle, role: .destructive) { perform(item) }
+            // Ayrılma ya da silmeden önce: aile kayıtları yedeğe girmediği için önce dışa aktarmayı teklif eder.
+            if offersExport(item) {
+                Button(L("fam_export_first")) { exportAfterAlert() }
+            }
             Button(L("vazgec"), role: .cancel) {}
         } message: { item in
-            Text(confirmMessage(item))
+            Text(offersExport(item) ? confirmMessage(item) + "\n\n" + L("fam_export_hint") : confirmMessage(item))
         }
     }
 
@@ -995,6 +1022,35 @@ private struct FamilyMembersTab: View {
         }
     }
 
+    /// Aile kayıtlarını CSV olarak dışa aktarma: her üye kendi kopyasını alabilir (kayıt yoksa kapalı).
+    private var exportCard: some View {
+        let empty = repository.transactions.isEmpty
+        return GFCard {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    FamilySectionTitle(text: L("fam_export"))
+                    Spacer(minLength: 8)
+                    Button { exportCsv() } label: {
+                        Label {
+                            Text(verbatim: "CSV")
+                        } icon: {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(GFColor.accent)
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(empty)
+                    .opacity(empty ? 0.5 : 1)
+                }
+                Text(L("fam_export_hint")).font(.footnote).foregroundStyle(GFColor.textSecondary)
+                if exportFailed {
+                    Text(L("csv_olusturulamadi")).font(.footnote).foregroundStyle(GFColor.red)
+                }
+            }
+        }
+    }
+
     private var dangerCard: some View {
         GFCard {
             VStack(alignment: .leading, spacing: 12) {
@@ -1036,6 +1092,35 @@ private struct FamilyMembersTab: View {
             guard let successor = household.successor(for: myUid) else { return L("fam_leave_confirm_last") }
             return iAmOwner ? L("fam_leave_confirm_admin", repository.memberDisplayName(successor)) : L("fam_leave_confirm")
         case .delete: return L("fam_delete_confirm")
+        }
+    }
+
+    private func offersExport(_ item: Confirm) -> Bool {
+        switch item {
+        case .leave, .delete: return !repository.transactions.isEmpty
+        case .makeAdmin, .remove: return false
+        }
+    }
+
+    /// Aile kayıtlarını CSV dosyasına yazar (Excel için UTF-8 BOM) ve paylaşım sayfasını açar.
+    private func exportCsv() {
+        guard !repository.transactions.isEmpty else { return }
+        let content = "\u{FEFF}" + FamilyModels.csv(household: household, transactions: repository.transactions)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(FamilyModels.csvFileName())
+        do {
+            try content.write(to: url, atomically: true, encoding: .utf8)
+            exportFailed = false
+            exportFile = ShareFile(url: url)
+        } catch {
+            exportFailed = true
+        }
+    }
+
+    /// Onay penceresinden: pencere kapanınca paylaşım sayfası açılır (aynı anda iki sunum olmasın diye kısa bekleme).
+    private func exportAfterAlert() {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            exportCsv()
         }
     }
 

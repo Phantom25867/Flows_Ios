@@ -224,6 +224,7 @@
 "fam_card_empty" = "가족을 만들거나 코드로 참여하세요";
 "fam_code_label" = "초대 코드";
 "fam_create_title" = "가족 만들기";
+"fam_csv_added_by" = "추가한 사람";
 "fam_currency_label" = "가족 통화(합계와 한도)";
 "fam_delete" = "가족 삭제";
 "fam_delete_confirm" = "가족과 모든 공동 기록, 한도가 모두에게서 영구적으로 삭제됩니다.";
@@ -235,7 +236,11 @@
 "fam_err_full" = "참여하지 못했습니다. 가족 인원이 가득 찼거나 코드가 더 이상 유효하지 않을 수 있습니다.";
 "fam_err_generic" = "완료하지 못했습니다. 다시 시도하세요.";
 "fam_err_offline" = "연결할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요.";
+"fam_export" = "가족 기록 내보내기";
+"fam_export_first" = "먼저 내보내기";
+"fam_export_hint" = "가족 기록은 백업에 포함되지 않습니다. 언제든 내 사본을 CSV로 내려받을 수 있습니다.";
 "fam_former_member" = "이전 구성원";
+"fam_former_named" = "%1$@(이전 구성원)";
 "fam_intro_text" = "가족 공간은 개인 예산과 분리되어 있습니다. 구성원은 공동 지출을 함께 보고 추가하며, 각 기록에는 추가한 사람이 표시됩니다. 가족은 최대 6명이며 하나의 가족에만 속할 수 있습니다.";
 "fam_intro_title" = "가족과 함께 쓰는 예산";
 "fam_invite_create" = "초대 코드 만들기";
@@ -258,6 +263,7 @@
 "fam_limit_of" = "%1$@ / %2$@";
 "fam_limit_set_title" = "%1$@ 한도";
 "fam_limits_hint" = "한도는 가족 통화(%1$@) 기준입니다. 삭제하려면 금액을 비워 두세요.";
+"fam_limits_owner_only" = "가족 한도는 관리자만 변경할 수 있습니다.";
 "fam_loading" = "가족 정보를 불러오는 중… 인터넷 연결이 필요합니다.";
 "fam_make_admin" = "관리자로 지정";
 "fam_make_admin_confirm" = "%1$@ 님을 관리자로 지정할까요? 나는 일반 구성원이 됩니다.";

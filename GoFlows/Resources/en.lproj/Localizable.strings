@@ -227,6 +227,7 @@
 "fam_card_empty" = "Create a family or join with a code";
 "fam_code_label" = "Invite code";
 "fam_create_title" = "Create family";
+"fam_csv_added_by" = "Added by";
 "fam_currency_label" = "Family currency (totals and limits)";
 "fam_delete" = "Delete family";
 "fam_delete_confirm" = "The family, all shared records and limits will be permanently deleted for everyone.";
@@ -238,7 +239,11 @@
 "fam_err_full" = "Couldn't join: the family may be full or the code is no longer valid.";
 "fam_err_generic" = "Couldn't complete this. Please try again.";
 "fam_err_offline" = "Couldn't connect. Check your internet and try again.";
+"fam_export" = "Export family records";
+"fam_export_first" = "Export first";
+"fam_export_hint" = "Family records aren't included in backups. You can download your own copy as CSV at any time.";
 "fam_former_member" = "Former member";
+"fam_former_named" = "%1$@ (former member)";
 "fam_intro_text" = "The family space is separate from your personal budget. Members see and add shared spending together, and each record shows who added it. A family has up to 6 members, and you can belong to one family.";
 "fam_intro_title" = "A shared budget with your family";
 "fam_invite_create" = "Create invite code";
@@ -261,6 +266,7 @@
 "fam_limit_of" = "%1$@ / %2$@";
 "fam_limit_set_title" = "%1$@ limit";
 "fam_limits_hint" = "Limits are in the family currency (%1$@). Leave the amount empty to remove one.";
+"fam_limits_owner_only" = "Only the admin can change family limits.";
 "fam_loading" = "Loading family… An internet connection is needed.";
 "fam_make_admin" = "Make admin";
 "fam_make_admin_confirm" = "Make %1$@ the admin? You will become a regular member.";

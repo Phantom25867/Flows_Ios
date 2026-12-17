@@ -761,3 +761,9 @@ fam_also_add_hint	この記録のコピーが家族の予算にも追加され�
 fam_only_owner_edits	この記録を変更できるのは、追加した人か管理者だけです。
 fam_period_start	家族の期間の開始日
 fam_period_start_hint	家族のまとめと上限は全員この日を基準に計算されます。変更できるのは管理者だけです。
+fam_export	家族の記録を書き出す
+fam_export_hint	家族の記録はバックアップに含まれません。いつでも自分用のコピーをCSVでダウンロードできます。
+fam_export_first	先に書き出す
+fam_limits_owner_only	家族の上限を変更できるのは管理者だけです。
+fam_csv_added_by	追加した人
+fam_former_named	%1$s（元メンバー）

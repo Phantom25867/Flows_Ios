@@ -227,6 +227,7 @@
 "fam_card_empty" = "Familie gründen oder mit Code beitreten";
 "fam_code_label" = "Einladungscode";
 "fam_create_title" = "Familie gründen";
+"fam_csv_added_by" = "Hinzugefügt von";
 "fam_currency_label" = "Familienwährung (Summen und Limits)";
 "fam_delete" = "Familie löschen";
 "fam_delete_confirm" = "Die Familie mit allen gemeinsamen Einträgen und Limits wird für alle endgültig gelöscht.";
@@ -238,7 +239,11 @@
 "fam_err_full" = "Beitritt fehlgeschlagen: Die Familie ist vielleicht voll oder der Code nicht mehr gültig.";
 "fam_err_generic" = "Das hat nicht geklappt. Bitte versuch es erneut.";
 "fam_err_offline" = "Keine Verbindung. Prüfe dein Internet und versuch es erneut.";
+"fam_export" = "Familieneinträge exportieren";
+"fam_export_first" = "Zuerst exportieren";
+"fam_export_hint" = "Familieneinträge sind nicht in Backups enthalten. Du kannst jederzeit eine eigene Kopie als CSV herunterladen.";
 "fam_former_member" = "Ehemaliges Mitglied";
+"fam_former_named" = "%1$@ (ehemaliges Mitglied)";
 "fam_intro_text" = "Der Familienbereich ist von deinem persönlichen Budget getrennt. Mitglieder sehen und erfassen gemeinsame Ausgaben, und jeder Eintrag zeigt, wer ihn hinzugefügt hat. Eine Familie hat bis zu 6 Mitglieder, und du kannst einer Familie angehören.";
 "fam_intro_title" = "Ein gemeinsames Budget mit deiner Familie";
 "fam_invite_create" = "Einladungscode erstellen";
@@ -261,6 +266,7 @@
 "fam_limit_of" = "%1$@ / %2$@";
 "fam_limit_set_title" = "Limit für %1$@";
 "fam_limits_hint" = "Limits gelten in der Familienwährung (%1$@). Lass den Betrag leer, um ein Limit zu entfernen.";
+"fam_limits_owner_only" = "Nur der Admin kann die Familienlimits ändern.";
 "fam_loading" = "Familie wird geladen … Eine Internetverbindung ist nötig.";
 "fam_make_admin" = "Zum Admin machen";
 "fam_make_admin_confirm" = "%1$@ zum Admin machen? Du wirst dann normales Mitglied.";

@@ -776,3 +776,9 @@ fam_also_add_hint	A copy of this entry is also added to the family budget.
 fam_only_owner_edits	Only the person who added this entry or the admin can change it.
 fam_period_start	Family period start
 fam_period_start_hint	The family summary and limits use this day for everyone. Only the admin can change it.
+fam_export	Export family records
+fam_export_hint	Family records aren't included in backups. You can download your own copy as CSV at any time.
+fam_export_first	Export first
+fam_limits_owner_only	Only the admin can change family limits.
+fam_csv_added_by	Added by
+fam_former_named	%1$s (former member)

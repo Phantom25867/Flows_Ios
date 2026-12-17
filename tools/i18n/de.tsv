@@ -776,3 +776,9 @@ fam_also_add_hint	Eine Kopie dieses Eintrags wird auch zum Familienbudget hinzug
 fam_only_owner_edits	Nur die Person, die diesen Eintrag hinzugefügt hat, oder der Admin kann ihn ändern.
 fam_period_start	Beginn des Familienzeitraums
 fam_period_start_hint	Familienübersicht und Limits richten sich für alle nach diesem Tag. Nur der Admin kann ihn ändern.
+fam_export	Familieneinträge exportieren
+fam_export_hint	Familieneinträge sind nicht in Backups enthalten. Du kannst jederzeit eine eigene Kopie als CSV herunterladen.
+fam_export_first	Zuerst exportieren
+fam_limits_owner_only	Nur der Admin kann die Familienlimits ändern.
+fam_csv_added_by	Hinzugefügt von
+fam_former_named	%1$s (ehemaliges Mitglied)

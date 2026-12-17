@@ -791,3 +791,9 @@ fam_also_add_hint	Uma cópia deste lançamento também é adicionada ao orçamen
 fam_only_owner_edits	Só quem adicionou este lançamento ou o administrador pode alterá-lo.
 fam_period_start	Início do período da família
 fam_period_start_hint	O resumo e os limites da família usam este dia para todos. Só o administrador pode alterá-lo.
+fam_export	Exportar registros da família
+fam_export_hint	Os registros da família não entram nos backups. Você pode baixar sua própria cópia em CSV quando quiser.
+fam_export_first	Exportar primeiro
+fam_limits_owner_only	Só o administrador pode alterar os limites da família.
+fam_csv_added_by	Adicionado por
+fam_former_named	%1$s (ex-membro)

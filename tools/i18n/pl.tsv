@@ -806,3 +806,9 @@ fam_also_add_hint	Kopia tego wpisu zostanie też dodana do budżetu rodziny.
 fam_only_owner_edits	Ten wpis może zmienić tylko osoba, która go dodała, albo administrator.
 fam_period_start	Początek okresu rodziny
 fam_period_start_hint	Podsumowanie i limity rodziny liczą się od tego dnia dla wszystkich. Zmienić go może tylko administrator.
+fam_export	Eksportuj wpisy rodziny
+fam_export_hint	Wpisy rodziny nie trafiają do kopii zapasowych. W każdej chwili możesz pobrać własną kopię w formacie CSV.
+fam_export_first	Najpierw eksportuj
+fam_limits_owner_only	Tylko administrator może zmieniać limity rodziny.
+fam_csv_added_by	Dodane przez
+fam_former_named	%1$s (były członek)

@@ -300,4 +300,101 @@ final class FamilyModelsTests: XCTestCase {
         XCTAssertEqual(s.unconvertedCount, 1)
         XCTAssertTrue(s.categories.allSatisfy { $0.limit == nil })
     }
+
+    // MARK: Aile v3: eski üye adları, yalnızca yöneticinin limitleri, CSV
+
+    private func v3Household(formerNames: [String: String] = [:]) -> FamilyModels.Household {
+        FamilyModels.Household(id: "h", name: "Ev", ownerUid: "a", memberUids: ["a", "b"],
+                               memberNames: ["a": "Ali", "b": "Banu"], mainCurrency: "TRY", joinCode: nil,
+                               createdAt: 0, formerNames: formerNames)
+    }
+
+    func testAyrilanUyeninAdiEskiUyeAdiylaGorunur() {
+        let raw: [String: Any] = [
+            "name": "Ev", "ownerUid": "a", "memberUids": ["a", "b"],
+            "memberNames": ["a": "Ali", "b": "Banu"] as [String: Any],
+            "mainCurrency": "TRY",
+            "formerNames": ["c": "Cem", "bad": 5] as [String: Any]
+        ]
+        let h = FamilyModels.household(id: "h", raw)!
+        XCTAssertEqual(h.formerNames, ["c": "Cem"])
+        XCTAssertEqual(h.displayName(of: "a"), "Ali")
+        XCTAssertEqual(h.displayName(of: "c"), L("fam_former_named", "Cem"))
+        XCTAssertTrue(h.displayName(of: "c").contains("Cem"))
+        XCTAssertEqual(h.displayName(of: "z"), L("fam_former_member"))
+        XCTAssertNotEqual(h.displayName(of: "c"), h.displayName(of: "z"))
+        XCTAssertTrue(FamilyModels.household(id: "h", ["name": "Ev", "ownerUid": "a", "memberUids": ["a"]])!.formerNames.isEmpty)
+
+        // Geri dönen üye kendi adıyla görünür; adı olmayan üye "Üye".
+        var back = h
+        back.memberUids.append("c")
+        back.memberNames["c"] = "Cem K"
+        XCTAssertEqual(back.displayName(of: "c"), "Cem K")
+        back.memberNames["c"] = "  "
+        XCTAssertEqual(back.displayName(of: "c"), L("fam_unnamed_member"))
+    }
+
+    func testSaklanacakEskiUyeAdi() {
+        var h = v3Household()
+        h.memberNames["b"] = "  Banu  "
+        XCTAssertEqual(FamilyModels.formerNameToKeep(h, uid: "b"), "Banu")
+        XCTAssertNil(FamilyModels.formerNameToKeep(h, uid: "x"))
+        h.memberNames["b"] = String(repeating: "n", count: 150)
+        XCTAssertEqual(FamilyModels.formerNameToKeep(h, uid: "b")?.count, 100)
+        h.memberNames["b"] = "Banu"
+        XCTAssertEqual(FamilyModels.formerNameField("b"), "formerNames.b")
+
+        // 50 ad dolduysa yeni ad saklanmaz; üye zaten listedeyse adı güncellenir.
+        var full = h
+        full.formerNames = Dictionary(uniqueKeysWithValues: (0..<FamilyModels.maxFormerNames).map { ("u\($0)", "X") })
+        XCTAssertNil(FamilyModels.formerNameToKeep(full, uid: "b"))
+        full.formerNames["b"] = "eski"
+        XCTAssertEqual(FamilyModels.formerNameToKeep(full, uid: "b"), "Banu")
+    }
+
+    func testLimitleriYalnizcaYoneticiDegistirir() {
+        let h = v3Household()
+        XCTAssertTrue(h.canEditLimits(by: "a"))
+        XCTAssertFalse(h.canEditLimits(by: "b"))
+        XCTAssertFalse(h.canEditLimits(by: "z"))
+    }
+
+    func testCsvBaslikTarihSirasiEkleyenVeKacis() {
+        let h = v3Household(formerNames: ["c": "Cem"])
+        var later = tx("2", 12.5, by: "b", timestamp: millis(2026, 11, 5))
+        later.item.title = #"Market "büyük""#
+        later.item.note = "a;b"
+        var earlier = tx("1", 1000, by: "c", type: .INCOME, category: "inc_salary", timestamp: millis(2026, 11, 1))
+        earlier.item.title = "Maaş"
+        let istanbul = TimeZone(identifier: "Europe/Istanbul")!
+        let csv = FamilyModels.csv(household: h, transactions: [later, earlier], timeZone: istanbul)
+        let lines = csv.components(separatedBy: "\n")
+        XCTAssertEqual(lines.count, 3)
+        XCTAssertFalse(csv.hasSuffix("\n"))
+
+        let header = [L("tarih"), L("tur"), L("baslik"), L("kategori"), L("alt_kategori_adi"), L("tutar"),
+                      L("acc_currency"), L("fam_tx_note"), L("fam_csv_added_by")]
+        XCTAssertEqual(lines[0], header.map { "\"\($0)\"" }.joined(separator: ";"))
+        XCTAssertTrue(lines[0].hasSuffix("\"\(L("fam_csv_added_by"))\""))
+
+        XCTAssertTrue(lines[1].hasPrefix("\"2026-12-01\";\"\(L("gelir"))\";\"Maaş\""), lines[1])
+        XCTAssertTrue(lines[1].contains("\"1000\""), lines[1])
+        XCTAssertTrue(lines[1].hasSuffix("\"\(L("fam_former_named", "Cem"))\""), lines[1])
+
+        XCTAssertTrue(lines[2].hasPrefix("\"2026-12-05\";\"\(L("gider"))\""), lines[2])
+        XCTAssertTrue(lines[2].contains(#""Market ""büyük""""#), lines[2])
+        XCTAssertTrue(lines[2].contains("\"12,5\";\"TRY\";\"a;b\";\"Banu\""), lines[2])
+    }
+
+    func testCsvTutarVeDosyaAdi() {
+        XCTAssertEqual(FamilyModels.csvAmount(12.5), "12,5")
+        XCTAssertEqual(FamilyModels.csvAmount(1000), "1000")
+        XCTAssertEqual(FamilyModels.csvAmount(1234567.25), "1234567,25")
+        XCTAssertEqual(FamilyModels.csvAmount(0.1 + 0.2), "0,3")
+        let istanbul = TimeZone(identifier: "Europe/Istanbul")!
+        XCTAssertEqual(FamilyModels.csvFileName(now: Date(millis: millis(2026, 11, 17)), timeZone: istanbul),
+                       "flows-aile-2026-12-17.csv")
+        // Kayıt yoksa yalnızca başlık satırı.
+        XCTAssertEqual(FamilyModels.csv(household: v3Household(), transactions: []).components(separatedBy: "\n").count, 1)
+    }
 }

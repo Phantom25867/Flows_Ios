@@ -227,6 +227,7 @@
 "fam_card_empty" = "Aile kur ya da davetle katıl";
 "fam_code_label" = "Davet kodu";
 "fam_create_title" = "Aile oluştur";
+"fam_csv_added_by" = "Ekleyen";
 "fam_currency_label" = "Ailenin para birimi (toplamlar ve limitler)";
 "fam_delete" = "Aileyi sil";
 "fam_delete_confirm" = "Aile, bütün ortak kayıtları ve limitleri herkes için kalıcı olarak silinir.";
@@ -238,7 +239,11 @@
 "fam_err_full" = "Katılınamadı: aile dolu olabilir ya da kod artık geçerli değil.";
 "fam_err_generic" = "İşlem tamamlanamadı. Lütfen tekrar dene.";
 "fam_err_offline" = "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.";
+"fam_export" = "Aile kayıtlarını dışa aktar";
+"fam_export_first" = "Önce dışa aktar";
+"fam_export_hint" = "Aile kayıtları yedeğe girmez. İstediğin zaman kendi kopyanı CSV olarak indirebilirsin.";
 "fam_former_member" = "Eski üye";
+"fam_former_named" = "%1$@ (eski üye)";
 "fam_intro_text" = "Aile alanı kişisel bütçenden ayrıdır. Üyeler ortak harcamaları birlikte görür ve ekler; her kayıt kimin eklediğini gösterir. Bir ailede en çok 6 üye olur ve bir aileye üye olabilirsin.";
 "fam_intro_title" = "Ailenle ortak bütçe";
 "fam_invite_create" = "Davet kodu oluştur";
@@ -261,6 +266,7 @@
 "fam_limit_of" = "%1$@ / %2$@";
 "fam_limit_set_title" = "%1$@ limiti";
 "fam_limits_hint" = "Limitler ailenin para biriminde (%1$@). Kaldırmak için tutarı boş bırak.";
+"fam_limits_owner_only" = "Aile limitlerini yalnızca yönetici değiştirebilir.";
 "fam_loading" = "Aile bilgisi yükleniyor… İnternet bağlantısı gerekir.";
 "fam_make_admin" = "Yönetici yap";
 "fam_make_admin_confirm" = "Yöneticilik %1$@ adlı üyeye geçsin mi? Sen normal üye olursun.";

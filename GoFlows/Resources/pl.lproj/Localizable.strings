@@ -233,6 +233,7 @@
 "fam_card_empty" = "Utwórz rodzinę lub dołącz kodem";
 "fam_code_label" = "Kod zaproszenia";
 "fam_create_title" = "Utwórz rodzinę";
+"fam_csv_added_by" = "Dodane przez";
 "fam_currency_label" = "Waluta rodziny (sumy i limity)";
 "fam_delete" = "Usuń rodzinę";
 "fam_delete_confirm" = "Rodzina oraz wszystkie wspólne wpisy i limity zostaną trwale usunięte dla wszystkich.";
@@ -244,7 +245,11 @@
 "fam_err_full" = "Nie udało się dołączyć: rodzina może być pełna albo kod jest już nieważny.";
 "fam_err_generic" = "Nie udało się. Spróbuj ponownie.";
 "fam_err_offline" = "Brak połączenia. Sprawdź internet i spróbuj ponownie.";
+"fam_export" = "Eksportuj wpisy rodziny";
+"fam_export_first" = "Najpierw eksportuj";
+"fam_export_hint" = "Wpisy rodziny nie trafiają do kopii zapasowych. W każdej chwili możesz pobrać własną kopię w formacie CSV.";
 "fam_former_member" = "Były członek";
+"fam_former_named" = "%1$@ (były członek)";
 "fam_intro_text" = "Przestrzeń rodzinna jest oddzielona od twojego osobistego budżetu. Członkowie razem widzą i dodają wspólne wydatki, a każdy wpis pokazuje, kto go dodał. Rodzina może mieć do 6 członków, a ty możesz należeć do jednej rodziny.";
 "fam_intro_title" = "Wspólny budżet z rodziną";
 "fam_invite_create" = "Utwórz kod zaproszenia";
@@ -267,6 +272,7 @@
 "fam_limit_of" = "%1$@ / %2$@";
 "fam_limit_set_title" = "Limit: %1$@";
 "fam_limits_hint" = "Limity są w walucie rodziny (%1$@). Zostaw kwotę pustą, aby usunąć limit.";
+"fam_limits_owner_only" = "Tylko administrator może zmieniać limity rodziny.";
 "fam_loading" = "Wczytywanie rodziny… Potrzebne jest połączenie z internetem.";
 "fam_make_admin" = "Ustaw jako administratora";
 "fam_make_admin_confirm" = "Przekazać rolę administratora: %1$@? Staniesz się zwykłym członkiem.";

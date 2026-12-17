@@ -761,3 +761,9 @@ fam_also_add_hint	이 기록의 사본이 가족 예산에도 추가됩니다.
 fam_only_owner_edits	이 기록은 추가한 사람이나 관리자만 변경할 수 있습니다.
 fam_period_start	가족 기간 시작일
 fam_period_start_hint	가족 요약과 한도는 모두 이 날을 기준으로 계산됩니다. 관리자만 변경할 수 있습니다.
+fam_export	가족 기록 내보내기
+fam_export_hint	가족 기록은 백업에 포함되지 않습니다. 언제든 내 사본을 CSV로 내려받을 수 있습니다.
+fam_export_first	먼저 내보내기
+fam_limits_owner_only	가족 한도는 관리자만 변경할 수 있습니다.
+fam_csv_added_by	추가한 사람
+fam_former_named	%1$s(이전 구성원)

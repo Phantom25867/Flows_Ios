@@ -776,3 +776,9 @@ fam_also_add_hint	Kaydın bir kopyası aile bütçesine de eklenir.
 fam_only_owner_edits	Bu kaydı yalnızca ekleyen kişi ya da yönetici değiştirebilir.
 fam_period_start	Ailenin dönem başlangıcı
 fam_period_start_hint	Aile özeti ve limitleri herkes için bu güne göre hesaplanır. Yalnızca yönetici değiştirebilir.
+fam_export	Aile kayıtlarını dışa aktar
+fam_export_hint	Aile kayıtları yedeğe girmez. İstediğin zaman kendi kopyanı CSV olarak indirebilirsin.
+fam_export_first	Önce dışa aktar
+fam_limits_owner_only	Aile limitlerini yalnızca yönetici değiştirebilir.
+fam_csv_added_by	Ekleyen
+fam_former_named	%1$s (eski üye)

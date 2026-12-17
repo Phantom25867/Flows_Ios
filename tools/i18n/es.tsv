@@ -791,3 +791,9 @@ fam_also_add_hint	También se añade una copia de este registro al presupuesto f
 fam_only_owner_edits	Solo quien añadió este registro o el administrador puede cambiarlo.
 fam_period_start	Inicio del periodo familiar
 fam_period_start_hint	El resumen y los límites de la familia usan este día para todos. Solo el administrador puede cambiarlo.
+fam_export	Exportar registros familiares
+fam_export_hint	Los registros familiares no se incluyen en las copias de seguridad. Puedes descargar tu propia copia en CSV cuando quieras.
+fam_export_first	Exportar primero
+fam_limits_owner_only	Solo el administrador puede cambiar los límites familiares.
+fam_csv_added_by	Añadido por
+fam_former_named	%1$s (antiguo miembro)

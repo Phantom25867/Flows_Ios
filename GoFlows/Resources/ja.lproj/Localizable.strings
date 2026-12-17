@@ -224,6 +224,7 @@
 "fam_card_empty" = "家族を作成するか、コードで参加";
 "fam_code_label" = "招待コード";
 "fam_create_title" = "家族を作成";
+"fam_csv_added_by" = "追加した人";
 "fam_currency_label" = "家族の通貨（合計と上限）";
 "fam_delete" = "家族を削除";
 "fam_delete_confirm" = "家族と共有の記録・上限がすべてのメンバーから完全に削除されます。";
@@ -235,7 +236,11 @@
 "fam_err_full" = "参加できませんでした。家族が満員か、コードが無効になっている可能性があります。";
 "fam_err_generic" = "完了できませんでした。もう一度お試しください。";
 "fam_err_offline" = "接続できませんでした。インターネット接続を確認して、もう一度お試しください。";
+"fam_export" = "家族の記録を書き出す";
+"fam_export_first" = "先に書き出す";
+"fam_export_hint" = "家族の記録はバックアップに含まれません。いつでも自分用のコピーをCSVでダウンロードできます。";
 "fam_former_member" = "元メンバー";
+"fam_former_named" = "%1$@（元メンバー）";
 "fam_intro_text" = "家族スペースは個人の予算とは別です。メンバーは共有の支出を一緒に確認・追加でき、各記録には追加した人が表示されます。家族は最大6人で、参加できる家族は1つです。";
 "fam_intro_title" = "家族と共有する予算";
 "fam_invite_create" = "招待コードを作成";
@@ -258,6 +263,7 @@
 "fam_limit_of" = "%1$@ / %2$@";
 "fam_limit_set_title" = "%1$@の上限";
 "fam_limits_hint" = "上限は家族の通貨（%1$@）です。削除するには金額を空欄にしてください。";
+"fam_limits_owner_only" = "家族の上限を変更できるのは管理者だけです。";
 "fam_loading" = "家族を読み込み中… インターネット接続が必要です。";
 "fam_make_admin" = "管理者にする";
 "fam_make_admin_confirm" = "%1$@を管理者にしますか？あなたは一般メンバーになります。";
