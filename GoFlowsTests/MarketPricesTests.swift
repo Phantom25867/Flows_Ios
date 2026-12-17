@@ -241,4 +241,138 @@ final class MarketPricesTests: XCTestCase {
         let many = (1...40).map { ReceiptItem(name: "URUN \($0)", amount: Double($0)) }
         XCTAssertEqual(MarketPrices.receiptShareItems(many).count, 30)
     }
+
+    // MARK: Arama kelimeleri ve havuz anahtarları (EK 2)
+
+    func test_arama_kelimeleri_spec_ornekleri() {
+        XCTAssertEqual(MarketPrices.searchWords("PINAR SUT 1L YAGLI"), ["pinar", "sut", "yagli"])
+        XCTAssertEqual(MarketPrices.searchWords("Süt"), ["sut"])
+        XCTAssertEqual(MarketPrices.searchWords("Yumurta 10'lu"), ["yumurta"])
+        XCTAssertEqual(MarketPrices.searchWords("Ekmek 350 gr"), ["ekmek"])
+        XCTAssertEqual(MarketPrices.searchWords("Su 5 L"), ["su"])
+    }
+
+    func test_arama_kelimeleri_birim_tekrar_ve_sinir() {
+        XCTAssertEqual(MarketPrices.searchWords("Peçete 100 adet x 2 pk"), ["pecete"])
+        XCTAssertEqual(MarketPrices.searchWords("SÜT süt Süt a b"), ["sut"])
+        XCTAssertEqual(MarketPrices.searchWords("bir iki uc dort bes alti yedi sekiz dokuz").count, 8)
+        XCTAssertEqual(MarketPrices.searchWords("  "), [])
+    }
+
+    func test_sehir_ve_ay_anahtari() {
+        XCTAssertEqual(MarketPrices.cityKey("İstanbul"), "istanbul")
+        XCTAssertEqual(MarketPrices.cityKey("Şanlıurfa"), "sanliurfa")
+        XCTAssertNil(MarketPrices.cityKey(nil))
+        XCTAssertNil(MarketPrices.cityKey(" "))
+        XCTAssertEqual(MarketPrices.monthKey(now), 202612)
+        XCTAssertEqual(MarketPrices.previousMonthKey(202612), 202611)
+        XCTAssertEqual(MarketPrices.previousMonthKey(202601), 202512)
+    }
+
+    func test_fiyat_anahtarlari_spec_ornegi() {
+        XCTAssertEqual(MarketPrices.priceTokens("PINAR SUT 1L YAGLI", city: "İstanbul", observedAt: now), [
+            "202612:pin", "202612:istanbul:pin", "202612:sut", "202612:istanbul:sut", "202612:yag", "202612:istanbul:yag",
+        ])
+        XCTAssertEqual(MarketPrices.priceTokens("Su 5 L", city: nil, observedAt: now), ["202612:su"])
+        XCTAssertEqual(MarketPrices.priceTokens("1 L", city: "Ankara", observedAt: now), [])
+        // Kök aynı olan kelimeler bir kez.
+        XCTAssertEqual(MarketPrices.priceTokens("Sut Sutlac", city: nil, observedAt: now), ["202612:sut"])
+    }
+
+    func test_kelime_eslesmesi_spec_ornekleri() {
+        XCTAssertTrue(MarketPrices.matchWord("sut", "sut"))
+        XCTAssertTrue(MarketPrices.matchWord("yogurt", "yogrt"))
+        XCTAssertTrue(MarketPrices.matchWord("yog", "yogurt"))
+        XCTAssertFalse(MarketPrices.matchWord("sut", "sucuk"))
+        XCTAssertTrue(MarketPrices.matchWord("peynir", "pynr"))
+        XCTAssertTrue(MarketPrices.matchWord("su", "sut"))
+        XCTAssertFalse(MarketPrices.matchWord("ekmek", "elma"))
+        XCTAssertFalse(MarketPrices.matchWord("", "sut"))
+    }
+
+    func test_arama_plani_en_uzun_kelime_bu_ay_ve_gecen_ay() {
+        let plan = MarketPrices.searchPlan("pınar süt", city: "İstanbul", now: now)
+        XCTAssertEqual(plan?.words, ["pinar", "sut"])
+        XCTAssertEqual(plan?.cityTokens, ["202612:istanbul:pin", "202611:istanbul:pin"])
+        XCTAssertEqual(plan?.globalTokens, ["202612:pin", "202611:pin"])
+        XCTAssertNil(MarketPrices.searchPlan("süt", city: nil, now: now)?.cityTokens)
+        XCTAssertNil(MarketPrices.searchPlan("1 L", city: nil, now: now))
+    }
+
+    private func report(_ id: String, _ name: String, _ price: Double, chain: String = "bim", age: Int64 = 0,
+                        city: String? = nil) -> MarketPrices.PriceReport {
+        MarketPrices.PriceReport(id: id, productKey: MarketPrices.productKey(name)!, productName: name, price: price,
+                                 currency: "TRY", chain: chain, storeName: nil, city: city, source: "receipt",
+                                 observedAt: now - age)
+    }
+
+    func test_arama_sonuclari_30_gun_eslesme_en_yeni_ve_siralama() {
+        let reports = [
+            report("a", "PINAR SUT 1L YAGLI", 45, chain: "bim", age: 2 * day),
+            report("b", "PINAR SUT 1L YAGLI", 42, chain: "bim", age: day),          // aynı zincir+ürün: yalnız en yeni
+            report("c", "Sütaş Süt 1 L", 40, chain: "a101", age: 3 * day),
+            report("d", "Sucuk 250 g", 90, chain: "migros", age: day),               // "sut" ≠ "sucuk"
+            report("e", "Süt 1 L", 30, chain: "sok", age: 31 * day),                 // 30 günden eski
+        ]
+        let rows = MarketPrices.searchRows(words: MarketPrices.searchWords("süt"), reports: reports, local: [], now: now)
+        XCTAssertEqual(rows.map(\.id), ["c", "b"])
+        XCTAssertFalse(rows.contains { $0.isMine })
+    }
+
+    func test_arama_sonuclari_yerel_kayit_senin_ve_ayni_kimlik_bir_kez() {
+        let reports = [report("r1", "Süt 1 L", 35, chain: "migros", age: day)]
+        let local = [
+            LocalPriceItem(id: "r1", store: "Migros", chain: "migros", productName: "Süt 1 L", price: 35, currency: "TRY",
+                           observedAt: now - day, source: .receipt),
+            LocalPriceItem(id: "v1", store: "Köşe Bakkal", chain: nil, productName: "Süt", price: 30, currency: "TRY",
+                           observedAt: now - 2 * day, source: .voice),
+            LocalPriceItem(id: "v2", store: "Köşe Bakkal", chain: nil, productName: "Ekmek", price: 10, currency: "TRY",
+                           observedAt: now, source: .voice),
+        ]
+        let rows = MarketPrices.searchRows(words: ["sut"], reports: reports, local: local, now: now)
+        XCTAssertEqual(rows.map(\.id), ["v1", "r1"])
+        XCTAssertTrue(rows.allSatisfy(\.isMine))
+        XCTAssertEqual(rows[0].chain, "x-kose-bakkal")
+        XCTAssertEqual(rows[0].storeName, "Köşe Bakkal")
+        XCTAssertEqual(MarketPrices.searchRows(words: [], reports: reports, local: local, now: now), [])
+    }
+
+    func test_arama_kisaltma_ile_bulur() {
+        let reports = [report("y", "YOGRT TAM YAGLI 1 KG", 80, age: day)]
+        XCTAssertEqual(MarketPrices.searchRows(words: MarketPrices.searchWords("yoğurt"), reports: reports, local: [], now: now).count, 1)
+    }
+
+    // MARK: Telefondaki 1 aylık kayıt
+
+    func test_yerel_kayit_30_gunden_eskiyi_siler_ve_ayni_kimligi_degistirir() {
+        let old = LocalPriceItem(id: "o", store: "BİM", chain: "bim", productName: "Süt", price: 30, currency: "TRY",
+                                 observedAt: now - 31 * day, source: .receipt)
+        let keep = LocalPriceItem(id: "k", store: "BİM", chain: "bim", productName: "Ekmek", price: 10, currency: "TRY",
+                                  observedAt: now - 29 * day, source: .label)
+        XCTAssertEqual(LocalPrices.pruned([old, keep], now: now), [keep])
+        var updated = keep
+        updated.price = 12
+        updated.observedAt = now
+        XCTAssertEqual(LocalPrices.adding([updated], to: [old, keep], now: now), [updated])
+    }
+
+    func test_yerel_kayit_json_gidip_gelir_bozuk_veri_bos() {
+        let item = LocalPriceItem(id: "v", store: "Migros", chain: "migros", productName: "Süt", price: 70, currency: "TRY",
+                                  observedAt: now, source: .voice)
+        XCTAssertEqual(LocalPrices.decode(LocalPrices.encode([item])), [item])
+        XCTAssertEqual(LocalPrices.decode(Data("bozuk".utf8)), [])
+        XCTAssertEqual(LocalPrices.decode(nil), [])
+    }
+
+    func test_fis_kalemleri_yerel_kayda() {
+        let result = ReceiptScanResult(
+            merchantName: "BİM Market", currencyCode: "try", currencySymbol: "₺",
+            items: [ReceiptItem(name: "SÜT", amount: 32.5, priceLabel: "SÜT 1 LT"), ReceiptItem(name: "PFAND", amount: 0.25, isDeposit: true)],
+            totalAmount: 32.75, calculatedItemsSum: 32.75, taxAmount: 0, discountAmount: 0,
+            validationStatus: .exactMatch, suggestedCategory: .DINING, chainId: "bim")
+        var counter = 0
+        let items = LocalPrices.fromReceipt(result, now: now, newId: { counter += 1; return "id\(counter)" })
+        XCTAssertEqual(items, [LocalPriceItem(id: "id1", store: "BİM Market", chain: "bim", productName: "SÜT 1 LT", price: 32.5,
+                                              currency: "TRY", observedAt: now, source: .receipt)])
+    }
 }

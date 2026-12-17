@@ -77,6 +77,20 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertFalse(CloudSettings.from(["sharePrices": false], fallback: local).sharePrices)
     }
 
+    func testSehirAyariYazilirOkunurBosuNullOlur() {
+        var local = CloudSettings(mainCurrency: "TRY", country: "tr-TR", budgetStartDay: 1, storyHorizonDays: 7,
+                                  budgetAlertsEnabled: true, paymentRemindersEnabled: true)
+        XCTAssertTrue(local.toMap()["city"] is NSNull)
+        local.city = "  İstanbul "
+        XCTAssertEqual(local.toMap()["city"] as? String, "İstanbul")
+        // Alan yoksa yerel değer kalır, null ise şehir boşalır.
+        XCTAssertEqual(CloudSettings.from([:], fallback: local).city, "  İstanbul ")
+        XCTAssertNil(CloudSettings.from(["city": NSNull()], fallback: local).city)
+        XCTAssertEqual(CloudSettings.from(["city": "Ankara"], fallback: local).city, "Ankara")
+        XCTAssertEqual(CloudSettings.cleanCity(String(repeating: "a", count: 50))?.count, 40)
+        XCTAssertNil(CloudSettings.cleanCity("   "))
+    }
+
     // MARK: Eşitleme
 
     private struct Doc: CloudDocument {

@@ -95,6 +95,16 @@ enum MarketPrices {
 
     /// 1–4. adımlar: Türkçe katlama, rakam↔harf ayrımı, harf/rakam dışını boşluk yapma, birim eşleme.
     static func keyTokens(_ raw: String) -> [String] {
+        // 4. Birim eşleme; tek başına "x" (çarpı) atılır.
+        foldedParts(raw).compactMap { token -> String? in
+            if token == "x" { return nil }
+            return unitMap[token] ?? token
+        }
+    }
+
+    /// 1–3. adımlar (ürün anahtarı ve arama kelimeleri ortak): Türkçe katlama, NFD, rakam↔harf ayrımı,
+    /// `[a-z0-9]` dışını boşluk yapıp parçalama.
+    static func foldedParts(_ raw: String) -> [String] {
         // 1. Türkçe katlama (yerel ayarsız küçük harf), sonra ayrıştırma ve birleşik işaretleri silme.
         let lowered = raw.replacingOccurrences(of: "İ", with: "i").replacingOccurrences(of: "I", with: "ı").lowercased()
         let folded = String(lowered.map { foldMap[$0] ?? $0 })
@@ -120,12 +130,7 @@ enum MarketPrices {
             spaced.append(character)
             previous = character
         }
-        // 4. Birim eşleme; tek başına "x" (çarpı) atılır.
-        return spaced.split(separator: " ").compactMap { part -> String? in
-            let token = String(part)
-            if token == "x" { return nil }
-            return unitMap[token] ?? token
-        }
+        return spaced.split(separator: " ").map(String.init)
     }
 
     /// 5. adım: `-` ile birleştirir; [maxLength]'i aşarsa son tam parçada keser.
@@ -288,6 +293,266 @@ enum MarketPrices {
             if result.count >= maxReceiptItems { break }
         }
         return result
+    }
+}
+
+// MARK: - Ürün arama (EK 2: arama kelimeleri, şehir, havuz sorgusu; 3 platformda birebir aynı)
+
+extension MarketPrices {
+    /// Arama kelimelerinden atılan birim parçaları.
+    static let searchUnitWords: Set<String> = ["l", "ml", "cl", "g", "gr", "kg", "lt", "adet", "ad", "li", "lu", "x", "pk", "pkt"]
+    static let maxSearchWords = 8
+    /// `prices.tokens` en çok bu kadar anahtar taşır (kurallar 1..40 ister).
+    static let maxPriceTokens = 40
+    static let maxCityLength = 40
+    /// Havuzda ve telefondaki kayıtta yalnız son 30 günün fiyatları gösterilir.
+    static let searchMaxAgeMillis: Int64 = 30 * dayMillis
+    /// Bir havuz sorgusunda okunan en çok belge.
+    static let searchQueryLimit = 300
+    static let maxSearchResults = 50
+
+    /// Arama kelimeleri: ürün anahtarının 1–3. adımları; rakamlı parçalar, birimler ve 2 harften kısa parçalar
+    /// atılır, tekrarlar atılır (sıra korunur), en çok 8 kelime. "PINAR SUT 1L YAGLI" → [pinar, sut, yagli].
+    static func searchWords(_ name: String) -> [String] {
+        var seen = Set<String>()
+        var words: [String] = []
+        for part in foldedParts(name) {
+            if part.contains(where: { $0.isNumber }) || searchUnitWords.contains(part) || part.count < 2 { continue }
+            guard seen.insert(part).inserted else { continue }
+            words.append(part)
+            if words.count >= maxSearchWords { break }
+        }
+        return words
+    }
+
+    /// Şehir anahtarı = productKey(şehir); boşsa nil. "İstanbul" → "istanbul".
+    static func cityKey(_ city: String?) -> String? {
+        guard let city else { return nil }
+        return productKey(city)
+    }
+
+    /// UTC ay anahtarı (yıl × 100 + ay): 2026-12 → 202612.
+    static func monthKey(_ millis: Int64) -> Int { ScanCredits.monthKey(millis) }
+
+    /// Bir önceki ayın anahtarı: 202612 → 202611, 202601 → 202512.
+    static func previousMonthKey(_ key: Int) -> Int {
+        key % 100 <= 1 ? (key / 100 - 1) * 100 + 12 : key - 1
+    }
+
+    /// Kelimenin kökü: ilk 3 harf (kısa kelimede kendisi).
+    static func wordStem(_ word: String) -> String { word.count >= 3 ? String(word.prefix(3)) : word }
+
+    /// `prices.tokens`: her kelime için "ay:kök" ve şehir varsa "ay:şehir:kök"; tekrarsız, en çok 40.
+    /// Ay, fiyatın görüldüğü anın (observedAt) UTC ayıdır.
+    static func priceTokens(_ name: String, city: String?, observedAt: Int64) -> [String] {
+        let month = monthKey(observedAt)
+        let cityPart = cityKey(city)
+        var seen = Set<String>()
+        var tokens: [String] = []
+        func add(_ token: String) {
+            guard tokens.count < maxPriceTokens, seen.insert(token).inserted else { return }
+            tokens.append(token)
+        }
+        for word in searchWords(name) {
+            let stem = wordStem(word)
+            add("\(month):\(stem)")
+            if let cityPart { add("\(month):\(cityPart):\(stem)") }
+        }
+        return tokens
+    }
+
+    /// Sorgu kelimesi [qw] belgedeki kelime [dw] ile eşleşiyor mu (ön ek ya da sıralı harfli kısaltma)?
+    /// ("yogurt", "yogrt") ✓, ("yog", "yogurt") ✓, ("sut", "sucuk") ✗.
+    static func matchWord(_ qw: String, _ dw: String) -> Bool {
+        guard let qFirst = qw.first, let dFirst = dw.first else { return false }
+        if dw.hasPrefix(qw) { return true }
+        if qw.hasPrefix(dw) && dw.count >= 3 { return true }
+        guard qFirst == dFirst else { return false }
+        if dw.count >= 3 && isSubsequence(dw, of: qw) { return true }
+        if qw.count >= 3 && isSubsequence(qw, of: dw) { return true }
+        return false
+    }
+
+    /// [needle]'ın harfleri [haystack]'te aynı sırayla geçiyor mu (aralarda başka harf olabilir)?
+    static func isSubsequence(_ needle: String, of haystack: String) -> Bool {
+        var iterator = haystack.makeIterator()
+        for character in needle {
+            var found = false
+            while let next = iterator.next() {
+                if next == character { found = true; break }
+            }
+            if !found { return false }
+        }
+        return true
+    }
+
+    /// Sorgunun her kelimesi ürün adının arama kelimelerinden biriyle eşleşmeli.
+    static func matchesQuery(_ queryWords: [String], productName: String) -> Bool {
+        guard !queryWords.isEmpty else { return false }
+        let words = searchWords(productName)
+        return queryWords.allSatisfy { qw in words.contains { matchWord(qw, $0) } }
+    }
+
+    /// Havuz sorgusu: sorgunun en uzun kelimesinin kökü, bu ay ve geçen ay için.
+    struct SearchPlan: Equatable {
+        /// searchWords(sorgu)
+        let words: [String]
+        /// Kullanıcının şehri varsa önce bunlarla sorulur (`array-contains-any`).
+        let cityTokens: [String]?
+        /// Şehir yoksa ya da şehirde sonuç çıkmazsa bunlarla sorulur ("Tüm şehirler").
+        let globalTokens: [String]
+    }
+
+    /// Arama metni için sorgu planı; sorguda kelime yoksa nil (sonuç yok).
+    static func searchPlan(_ query: String, city: String?, now: Int64) -> SearchPlan? {
+        let words = searchWords(query)
+        guard var main = words.first else { return nil }
+        // En uzun kelime; eşit uzunlukta ilk gelen.
+        for word in words where word.count > main.count { main = word }
+        let stem = wordStem(main)
+        let m0 = monthKey(now)
+        let m1 = previousMonthKey(m0)
+        let cityTokens = cityKey(city).map { ["\(m0):\($0):\(stem)", "\(m1):\($0):\(stem)"] }
+        return SearchPlan(words: words, cityTokens: cityTokens, globalTokens: ["\(m0):\(stem)", "\(m1):\(stem)"])
+    }
+
+    /// Havuzdaki bir fiyat raporu (`prices/{id}`); kullanıcı kimliği yoktur.
+    struct PriceReport: Equatable {
+        let id: String
+        let productKey: String
+        let productName: String
+        let price: Double
+        let currency: String
+        let chain: String
+        let storeName: String?
+        let city: String?
+        let source: String
+        let observedAt: Int64
+    }
+
+    /// Son 30 günün ve sorguyla eşleşen raporları bırakır.
+    static func filterReports(_ reports: [PriceReport], words: [String], now: Int64) -> [PriceReport] {
+        let oldest = now - searchMaxAgeMillis
+        return reports.filter {
+            $0.observedAt >= oldest && isValidPrice($0.price) && matchesQuery(words, productName: $0.productName)
+        }
+    }
+
+    /// Ürünler ekranındaki bir sonuç satırı.
+    struct SearchRow: Identifiable, Equatable {
+        let id: String
+        let productName: String
+        let chain: String
+        let storeName: String?
+        let price: Double
+        let currency: String
+        let observedAt: Int64
+        let city: String?
+        /// Kullanıcının kendi kaydı ("Senin" rozeti).
+        let isMine: Bool
+    }
+
+    /// Havuz raporları ve telefondaki kayıtlar birlikte: son 30 gün, sorgunun her kelimesi eşleşmeli;
+    /// aynı zincir + ürün için yalnız en yeni kayıt; ucuzdan pahalıya; en çok 50. Havuzda da olan
+    /// yerel kayıt (aynı kimlik) bir kez, "Senin" olarak gösterilir.
+    static func searchRows(words: [String], reports: [PriceReport], local: [LocalPriceItem], now: Int64) -> [SearchRow] {
+        guard !words.isEmpty else { return [] }
+        let oldest = now - searchMaxAgeMillis
+        let localIds = Set(local.map(\.id))
+        var rows: [(key: String, row: SearchRow)] = []
+        var poolIds = Set<String>()
+        for report in filterReports(reports, words: words, now: now) {
+            guard poolIds.insert(report.id).inserted else { continue }
+            let row = SearchRow(id: report.id, productName: report.productName, chain: report.chain, storeName: report.storeName,
+                                price: report.price, currency: report.currency, observedAt: report.observedAt,
+                                city: report.city, isMine: localIds.contains(report.id))
+            rows.append((indexKey(chain: report.chain, productKey: report.productKey), row))
+        }
+        for item in local where !poolIds.contains(item.id) && item.observedAt >= oldest && isValidPrice(item.price)
+            && matchesQuery(words, productName: item.productName) {
+            let chain = chainKey(chainId: item.chain, storeName: item.store) ?? "x-"
+            let key = indexKey(chain: chain, productKey: productKey(item.productName) ?? item.id)
+            let row = SearchRow(id: item.id, productName: item.productName, chain: chain,
+                                storeName: item.chain == nil ? item.store : nil, price: item.price, currency: item.currency,
+                                observedAt: item.observedAt, city: nil, isMine: true)
+            rows.append((key, row))
+        }
+        // Aynı zincir + ürün için en yeni kayıt (eşitlikte kullanıcının kendi kaydı).
+        var newest: [String: SearchRow] = [:]
+        for (key, row) in rows {
+            if let current = newest[key] {
+                let newer = row.observedAt > current.observedAt || (row.observedAt == current.observedAt && row.isMine && !current.isMine)
+                if newer { newest[key] = row }
+            } else {
+                newest[key] = row
+            }
+        }
+        let sorted = newest.values.sorted { lhs, rhs in
+            if lhs.price != rhs.price { return lhs.price < rhs.price }
+            if lhs.observedAt != rhs.observedAt { return lhs.observedAt > rhs.observedAt }
+            return lhs.id < rhs.id
+        }
+        return Array(sorted.prefix(maxSearchResults))
+    }
+}
+
+// MARK: - Telefondaki 1 aylık fiyat kaydı (EK 2)
+
+/// Kullanıcının fişten, sesle ya da raf etiketinden girdiği bir fiyat; paylaşılsın ya da paylaşılmasın telefonda
+/// 30 gün tutulur. [id] havuza giden raporun kimliğidir (paylaşıldıysa), değilse aynı biçimde rastgele.
+struct LocalPriceItem: Codable, Equatable, Identifiable {
+    enum Source: String, Codable {
+        case receipt, voice, label
+    }
+
+    var id: String
+    /// Market adı (fişteki mağaza adı, söylenen ad ya da zincirin görünen adı).
+    var store: String
+    /// Bilinen zincir kimliği ("bim", "migros"…); bilinmeyen markette nil.
+    var chain: String?
+    var productName: String
+    var price: Double
+    var currency: String
+    var observedAt: Int64
+    var source: Source
+}
+
+enum LocalPrices {
+    /// Bundan eski kayıtlar okumada ve yazımda silinir.
+    static let maxAgeMillis: Int64 = 30 * MarketPrices.dayMillis
+    /// Güvenlik sınırı: telefonda en çok bu kadar kayıt (en yeniler kalır).
+    static let maxItems = 2000
+
+    /// 30 günden eski kayıtlar atılır; en yeniden eskiye sıralanır.
+    static func pruned(_ items: [LocalPriceItem], now: Int64) -> [LocalPriceItem] {
+        let oldest = now - maxAgeMillis
+        let kept = items.filter { $0.observedAt >= oldest }
+            .sorted { $0.observedAt != $1.observedAt ? $0.observedAt > $1.observedAt : $0.id < $1.id }
+        return Array(kept.prefix(maxItems))
+    }
+
+    /// Yeni kayıtlar eklenir (aynı kimlik yenisiyle değişir), sonra eskiler atılır.
+    static func adding(_ new: [LocalPriceItem], to items: [LocalPriceItem], now: Int64) -> [LocalPriceItem] {
+        let ids = Set(new.map(\.id))
+        return pruned(items.filter { !ids.contains($0.id) } + new, now: now)
+    }
+
+    /// Fişin kalemleri (paylaşılabilir ürünler, en çok 30): ad, birim fiyat, mağaza ve zincir; zaman tarama anı.
+    static func fromReceipt(_ result: ReceiptScanResult, now: Int64, newId: () -> String = { MarketPrices.newReportId() }) -> [LocalPriceItem] {
+        let store = MarketPrices.clippedName(result.merchantName, max: MarketPrices.maxStoreName)
+        let currency = CloudModels.currency(result.currencyCode)
+        return MarketPrices.receiptShareItems(result.items).map {
+            LocalPriceItem(id: newId(), store: store, chain: result.chainId, productName: $0.productName, price: $0.price,
+                           currency: currency, observedAt: now, source: .receipt)
+        }
+    }
+
+    static func encode(_ items: [LocalPriceItem]) -> Data? { try? JSONEncoder().encode(items) }
+
+    /// Bozuk ya da eski biçimli veri boş liste sayılır.
+    static func decode(_ data: Data?) -> [LocalPriceItem] {
+        guard let data, let items = try? JSONDecoder().decode([LocalPriceItem].self, from: data) else { return [] }
+        return items
     }
 }
 
