@@ -25,8 +25,10 @@ struct MainView: View {
     @State private var showMarketPrices = false
     @State private var showLabelScan = false
     @State private var showNoScanCredit = false
-    /// Bilinen zincir fişinde paylaşım onayı beklerken açılacak düzenleyici ve paylaşılacak fiş.
-    @State private var pendingShare: PendingReceiptShare?
+    /// Paylaşım onayı beklerken paylaşılacak fiyatlar (fiş kalemleri ya da sesli fiyat) ve sonra açılacak düzenleyici.
+    @State private var pendingShare: PendingPriceShare?
+    /// Kısa bilgi satırı (ör. sesli fiyat kaydedildi); birkaç saniye sonra kaybolur.
+    @State private var toast: String?
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -79,6 +81,28 @@ struct MainView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 4)
             }
+        }
+        .overlay(alignment: .bottom) {
+            if let toast {
+                Text(toast)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(GFColor.textPrimary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .background(GFColor.card, in: Capsule())
+                    .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
+                    .padding(.horizontal, 24)
+                    .padding(.bottom, 132)
+                    .transition(.opacity)
+                    .onTapGesture { self.toast = nil }
+            }
+        }
+        .task(id: toast) {
+            guard toast != nil else { return }
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation { toast = nil }
         }
         // Portföy kartı güncel kalsın diye fiyatlar açılışta (15 dk'dan eskiyse) yenilenir.
         .task(id: store.assets.map(\.id)) { await store.refreshPrices() }
@@ -207,12 +231,14 @@ struct MainView: View {
             let prefill = EditorPrefill(amount: outcome.result?.totalAmount, receiptImage: outcome.image, isAiScanned: true)
             if let result = outcome.result {
                 store.marketPrices.spendScan()
-                if result.chainId != nil {
+                // Fiş kalemleri (paylaşılsın ya da paylaşılmasın) telefonda 30 gün tutulur.
+                let items = store.marketPrices.recordReceipt(result)
+                if result.chainId != nil && !items.isEmpty {
                     if store.settings.sharePrices {
-                        store.marketPrices.shareReceipt(result)
+                        store.marketPrices.sharePriceItems(items, city: store.settings.city)
                     } else if !store.prefs.bool(forKey: MarketPriceRepository.shareAskedKey) {
                         // Önce paylaşım sorulur; düzenleyici cevaptan sonra açılır.
-                        pendingShare = PendingReceiptShare(result: result, prefill: prefill)
+                        pendingShare = PendingPriceShare(items: items, prefill: prefill)
                         return
                     }
                 }
@@ -237,16 +263,33 @@ struct MainView: View {
         }
     }
 
-    /// Paylaşım sorusunun cevabı: bir daha sorulmaz; evetse ayar açılır ve bu fiş paylaşılır.
+    /// Paylaşım sorusunun cevabı: bir daha sorulmaz; evetse ayar açılır ve bekleyen fiyatlar paylaşılır.
     private func answerShare(_ accepted: Bool) {
         guard let pending = pendingShare else { return }
         pendingShare = nil
         store.prefs.set(true, forKey: MarketPriceRepository.shareAskedKey)
         if accepted {
             store.settings.sharePrices = true
-            store.marketPrices.shareReceipt(pending.result)
+            store.marketPrices.sharePriceItems(pending.items, city: store.settings.city)
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { editor = .prefilled(pending.prefill) }
+        if let prefill = pending.prefill {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { editor = .prefilled(prefill) }
+        }
+    }
+
+    /// Sesli harcama kaydedilince: cümlede market, ürün ve tutar varsa fiyat telefona kaydedilir; ayar açıksa
+    /// havuza da gider (source 'voice', hak yok). Ayar hiç sorulmadıysa bir kez sorulur.
+    private func recordVoicePrice(_ price: VoicePriceItem) {
+        let item = store.marketPrices.recordVoice(price, mainCurrency: store.mainCurrency.code)
+        withAnimation { toast = L("voice_price_saved", price.productName) }
+        if store.settings.sharePrices {
+            store.marketPrices.sharePriceItems([item], city: store.settings.city)
+        } else if !store.prefs.bool(forKey: MarketPriceRepository.shareAskedKey) {
+            // Düzenleyici kapandıktan sonra sorulur (sayfa kapanırken pencere açılamaz).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                pendingShare = PendingPriceShare(items: [item], prefill: nil)
+            }
+        }
     }
 
     /// Söylenen cümleyi ayrıştırır (Android `handleSpokenText`).
@@ -257,9 +300,15 @@ struct MainView: View {
             ?? store.subCategoryName(parsed.subCategoryId)
             ?? parsed.categoryId.flatMap { TransactionCategory.fromId($0)?.label }
             ?? L("harcama")
-        return EditorPrefill(amount: parsed.amountText.flatMap(Double.init), title: title,
-                             categoryId: parsed.categoryId, subCategoryId: parsed.subCategoryId,
-                             currencyCode: parsed.currencyCode)
+        var prefill = EditorPrefill(amount: parsed.amountText.flatMap(Double.init), title: title,
+                                    categoryId: parsed.categoryId, subCategoryId: parsed.subCategoryId,
+                                    currencyCode: parsed.currencyCode)
+        // "Migros, süt, 70 TL": harcama kaydedilince ürün fiyatı da kaydedilir (mevcut akış değişmez).
+        if let price = VoiceExpenseParser.parseVoicePriceItem(spokenText, languageCode: L10n.locale.identifier,
+                                                               mainCurrencyCode: store.mainCurrency.code) {
+            prefill.onSaved = { recordVoicePrice(price) }
+        }
+        return prefill
     }
 
     private func openCard(_ type: DashboardCardType) {
@@ -374,12 +423,14 @@ struct EditorPrefill {
     /// Taranan fiş fotoğrafı: düzenleyicide gösterilir, Android'deki gibi kayda eklenmez.
     var receiptImage: UIImage?
     var isAiScanned = false
+    /// Yeni kayıt kaydedilince çağrılır (sesli harcamadan ürün fiyatı kaydı için); vazgeçilirse çağrılmaz.
+    var onSaved: (() -> Void)? = nil
 }
 
-/// Paylaşım sorusu cevaplanınca kullanılacak fiş sonucu ve düzenleyici değerleri.
-private struct PendingReceiptShare {
-    let result: ReceiptScanResult
-    let prefill: EditorPrefill
+/// Paylaşım sorusu cevaplanınca paylaşılacak fiyatlar ve (fişte) sonra açılacak düzenleyici.
+private struct PendingPriceShare {
+    let items: [LocalPriceItem]
+    let prefill: EditorPrefill?
 }
 
 private struct NotificationInputs: Equatable {

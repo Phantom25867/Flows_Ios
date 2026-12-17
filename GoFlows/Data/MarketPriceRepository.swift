@@ -10,6 +10,9 @@ import FirebaseFirestore
 /// - `priceIndex/{chain__productKey}`: zincir başına son kabul edilen fiyat (kart ve liste bunu okur).
 /// - `users/{uid}/labelKeys/{key}`, `users/{uid}/scanCredits/state`: etiketten kazanılan haklar.
 ///
+/// Fiş kalemleri, sesle söylenen fiyatlar ve etiketler ayrıca telefonda 30 gün tutulur (`localItems`,
+/// kullanıcının UserDefaults alanında); Ürünler araması bunları "Senin" rozetiyle gösterir.
+///
 /// Yazım sırası spec'teki "İstemci yazım sırası" ile aynıdır. Hak KAZANMA kurallarla sunucuda zorlanır;
 /// tarama hakkı harcaması yalnızca istemcide sınırlanır (fiş okuma cihazdadır).
 @MainActor
@@ -26,42 +29,35 @@ final class MarketPriceRepository {
     static let lastChainKey = "market_last_chain"
     static let lastOtherNameKey = "market_last_other_name"
     static let otherChoice = "other"
+    /// Telefondaki 1 aylık fiyat kaydı (JSON, kullanıcının UserDefaults alanında).
+    static let localPricesKey = "local_prices_json"
     private static let serverTimeoutNanos: UInt64 = 20_000_000_000
-    private static let cardRefreshSeconds: TimeInterval = 300
 
-    /// Ana sayfa kartındaki bir ürün: kullanıcının son paylaştığı ürün ve en ucuz zinciri.
-    struct CardEntry: Identifiable, Equatable {
-        let productKey: String
-        let productName: String
-        let cheapest: MarketPrices.IndexEntry?
-        var id: String { productKey }
-    }
-
-    /// Fiyat listesindeki bir ürün: zincir fiyatları ucuzdan pahalıya.
-    struct ProductPrices: Identifiable, Equatable {
-        let productKey: String
-        let productName: String
-        let entries: [MarketPrices.IndexEntry]
-        var id: String { productKey }
+    /// Ürünler aramasının sonucu. [allCities]: şehirde sonuç çıkmadığı ya da şehir seçilmediği için
+    /// bütün şehirlerde arandı ("Tüm şehirler").
+    struct SearchResult: Equatable {
+        let rows: [MarketPrices.SearchRow]
+        let allCities: Bool
     }
 
     /// Etiket paylaşımında hak kurallarla reddedildi (saat farkı / yarış); hak olmadan yeniden denenir.
     private struct EarnDenied: Error { let credits: ScanCreditsState }
-    private struct Invalid: Error {}
     private struct Timeout: Error {}
 
     let uid: String
     /// Son okunan tarama hakkı durumu (canlı dinlenir).
     private(set) var credits = ScanCreditsState()
     private(set) var creditsLoaded = false
-    private(set) var cardEntries: [CardEntry] = []
-    private(set) var cardLoaded = false
+    /// Telefondaki son 30 günün fiyatları (fiş kalemleri, sesli fiyatlar, etiketler), en yeniden eskiye.
+    private(set) var localItems: [LocalPriceItem] = []
 
     @ObservationIgnored private var creditsListener: ListenerRegistration?
-    @ObservationIgnored private var cardRefreshedAt: Date?
+    private let prefs: UserDefaults?
 
-    init(uid: String) {
+    init(uid: String, prefs: UserDefaults? = nil) {
         self.uid = uid
+        self.prefs = prefs
+        localItems = LocalPrices.pruned(LocalPrices.decode(prefs?.data(forKey: Self.localPricesKey)), now: Self.nowMillis)
     }
 
     // Firestore yalnızca kullanıldığında açılır (Firebase yapılandırılmamış ortamda çökmesin).
@@ -137,8 +133,8 @@ final class MarketPriceRepository {
 
     /// Raf etiketinden fiyat paylaşır; kurallar izin verirse 1 tarama hakkı kazanılır.
     /// [chainId]: bilinen zincir; "Diğer" için nil ve [storeName] kullanıcının yazdığı ad.
-    func shareLabel(productName: String, price: Double, chainId: String?, storeName: String?, currency: String) async
-        -> MarketPrices.LabelOutcome {
+    func shareLabel(productName: String, price: Double, chainId: String?, storeName: String?, currency: String,
+                    city: String?) async -> MarketPrices.LabelOutcome {
         guard isAvailable else { return .failed }
         let name = MarketPrices.clippedName(productName, max: MarketPrices.maxProductName)
         let store = chainId == nil ? storeName.map { MarketPrices.clippedName($0, max: MarketPrices.maxStoreName) } : nil
@@ -146,17 +142,29 @@ final class MarketPriceRepository {
         guard !name.isEmpty, let productKey = MarketPrices.productKey(name),
               let chain = MarketPrices.chainKey(chainId: chainId, storeName: store),
               MarketPrices.isValidPrice(rounded) else { return .failed }
+        let observedAt = Self.nowMillis
+        let tokens = MarketPrices.priceTokens(name, city: city, observedAt: observedAt)
+        guard !tokens.isEmpty else { return .failed }
         let report = Report(productKey: productKey, productName: name, price: rounded,
                             currency: CloudModels.currency(currency), chain: chain,
-                            storeName: (store?.isEmpty ?? true) ? nil : store, source: "label", observedAt: Self.nowMillis)
+                            storeName: (store?.isEmpty ?? true) ? nil : store, city: CloudSettings.cleanCity(city),
+                            tokens: tokens, source: "label", observedAt: observedAt)
+        // Paylaşılan etiket telefondaki 1 aylık kayda da eklenir (kimlik = rapor kimliği).
+        let displayStore = chainId.map { MarketPrices.chainDisplayName($0, storeName: nil) } ?? (report.storeName ?? "")
+        func remember(_ reportId: String) {
+            addLocal([LocalPriceItem(id: reportId, store: displayStore, chain: chainId, productName: name, price: rounded,
+                                     currency: report.currency, observedAt: observedAt, source: .label)])
+        }
         do {
-            let decision = try await withTimeout { try await self.writeLabel(report, allowEarn: true) }
-            return MarketPrices.LabelOutcome.from(decision)
+            let written = try await withTimeout { try await self.writeLabel(report, allowEarn: true) }
+            remember(written.reportId)
+            return MarketPrices.LabelOutcome.from(written.decision)
         } catch let denied as EarnDenied {
             // 5. adım: bir kez etiket anahtarı ve hak OLMADAN yeniden denenir; sonuç "hak verilmedi".
             do {
                 let retry = try await withTimeout { try await self.writeLabel(report, allowEarn: false) }
-                if !retry.inBand { return .outlier }
+                remember(retry.reportId)
+                if !retry.decision.inBand { return .outlier }
                 return denied.credits.dayLabels >= ScanCredits.maxDailyLabels - 1 ? .daily : .duplicate
             } catch {
                 print("MarketPriceRepository: etiket yeniden denenemedi: \(error)")
@@ -175,14 +183,18 @@ final class MarketPriceRepository {
         let currency: String
         let chain: String
         let storeName: String?
+        /// Kullanıcının şehir ayarı (görünen ad) ya da nil.
+        let city: String?
+        /// Arama anahtarları (`MarketPrices.priceTokens`); boş olamaz.
+        let tokens: [String]
         let source: String
         let observedAt: Int64
 
         var key: String { MarketPrices.indexKey(chain: chain, productKey: productKey) }
     }
 
-    /// 1–4. adımlar: oku, karar ver, tek batch yaz.
-    private func writeLabel(_ report: Report, allowEarn: Bool) async throws -> MarketPrices.LabelDecision {
+    /// 1–4. adımlar: oku, karar ver, tek batch yaz. Yazılan rapor kimliği de döner (telefondaki kayıt için).
+    private func writeLabel(_ report: Report, allowEarn: Bool) async throws -> (decision: MarketPrices.LabelDecision, reportId: String) {
         let now = Self.nowMillis
         let key = report.key
         let indexSnapshot = try await indexRef.document(key).getDocument(source: .server)
@@ -216,14 +228,13 @@ final class MarketPriceRepository {
             throw error
         }
         if earn { credits = next }
-        // Kart kullanıcının son paylaştıklarını gösterir; bir sonraki görünüşte yenilenir.
-        cardRefreshedAt = nil
-        return decision
+        return (decision, reportId)
     }
 
     /// `prices` + `priceClaims` (+ aralıktaysa `priceIndex`) yazımlarını batch'e ekler.
     private func addReport(_ report: Report, id: String, existing: MarketPrices.IndexEntry?, inBand: Bool, to batch: WriteBatch) {
         let storeName: Any = report.storeName ?? NSNull()
+        let city: Any = report.city ?? NSNull()
         batch.setData([
             "id": id,
             "productKey": report.productKey,
@@ -232,11 +243,12 @@ final class MarketPriceRepository {
             "currency": report.currency,
             "chain": report.chain,
             "storeName": storeName,
-            // Konum izni istenmez; şehir şimdilik hep boş.
-            "city": NSNull(),
+            // Konum izni istenmez; şehir kullanıcının ayarıdır (boşsa null).
+            "city": city,
             "source": report.source,
             "observedAt": report.observedAt,
             "createdAt": FieldValue.serverTimestamp(),
+            "tokens": report.tokens,
         ], forDocument: pricesRef.document(id))
         batch.setData([
             "reportId": id,
@@ -259,95 +271,139 @@ final class MarketPriceRepository {
         ], forDocument: indexRef.document(report.key))
     }
 
-    // MARK: Fişten paylaşım
+    // MARK: Fişten ve sesle paylaşım
 
-    /// Bilinen zincirli fişin ürün fiyatlarını arka planda paylaşır (ayar açıksa çağrılır).
-    /// Her ürün ayrı batch: prices(source='receipt') + priceClaims + (aralıktaysa) priceIndex; hak yazılmaz.
+    /// Fiş kalemlerini ya da sesli fiyatı arka planda ortak havuza paylaşır (ayar açıksa çağrılır).
+    /// Her ürün ayrı batch: prices + priceClaims; fişte (aralıktaysa) priceIndex de yazılır, sesli fiyatta
+    /// indeks ve hak yazılmaz. Fişte yalnız bilinen zincir paylaşılır. Rapor kimliği telefondaki kaydın kimliğidir.
     /// Kişisel veri (kart, isim, fiş no, adres, toplam, ödeme yöntemi) gönderilmez.
-    func shareReceipt(_ result: ReceiptScanResult) {
-        guard isAvailable, let chain = result.chainId else { return }
-        let items = MarketPrices.receiptShareItems(result.items)
-        guard !items.isEmpty else { return }
-        let currency = CloudModels.currency(result.currencyCode)
-        // iOS fiş ayrıştırıcısı tarih okumaz; fiyatın görüldüğü an tarama anıdır.
-        let observedAt = Self.nowMillis
+    func sharePriceItems(_ items: [LocalPriceItem], city: String?) {
+        guard isAvailable, !items.isEmpty else { return }
+        let cleanCity = CloudSettings.cleanCity(city)
         Task { @MainActor in
             for item in items {
-                let report = Report(productKey: item.productKey, productName: item.productName, price: item.price,
-                                    currency: currency, chain: chain, storeName: nil, source: "receipt", observedAt: observedAt)
-                let snapshot = try? await indexRef.document(report.key).getDocument()
-                let existing = (snapshot?.exists ?? false) ? Self.indexEntry(id: report.key, snapshot?.data(with: .estimate)) : nil
-                let inBand = MarketPrices.isInBand(price: report.price, currency: currency, existing: existing, now: Self.nowMillis)
+                guard let report = Self.report(for: item, city: cleanCity) else { continue }
+                let existing: MarketPrices.IndexEntry?
+                var inBand = false
+                if item.source == .receipt {
+                    let snapshot = try? await indexRef.document(report.key).getDocument()
+                    existing = (snapshot?.exists ?? false) ? Self.indexEntry(id: report.key, snapshot?.data(with: .estimate)) : nil
+                    inBand = MarketPrices.isInBand(price: report.price, currency: report.currency, existing: existing, now: Self.nowMillis)
+                } else {
+                    existing = nil
+                }
                 let batch = db.batch()
-                addReport(report, id: MarketPrices.newReportId(), existing: existing, inBand: inBand, to: batch)
+                addReport(report, id: item.id, existing: existing, inBand: inBand, to: batch)
                 batch.commit { error in
-                    if let error { print("MarketPriceRepository: fiş fiyatı paylaşılamadı: \(error)") }
+                    if let error { print("MarketPriceRepository: fiyat paylaşılamadı: \(error)") }
                 }
             }
-            cardRefreshedAt = nil
         }
+    }
+
+    /// Telefondaki kayıttan havuz raporu. Fişte bilinen zincir şarttır; sesli fiyatta bilinmeyen market
+    /// `x-` + ad anahtarıyla ve söylenen adla gider. Arama anahtarı çıkmayan ad paylaşılmaz.
+    private static func report(for item: LocalPriceItem, city: String?) -> Report? {
+        if item.source == .receipt && item.chain == nil { return nil }
+        let name = MarketPrices.clippedName(item.productName, max: MarketPrices.maxProductName)
+        let storeName = item.chain == nil ? MarketPrices.clippedName(item.store, max: MarketPrices.maxStoreName) : nil
+        let tokens = MarketPrices.priceTokens(name, city: city, observedAt: item.observedAt)
+        guard !name.isEmpty, !tokens.isEmpty, MarketPrices.isValidPrice(item.price),
+              let productKey = MarketPrices.productKey(name),
+              let chain = MarketPrices.chainKey(chainId: item.chain, storeName: storeName) else { return nil }
+        return Report(productKey: productKey, productName: name, price: item.price, currency: CloudModels.currency(item.currency),
+                      chain: chain, storeName: (storeName?.isEmpty ?? true) ? nil : storeName, city: city, tokens: tokens,
+                      source: item.source.rawValue, observedAt: item.observedAt)
+    }
+
+    // MARK: Telefondaki 1 aylık kayıt
+
+    /// Fişin kalemlerini (en çok 30) telefondaki kayda ekler ve eklenenleri döndürür (paylaşımda aynı kimlikler).
+    @discardableResult
+    func recordReceipt(_ result: ReceiptScanResult) -> [LocalPriceItem] {
+        let items = LocalPrices.fromReceipt(result, now: Self.nowMillis)
+        addLocal(items)
+        return items
+    }
+
+    /// Sesle söylenen fiyatı telefondaki kayda ekler. Söylenmediyse para birimi ana birimdir.
+    @discardableResult
+    func recordVoice(_ price: VoicePriceItem, mainCurrency: String) -> LocalPriceItem {
+        let item = LocalPriceItem(id: MarketPrices.newReportId(), store: price.store, chain: price.chainId,
+                                  productName: price.productName, price: price.price,
+                                  currency: CloudModels.currency(price.currencyCode ?? mainCurrency),
+                                  observedAt: Self.nowMillis, source: .voice)
+        addLocal([item])
+        return item
+    }
+
+    /// Hesap silme ve "tüm verileri sıfırla" akışlarında telefondaki fiyat kaydı silinir.
+    func clearLocal() {
+        localItems = []
+        prefs?.removeObject(forKey: Self.localPricesKey)
+    }
+
+    private func addLocal(_ items: [LocalPriceItem]) {
+        guard !items.isEmpty else { return }
+        saveLocal(LocalPrices.adding(items, to: localItems, now: Self.nowMillis))
+    }
+
+    private func saveLocal(_ items: [LocalPriceItem]) {
+        localItems = items
+        prefs?.set(LocalPrices.encode(items), forKey: Self.localPricesKey)
     }
 
     // MARK: Okuma
 
-    /// Ana sayfa kartı: kullanıcının son paylaştığı en çok 3 ürün için en ucuz zincir.
+    /// Ana sayfa "Ürünler" kartı yalnızca kalan tarama hakkını gösterir; dinleyici henüz getirmediyse belge bir kez okunur.
+    /// Telefondaki kayıttan 30 günden eskiler de atılır.
     func refreshCard(force: Bool = false) async {
-        guard isAvailable else { cardLoaded = true; return }
-        if !force, let last = cardRefreshedAt, Date().timeIntervalSince(last) < Self.cardRefreshSeconds { return }
-        cardRefreshedAt = Date()
-        do {
-            let claims = try await claimsRef.order(by: "createdAt", descending: true).limit(to: 15).getDocuments()
-            var products: [(key: String, name: String)] = []
-            for claim in claims.documents where products.count < 3 {
-                let report = try await pricesRef.document(claim.documentID).getDocument()
-                guard let data = report.data(), let key = data["productKey"] as? String,
-                      !products.contains(where: { $0.key == key }) else { continue }
-                products.append((key, (data["productName"] as? String) ?? key))
-            }
-            var entries: [CardEntry] = []
-            let now = Self.nowMillis
-            for product in products {
-                let snapshot = try await indexRef.whereField("productKey", isEqualTo: product.key).limit(to: 50).getDocuments()
-                let list = snapshot.documents.compactMap { Self.indexEntry(id: $0.documentID, $0.data(with: .estimate)) }
-                entries.append(CardEntry(productKey: product.key, productName: product.name,
-                                         cheapest: MarketPrices.cheapestForCard(list, now: now)))
-            }
-            cardEntries = entries
-        } catch {
-            print("MarketPriceRepository: kart okunamadı: \(error)")
-            cardRefreshedAt = nil
+        let pruned = LocalPrices.pruned(localItems, now: Self.nowMillis)
+        if pruned != localItems { saveLocal(pruned) }
+        guard isAvailable, force || !creditsLoaded else { return }
+        if let snapshot = try? await stateRef.getDocument() {
+            credits = ScanCreditsState.from(snapshot.exists ? snapshot.data(with: .estimate) : nil)
+            creditsLoaded = true
         }
-        cardLoaded = true
     }
 
-    /// Fiyat listesi: arama metninin ürün anahtarıyla başlayan ürünler; arama boşsa son güncellenenler.
-    func search(_ text: String) async throws -> [ProductPrices] {
-        guard isAvailable else { throw Invalid() }
-        let documents: [QueryDocumentSnapshot]
-        if let prefix = MarketPrices.productKey(text) {
-            documents = try await indexRef
-                .whereField("productKey", isGreaterThanOrEqualTo: prefix)
-                .whereField("productKey", isLessThan: prefix + "\u{f8ff}")
-                .order(by: "productKey")
-                .limit(to: 200)
-                .getDocuments().documents
-        } else {
-            documents = try await indexRef.order(by: "lastAt", descending: true).limit(to: 60).getDocuments().documents
-        }
-        let entries = documents.compactMap { Self.indexEntry(id: $0.documentID, $0.data(with: .estimate)) }
+    /// Ürünler araması (spec EK 2): şehir varsa önce şehrin anahtarlarıyla, sonuç yoksa bütün şehirlerde;
+    /// son 30 gün ve her sorgu kelimesi eşleşmeli. Telefondaki kayıtlar "Senin" olarak eklenir.
+    /// Havuz okunamazsa ve telefonda da sonuç yoksa hata fırlatır.
+    func searchProducts(_ text: String, city: String?) async throws -> SearchResult {
         let now = Self.nowMillis
-        var order: [String] = []
-        var groups: [String: [MarketPrices.IndexEntry]] = [:]
-        for entry in entries {
-            if groups[entry.productKey] == nil { order.append(entry.productKey) }
-            groups[entry.productKey, default: []].append(entry)
+        guard let plan = MarketPrices.searchPlan(text, city: city, now: now) else {
+            return SearchResult(rows: [], allCities: false)
         }
-        return order.compactMap { key in
-            guard let group = groups[key] else { return nil }
-            let newest = group.max { $0.observedAt < $1.observedAt }
-            return ProductPrices(productKey: key, productName: newest?.productName ?? key,
-                                 entries: MarketPrices.chainPrices(group, now: now))
+        var reports: [MarketPrices.PriceReport] = []
+        var allCities = plan.cityTokens == nil
+        var poolError: Error?
+        if isAvailable {
+            do {
+                if let cityTokens = plan.cityTokens {
+                    let inCity = try await fetchReports(cityTokens)
+                    reports = MarketPrices.filterReports(inCity, words: plan.words, now: now)
+                }
+                if reports.isEmpty {
+                    allCities = true
+                    let everywhere = try await fetchReports(plan.globalTokens)
+                    reports = MarketPrices.filterReports(everywhere, words: plan.words, now: now)
+                }
+            } catch {
+                poolError = error
+            }
         }
+        let rows = MarketPrices.searchRows(words: plan.words, reports: reports, local: localItems, now: now)
+        if rows.isEmpty, let poolError { throw poolError }
+        return SearchResult(rows: rows, allCities: allCities)
+    }
+
+    private func fetchReports(_ tokens: [String]) async throws -> [MarketPrices.PriceReport] {
+        let snapshot = try await pricesRef
+            .whereField("tokens", arrayContainsAny: tokens)
+            .limit(to: MarketPrices.searchQueryLimit)
+            .getDocuments()
+        return snapshot.documents.compactMap { Self.priceReport(id: $0.documentID, $0.data()) }
     }
 
     // MARK: Hesap silme
@@ -392,6 +448,24 @@ final class MarketPriceRepository {
     nonisolated private static func millis(_ value: Any?) -> Int64? {
         if let timestamp = value as? Timestamp { return Int64(timestamp.dateValue().timeIntervalSince1970 * 1000) }
         return CloudModels.int64(value)
+    }
+
+    nonisolated private static func priceReport(id: String, _ d: [String: Any]) -> MarketPrices.PriceReport? {
+        guard let productName = CloudModels.nonEmpty(d["productName"]),
+              let chain = CloudModels.string(d["chain"]),
+              let price = CloudModels.double(d["price"]) else { return nil }
+        return MarketPrices.PriceReport(
+            id: CloudModels.string(d["id"]) ?? id,
+            productKey: CloudModels.string(d["productKey"]) ?? (MarketPrices.productKey(productName) ?? id),
+            productName: productName,
+            price: price,
+            currency: CloudModels.string(d["currency"]) ?? "TRY",
+            chain: chain,
+            storeName: CloudModels.nonEmpty(d["storeName"]),
+            city: CloudModels.nonEmpty(d["city"]),
+            source: CloudModels.string(d["source"]) ?? "",
+            observedAt: CloudModels.int64(d["observedAt"]) ?? 0
+        )
     }
 
     nonisolated private static func indexEntry(id: String, _ d: [String: Any]?) -> MarketPrices.IndexEntry? {

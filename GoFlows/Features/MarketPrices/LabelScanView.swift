@@ -222,7 +222,8 @@ struct LabelScanView: View {
                 productName: name, price: price,
                 chainId: isOther ? nil : chainChoice,
                 storeName: isOther ? other : nil,
-                currency: currency.code)
+                currency: currency.code,
+                city: store.settings.city)
             sharing = false
             outcome = result
         }

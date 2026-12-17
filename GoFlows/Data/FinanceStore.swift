@@ -66,7 +66,7 @@ final class FinanceStore {
         didSet {
             settings.save()
             applyGlobalPreferences()
-            if settings.sharedPart != oldValue.sharedPart { cloud?.localChanged() }
+            if settings.sharedPart != oldValue.sharedPart || settings.city != oldValue.city { cloud?.localChanged() }
         }
     }
 
@@ -77,7 +77,7 @@ final class FinanceStore {
         container = try UserDataStore.makeContainer(for: userId)
         context = ModelContext(container)
         prefs = UserDataStore.userDefaults(for: userId)
-        marketPrices = MarketPriceRepository(uid: userId)
+        marketPrices = MarketPriceRepository(uid: userId, prefs: prefs)
 
         let deviceCountry = AppCountry.deviceDefault()
         profileEmail = prefs.string(forKey: "profile_email") ?? ""
@@ -526,6 +526,8 @@ final class FinanceStore {
         for key in ["category_limits_json", "savings_contributions_json", "savings_target", "savings_current", "monthly_limit"] {
             prefs.removeObject(forKey: key)
         }
+        // Telefondaki 1 aylık fiyat kaydı da silinir (paylaşılmış fiyatlar havuzda kalır).
+        marketPrices.clearLocal()
         save()
     }
 
@@ -847,7 +849,7 @@ extension FinanceStore {
         CloudSettings(mainCurrency: mainCurrency.code, country: country.localeTag,
                       budgetStartDay: settings.budgetStartDay, storyHorizonDays: settings.storyHorizonDays,
                       budgetAlertsEnabled: settings.budgetAlertsEnabled, paymentRemindersEnabled: settings.paymentRemindersEnabled,
-                      sharePrices: settings.sharePrices)
+                      sharePrices: settings.sharePrices, city: CloudSettings.cleanCity(settings.city))
     }
 
     // MARK: Buluttan gelen değişiklikleri uygulama
@@ -1071,6 +1073,7 @@ extension FinanceStore {
         next.budgetAlertsEnabled = shared.budgetAlertsEnabled
         next.paymentRemindersEnabled = shared.paymentRemindersEnabled
         next.sharePrices = shared.sharePrices
+        next.city = shared.city ?? ""
         if next != settings { settings = next }
         applyGlobalPreferences()
     }
@@ -1080,6 +1083,7 @@ extension FinanceStore {
     /// Bu kullanıcının yerel verisini (SwiftData dosyası ve UserDefaults alanı) siler.
     func deleteLocalData() {
         stopCloudSync()
+        marketPrices.clearLocal()
         try? context.delete(model: TransactionRecord.self)
         try? context.delete(model: AssetTradeRecord.self)
         try? context.delete(model: AssetRecord.self)

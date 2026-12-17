@@ -44,6 +44,8 @@ struct AppSettings: Equatable {
     var paymentRemindersEnabled: Bool = true
     /// Fişten fiyatları isimsiz ortak listeye paylaş (`settings/preferences.sharePrices`).
     var sharePrices: Bool = false
+    /// Ürün aramasında ve paylaşılan fiyatlarda kullanılan şehir (`settings/preferences.city`); boşsa "".
+    var city: String = ""
 
     private enum Keys {
         static let storyHorizonDays = "story_horizon_days"
@@ -54,6 +56,7 @@ struct AppSettings: Equatable {
         static let budgetAlerts = "budget_alerts_enabled"
         static let paymentReminders = "payment_reminders_enabled"
         static let sharePrices = "share_prices_enabled"
+        static let city = "price_city"
     }
 
     static func load(_ defaults: UserDefaults = .standard) -> AppSettings {
@@ -66,6 +69,7 @@ struct AppSettings: Equatable {
         if defaults.object(forKey: Keys.budgetAlerts) != nil { s.budgetAlertsEnabled = defaults.bool(forKey: Keys.budgetAlerts) }
         if defaults.object(forKey: Keys.paymentReminders) != nil { s.paymentRemindersEnabled = defaults.bool(forKey: Keys.paymentReminders) }
         s.sharePrices = defaults.bool(forKey: Keys.sharePrices)
+        s.city = defaults.string(forKey: Keys.city) ?? ""
         return s
     }
 
@@ -78,6 +82,7 @@ struct AppSettings: Equatable {
         defaults.set(budgetAlertsEnabled, forKey: Keys.budgetAlerts)
         defaults.set(paymentRemindersEnabled, forKey: Keys.paymentReminders)
         defaults.set(sharePrices, forKey: Keys.sharePrices)
+        defaults.set(city, forKey: Keys.city)
     }
 }
 
@@ -98,7 +103,7 @@ enum DashboardCardType: String, CaseIterable, Codable, Identifiable {
         case .cards: return L("kartlarim")
         case .limits: return L("kategori_limitleri")
         case .goals: return L("finansal_hedefler")
-        case .marketPrices: return L("market_prices_title")
+        case .marketPrices: return L("products_title")
         }
     }
 
