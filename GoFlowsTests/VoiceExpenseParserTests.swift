@@ -49,6 +49,18 @@ final class VoiceExpenseParserTests: XCTestCase {
         XCTAssertEqual("exp_health_pharmacy_medicine", r.subCategoryId)
     }
 
+    func test_italyanca_euro_e_kurus_baglaci() {
+        // "12 euro e 50" = 12,50 €; "e" bağlacı küçük birimi koparmamalı.
+        XCTAssertEqual("12.50", P("Conad 12 euro e 50", "it-IT").amountText)
+        XCTAssertEqual("3.20", P("caffè 3 euro e 20 centesimi", "it-IT").amountText)
+        // Bağlaçtan sonra kuruş değil başka bir sayı gelirse tutar değişmez.
+        XCTAssertEqual("30", P("30 euro e 2 pizze", "it-IT").amountText)
+    }
+
+    func test_lehce_zloty_i_grosze() {
+        XCTAssertEqual("10.22", P("bilet 10 zł i 22 grosze", "pl-PL").amountText)
+    }
+
     func test_japonca_bosluksuz_cumle() {
         let r = P("コーヒー500円", "ja-JP")
         XCTAssertEqual("500", r.amountText)

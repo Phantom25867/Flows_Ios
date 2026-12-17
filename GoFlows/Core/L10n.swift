@@ -12,8 +12,19 @@ enum L10n {
     }
 
     /// Tarih ve yüzde biçimleri için arayüz dilinin yereli.
+    /// Bölgesiz dillerde ("en") cihaz bölgesi eklenir: İngiltere'de "en_GB" ("16 Dec", 24 saat);
+    /// yalnızca "en" kullanılsaydı ABD biçimi ("Dec 16", 12 saat) gösterilirdi. "pt-BR" zaten bölgelidir.
     static var locale: Locale {
-        Locale(identifier: languageCode)
+        Locale(identifier: localeIdentifier(language: languageCode, region: Locale.current.region?.identifier))
+    }
+
+    private static let availableLocaleIdentifiers = Set(Locale.availableIdentifiers)
+
+    /// Dil + bölge birleşimi biliniyorsa onu ("en"+"GB" → "en_GB"), bilinmiyorsa ya da dil zaten bölgeliyse dili döndürür.
+    static func localeIdentifier(language: String, region: String?) -> String {
+        guard !language.contains("-"), !language.contains("_"), let region, !region.isEmpty else { return language }
+        let candidate = "\(language)_\(region)"
+        return availableLocaleIdentifiers.contains(candidate) ? candidate : language
     }
 
     static func string(_ key: String) -> String {

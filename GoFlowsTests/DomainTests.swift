@@ -189,12 +189,91 @@ final class MoneyTests: XCTestCase {
         XCTAssertEqual(Money.parseInput("1,234.56"), 1234.56)
         XCTAssertEqual(Money.parseInput("12,5"), 12.5)
         XCTAssertEqual(Money.parseInput("₺ 99"), 99)
-        XCTAssertEqual(Money.parseInput("10.005"), 10.01)
+        XCTAssertEqual(Money.parseInput("10.005", locale: AppCountry.USA.locale), 10.01)
         XCTAssertNil(Money.parseInput(""))
         XCTAssertNil(Money.parseInput("0"))
         XCTAssertEqual(Money.parseInput("0", allowZero: true), 0)
         XCTAssertNil(Money.parseInput("-5"))
         XCTAssertNil(Money.parseInput("abc"))
+    }
+
+    /// Android `MoneyInputTest` ile aynı kurallar: tek ayraç ülkenin ondalık ayracı değilse ve ardından
+    /// tam 3 rakam geliyorsa binliktir.
+    func testTutarGirisiUlkeninBinlikAyraciniOndalikSanmaz() {
+        let tr = AppCountry.TURKEY.locale, us = AppCountry.USA.locale, uk = AppCountry.UK.locale
+        let br = AppCountry.BRAZIL.locale, pl = AppCountry.POLAND.locale
+        XCTAssertEqual(Money.parseInput("1.500", locale: tr), 1500)
+        XCTAssertEqual(Money.parseInput("250.000", locale: tr), 250_000)
+        XCTAssertEqual(Money.parseInput("1.234.567", locale: tr), 1_234_567)
+        XCTAssertEqual(Money.parseInput("₺1.250", locale: tr), 1250)
+        XCTAssertEqual(Money.parseInput("1,500", locale: tr), 1.5)
+        XCTAssertEqual(Money.parseInput("12.5", locale: tr), 12.5)
+        XCTAssertEqual(Money.parseInput("0.500", locale: tr), 0.5)
+        XCTAssertEqual(Money.parseInput("1,500", locale: us), 1500)
+        XCTAssertEqual(Money.parseInput("1.500", locale: us), 1.5)
+        XCTAssertEqual(Money.parseInput("1,234,567", locale: us), 1_234_567)
+        XCTAssertEqual(Money.parseInput("1,500", locale: uk), 1500)
+        XCTAssertEqual(Money.parseInput("£1,234.56", locale: uk), 1234.56)
+        XCTAssertEqual(Money.parseInput("$1,234.56", locale: us), 1234.56)
+        XCTAssertEqual(Money.parseInput("R$ 1.234,56", locale: br), 1234.56)
+        XCTAssertEqual(Money.parseInput("R$\u{00A0}1.500", locale: br), 1500)
+        XCTAssertEqual(Money.parseInput("1,500", locale: br), 1.5)
+        XCTAssertEqual(Money.parseInput("1\u{00A0}234,56\u{00A0}zł", locale: pl), 1234.56)
+        XCTAssertEqual(Money.parseInput("1\u{202F}234,56 zł", locale: pl), 1234.56)
+        XCTAssertEqual(Money.parseInput("12,5", locale: pl), 12.5)
+        XCTAssertEqual(Money.parseInput("0,005", locale: tr), 0.01)
+    }
+
+    /// Hedef pazarlarda tutar biçimi: "R$ 1.234,56", "1 234,56 zł", "£1,234.56", "₺1.234,56".
+    func testHedefPazarlardaParaBicimi() {
+        MoneyPreferences.hidden = false
+        func plain(_ text: String) -> String {
+            text.replacingOccurrences(of: "\u{00A0}", with: " ").replacingOccurrences(of: "\u{202F}", with: " ")
+        }
+        let br = plain(Money.format(1234.56, currency: .BRL, locale: AppCountry.BRAZIL.locale))
+        XCTAssertTrue(br.contains("R$") && br.contains("1.234,56"), br)
+        let pl = plain(Money.format(12345.67, currency: .PLN, locale: AppCountry.POLAND.locale))
+        XCTAssertTrue(pl.contains("12 345,67") && pl.hasSuffix("zł"), pl)
+        let uk = Money.format(1234.56, currency: .GBP, locale: AppCountry.UK.locale)
+        XCTAssertEqual(uk, "£1,234.56")
+        // Düzenleme alanına yazılan metin yine aynı ülke kuralıyla geri okunur.
+        for country in [AppCountry.TURKEY, .BRAZIL, .POLAND, .UK, .USA] {
+            let text = Money.inputText(1500, locale: country.locale)
+            XCTAssertEqual(Money.parseInput(text, locale: country.locale), 1500, "\(country) \(text)")
+            let decimal = Money.inputText(1234.5, locale: country.locale)
+            XCTAssertEqual(Money.parseInput(decimal, locale: country.locale), 1234.5, "\(country) \(decimal)")
+        }
+    }
+
+    /// İngilizce arayüzde tarih/saat biçimi cihaz bölgesine uyar (İngiltere "16 Dec", ABD "Dec 16").
+    func testArayuzYereliBolgeyiKorur() {
+        XCTAssertEqual(L10n.localeIdentifier(language: "en", region: "GB"), "en_GB")
+        XCTAssertEqual(L10n.localeIdentifier(language: "en", region: "US"), "en_US")
+        XCTAssertEqual(L10n.localeIdentifier(language: "en", region: nil), "en")
+        XCTAssertEqual(L10n.localeIdentifier(language: "pt-BR", region: "PT"), "pt-BR")
+        XCTAssertEqual(L10n.localeIdentifier(language: "pl", region: "PL"), "pl_PL")
+        XCTAssertEqual(L10n.localeIdentifier(language: "tr", region: "TR"), "tr_TR")
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: L10n.localeIdentifier(language: "en", region: "GB"))
+        formatter.setLocalizedDateFormatFromTemplate("dMMM")
+        let date = DateComponents(calendar: Calendar(identifier: .gregorian), year: 2026, month: 12, day: 16, hour: 12).date!
+        XCTAssertTrue(formatter.string(from: date).hasPrefix("16"), formatter.string(from: date))
+    }
+
+    func testHedefPazarUlkeleriVarsayilanBirimVeYerel() {
+        XCTAssertEqual(AppCountry.BRAZIL.defaultCurrency, .BRL)
+        XCTAssertEqual(AppCountry.BRAZIL.localeTag, "pt-BR")
+        XCTAssertEqual(AppCountry.POLAND.defaultCurrency, .PLN)
+        XCTAssertEqual(AppCountry.POLAND.localeTag, "pl-PL")
+        XCTAssertEqual(AppCountry.UK.defaultCurrency, .GBP)
+        XCTAssertEqual(AppCountry.UK.localeTag, "en-GB")
+        XCTAssertEqual(AppCountry.USA.defaultCurrency, .USD)
+        XCTAssertEqual(AppCountry.TURKEY.defaultCurrency, .TRY)
+        XCTAssertEqual(AppCountry.deviceDefault(regionCode: "BR"), .BRAZIL)
+        XCTAssertEqual(AppCountry.deviceDefault(regionCode: "PL"), .POLAND)
+        XCTAssertEqual(AppCountry.deviceDefault(regionCode: "GB"), .UK)
+        XCTAssertEqual(AppCountry.deviceDefault(regionCode: "US"), .USA)
+        XCTAssertEqual(AppCountry.deviceDefault(regionCode: "TR"), .TURKEY)
     }
 
     func testParaBicimiUlkeKuralinaUyar() {

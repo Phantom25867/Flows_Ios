@@ -292,7 +292,8 @@ private let unitWords: Set<String> = ["X", "×", "ADET", "AD", "KG", "GR", "G", 
                                       "L", "LT", "ML", "CL", "MG", "KGM", "M", "M2", "PK", "PAKET", "KUTU"]
 private let noisePreviousWords: Set<String> = ["FIS", "FIŞ", "NO", "NR", "TARIH", "TARİH", "DATE", "SAAT", "TIME",
                                                "TEL", "PHONE", "VKN", "TCKN", "MERSIS", "MERSİS", "STORE", "MAGAZA",
-                                               "MAĞAZA", "KASA", "POS", "BARKOD", "BARCODE", "REF", "FATURA", "INVOICE"]
+                                               "MAĞAZA", "KASA", "POS", "BARKOD", "BARCODE", "REF", "FATURA", "INVOICE",
+                                               "NIP", "REGON"]
 
 private let currencyMarkerTokens: [String] = stableSorted([
     "₺", "€", "£", "$", "¥", "₩", "₹", "₽", "₴", "₦", "₵", "₨", "₱", "฿",
@@ -468,7 +469,7 @@ private let totalPositiveKeywords = [
     "TPLM", "TOPLAM", "SUMME", "GESAMTBETRAG", "GESAMT", "ENDSUMME", "ZU ZAHLEN",
     "TOTAL TTC", "TOTAL DUE", "TOTAL AMOUNT", "TOTAL PAID", "AMOUNT DUE",
     "BALANCE DUE", "GRAND TOTAL", "MONTANT TOTAL", "TOTAL A PAGAR", "NET A PAYER",
-    "TOTAL", "TOTALE", "IMPORTE TOTAL", "IMPORTE", "VALOR TOTAL", "VALOR A PAGAR", "DO ZAPŁATY", "DO ZAPLATY", "RAZEM",
+    "TOTALE COMPLESSIVO", "TOTAL", "TOTALE", "IMPORTE TOTAL", "IMPORTE", "VALOR TOTAL", "VALOR A PAGAR", "DO ZAPŁATY", "DO ZAPLATY", "RAZEM",
     "SUMA", "合計", "お会計", "お買上計", "합계", "총액", "결제금액", "받을금액",
 ]
 
@@ -479,24 +480,32 @@ private let totalHardMaskKeywords = [
     "NETTO", "BRUTTO", "HT", "PARA ÜSTÜ", "PARA USTU", "CHANGE", "RÜCKGELD",
     "RUCKGELD", "RENDU", "NAKİT", "NAKIT", "CASH", "KREDİ KARTI", "KREDI KARTI",
     "CREDIT CARD", "DEBIT CARD", "BANKA KARTI", "VISA", "MASTERCARD", "AMEX",
-    "CARD", "TAX ID", "VKN", "TCKN", "PTU", "SUBTOTALE", "PODSUMA", "小計", "消費税", "内税", "外税", "お預り", "お釣り",
+    "CARD", "TAX ID", "VKN", "TCKN", "PTU", "SUBTOTALE", "PODSUMA",
+    // pl: para üstü, ödeme şekilleri, KDV matrahı; it: para üstü, ödeme şekilleri, ödenen tutar satırı
+    "RESZTA", "GOTÓWKA", "GOTOWKA", "KARTA", "SPRZEDAŻ", "SPRZEDAZ",
+    "RESTO", "CONTANTE", "CONTANTI", "PAGAMENTO", "IMPORTO PAGATO", "BANCOMAT", "CARTA DI CREDITO", "CARTA DI DEBITO", "NON RISCOSSO", "小計", "消費税", "内税", "外税", "お預り", "お釣り",
     "소계", "부가세", "거스름돈",
 ]
 
 private let taxKeywords = ["TOPLAM KDV", "TOPKDV", "TOP KDV", "KDV", "VAT", "SALES TAX", "TAX", "MWST",
                            "TVA", "IVA", "GST", "HST", "PST", "UST", "PTU", "消費税", "内税", "外税", "부가세"]
 private let subtotalKeywords = ["ARA TOPLAM", "SUBTOTAL", "SUB-TOTAL", "SUB TOTAL", "ZWISCHENSUMME",
-                                "SOUS-TOTAL", "SOUS TOTAL", "SUBTOTALE", "PODSUMA", "小計", "소계"]
+                                "SOUS-TOTAL", "SOUS TOTAL", "SUBTOTALE", "PODSUMA",
+                                "SPRZEDAŻ OPODATKOWANA", "SPRZEDAZ OPODATKOWANA", "SPRZEDAŻ OPOD", "SPRZEDAZ OPOD", "小計", "소계"]
 private let discountKeywords = ["İNDİRİM", "INDIRIM", "DISCOUNT", "RABATT", "REMISE", "REBATE",
                                 "PROMOSYON", "CASHBACK", "DESCUENTO", "SCONTO", "DESCONTO", "RABAT", "値引", "割引", "할인"]
 private let paymentKeywords = ["NAKİT", "NAKIT", "CASH", "KREDİ KARTI", "KREDI KARTI", "CREDIT CARD",
                                "DEBIT CARD", "BANKA KARTI", "VISA", "MASTERCARD", "AMEX", "PARA ÜSTÜ",
-                               "PARA USTU", "CHANGE", "RÜCKGELD", "RUCKGELD", "RENDU", "CARD"]
+                               "PARA USTU", "CHANGE", "RÜCKGELD", "RUCKGELD", "RENDU", "CARD",
+                               "GOTÓWKA", "GOTOWKA", "RESZTA", "KARTA",
+                               "RESTO", "CONTANTE", "CONTANTI", "PAGAMENTO", "IMPORTO PAGATO", "BANCOMAT",
+                               "CARTA DI CREDITO", "CARTA DI DEBITO", "NON RISCOSSO"]
 private let depositKeywords = ["PFAND", "LEERGUT", "CONSIGNE", "DEPOZİTO", "DEPOZITO", "DEPOSIT"]
 private let headerKeywords = ["RECEIPT", "INVOICE", "FİŞ", "FIS", "TARİH", "TARIH", "DATE", "SAAT", "TIME",
                               "MERSİS", "MERSIS", "VKN", "TCKN", "TEL", "PHONE", "CASHIER", "KASİYER",
                               "KASIYER", "STORE", "MAĞAZA", "MAGAZA", "ADDRESS", "ADRES", "WELCOME",
-                              "THANK YOU", "WWW", "HTTP", "FATURA NO"]
+                              "THANK YOU", "WWW", "HTTP", "FATURA NO", "NIP", "REGON", "PARAGON",
+                              "PARTITA IVA", "CODICE FISCALE", "DOCUMENTO COMMERCIALE", "SCONTRINO"]
 
 private let percentRegex = regex(#"%\s*[0-9]{1,2}"#)
 private let unitTokenRegex = regex(#"(?i)\b(?:ADET|AD|KG|GR|G|STK|PC|PCS|PCE|L|LT|ML|CL|MG|KGM|M2|PK|PAKET|KUTU)\b"#)
@@ -511,7 +520,13 @@ private let knownMerchants: [([String], String)] = [
     (["BİM", "BIM", "B1M"], "BİM Market"),
     (["A1O1", "A101", "4101"], "A101"),
     (["MİGROS", "MIGROS", "MACROCENTER", "41R0S"], "Migros"),
-    (["CARREFOUR"], "CarrefourSA"),
+    // CarrefourSA yalnızca Türkiye'deki ortaklıktır; diğer ülkelerin fişlerinde "CARREFOUR" yazar.
+    (["CARREFOURSA"], "CarrefourSA"),
+    (["CARREFOUR"], "Carrefour"),
+    (["ESSELUNGA"], "Esselunga"),
+    (["CONAD"], "Conad"),
+    (["EUROSPIN"], "Eurospin"),
+    (["IPERCOOP", "COOP"], "Coop"),
     (["FİLE", "FILE"], "File Market"),
     (["TARIM KREDİ", "TARIM KREDI"], "Tarım Kredi"),
     (["HAKMAR"], "Hakmar"),
@@ -537,7 +552,7 @@ private let knownMerchants: [([String], String)] = [
     (["YEMEKSEPETİ", "YEMEKSEPETI"], "Yemeksepeti"),
 ]
 
-private let legalSuffixRegex = regex(#"(?i)\b(?:A\.Ş\.|T\.A\.Ş\.|LTD\.?|ŞTİ\.?|TİC\.?|TIC\.?|A\.S\.?|STI\.?|MAGAZACILIK|MAĞAZACILIK|ANONİM|ŞİRKETİ|SIRKETI|INC\.?|CORP\.?|LLC|GMBH|S\.A\.)\b"#)
+private let legalSuffixRegex = regex(#"(?i)\b(?:A\.Ş\.|T\.A\.Ş\.|LTD\.?|ŞTİ\.?|TİC\.?|TIC\.?|A\.S\.?|STI\.?|MAGAZACILIK|MAĞAZACILIK|ANONİM|ŞİRKETİ|SIRKETI|INC\.?|CORP\.?|LLC|GMBH|S\.P\.A\.?|S\.R\.L\.?|SRL|S\.A\.)\b"#)
 
 private func containsKeyword(_ text: String, _ keyword: String) -> Bool {
     let needle = normalizeForMatch(keyword)
@@ -582,10 +597,11 @@ private func groupIntoRows(_ lines: [OcrLine]) -> [OcrRow] {
 }
 
 private func totalKeywordScore(_ text: String) -> Float {
-    if containsAnyKeyword(text, ["GENEL TOPLAM", "GRAND TOTAL", "ZU ZAHLEN", "AMOUNT DUE", "BALANCE DUE", "TOTAL TTC", "NET A PAYER", "GESAMTBETRAG"]) {
+    if containsAnyKeyword(text, ["GENEL TOPLAM", "GRAND TOTAL", "ZU ZAHLEN", "AMOUNT DUE", "BALANCE DUE", "TOTAL TTC", "NET A PAYER", "GESAMTBETRAG",
+                                  "DO ZAPŁATY", "DO ZAPLATY", "TOTALE COMPLESSIVO"]) {
         return 30
     }
-    if containsAnyKeyword(text, ["TOPLAM", "TOTAL", "SUMME", "GESAMT", "TOTALE", "IMPORTE", "ÖDENECEK", "ODENECEK"]) { return 20 }
+    if containsAnyKeyword(text, ["TOPLAM", "TOTAL", "SUMME", "GESAMT", "TOTALE", "IMPORTE", "ÖDENECEK", "ODENECEK", "SUMA", "RAZEM"]) { return 20 }
     return 10
 }
 
@@ -624,7 +640,7 @@ private func lastTokenValue(_ row: OcrRow, _ currency: CurrencyInfo) -> Double? 
 private func extractTaxAmount(_ rows: [OcrRow], _ currency: CurrencyInfo) -> Double {
     let taxRows = rows.filter { isTaxRow($0.text) && !isSubtotalRow($0.text) && !isDiscountRow($0.text) }
     guard !taxRows.isEmpty else { return 0 }
-    if let totalTaxRow = taxRows.last(where: { containsAnyKeyword($0.text, ["TOPLAM", "TOTAL", "SUMME", "GESAMT"]) }),
+    if let totalTaxRow = taxRows.last(where: { containsAnyKeyword($0.text, ["TOPLAM", "TOTAL", "SUMME", "GESAMT", "SUMA"]) }),
        let value = lastTokenValue(totalTaxRow, currency) {
         return roundMoney(value, currency.fractionDigits)
     }
@@ -871,16 +887,20 @@ private func detectReceiptCategory(_ text: String) -> TransactionCategory {
     let grocery = ["GROCERY", "SUPERMARKET", "SÜPERMARKET", "MARKET", "WALMART", "TARGET",
                    "TESCO", "ALDI", "LIDL", "COSTCO", "KROGER", "CARREFOUR", "SPAR",
                    "MERCADONA", "MIGROS", "MİGROS", "BIM", "BİM", "A101", "SOK", "ŞOK",
-                   "GIDA", "FOOD", "SEKER", "ŞEKER"]
+                   "GIDA", "FOOD", "SEKER", "ŞEKER",
+                   "BIEDRONKA", "ŻABKA", "ZABKA", "STOKROTKA", "LEWIATAN", "SPOŻYWCZ", "SPOZYWCZ",
+                   "ESSELUNGA", "CONAD", "EUROSPIN", "COOP", "SUPERMERCATO", "IPERMERCATO", "ALIMENTARI"]
     let fuel = ["GAS", "FUEL", "PETROL", "SHELL", "BP", "EXXON", "MOBIL", "CHEVRON",
                 "OPET", "AKARYAKIT", "BENZIN", "BENZİN", "DIESEL", "MOTORIN", "LPG",
-                "STATION", "ISTASYON", "İSTASYON"]
+                "STATION", "ISTASYON", "İSTASYON", "ORLEN", "PALIWO", "PALIWA",
+                "CARBURANT", "GASOLIO", "TAMOIL", "DISTRIBUTORE"]
     let bills = ["UTILITY", "ELECTRIC", "WATER", "POWER", "ENERGY", "BILL", "FATURA",
-                 "TELEKOM", "INTERNET", "PHONE", "MOBILE", "ELEKTRIK", "DOGALGAZ", "SU FATURASI"]
+                 "TELEKOM", "INTERNET", "PHONE", "MOBILE", "ELEKTRIK", "DOGALGAZ", "SU FATURASI", "BOLLETTA"]
     let dining = ["RESTAURANT", "DINING", "CAFE", "COFFEE", "BISTRO", "STARBUCKS",
                   "MCDONALD", "BURGER KING", "KFC", "SUBWAY", "DOMINO", "PIZZA", "PUB",
-                  "BAR", "BAKERY", "RESTORAN", "LOKANTA", "KAHVE", "YEMEK"]
-    let rent = ["RENT", "DUES", "LEASE", "HOUSING", "APARTMENT", "PROPERTY", "KIRA", "AIDAT"]
+                  "BAR", "BAKERY", "RESTORAN", "LOKANTA", "KAHVE", "YEMEK",
+                  "RISTORANTE", "TRATTORIA", "OSTERIA", "PASTICCERIA", "GELATERIA"]
+    let rent = ["RENT", "DUES", "LEASE", "HOUSING", "APARTMENT", "PROPERTY", "KIRA", "AIDAT", "AFFITTO", "CONDOMINIO"]
     if any(grocery) { return .DINING }
     if any(fuel) { return .TRANSPORT }
     if any(bills) { return .HOUSING }
@@ -892,8 +912,8 @@ private func detectReceiptCategory(_ text: String) -> TransactionCategory {
 private func detectPaymentMethod(_ text: String) -> PaymentMethod {
     let normalized = normalizeForMatch(text)
     func any(_ words: [String]) -> Bool { words.contains { normalized.contains(normalizeForMatch($0)) } }
-    if any(["CASH", "NAKİT", "NAKIT", "EFEKTIV", "ESPECIES", "EFECTIVO", "CONTANT", "PEŞİN", "PESIN"]) { return .CASH }
-    if any(["DEBIT", "BANKA KARTI", "BANK CARD", "EC-KARTE", "CARTE BANCAIRE", "GIROCARD"]) { return .DEBIT_CARD }
+    if any(["CASH", "NAKİT", "NAKIT", "EFEKTIV", "ESPECIES", "EFECTIVO", "CONTANT", "PEŞİN", "PESIN", "GOTÓWKA", "GOTOWKA"]) { return .CASH }
+    if any(["DEBIT", "BANKA KARTI", "BANK CARD", "EC-KARTE", "CARTE BANCAIRE", "GIROCARD", "DEBETOWA", "BANCOMAT"]) { return .DEBIT_CARD }
     return .CREDIT_CARD
 }
 

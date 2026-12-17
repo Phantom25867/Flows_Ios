@@ -61,7 +61,7 @@ TOTAL TTC 1 250,50 EUR
         XCTAssertEqual("EUR", result.currencyCode)
         XCTAssertEqual(result.totalAmount ?? 0, 1_250.50, accuracy: 0.001)
         XCTAssertEqual(ValidationStatus.exactMatch, result.validationStatus)
-        XCTAssertEqual("CarrefourSA", result.merchantName)
+        XCTAssertEqual("Carrefour", result.merchantName)
     }
 
     func test_african_currencies_use_their_own_fraction_digits() {
@@ -347,7 +347,7 @@ MONTANT TOTAL 20,00 €
 
         let result = parseReceiptText(receipt)
 
-        XCTAssertEqual("CarrefourSA", result.title)
+        XCTAssertEqual("Carrefour", result.title)
         XCTAssertEqual(result.amount ?? -1, 20.00, accuracy: 0.001)
     }
 
@@ -412,6 +412,52 @@ TOTALE COMPLESSIVO 23,50 EUR
         let result = parseReceiptText(receipt)
 
         XCTAssertEqual(result.amount ?? -1, 23.5, accuracy: 0.001)
+    }
+
+    func test_italya_documento_commerciale_contante_ve_resto_toplam_sayilmaz() {
+        let receipt = """
+ESSELUNGA S.P.A.
+PARTITA IVA 01255720169
+DOCUMENTO COMMERCIALE
+DESCRIZIONE IVA PREZZO(€)
+LATTE INTERO 4,00% 1,29
+PANE 4,00% 2,50
+DETERSIVO 22,00% 5,99
+TOTALE COMPLESSIVO 9,78
+DI CUI IVA 1,23
+PAGAMENTO CONTANTE 20,00
+RESTO 10,22
+IMPORTO PAGATO 9,78
+"""
+
+        let result = parseReceiptText(receipt)
+
+        XCTAssertEqual(result.amount ?? -1, 9.78, accuracy: 0.001)
+        XCTAssertEqual("EUR", result.currencyCode)
+        XCTAssertEqual(result.taxAmount, 1.23, accuracy: 0.001)
+        XCTAssertEqual(PaymentMethod.CASH, result.paymentMethod)
+        XCTAssertEqual("Esselunga", result.merchantName)
+        XCTAssertEqual([1.29, 2.5, 5.99], result.items.map { $0.amount })
+    }
+
+    func test_polonya_paragonu_gotowka_ve_reszta_toplam_sayilmaz() {
+        let receipt = """
+BIEDRONKA
+NIP 779-10-11-327
+PARAGON FISKALNY
+Chleb 4,99 C
+Mleko 6,98 C
+SUMA PTU 0,57
+SUMA PLN 11,97
+Gotówka 50,00
+Reszta 38,03
+"""
+
+        let result = parseReceiptText(receipt)
+
+        XCTAssertEqual(result.amount ?? -1, 11.97, accuracy: 0.001)
+        XCTAssertEqual(PaymentMethod.CASH, result.paymentMethod)
+        XCTAssertEqual([4.99, 6.98], result.items.map { $0.amount })
     }
 
     func test_portekizce_fiste_VALOR_TOTAL_secilir() {

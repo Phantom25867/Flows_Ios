@@ -83,10 +83,17 @@ enum Money {
         return formatter.string(from: NSNumber(value: value.isFinite ? value : 0)) ?? "\(value)"
     }
 
-    /// Tutar girişinde Türkçe ve uluslararası ondalık ayraçlarını güvenli biçimde çözer.
-    static func parseInput(_ raw: String, allowZero: Bool = false) -> Double? {
+    /// Tutar girişinde Türkçe ve uluslararası ondalık/binlik ayraçlarını güvenli biçimde çözer
+    /// (Android `parseMoneyInput` ile aynı kurallar):
+    /// - İki ayraç birlikteyse sonda olan ondalıktır ("1.234,56", "1,234.56").
+    /// - Tek tür ayraç birden çok kez geçiyorsa binliktir ("1.234.567").
+    /// - Tek ayraç bir kez geçiyorsa: [locale]'in ondalık ayracıysa ondalıktır. Değilse ve ardından tam 3 rakam,
+    ///   önünde 1–3 rakam varsa binliktir; Türkiye/Brezilya'da "1.500" → 1500, ABD/İngiltere'de "1,500" → 1500.
+    ///   Aksi hâlde ondalıktır ("12.5" → 12,5).
+    /// Para birimi sembolleri ("R$", "zł", "£") ve boşluk türleri (NBSP, dar NBSP) yok sayılır.
+    static func parseInput(_ raw: String, allowZero: Bool = false, locale: Locale = MoneyPreferences.locale) -> Double? {
         var cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        for token in ["₺", "\u{00A0}", " "] { cleaned = cleaned.replacingOccurrences(of: token, with: "") }
+        for token in inputIgnoredTokens { cleaned = cleaned.replacingOccurrences(of: token, with: "") }
         if cleaned.isEmpty { return nil }
 
         let normalized: String
@@ -96,8 +103,19 @@ enum Money {
             normalized = comma > dot
                 ? cleaned.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
                 : cleaned.replacingOccurrences(of: ",", with: "")
-        } else if lastComma != nil {
-            normalized = cleaned.replacingOccurrences(of: ",", with: ".")
+        } else if lastComma != nil || lastDot != nil {
+            let separator: Character = lastComma != nil ? "," : "."
+            let decimalSeparator = locale.decimalSeparator ?? "."
+            let parts = cleaned.split(separator: separator, omittingEmptySubsequences: false)
+            let integerPart = String(parts.first ?? "")
+            let fractionPart = String(parts.last ?? "")
+            let isGrouping = parts.count > 2 ||
+                (String(separator) != decimalSeparator &&
+                 fractionPart.count == 3 && fractionPart.allSatisfy { $0.isASCII && $0.isNumber } &&
+                 integerPart.range(of: #"^[1-9][0-9]{0,2}$"#, options: .regularExpression) != nil)
+            normalized = isGrouping
+                ? cleaned.replacingOccurrences(of: String(separator), with: "")
+                : cleaned.replacingOccurrences(of: String(separator), with: ".")
         } else {
             normalized = cleaned
         }
@@ -115,6 +133,13 @@ enum Money {
         guard rounded.isFinite, allowZero || rounded > 0 else { return nil }
         return rounded
     }
+
+    /// Tutar girişinde yok sayılan semboller ve boşluklar; uzun semboller önce silinir ("R$" "R"den önce).
+    private static let inputIgnoredTokens: [String] = {
+        let symbols = AppCurrency.allCases.map(\.symbol) + ["TL"]
+        let spaces = ["\u{00A0}", "\u{202F}", "\u{2009}", " ", "'", "\u{2019}"]
+        return symbols.sorted { $0.count > $1.count } + spaces
+    }()
 
     /// Yüzdeyi arayüz dilinin kuralıyla yazar: tr "%42", en "42%", fr "42 %".
     static func percent(_ value: Int) -> String {

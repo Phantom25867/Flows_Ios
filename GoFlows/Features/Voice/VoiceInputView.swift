@@ -32,7 +32,9 @@ final class VoiceRecognizer {
             phase = .permissionNeeded
             return
         }
-        guard let recognizer = SFSpeechRecognizer(locale: locale) ?? SFSpeechRecognizer(), recognizer.isAvailable else {
+        guard let recognizer = SFSpeechRecognizer(locale: locale)
+                ?? SFSpeechRecognizer(locale: Locale(identifier: L10n.languageCode)) ?? SFSpeechRecognizer(),
+              recognizer.isAvailable else {
             phase = .failed(L("voice_error_generic"))
             return
         }

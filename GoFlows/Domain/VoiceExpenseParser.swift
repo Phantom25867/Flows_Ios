@@ -464,8 +464,10 @@ enum VoiceExpenseParser {
     // Düz boşluklu binlik ("1 500") bilerek desteklenmez: "microsoft 365 150 lira" gibi cümlelerde iki ayrı sayıdır.
     private static let numberToken = regex(#"(?<![\p{Latin}0-9])(?:[0-9]{1,3}(?:[\u00A0\u202F][0-9]{3})+(?:[.,][0-9]{1,2})?|[0-9]+(?:[.,][0-9]+)*)"#)
     private static let anyDigits = regex(#"[0-9]+(?:[.,][0-9]+)*"#)
+    /// Büyük ve küçük birim arasındaki bağlaç: it/pt "e", pl "i", es "y", fr "et", de "und", en "and", tr "ve".
+    private static let minorConnector = regex(#"^\s+(?:e|i|y|et|und|and|ve)(?=\s)"#)
     private static let smallNumber = regex(#"(?<![\p{Latin}0-9])[0-9]{1,2}(?![0-9.,])"#)
-    private static let minorUnit = regex(#"(?<!\p{Latin})(?:kuruş|cents?|centimes?|céntimos?|centavos?|centesimi|groszy|grosz|pence|penny|pennies|pfennig)(?!\p{L})|센트|セント"#)
+    private static let minorUnit = regex(#"(?<!\p{Latin})(?:kuruş|cents?|centimes?|céntimos?|centavos?|centesimi|groszy|grosze|grosz|pence|penny|pennies|pfennig)(?!\p{L})|센트|セント"#)
 
     private struct CurrencyTerm {
         let codes: [String]
@@ -668,7 +670,10 @@ enum VoiceExpenseParser {
             var text = value
             // Büyük birimden sonra gelen küçük birim: "12 lira 50 kuruş", "12 euros 50".
             if mention.start >= end && !value.contains(".") {
-                let rest = flat.substring(from: mention.end) as NSString
+                // "12 euro e 50", "12 zł i 50 groszy": aradaki bağlaç atlanır.
+                let afterMention = flat.substring(from: mention.end)
+                let skip = minorConnector.firstMatch(in: afterMention, range: NSRange(location: 0, length: (afterMention as NSString).length))?.range.length ?? 0
+                let rest = flat.substring(from: mention.end + skip) as NSString
                 if let minorNumber = smallNumber.firstMatch(in: rest as String, range: NSRange(location: 0, length: rest.length)),
                    substring(rest, 0, minorNumber.range.location).allSatisfy(\.isWhitespace) {
                     let afterNumber = rest.substring(from: NSMaxRange(minorNumber.range)) as NSString
@@ -681,7 +686,7 @@ enum VoiceExpenseParser {
                     if minorWord != nil || (isLast && minorNumber.range.length == 2) {
                         let minorText = rest.substring(with: minorNumber.range)
                         text = "\(value)." + (minorText.count < 2 ? "0" + minorText : minorText)
-                        let base = mention.end
+                        let base = mention.end + skip
                         consumed.append((base + minorNumber.range.location)..<(base + NSMaxRange(minorNumber.range)))
                         if let minorWord {
                             let wordStart = base + NSMaxRange(minorNumber.range) + minorWord.range.location
