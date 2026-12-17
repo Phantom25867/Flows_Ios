@@ -89,7 +89,7 @@ struct DashboardView: View {
 
     private func card(_ card: DashboardCardItem, figures: DashboardFigures) -> some View {
         DashboardCardView(card: card, figures: figures)
-            .frame(height: card.isExpanded ? 120 : 128)
+            .frame(height: cardHeight(card))
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .onTapGesture { onOpenCard(card.type) }
             .contextMenu {
@@ -107,6 +107,12 @@ struct DashboardView: View {
             }
     }
 
+    /// Geniş bütçe kartı net akış ve kullanılabilir tutar için daha uzundur (Android ile aynı).
+    private func cardHeight(_ card: DashboardCardItem) -> CGFloat {
+        guard card.isExpanded else { return 128 }
+        return card.type == .budget ? 176 : 120
+    }
+
     private func toggle(_ card: DashboardCardItem, _ keyPath: WritableKeyPath<DashboardCardItem, Bool>) {
         guard let index = store.dashboardCards.firstIndex(where: { $0.id == card.id }) else { return }
         withAnimation(.spring(duration: 0.3)) { store.dashboardCards[index][keyPath: keyPath].toggle() }
@@ -117,6 +123,8 @@ struct DashboardView: View {
 struct DashboardFigures {
     let monthlyIncome: Double
     let monthlyExpense: Double
+    /// Gelir − giderler − ödenmemiş tekrarlayan ödemeler − bu ayki birikim (Bütçe ekranındaki harcanabilir tutar).
+    let availableToSpend: Double
     let hasCategoryLimits: Bool
     let remainingCategoryBudget: Double
     let savingsCurrent: Double
@@ -149,6 +157,7 @@ struct DashboardFigures {
 
         monthlyIncome = snapshot.income
         monthlyExpense = snapshot.totalExpense
+        availableToSpend = snapshot.safeToSpend
         hasCategoryLimits = !limits.isEmpty
         remainingCategoryBudget = max(limits.values.reduce(0, +) - trackedSpent, 0)
         savingsCurrent = store.savingsCurrent
@@ -219,9 +228,21 @@ private struct DashboardCardView: View {
 
     @ViewBuilder
     private var budget: some View {
+        // Net akış: bu ayın geliri eksi gideri.
+        let net = figures.monthlyIncome - figures.monthlyExpense
+        let netColor = net < 0 ? GFColor.red : GFColor.green
+        let available = figures.availableToSpend
+        let availableColor = available < 0 ? GFColor.red : GFColor.textPrimary
+        let main = MoneyPreferences.main
         if card.isExpanded {
-            VStack(spacing: 14) {
+            VStack(spacing: 8) {
                 Text(L("butce")).font(.system(size: 17, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                VStack(spacing: 1) {
+                    Text(L("net_akis")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                    Text(formatSignedBalance(net, currency: main))
+                        .font(.system(size: 22, weight: .heavy)).foregroundStyle(netColor)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                }
                 HStack(alignment: .bottom) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L("gelir")).font(.caption).foregroundStyle(GFColor.textSecondary)
@@ -233,15 +254,22 @@ private struct DashboardCardView: View {
                         Text(Money.format(figures.monthlyExpense)).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.red)
                     }
                 }
+                HStack(spacing: 6) {
+                    Text(L("kullanilabilir")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                    Text(formatSignedBalance(available, currency: main))
+                        .font(.system(size: 13, weight: .semibold)).foregroundStyle(availableColor).lineLimit(1)
+                }
             }
             .padding(16)
             .frame(maxHeight: .infinity)
         } else {
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 3) {
                 Text(L("butce")).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
-                Spacer()
+                Spacer(minLength: 2)
+                MiniRow(title: L("net_akis"), amount: formatSignedBalance(net, currency: main), color: netColor)
                 MiniRow(title: L("gelir"), amount: Money.format(figures.monthlyIncome), color: GFColor.green)
                 MiniRow(title: L("gider"), amount: Money.format(figures.monthlyExpense), color: GFColor.red)
+                MiniRow(title: L("kullanilabilir"), amount: formatSignedBalance(available, currency: main), color: availableColor)
             }
             .padding(14)
         }
