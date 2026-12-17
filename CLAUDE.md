@@ -35,4 +35,6 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
 - Aile bütçesi: `Domain/FamilyModels.swift` (saf, test edilir), `Data/FamilyRepository.swift` (`households`,
   `invites`), `Features/Family/FamilyView.swift`. Üyelik güncellemeleri `updateData` + arrayUnion/arrayRemove ile yapılır;
   aile işlemleri `createdBy` taşır, hesap `"family"`, yalnızca yerleşik kategoriler, transfer yok.
+  Kaydı yalnızca ekleyen ya da yönetici düzenler/siler (kurallar da böyle). Ailenin ortak dönem başlangıcı
+  `households/{hid}.periodStartDay` (1–28, yoksa üyenin kendi günü). Kişisel formdaki "Aileye de ekle" yeni kimlikli kopya yazar.
 - Google ile giriş `AuthManager.signInWithGoogle` (GoogleSignIn + GoogleService-Info.plist'teki iOS istemcisi).
