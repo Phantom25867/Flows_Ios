@@ -308,6 +308,13 @@ gunluk_harcama_onerisi	Daily Spending Guide
 oneri_icin_bu_aya	Add this month's income to get a suggestion.
 haftalik_harcama_onerisi	Weekly Spending Guide
 aylik_harcama_onerisi	Monthly Spending Guide
+oneri_birikim_payi	%1$s set aside this period for your savings goal.
+oneri_birikim_ayrildi	You've set aside this period's savings share.
+oneri_hedef_tamam	You've reached your savings goal, so nothing is set aside.
+oneri_hedef_yok	Set a savings goal and the guide adjusts to it.
+oneri_harcanan	Spent
+oneri_cizgisi	Guide
+oneri_grafik_aciklama	%1$s: %2$s spent, guide %3$s
 gun_3	%1$s / day
 bu_ayki_harcanabilir_butcen	You've used up this month's spendable budget.
 hafta	%1$s / week

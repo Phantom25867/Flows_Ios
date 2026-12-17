@@ -324,6 +324,13 @@ gunluk_harcama_onerisi	Sugerowany wydatek dzienny
 oneri_icin_bu_aya	Dodaj przychody z tego miesiąca, aby otrzymać sugestię.
 haftalik_harcama_onerisi	Sugerowany wydatek tygodniowy
 aylik_harcama_onerisi	Sugerowany wydatek miesięczny
+oneri_birikim_payi	W tym okresie na cel oszczędnościowy odkładane jest %1$s.
+oneri_birikim_ayrildi	Część oszczędności na ten okres jest już odłożona.
+oneri_hedef_tamam	Cel oszczędnościowy osiągnięty, więc nic nie jest odkładane.
+oneri_hedef_yok	Ustaw cel oszczędnościowy, a sugestia się do niego dopasuje.
+oneri_harcanan	Wydano
+oneri_cizgisi	Sugestia
+oneri_grafik_aciklama	%1$s: wydano %2$s, sugestia %3$s
 gun_3	%1$s / dzień
 bu_ayki_harcanabilir_butcen	Dostępny budżet na ten miesiąc został wyczerpany.
 hafta	%1$s / tydzień

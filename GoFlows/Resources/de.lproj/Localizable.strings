@@ -625,6 +625,13 @@
 "onceki_aya_ait_gider" = "Keine Ausgabendaten für den Vormonat.";
 "onceki_aya_gore" = "im Vergleich zum Vormonat";
 "onceki_ayin_ayni_gunune" = "im Vergleich zum gleichen Tag des Vormonats";
+"oneri_birikim_ayrildi" = "Du hast den Sparanteil für diesen Zeitraum schon zurückgelegt.";
+"oneri_birikim_payi" = "Für dein Sparziel werden in diesem Zeitraum %1$@ zurückgelegt.";
+"oneri_cizgisi" = "Empfehlung";
+"oneri_grafik_aciklama" = "%1$@: %2$@ ausgegeben, Empfehlung %3$@";
+"oneri_harcanan" = "Ausgegeben";
+"oneri_hedef_tamam" = "Du hast dein Sparziel erreicht, daher wird nichts zurückgelegt.";
+"oneri_hedef_yok" = "Leg ein Sparziel fest, dann richtet sich die Empfehlung danach.";
 "oneri_icin_bu_aya" = "Füge die Einnahmen dieses Monats hinzu, um eine Empfehlung zu erhalten.";
 "onumuzdeki_gun_icin_harcanabilir#one" = "Verfügbarer Betrag für den nächsten %1$@ Tag.";
 "onumuzdeki_gun_icin_harcanabilir#other" = "Verfügbarer Betrag für die nächsten %1$@ Tage.";

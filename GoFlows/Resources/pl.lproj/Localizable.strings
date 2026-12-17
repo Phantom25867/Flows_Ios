@@ -647,6 +647,13 @@
 "onceki_aya_ait_gider" = "Brak danych o wydatkach z poprzedniego miesiąca.";
 "onceki_aya_gore" = "w porównaniu z poprzednim miesiącem";
 "onceki_ayin_ayni_gunune" = "w porównaniu z tym samym dniem poprzedniego miesiąca";
+"oneri_birikim_ayrildi" = "Część oszczędności na ten okres jest już odłożona.";
+"oneri_birikim_payi" = "W tym okresie na cel oszczędnościowy odkładane jest %1$@.";
+"oneri_cizgisi" = "Sugestia";
+"oneri_grafik_aciklama" = "%1$@: wydano %2$@, sugestia %3$@";
+"oneri_harcanan" = "Wydano";
+"oneri_hedef_tamam" = "Cel oszczędnościowy osiągnięty, więc nic nie jest odkładane.";
+"oneri_hedef_yok" = "Ustaw cel oszczędnościowy, a sugestia się do niego dopasuje.";
 "oneri_icin_bu_aya" = "Dodaj przychody z tego miesiąca, aby otrzymać sugestię.";
 "onumuzdeki_gun_icin_harcanabilir#few" = "Kwota do wydania na najbliższe %1$@ dni.";
 "onumuzdeki_gun_icin_harcanabilir#many" = "Kwota do wydania na najbliższe %1$@ dni.";

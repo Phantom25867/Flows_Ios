@@ -614,6 +614,13 @@
 "onceki_aya_ait_gider" = "先月の支出データがありません。";
 "onceki_aya_gore" = "先月と比べて";
 "onceki_ayin_ayni_gunune" = "先月の同じ日と比べて";
+"oneri_birikim_ayrildi" = "今期の貯金分はすでに取り分けています。";
+"oneri_birikim_payi" = "今期は貯金目標のために%1$@を取り分けています。";
+"oneri_cizgisi" = "目安";
+"oneri_grafik_aciklama" = "%1$@: 支出%2$@、目安%3$@";
+"oneri_harcanan" = "支出";
+"oneri_hedef_tamam" = "貯金目標を達成したため、取り分けはありません。";
+"oneri_hedef_yok" = "貯金目標を設定すると、目安がそれに合わせて変わります。";
 "oneri_icin_bu_aya" = "目安を表示するには今月の収入を追加してください。";
 "onumuzdeki_gun_icin_harcanabilir#other" = "今後%1$@日間に使える金額です。";
 "orn_migros_market_akaryakit" = "例: スーパー、ガソリン...";

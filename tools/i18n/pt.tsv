@@ -316,6 +316,13 @@ gunluk_harcama_onerisi	Sugestão de gasto diário
 oneri_icin_bu_aya	Adicione a receita deste mês para ver uma sugestão.
 haftalik_harcama_onerisi	Sugestão de gasto semanal
 aylik_harcama_onerisi	Sugestão de gasto mensal
+oneri_birikim_payi	Neste período, %1$s ficam reservados para sua meta de economia.
+oneri_birikim_ayrildi	Você já reservou a parte de economia deste período.
+oneri_hedef_tamam	Você atingiu sua meta de economia, então nada é reservado.
+oneri_hedef_yok	Defina uma meta de economia e a sugestão se ajusta a ela.
+oneri_harcanan	Gasto
+oneri_cizgisi	Sugestão
+oneri_grafik_aciklama	%1$s: %2$s gastos, sugestão %3$s
 gun_3	%1$s / dia
 bu_ayki_harcanabilir_butcen	Seu orçamento disponível deste mês acabou.
 hafta	%1$s / semana

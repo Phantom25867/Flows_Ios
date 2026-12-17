@@ -40,3 +40,12 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
   Ayrılan/çıkarılan üyenin adı aynı yazımda `formerNames.<uid>` olarak saklanır (en çok 50; hesap silinirken saklanmaz).
   Aile limitlerini yalnızca yönetici yazar. Aile kayıtları yedeğe girmez; Üyeler sekmesinden CSV olarak dışa aktarılır (`FamilyModels.csv`, web ile aynı biçim).
 - Google ile giriş `AuthManager.signInWithGoogle` (GoogleSignIn + GoogleService-Info.plist'teki iOS istemcisi).
+
+## Harcama önerisi kartı
+
+- `Features/Dashboard/SpendingSuggestionCard.swift`: günlük / haftalık / aylık öneri, değişken (tekrarlamayan)
+  harcamaların çubuk grafiği ve kesikli öneri çizgisiyle. Kart 5 saniyede bir sağdan sola kendiliğinden kayar
+  (sonsuz sayfa; elle kaydırma çalışır, "Hareketi azalt" açıksa durur).
+- Hesap `Domain/SpendingSuggestion.swift` (saf, test edilir; Android `SpendingSuggestions.kt` ile aynı): birikim hedefi
+  varsa ve ulaşılmadıysa dönem gelirinin %20'sine kadar (bu dönemki katkılar düşülür, hedefe kalanı aşmaz) birikim
+  payı ayrılır, günlük limit kalan tutardan hesaplanır.
