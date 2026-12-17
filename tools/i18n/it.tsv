@@ -833,14 +833,10 @@ share_prices_ask_title	Condividiamo i prezzi?
 share_prices_ask_body	Possiamo aggiungere in forma anonima i prezzi di questo scontrino all'elenco comune. Vengono condivisi solo prodotto, prezzo, negozio e data. Puoi disattivarlo quando vuoi nelle Impostazioni.
 share_prices_ask_yes	Condividi
 share_prices_ask_no	Non condividere
-ios_market_prices_card_desc	Prezzi comuni del supermercato e le tue scansioni di scontrini
-ios_label_reading	Lettura dell'etichetta…
-ios_market_prices_load_failed	Impossibile caricare i prezzi. Controlla la connessione e riprova.
-ios_label_take_photo	Fotografa l'etichetta
 products_title	Prodotti
 products_search_hint	Cerca un prodotto, es. latte
 products_empty	Nessun prezzo condiviso per questo prodotto negli ultimi 30 giorni.
-products_start	Cerca un prodotto: scopri in quale negozio, in che data e a quanto.
+products_start	Cerca un prodotto: scopri in quale negozio, in che data e a quale prezzo.
 products_city	Città
 products_city_select	Scegli città
 products_city_hint	I risultati sono mostrati per questa città. Lascia vuoto per tutte le città.
@@ -848,3 +844,7 @@ products_all_cities	Tutte le città
 products_mine	Tuo
 products_in_city	%1$s
 voice_price_saved	Prezzo di %1$s salvato.
+ios_market_prices_card_desc	Prezzi comuni del supermercato e le tue scansioni di scontrini
+ios_label_reading	Lettura dell'etichetta…
+ios_market_prices_load_failed	Impossibile caricare i prezzi. Controlla la connessione e riprova.
+ios_label_take_photo	Fotografa l'etichetta

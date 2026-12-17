@@ -833,12 +833,8 @@ share_prices_ask_title	Compartilhar os preços?
 share_prices_ask_body	Podemos adicionar anonimamente os preços deste cupom à lista comum. Só produto, preço, mercado e data são compartilhados. Você pode desativar isso a qualquer momento em Configurações.
 share_prices_ask_yes	Compartilhar
 share_prices_ask_no	Não compartilhar
-ios_market_prices_card_desc	Preços comuns do mercado e suas leituras de cupom
-ios_label_reading	Lendo etiqueta…
-ios_market_prices_load_failed	Não foi possível carregar os preços. Verifique sua conexão e tente de novo.
-ios_label_take_photo	Fotografar etiqueta
 products_title	Produtos
-products_search_hint	Buscar produto, ex. leite
+products_search_hint	Buscar produto, ex.: leite
 products_empty	Nenhum preço compartilhado para este produto nos últimos 30 dias.
 products_start	Busque um produto: veja em qual mercado, em que data e por quanto.
 products_city	Cidade
@@ -848,3 +844,7 @@ products_all_cities	Todas as cidades
 products_mine	Seu
 products_in_city	%1$s
 voice_price_saved	Preço de %1$s salvo.
+ios_market_prices_card_desc	Preços comuns do mercado e suas leituras de cupom
+ios_label_reading	Lendo etiqueta…
+ios_market_prices_load_failed	Não foi possível carregar os preços. Verifique sua conexão e tente de novo.
+ios_label_take_photo	Fotografar etiqueta

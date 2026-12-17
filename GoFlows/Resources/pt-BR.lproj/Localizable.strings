@@ -690,7 +690,7 @@
 "products_empty" = "Nenhum preço compartilhado para este produto nos últimos 30 dias.";
 "products_in_city" = "%1$@";
 "products_mine" = "Seu";
-"products_search_hint" = "Buscar produto, ex. leite";
+"products_search_hint" = "Buscar produto, ex.: leite";
 "products_start" = "Busque um produto: veja em qual mercado, em que data e por quanto.";
 "products_title" = "Produtos";
 "profil_resmi" = "Foto do perfil";

@@ -801,14 +801,10 @@ share_prices_ask_title	가격을 공유할까요?
 share_prices_ask_body	이 영수증의 상품 가격을 익명으로 공동 목록에 추가할 수 있습니다. 상품, 가격, 매장, 날짜만 공유됩니다. 설정에서 언제든지 끌 수 있습니다.
 share_prices_ask_yes	공유
 share_prices_ask_no	공유 안 함
-ios_market_prices_card_desc	공유 마트 가격과 영수증 스캔 횟수
-ios_label_reading	가격표 읽는 중…
-ios_market_prices_load_failed	가격을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.
-ios_label_take_photo	가격표 촬영
 products_title	상품
 products_search_hint	상품 검색 (예: 우유)
 products_empty	최근 30일 동안 이 상품에 공유된 가격이 없습니다.
-products_start	상품을 검색하세요: 어느 매장에서, 언제, 얼마였는지 확인할 수 있습니다.
+products_start	상품을 검색해 어느 매장에서 언제 얼마였는지 확인하세요.
 products_city	도시
 products_city_select	도시 선택
 products_city_hint	이 도시 기준으로 결과가 표시됩니다. 비워 두면 모든 도시가 표시됩니다.
@@ -816,3 +812,7 @@ products_all_cities	모든 도시
 products_mine	내 기록
 products_in_city	%1$s
 voice_price_saved	%1$s 가격을 저장했습니다.
+ios_market_prices_card_desc	공유 마트 가격과 영수증 스캔 횟수
+ios_label_reading	가격표 읽는 중…
+ios_market_prices_load_failed	가격을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.
+ios_label_take_photo	가격표 촬영

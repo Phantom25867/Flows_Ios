@@ -699,9 +699,9 @@
 "payment_count#other" = "%1$@ płatności";
 "products_all_cities" = "Wszystkie miasta";
 "products_city" = "Miasto";
-"products_city_hint" = "Wyniki są pokazywane dla tego miasta. Zostaw puste, aby widzieć wszystkie miasta.";
+"products_city_hint" = "Wyniki są pokazywane dla tego miasta. Zostaw puste, aby zobaczyć wszystkie miasta.";
 "products_city_select" = "Wybierz miasto";
-"products_empty" = "Brak cen udostępnionych dla tego produktu w ostatnich 30 dniach.";
+"products_empty" = "W ciągu ostatnich 30 dni nikt nie udostępnił ceny tego produktu.";
 "products_in_city" = "%1$@";
 "products_mine" = "Twoje";
 "products_search_hint" = "Szukaj produktu, np. mleko";

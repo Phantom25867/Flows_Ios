@@ -685,13 +685,13 @@
 "payment_count#other" = "%1$@ pagos";
 "products_all_cities" = "Todas las ciudades";
 "products_city" = "Ciudad";
-"products_city_hint" = "Los resultados se muestran para esta ciudad. Déjalo vacío para todas las ciudades.";
+"products_city_hint" = "Los resultados se muestran para esta ciudad. Déjalo vacío para ver todas las ciudades.";
 "products_city_select" = "Elegir ciudad";
-"products_empty" = "No hay precios compartidos para este producto en los últimos 30 días.";
+"products_empty" = "No se han compartido precios de este producto en los últimos 30 días.";
 "products_in_city" = "%1$@";
 "products_mine" = "Tuyo";
 "products_search_hint" = "Buscar producto, p. ej. leche";
-"products_start" = "Busca un producto: mira en qué tienda, en qué fecha y cuánto cuesta.";
+"products_start" = "Busca un producto: mira en qué tienda, en qué fecha y a qué precio.";
 "products_title" = "Productos";
 "profil_resmi" = "Foto de perfil";
 "profil_resmi_guncellendi" = "Foto de perfil actualizada.";

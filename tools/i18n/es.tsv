@@ -833,18 +833,18 @@ share_prices_ask_title	¿Compartimos los precios?
 share_prices_ask_body	Podemos añadir de forma anónima los precios de este ticket a la lista común. Solo se comparten producto, precio, tienda y fecha. Puedes desactivarlo cuando quieras en Ajustes.
 share_prices_ask_yes	Compartir
 share_prices_ask_no	No compartir
-ios_market_prices_card_desc	Precios comunes del súper y tus escaneos de tickets
-ios_label_reading	Leyendo etiqueta…
-ios_market_prices_load_failed	No se pudieron cargar los precios. Revisa tu conexión e inténtalo de nuevo.
-ios_label_take_photo	Fotografiar etiqueta
 products_title	Productos
 products_search_hint	Buscar producto, p. ej. leche
-products_empty	No hay precios compartidos para este producto en los últimos 30 días.
-products_start	Busca un producto: mira en qué tienda, en qué fecha y cuánto cuesta.
+products_empty	No se han compartido precios de este producto en los últimos 30 días.
+products_start	Busca un producto: mira en qué tienda, en qué fecha y a qué precio.
 products_city	Ciudad
 products_city_select	Elegir ciudad
-products_city_hint	Los resultados se muestran para esta ciudad. Déjalo vacío para todas las ciudades.
+products_city_hint	Los resultados se muestran para esta ciudad. Déjalo vacío para ver todas las ciudades.
 products_all_cities	Todas las ciudades
 products_mine	Tuyo
 products_in_city	%1$s
 voice_price_saved	Precio de %1$s guardado.
+ios_market_prices_card_desc	Precios comunes del súper y tus escaneos de tickets
+ios_label_reading	Leyendo etiqueta…
+ios_market_prices_load_failed	No se pudieron cargar los precios. Revisa tu conexión e inténtalo de nuevo.
+ios_label_take_photo	Fotografiar etiqueta

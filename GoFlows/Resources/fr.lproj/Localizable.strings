@@ -687,7 +687,7 @@
 "products_city" = "Ville";
 "products_city_hint" = "Les résultats sont affichés pour cette ville. Laissez vide pour toutes les villes.";
 "products_city_select" = "Choisir une ville";
-"products_empty" = "Aucun prix partagé pour ce produit ces 30 derniers jours.";
+"products_empty" = "Aucun prix partagé pour ce produit au cours des 30 derniers jours.";
 "products_in_city" = "%1$@";
 "products_mine" = "À vous";
 "products_search_hint" = "Rechercher un produit, ex. lait";

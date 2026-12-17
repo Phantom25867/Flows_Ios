@@ -833,13 +833,9 @@ share_prices_ask_title	Partager les prix ?
 share_prices_ask_body	Nous pouvons ajouter anonymement les prix des produits de ce ticket à la liste commune. Seuls le produit, le prix, le magasin et la date sont partagés. Tu peux désactiver cela à tout moment dans les Réglages.
 share_prices_ask_yes	Partager
 share_prices_ask_no	Ne pas partager
-ios_market_prices_card_desc	Prix communs des supermarchés et vos scans de tickets
-ios_label_reading	Lecture de l'étiquette…
-ios_market_prices_load_failed	Impossible de charger les prix. Vérifiez votre connexion et réessayez.
-ios_label_take_photo	Photographier l'étiquette
 products_title	Produits
 products_search_hint	Rechercher un produit, ex. lait
-products_empty	Aucun prix partagé pour ce produit ces 30 derniers jours.
+products_empty	Aucun prix partagé pour ce produit au cours des 30 derniers jours.
 products_start	Recherchez un produit : voyez dans quel magasin, à quelle date et à quel prix.
 products_city	Ville
 products_city_select	Choisir une ville
@@ -848,3 +844,7 @@ products_all_cities	Toutes les villes
 products_mine	À vous
 products_in_city	%1$s
 voice_price_saved	Prix de %1$s enregistré.
+ios_market_prices_card_desc	Prix communs des supermarchés et vos scans de tickets
+ios_label_reading	Lecture de l'étiquette…
+ios_market_prices_load_failed	Impossible de charger les prix. Vérifiez votre connexion et réessayez.
+ios_label_take_photo	Photographier l'étiquette
