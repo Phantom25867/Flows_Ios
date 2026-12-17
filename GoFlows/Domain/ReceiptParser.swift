@@ -47,6 +47,8 @@ struct ReceiptItem: Equatable {
     var quantity: Double?
     var unitPrice: Double?
     var isDeposit = false
+    /// Ortak fiyat listesi için boy/miktar bilgisini koruyan ad ("SÜT 1 LT", "YUMURTA 10LU").
+    var priceLabel: String? = nil
 }
 
 enum ValidationStatus {
@@ -72,6 +74,8 @@ struct ReceiptScanResult {
     let suggestedCategory: TransactionCategory
     var paymentMethod: PaymentMethod = .CREDIT_CARD
     var rawText = ""
+    /// Bilinen market zincirinin kimliği ("bim", "a101"…); ortak fiyat listesinde kullanılır. Bilinmiyorsa nil.
+    var chainId: String? = nil
 
     var title: String { merchantName }
     var amount: Double? { totalAmount }
@@ -241,7 +245,7 @@ enum CurrencyDetector {
 
     static func detect(_ text: String, locale: Locale) -> CurrencyInfo {
         let normalized = normalizeForMatch(text)
-        for code in isoCodes where containsToken(normalized, code) {
+        for code in isoCodes where containsToken(normalized, code) && !onlyAsAbbreviation(normalized, code) {
             return info(code, locale: locale, symbol: nil)
         }
         for (alias, code) in symbolAliases where containsToken(normalized, alias) {
@@ -273,6 +277,20 @@ enum CurrencyDetector {
         formatter.locale = locale
         formatter.currencyCode = code
         return formatter.currencySymbol ?? code
+    }
+
+    /// Kod yalnızca noktalı kısaltma olarak mı geçiyor? Türk fişlerinin adres satırındaki
+    /// "EBUZER CAD. NO:10" (cadde) Kanada doları sanılıyordu.
+    private static func onlyAsAbbreviation(_ normalizedText: String, _ code: String) -> Bool {
+        let pattern = regex(#"(?<!\p{L})"# + NSRegularExpression.escapedPattern(for: code) + #"(?!\p{L})"#)
+        let found = matches(pattern, normalizedText)
+        guard !found.isEmpty else { return false }
+        let units = normalizedText.units
+        let dot: unichar = 0x2E
+        return found.allSatisfy { match in
+            let after = NSMaxRange(match.range)
+            return after < units.count && units[after] == dot
+        }
     }
 
     private static func localeCurrency(_ locale: Locale) -> String? {
@@ -312,8 +330,9 @@ private let currencyMarkerTokens: [String] = stableSorted([
 ]) { $0.length > $1.length }
 
 private let currencyMarkerPattern = currencyMarkerTokens.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|")
-private let currencyPrefixRegex = regex(#"(?i)(?<![A-Za-z])(?:"# + currencyMarkerPattern + #")\s*$"#)
-private let currencySuffixRegex = regex(#"(?i)^\s*(?:"# + currencyMarkerPattern + #")(?![A-Za-z])"#)
+// \p{L}: Türkçe harfler de harf sayılır; yoksa "PEYNİR 145,00"daki "R" para birimi (ZAR) sanılır.
+private let currencyPrefixRegex = regex(#"(?i)(?<!\p{L})(?:"# + currencyMarkerPattern + #")\s*$"#)
+private let currencySuffixRegex = regex(#"(?i)^\s*(?:"# + currencyMarkerPattern + #")(?!\p{L})"#)
 
 private func maskNoise(_ text: String) -> String {
     let withoutNbsp = text.replacingOccurrences(of: "\u{00A0}", with: " ")
@@ -466,7 +485,7 @@ private let totalPositiveKeywords = [
     "GENEL TOPLAM", "GENEL TPLM", "TOPLAM TUTAR", "TOPLAM ÖDEME", "TOPLAM ODEME",
     "ÖDENECEK TUTAR", "ODENECEK TUTAR", "ÖDENEN TUTAR", "ODENEN TUTAR",
     "ÖDENECEK", "ODENECEK", "ÖDENEN", "ODENEN", "TOPLAMI", "TOPLEM", "TOPLM",
-    "TPLM", "TOPLAM", "SUMME", "GESAMTBETRAG", "GESAMT", "ENDSUMME", "ZU ZAHLEN",
+    "TPLM", "TOPLAM", "TOP", "SUMME", "GESAMTBETRAG", "GESAMT", "ENDSUMME", "ZU ZAHLEN",
     "TOTAL TTC", "TOTAL DUE", "TOTAL AMOUNT", "TOTAL PAID", "AMOUNT DUE",
     "BALANCE DUE", "GRAND TOTAL", "MONTANT TOTAL", "TOTAL A PAGAR", "NET A PAYER",
     "TOTALE COMPLESSIVO", "TOTAL", "TOTALE", "IMPORTE TOTAL", "IMPORTE", "VALOR TOTAL", "VALOR A PAGAR", "DO ZAPŁATY", "DO ZAPLATY", "RAZEM",
@@ -495,6 +514,8 @@ private let subtotalKeywords = ["ARA TOPLAM", "SUBTOTAL", "SUB-TOTAL", "SUB TOTA
 private let discountKeywords = ["İNDİRİM", "INDIRIM", "DISCOUNT", "RABATT", "REMISE", "REBATE",
                                 "PROMOSYON", "CASHBACK", "DESCUENTO", "SCONTO", "DESCONTO", "RABAT", "値引", "割引", "할인"]
 private let paymentKeywords = ["NAKİT", "NAKIT", "CASH", "KREDİ KARTI", "KREDI KARTI", "CREDIT CARD",
+                               // tr: tek başına "KART" ödeme satırı ve fişin altına eklenen POS slibi
+                               "KART", "SATIŞ TUTARI", "SATIS TUTARI", "ONAY KODU", "PROVİZYON", "PROVIZYON",
                                "DEBIT CARD", "BANKA KARTI", "VISA", "MASTERCARD", "AMEX", "PARA ÜSTÜ",
                                "PARA USTU", "CHANGE", "RÜCKGELD", "RUCKGELD", "RENDU", "CARD",
                                "GOTÓWKA", "GOTOWKA", "RESZTA", "KARTA",
@@ -505,54 +526,74 @@ private let headerKeywords = ["RECEIPT", "INVOICE", "FİŞ", "FIS", "TARİH", "T
                               "MERSİS", "MERSIS", "VKN", "TCKN", "TEL", "PHONE", "CASHIER", "KASİYER",
                               "KASIYER", "STORE", "MAĞAZA", "MAGAZA", "ADDRESS", "ADRES", "WELCOME",
                               "THANK YOU", "WWW", "HTTP", "FATURA NO", "NIP", "REGON", "PARAGON",
-                              "PARTITA IVA", "CODICE FISCALE", "DOCUMENTO COMMERCIALE", "SCONTRINO"]
+                              "PARTITA IVA", "CODICE FISCALE", "DOCUMENTO COMMERCIALE", "SCONTRINO",
+                              // tr: karşılama ve kapanış yazıları, fiş türü, vergi ve ÖKC bilgileri
+                              "HOŞGELDİNİZ", "HOSGELDINIZ", "HOŞ GELDİNİZ", "HOS GELDINIZ", "İYİ GÜNLER", "IYI GUNLER",
+                              "TEŞEKKÜR", "TESEKKUR", "TEŞEKKÜRLER", "TESEKKURLER", "SATIŞ FİŞİ", "SATIS FISI",
+                              "BİLGİ FİŞİ", "BILGI FISI", "E-ARŞİV", "E-ARSIV", "Z NO", "EKÜ", "EKU", "V.D", "V.NO",
+                              "VERGİ DAİRESİ", "VERGI DAIRESI",
+                              // sadakat programı satırları ürün değildir ("MONEY KART PUAN 16,29")
+                              "PUAN", "MONEY", "PARAF", "BONUS"]
 
 private let percentRegex = regex(#"%\s*[0-9]{1,2}"#)
 private let unitTokenRegex = regex(#"(?i)\b(?:ADET|AD|KG|GR|G|STK|PC|PCS|PCE|L|LT|ML|CL|MG|KGM|M2|PK|PAKET|KUTU)\b"#)
 private let loneXRegex = regex(#"(?i)(?<![A-Za-z])[x×](?![A-Za-z])"#)
-private let currencyNameRegex = regex(#"(?i)(?<![A-Za-z])(?:"# + currencyMarkerPattern + #")(?![A-Za-z])"#)
+private let currencyNameRegex = regex(#"(?i)(?<!\p{L})(?:"# + currencyMarkerPattern + #")(?!\p{L})"#)
 private let quantityValueRegex = regex(#"(?i)(?<![0-9])([0-9]+(?:[.,][0-9]+)?)\s*(?:[x×]|ADET\b|AD\b|KG\b|GR\b|STK\b|PC\b|PCS\b|PCE\b|L\b|LT\b|ML\b|CL\b|MG\b|KGM\b)"#)
 private let bracketRegex = regex(#"[*#:;()\[\]{}]+"#)
 private let whitespaceRegex = regex(#"\s+"#)
 
-private let knownMerchants: [([String], String)] = [
-    (["ŞOK", "SOK", "S0K"], "Şok Market"),
-    (["BİM", "BIM", "B1M"], "BİM Market"),
-    (["A1O1", "A101", "4101"], "A101"),
-    (["MİGROS", "MIGROS", "MACROCENTER", "41R0S"], "Migros"),
+/// Bilinen mağaza: OCR'nin karıştırdığı yazımlar, görünen ad ve (marketse) ortak fiyat listesindeki zincir kimliği.
+private struct KnownMerchant {
+    let tokens: [String]
+    let name: String
+    var chainId: String? = nil
+}
+
+private let knownMerchants: [KnownMerchant] = [
+    KnownMerchant(tokens: ["ŞOK", "SOK", "S0K", "ŞOK MARKETLER", "SOK MARKETLER"], name: "Şok Market", chainId: "sok"),
+    KnownMerchant(tokens: ["BİM", "BIM", "B1M", "BİRLEŞİK MAĞAZALAR", "BIRLESIK MAGAZALAR"], name: "BİM Market", chainId: "bim"),
+    KnownMerchant(tokens: ["A1O1", "A101", "4101", "A 101", "YENİ MAĞAZACILIK", "YENI MAGAZACILIK"], name: "A101", chainId: "a101"),
+    // Macrocenter Migros'a ait ama fiyatları ayrıdır.
+    KnownMerchant(tokens: ["MACROCENTER", "MACRO CENTER"], name: "Macrocenter", chainId: "macrocenter"),
+    KnownMerchant(tokens: ["MİGROS", "MIGROS", "M1GROS", "41R0S", "MİGROS JET", "MIGROS JET"], name: "Migros", chainId: "migros"),
     // CarrefourSA yalnızca Türkiye'deki ortaklıktır; diğer ülkelerin fişlerinde "CARREFOUR" yazar.
-    (["CARREFOURSA"], "CarrefourSA"),
-    (["CARREFOUR"], "Carrefour"),
-    (["ESSELUNGA"], "Esselunga"),
-    (["CONAD"], "Conad"),
-    (["EUROSPIN"], "Eurospin"),
-    (["IPERCOOP", "COOP"], "Coop"),
-    (["FİLE", "FILE"], "File Market"),
-    (["TARIM KREDİ", "TARIM KREDI"], "Tarım Kredi"),
-    (["HAKMAR"], "Hakmar"),
-    (["BİZİM TOPTAN", "BIZIM TOPTAN"], "Bizim Toptan"),
-    (["OPET"], "Opet"),
-    (["SHELL"], "Shell"),
-    (["PETROL OFİSİ", "PETROL OFISI"], "Petrol Ofisi"),
-    (["WALMART"], "Walmart"),
-    (["TARGET"], "Target"),
-    (["TESCO"], "Tesco"),
-    (["ALDI"], "Aldi"),
-    (["LIDL"], "Lidl"),
-    (["COSTCO"], "Costco"),
-    (["STARBUCKS"], "Starbucks"),
-    (["BURGER KING"], "Burger King"),
-    (["MCDONALD"], "McDonald's"),
-    (["KFC"], "KFC"),
-    (["DOMINO"], "Domino's"),
-    (["DECATHLON"], "Decathlon"),
-    (["TRENDYOL"], "Trendyol"),
-    (["HEPSİBURADA", "HEPSIBURADA"], "Hepsiburada"),
-    (["GETİR", "GETIR"], "Getir"),
-    (["YEMEKSEPETİ", "YEMEKSEPETI"], "Yemeksepeti"),
+    KnownMerchant(tokens: ["CARREFOURSA", "CARREFOUR SA", "CARREFOUR SABANCI"], name: "CarrefourSA", chainId: "carrefoursa"),
+    KnownMerchant(tokens: ["CARREFOUR"], name: "Carrefour", chainId: "carrefour"),
+    KnownMerchant(tokens: ["ESSELUNGA"], name: "Esselunga", chainId: "esselunga"),
+    KnownMerchant(tokens: ["CONAD"], name: "Conad", chainId: "conad"),
+    KnownMerchant(tokens: ["EUROSPIN"], name: "Eurospin", chainId: "eurospin"),
+    KnownMerchant(tokens: ["IPERCOOP", "COOP"], name: "Coop", chainId: "coop"),
+    KnownMerchant(tokens: ["FİLE MARKET", "FILE MARKET", "FİLE", "FILE"], name: "File Market", chainId: "file"),
+    KnownMerchant(tokens: ["TARIM KREDİ", "TARIM KREDI"], name: "Tarım Kredi", chainId: "tarim-kredi"),
+    KnownMerchant(tokens: ["HAKMAR"], name: "Hakmar", chainId: "hakmar"),
+    KnownMerchant(tokens: ["BİZİM TOPTAN", "BIZIM TOPTAN"], name: "Bizim Toptan", chainId: "bizim-toptan"),
+    KnownMerchant(tokens: ["METRO GROSMARKET"], name: "Metro", chainId: "metro"),
+    KnownMerchant(tokens: ["ONUR MARKET"], name: "Onur Market", chainId: "onur"),
+    KnownMerchant(tokens: ["MOPAŞ", "MOPAS"], name: "Mopaş", chainId: "mopas"),
+    KnownMerchant(tokens: ["OPET"], name: "Opet"),
+    KnownMerchant(tokens: ["SHELL"], name: "Shell"),
+    KnownMerchant(tokens: ["PETROL OFİSİ", "PETROL OFISI"], name: "Petrol Ofisi"),
+    KnownMerchant(tokens: ["WALMART"], name: "Walmart", chainId: "walmart"),
+    KnownMerchant(tokens: ["TARGET"], name: "Target", chainId: "target"),
+    KnownMerchant(tokens: ["TESCO"], name: "Tesco", chainId: "tesco"),
+    KnownMerchant(tokens: ["ALDI"], name: "Aldi", chainId: "aldi"),
+    KnownMerchant(tokens: ["LIDL"], name: "Lidl", chainId: "lidl"),
+    KnownMerchant(tokens: ["COSTCO"], name: "Costco", chainId: "costco"),
+    KnownMerchant(tokens: ["STARBUCKS"], name: "Starbucks"),
+    KnownMerchant(tokens: ["BURGER KING"], name: "Burger King"),
+    KnownMerchant(tokens: ["MCDONALD"], name: "McDonald's"),
+    KnownMerchant(tokens: ["KFC"], name: "KFC"),
+    KnownMerchant(tokens: ["DOMINO"], name: "Domino's"),
+    KnownMerchant(tokens: ["DECATHLON"], name: "Decathlon"),
+    KnownMerchant(tokens: ["TRENDYOL"], name: "Trendyol"),
+    KnownMerchant(tokens: ["HEPSİBURADA", "HEPSIBURADA"], name: "Hepsiburada"),
+    KnownMerchant(tokens: ["GETİR", "GETIR"], name: "Getir"),
+    KnownMerchant(tokens: ["YEMEKSEPETİ", "YEMEKSEPETI"], name: "Yemeksepeti"),
 ]
 
-private let legalSuffixRegex = regex(#"(?i)\b(?:A\.Ş\.|T\.A\.Ş\.|LTD\.?|ŞTİ\.?|TİC\.?|TIC\.?|A\.S\.?|STI\.?|MAGAZACILIK|MAĞAZACILIK|ANONİM|ŞİRKETİ|SIRKETI|INC\.?|CORP\.?|LLC|GMBH|S\.P\.A\.?|S\.R\.L\.?|SRL|S\.A\.)\b"#)
+// ICU'da büyük/küçük harf duyarsızlığı Unicode'a göredir (Kotlin'deki (?iu) karşılığı).
+private let legalSuffixRegex = regex(#"(?i)(?<![\p{L}\p{N}])(?:T\.A\.Ş\.?|A\.Ş\.?|LTD\.?|ŞTİ\.?|STİ\.?|TİC\.?|TIC\.?|A\.S\.?|STI\.?|MAGAZACILIK|MAĞAZACILIK|ANONİM|ANONIM|ŞİRKETİ|SİRKETİ|SIRKETI|LİMİTED|LIMITED|SAN\.?|VE|INC\.?|CORP\.?|LLC|GMBH|S\.P\.A\.?|S\.R\.L\.?|SRL|S\.A\.)(?![\p{L}\p{N}])"#)
 
 private func containsKeyword(_ text: String, _ keyword: String) -> Bool {
     let needle = normalizeForMatch(keyword)
@@ -601,7 +642,7 @@ private func totalKeywordScore(_ text: String) -> Float {
                                   "DO ZAPŁATY", "DO ZAPLATY", "TOTALE COMPLESSIVO"]) {
         return 30
     }
-    if containsAnyKeyword(text, ["TOPLAM", "TOTAL", "SUMME", "GESAMT", "TOTALE", "IMPORTE", "ÖDENECEK", "ODENECEK", "SUMA", "RAZEM"]) { return 20 }
+    if containsAnyKeyword(text, ["TOPLAM", "TOP", "TOTAL", "SUMME", "GESAMT", "TOTALE", "IMPORTE", "ÖDENECEK", "ODENECEK", "SUMA", "RAZEM"]) { return 20 }
     return 10
 }
 
@@ -674,6 +715,23 @@ private func cleanItemName(_ text: String) -> String {
     return units.count > 48 ? Chars.string(units[0..<48]) : name
 }
 
+// "1,250 KG X 39,90" gibi miktar × birim fiyat parçası
+private let quantityTimesPriceRegex = regex(#"(?i)(?<![0-9])[0-9]+(?:[.,][0-9]+)?\s*(?:KG|GR|ADET|AD|LT|L)?\s*[x×]\s*[0-9]+(?:[.,][0-9]+)?"#)
+// Kuruşlu tutar ("*1.049,00", "45,00 TL")
+private let priceWithDecimalsRegex = regex(#"(?<![0-9])[0-9]{1,3}(?:[.,'’][0-9]{3})*[.,][0-9]{2}(?![0-9])"#)
+
+/// Fiş satırından ortak fiyat listesine yazılacak ürün adı: KDV oranı, tutarlar, miktar × fiyat ve
+/// işaretler çıkar; boy/miktar ("1 LT", "10LU", "500 GR") kalır, çünkü fiyatı onlar belirler.
+func priceListName(_ text: String) -> String {
+    var name = text
+    for pattern in [percentRegex, quantityTimesPriceRegex, priceWithDecimalsRegex, currencyNameRegex, bracketRegex] {
+        name = replace(pattern, name, with: " ")
+    }
+    name = replace(whitespaceRegex, name, with: " ").trimmingCharacters(in: CharacterSet(charactersIn: " -.,/"))
+    let units = name.units
+    return units.count > 60 ? Chars.string(units[0..<60]) : name
+}
+
 private func looksLikeProductName(_ name: String) -> Bool {
     guard name.length >= 2 else { return false }
     return name.utf16.filter(Chars.isLetter).count >= 2
@@ -682,6 +740,7 @@ private func looksLikeProductName(_ name: String) -> Bool {
 private func extractItems(_ rows: [OcrRow], _ currency: CurrencyInfo) -> (items: [ReceiptItem], negativeDiscount: Double) {
     var items: [ReceiptItem] = []
     var pendingName: String?
+    var pendingLabel: String?
     var negativeDiscount = 0.0
 
     for row in rows {
@@ -692,7 +751,10 @@ private func extractItems(_ rows: [OcrRow], _ currency: CurrencyInfo) -> (items:
         let tokens = extractMoneyTokens(row, currency, allowPlainIntegers: false)
         let cleaned = cleanItemName(text)
         guard let lineToken = firstMax(tokens, by: { $0.rightX }) else {
-            if looksLikeProductName(cleaned) { pendingName = cleaned }
+            if looksLikeProductName(cleaned) {
+                pendingName = cleaned
+                pendingLabel = priceListName(text)
+            }
             continue
         }
         let amount = roundMoney(lineToken.signedValue, currency.fractionDigits)
@@ -701,12 +763,15 @@ private func extractItems(_ rows: [OcrRow], _ currency: CurrencyInfo) -> (items:
             pendingName = nil
             continue
         }
-        guard let name = looksLikeProductName(cleaned) ? cleaned : pendingName else {
+        let ownName: String? = looksLikeProductName(cleaned) ? cleaned : nil
+        guard let name = ownName ?? pendingName else {
             pendingName = nil
             continue
         }
+        let label = ownName != nil ? priceListName(text) : pendingLabel
         items.append(ReceiptItem(name: name, amount: amount, quantity: extractQuantity(text),
-                                 unitPrice: extractUnitPrice(tokens, lineToken), isDeposit: isDepositRow(text)))
+                                 unitPrice: extractUnitPrice(tokens, lineToken), isDeposit: isDepositRow(text),
+                                 priceLabel: label.flatMap { looksLikeProductName($0) ? $0 : nil }))
         pendingName = nil
     }
     return (items, roundMoney(negativeDiscount, currency.fractionDigits))
@@ -848,25 +913,51 @@ private func rawTextToLines(_ rawText: String) -> [OcrLine] {
 
 // MARK: - Mağaza, kategori, ödeme yöntemi
 
-private func detectKnownMerchant(_ text: String) -> String? {
+private func detectKnownMerchantEntry(_ text: String) -> KnownMerchant? {
     let normalized = normalizeForMatch(text)
-    return knownMerchants.first { tokens, _ in tokens.contains { containsToken(normalized, $0) } }?.1
+    // "www.a101.com.tr" gibi adreslerde nokta/eğik çizgi kelime sınırı sayılır.
+    let spaced = normalized.replacingOccurrences(of: ".", with: " ").replacingOccurrences(of: "/", with: " ")
+    return knownMerchants.first { entry in
+        entry.tokens.contains { containsToken(normalized, $0) || containsToken(spaced, $0) }
+    }
 }
+
+private func detectKnownMerchant(_ text: String) -> String? { detectKnownMerchantEntry(text)?.name }
+
+/// Fiş metninde bilinen bir market zinciri varsa kimliğini döndürür ("bim", "migros"…).
+func detectMarketChainId(_ text: String) -> String? {
+    for line in text.components(separatedBy: "\n") {
+        if let id = detectKnownMerchantEntry(line)?.chainId { return id }
+    }
+    return nil
+}
+
+private let turkishLetters = regex("[ÇĞİÖŞÜçğıöşü]")
 
 private func cleanMerchantName(_ rawName: String) -> String {
     let withoutSuffix = replace(legalSuffixRegex, rawName, with: " ")
-    let cleaned = replace(whitespaceRegex, withoutSuffix, with: " ").trimmingCharacters(in: CharacterSet(charactersIn: " -.,/"))
+    let cleaned = replace(whitespaceRegex, withoutSuffix, with: " ")
+        .split(separator: " ")
+        .filter { word in word.contains { $0.isLetter || $0.isNumber } }
+        .joined(separator: " ")
+        .trimmingCharacters(in: CharacterSet(charactersIn: " -.,/"))
     guard !cleaned.isEmpty else { return "" }
-    let root = Locale(identifier: "en_US_POSIX")
+    // Türkçe harf varsa Türkçe büyük/küçük harf kuralı: "GIDA" → "Gıda", "ŞTİ" → "Şti" (kök yerelle "i̇" bozuk çıkar).
+    let caseLocale = containsMatch(turkishLetters, cleaned) ? Locale(identifier: "tr_TR") : Locale(identifier: "en_US_POSIX")
     return cleaned.split(separator: " ").map { word -> String in
-        let lower = word.lowercased(with: root)
+        let lower = word.lowercased(with: caseLocale)
         guard let first = lower.first else { return lower }
         let head = String(first)
-        return (head.uppercased(with: root) != head ? head.uppercased(with: root) : head) + lower.dropFirst()
+        return (head.uppercased(with: caseLocale) != head ? head.uppercased(with: caseLocale) : head) + lower.dropFirst()
     }.joined(separator: " ")
 }
 
 private func extractMerchant(_ rows: [OcrRow], _ currency: CurrencyInfo, _ category: TransactionCategory) -> String {
+    // Önce bilinen zincirler: başlıkta logo/karşılama satırı, adres ya da "A101" gibi rakamlı ad olabilir,
+    // alt bilgide de web adresi ("www.a101.com.tr") yazar.
+    if let known = (Array(rows.prefix(12)) + Array(rows.suffix(8))).lazy.compactMap({ detectKnownMerchant($0.text) }).first {
+        return known
+    }
     for row in rows.prefix(8) {
         let text = row.text.trimmed
         let length = text.length
@@ -874,7 +965,6 @@ private func extractMerchant(_ rows: [OcrRow], _ currency: CurrencyInfo, _ categ
         if !extractMoneyTokens(row, currency, allowPlainIntegers: false).isEmpty { continue }
         if text.utf16.filter(Chars.isDigit).count > length / 2 { continue }
         if text.utf16.filter(Chars.isLetter).count < 2 { continue }
-        if let known = detectKnownMerchant(text) { return known }
         let cleaned = cleanMerchantName(text)
         if !cleaned.trimmed.isEmpty { return cleaned }
     }
@@ -954,8 +1044,9 @@ struct ReceiptTextAnalyzer {
         let resolution = resolveTotal(totalCandidate?.amount, extraction.items, tax: taxAmount, discount: discountAmount, currency)
 
         let category = detectReceiptCategory(fullText + "\n" + rawText)
+        let merchantName = extractMerchant(rows, currency, category)
         return ReceiptScanResult(
-            merchantName: extractMerchant(rows, currency, category),
+            merchantName: merchantName,
             currencyCode: currency.code,
             currencySymbol: currency.symbol,
             items: resolution.items,
@@ -966,7 +1057,8 @@ struct ReceiptTextAnalyzer {
             validationStatus: resolution.validationStatus,
             suggestedCategory: category,
             paymentMethod: detectPaymentMethod(fullText),
-            rawText: rawText
+            rawText: rawText,
+            chainId: knownMerchants.first { $0.name == merchantName }?.chainId
         )
     }
 }
