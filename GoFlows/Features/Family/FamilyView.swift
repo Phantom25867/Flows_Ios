@@ -36,11 +36,21 @@ enum FamilyColors {
 }
 
 extension FamilyRepository {
+    /// Aile hesaplarının dönem başlangıç günü: ailenin ortak günü, yoksa (eski aileler) kişisel bütçe günü.
+    var periodStartDay: Int {
+        household?.effectivePeriodStartDay(personal: BudgetPeriod.startDay) ?? BudgetPeriod.clampStartDay(BudgetPeriod.startDay)
+    }
+
+    /// Ailenin şu anki bütçe dönemi ([periodStartDay]'e göre).
+    var currentPeriod: YearMonth { BudgetPeriod.yearMonth(of: .nowMillis, startDay: periodStartDay) }
+
     /// Bu bütçe döneminin aile toplamları (ailenin para biriminde); aile yoksa nil.
     func periodSummary(rates: ExchangeRates?) -> FamilyModels.Summary? {
         guard let household else { return nil }
+        let startDay = periodStartDay
         return FamilyModels.summarize(transactions: transactions, household: household, limits: limits, rates: rates,
-                                      period: BudgetPeriod.current, periodOf: BudgetPeriod.yearMonth(of:))
+                                      period: BudgetPeriod.yearMonth(of: .nowMillis, startDay: startDay),
+                                      periodOf: { BudgetPeriod.yearMonth(of: $0, startDay: startDay) })
     }
 
     /// Üyenin görünen adı; ayrılmış üyede "Eski üye".
@@ -107,14 +117,18 @@ struct FamilyView: View {
             }
             .sheet(item: $editor) { request in
                 if let repository = store.family, let household = repository.household {
+                    // Başkasının kaydı (yönetici değilse) salt-okunur açılır; düzenleme ve silme kapalı.
+                    let canEdit = request.existing.map { household.canEdit($0, by: repository.uid) } ?? true
+                    let deletable: FamilyModels.FamilyTransaction? = canEdit ? request.existing : nil
                     FamilyTransactionEditor(
                         existing: request.existing,
                         familyCurrency: AppCurrency.fromCode(household.mainCurrency) ?? store.mainCurrency,
                         addedBy: request.existing.map { repository.memberDisplayName($0.createdBy) },
+                        readOnly: !canEdit,
                         onSave: { item in
                             repository.saveTransaction(.init(item: item, createdBy: request.existing?.createdBy ?? repository.uid))
                         },
-                        onDelete: request.existing.map { tx in { repository.deleteTransaction(tx.id) } }
+                        onDelete: deletable.map { tx in { repository.deleteTransaction(tx.id) } }
                     )
                 }
             }
@@ -168,7 +182,8 @@ struct FamilyView: View {
                 FamilyNoHouseholdView(defaultCurrency: store.mainCurrency, busy: busy,
                                       onCreate: { name, currency in
                                           run { try await repository.createHousehold(name: name, myName: store.familyMemberName,
-                                                                                    mainCurrency: currency.code) }
+                                                                                    mainCurrency: currency.code,
+                                                                                    periodStartDay: store.settings.budgetStartDay) }
                                       },
                                       onJoin: { code in join(repository, code) })
             }
@@ -210,7 +225,8 @@ struct FamilyView: View {
         switch error as? FamilyRepository.FamilyError {
         case .some(.offline): return L("fam_err_offline")
         case .some(.alreadyInFamily): return L("fam_err_already")
-        default: return L("fam_err_generic")
+        default:
+            return FamilyRepository.isPermissionDenied(error) ? L("fam_err_denied") : L("fam_err_generic")
         }
     }
 }
@@ -392,7 +408,8 @@ private struct FamilySummaryTab: View {
                     .foregroundStyle(GFColor.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                Text(BudgetPeriod.rangeText(BudgetPeriod.current) ?? BudgetPeriod.title(BudgetPeriod.current))
+                let period = repository.currentPeriod
+                Text(BudgetPeriod.rangeText(period, startDay: repository.periodStartDay) ?? BudgetPeriod.title(period))
                     .font(.caption)
                     .foregroundStyle(GFColor.textSecondary)
                 if summary.income > 0 {
@@ -501,6 +518,12 @@ private struct FamilyTransactionsTab: View {
             Text(Money.signedOriginal(item))
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(GFColor.amount(item.type))
+            if !repository.canEdit(tx) {
+                Image(systemName: "lock")
+                    .font(.caption2)
+                    .foregroundStyle(GFColor.textSecondary)
+                    .accessibilityLabel(L("fam_only_owner_edits"))
+            }
         }
         .contentShape(Rectangle())
     }
@@ -511,6 +534,8 @@ private struct FamilyTransactionEditor: View {
     let existing: FamilyModels.FamilyTransaction?
     let familyCurrency: AppCurrency
     let addedBy: String?
+    /// Kaydı ekleyen ya da yönetici değilse: alanlar kapalı, kaydet ve sil yok.
+    let readOnly: Bool
     let onSave: (TransactionItem) -> Void
     let onDelete: (() -> Void)?
 
@@ -539,6 +564,11 @@ private struct FamilyTransactionEditor: View {
                         Label(L("fam_added_by", addedBy), systemImage: "person.crop.circle")
                             .font(.footnote)
                             .foregroundStyle(GFColor.textSecondary)
+                        if readOnly {
+                            Label(L("fam_only_owner_edits"), systemImage: "lock")
+                                .font(.footnote)
+                                .foregroundStyle(GFColor.textSecondary)
+                        }
                     }
                 }
                 Section {
@@ -574,6 +604,7 @@ private struct FamilyTransactionEditor: View {
                 } header: {
                     Text(L("fam_tx_amount"))
                 }
+                .disabled(readOnly)
 
                 Section(L("fam_tx_category")) {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 12) {
@@ -596,6 +627,7 @@ private struct FamilyTransactionEditor: View {
                     }
                     .padding(.vertical, 6)
                 }
+                .disabled(readOnly)
 
                 Section {
                     DatePicker(L("fam_tx_date"), selection: $date, displayedComponents: .date)
@@ -605,21 +637,24 @@ private struct FamilyTransactionEditor: View {
                             if value.count > 2000 { note = String(value.prefix(2000)) }
                         }
                 }
+                .disabled(readOnly)
 
-                if onDelete != nil {
+                if onDelete != nil && !readOnly {
                     Section {
                         Button(L("fam_tx_delete"), role: .destructive) { confirmDelete = true }
                     }
                 }
             }
-            .navigationTitle(L(existing == nil ? "fam_tx_add" : "fam_tx_edit"))
+            .navigationTitle(readOnly ? (existing?.item.title ?? "") : L(existing == nil ? "fam_tx_add" : "fam_tx_edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("vazgec")) { dismiss() }
+                    Button(L(readOnly ? "kapat" : "vazgec")) { dismiss() }
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(L("kaydet"), action: save).bold().disabled(amount == nil)
+                if !readOnly {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button(L("kaydet"), action: save).bold().disabled(amount == nil)
+                    }
                 }
             }
             .alert(L("fam_tx_delete"), isPresented: $confirmDelete) {
@@ -652,7 +687,7 @@ private struct FamilyTransactionEditor: View {
     }
 
     private func save() {
-        guard let amount else { return }
+        guard !readOnly, let amount else { return }
         let category = TransactionCategory.fromId(categoryId) ?? .fallback(for: type)
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         var item = existing?.item ?? TransactionItem(
@@ -784,6 +819,7 @@ private struct FamilyMembersTab: View {
             VStack(spacing: 14) {
                 header
                 memberList
+                periodCard
                 inviteCard
                 dangerCard
             }
@@ -868,6 +904,41 @@ private struct FamilyMembersTab: View {
                     Image(systemName: "ellipsis.circle").foregroundStyle(GFColor.textSecondary)
                 }
                 .disabled(busy)
+            }
+        }
+    }
+
+    /// Ailenin ortak dönem başlangıç günü: yönetici 1-28 arasından seçer, diğer üyeler yalnızca görür.
+    private var periodCard: some View {
+        let day = repository.periodStartDay
+        return GFCard {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    FamilySectionTitle(text: L("fam_period_start"))
+                    Spacer(minLength: 8)
+                    if iAmOwner {
+                        Menu {
+                            ForEach(1...28, id: \.self) { option in
+                                Button(L("ayin_gunu", option)) {
+                                    guard option != day else { return }
+                                    run { try await repository.updatePeriodStartDay(option) }
+                                }
+                            }
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text(L("ayin_gunu", day)).font(.subheadline.weight(.semibold))
+                                Image(systemName: "chevron.up.chevron.down").font(.caption)
+                            }
+                            .foregroundStyle(GFColor.accent)
+                        }
+                        .disabled(busy)
+                    } else {
+                        Text(L("ayin_gunu", day))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(GFColor.textPrimary)
+                    }
+                }
+                Text(L("fam_period_start_hint")).font(.footnote).foregroundStyle(GFColor.textSecondary)
             }
         }
     }

@@ -244,6 +244,19 @@ final class BudgetTests: XCTestCase {
         XCTAssertEqual(YearMonth(year: 2026, month: 0).shifted(by: -1), YearMonth(year: 2025, month: 11))
     }
 
+    func testVerilenBaslangicGunuKisiselAyardanBagimsiz() {
+        BudgetPeriod.startDay = 1
+        let cal = BudgetPeriod.calendar
+        let dec10 = cal.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 12))!.millis
+        XCTAssertEqual(BudgetPeriod.yearMonth(of: dec10), YearMonth(year: 2026, month: 11))
+        XCTAssertEqual(BudgetPeriod.yearMonth(of: dec10, startDay: 15), YearMonth(year: 2026, month: 10))
+        XCTAssertEqual(BudgetPeriod.yearMonth(of: dec10, startDay: 40), YearMonth(year: 2026, month: 10)) // 28'e sıkışır
+        XCTAssertNil(BudgetPeriod.rangeText(YearMonth(year: 2026, month: 11)))
+        XCTAssertNotNil(BudgetPeriod.rangeText(YearMonth(year: 2026, month: 11), startDay: 15))
+        XCTAssertEqual(BudgetPeriod.startMillis(YearMonth(year: 2026, month: 11), startDay: 15),
+                       cal.date(from: DateComponents(year: 2026, month: 12, day: 15))!.millis)
+    }
+
     func testGuvenliHarcamaTutariTransferleriSaymaz() {
         let period = YearMonth(year: 2026, month: 5)
         let ts = BudgetPeriod.calendar.date(from: DateComponents(year: 2026, month: 6, day: 10, hour: 12))!.millis

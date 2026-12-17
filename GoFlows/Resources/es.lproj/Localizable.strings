@@ -222,6 +222,8 @@
 "exp_transport_taxi_rideshare" = "Taxi y VTC";
 "fam_added_by" = "Añadido por %1$@";
 "fam_admin_badge" = "Admin";
+"fam_also_add" = "Añadir también a la familia";
+"fam_also_add_hint" = "También se añade una copia de este registro al presupuesto familiar.";
 "fam_by_category" = "Por categoría";
 "fam_by_member" = "Por miembro";
 "fam_card_desc" = "Gastos y límites compartidos con tu familia";
@@ -235,6 +237,7 @@
 "fam_err_code_expired" = "Este código de invitación ha caducado. Pide uno nuevo.";
 "fam_err_code_invalid" = "El código debe tener 6 caracteres (letras y números).";
 "fam_err_code_not_found" = "No se encontró este código de invitación.";
+"fam_err_denied" = "El servidor no aceptó esta acción. Actualiza la app y vuelve a intentarlo; si sigue pasando, escríbenos.";
 "fam_err_full" = "No se pudo unir: la familia puede estar completa o el código ya no es válido.";
 "fam_err_generic" = "No se pudo completar. Inténtalo de nuevo.";
 "fam_err_offline" = "No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.";
@@ -269,8 +272,11 @@
 "fam_name_label" = "Nombre de la familia";
 "fam_no_spending" = "Aún no hay gastos familiares en este periodo.";
 "fam_no_transactions" = "Aún no hay registros familiares. Añade el primero con + arriba a la derecha.";
+"fam_only_owner_edits" = "Solo quien añadió este registro o el administrador puede cambiarlo.";
 "fam_period_expense" = "Gasto familiar de este periodo";
 "fam_period_income" = "Ingresos: %1$@";
+"fam_period_start" = "Inicio del periodo familiar";
+"fam_period_start_hint" = "El resumen y los límites de la familia usan este día para todos. Solo el administrador puede cambiarlo.";
 "fam_remove_confirm" = "¿Quitar a %1$@ de la familia? Sus registros se quedan en la familia.";
 "fam_remove_member" = "Quitar de la familia";
 "fam_rename" = "Cambiar nombre de la familia";

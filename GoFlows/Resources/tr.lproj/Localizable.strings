@@ -219,6 +219,8 @@
 "exp_transport_taxi_rideshare" = "Taksi & Paylaşımlı Yolculuk";
 "fam_added_by" = "%1$@ ekledi";
 "fam_admin_badge" = "Yönetici";
+"fam_also_add" = "Aileye de ekle";
+"fam_also_add_hint" = "Kaydın bir kopyası aile bütçesine de eklenir.";
 "fam_by_category" = "Kategorilere göre";
 "fam_by_member" = "Üyelere göre";
 "fam_card_desc" = "Ailenle ortak harcamalar ve limitler";
@@ -232,6 +234,7 @@
 "fam_err_code_expired" = "Bu davet kodunun süresi dolmuş. Yeni bir kod iste.";
 "fam_err_code_invalid" = "Kod 6 karakter olmalı (harf ve rakam).";
 "fam_err_code_not_found" = "Bu davet kodu bulunamadı.";
+"fam_err_denied" = "Sunucu bu işlemi kabul etmedi. Uygulamayı güncelleyip tekrar dene; sürerse bize yaz.";
 "fam_err_full" = "Katılınamadı: aile dolu olabilir ya da kod artık geçerli değil.";
 "fam_err_generic" = "İşlem tamamlanamadı. Lütfen tekrar dene.";
 "fam_err_offline" = "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.";
@@ -266,8 +269,11 @@
 "fam_name_label" = "Aile adı";
 "fam_no_spending" = "Bu dönemde henüz aile harcaması yok.";
 "fam_no_transactions" = "Henüz aile işlemi yok. İlk kaydı sağ üstteki + ile ekle.";
+"fam_only_owner_edits" = "Bu kaydı yalnızca ekleyen kişi ya da yönetici değiştirebilir.";
 "fam_period_expense" = "Bu dönemin aile harcaması";
 "fam_period_income" = "Gelir: %1$@";
+"fam_period_start" = "Ailenin dönem başlangıcı";
+"fam_period_start_hint" = "Aile özeti ve limitleri herkes için bu güne göre hesaplanır. Yalnızca yönetici değiştirebilir.";
 "fam_remove_confirm" = "%1$@ aileden çıkarılsın mı? Eklediği kayıtlar ailede kalır.";
 "fam_remove_member" = "Aileden çıkar";
 "fam_rename" = "Aile adını değiştir";

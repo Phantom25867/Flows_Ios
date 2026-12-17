@@ -22,20 +22,30 @@ enum BudgetPeriod {
     nonisolated(unsafe) static var startDay: Int = 1
     nonisolated(unsafe) static var calendar: Calendar = .current
 
-    private static var safeStartDay: Int { min(max(startDay, 1), 28) }
+    /// Başlangıç gününü 1-28 aralığına getirir.
+    static func clampStartDay(_ day: Int) -> Int { min(max(day, 1), 28) }
 
     /// Bir anın ait olduğu bütçe dönemi. Başlangıç günü 1 ise takvim ayıyla aynıdır.
     static func yearMonth(of millis: Int64) -> YearMonth {
+        yearMonth(of: millis, startDay: startDay)
+    }
+
+    /// [yearMonth(of:)] ile aynı, kişisel ayar yerine verilen başlangıç gününe göre (ör. ailenin ortak günü).
+    static func yearMonth(of millis: Int64, startDay: Int) -> YearMonth {
         let comps = calendar.dateComponents([.year, .month, .day], from: Date(millis: millis))
         let ym = YearMonth(year: comps.year!, month: comps.month! - 1)
-        return comps.day! < safeStartDay ? ym.shifted(by: -1) : ym
+        return comps.day! < clampStartDay(startDay) ? ym.shifted(by: -1) : ym
     }
 
     static var current: YearMonth { yearMonth(of: .nowMillis) }
 
     /// Dönemin ilk gününün başlangıcı (00:00).
     static func startMillis(_ ym: YearMonth) -> Int64 {
-        let date = calendar.date(from: DateComponents(year: ym.year, month: ym.month + 1, day: safeStartDay))!
+        startMillis(ym, startDay: startDay)
+    }
+
+    static func startMillis(_ ym: YearMonth, startDay: Int) -> Int64 {
+        let date = calendar.date(from: DateComponents(year: ym.year, month: ym.month + 1, day: clampStartDay(startDay)))!
         return date.millis
     }
 
@@ -58,9 +68,14 @@ enum BudgetPeriod {
 
     /// Başlangıç günü 1 değilse dönemin tarih aralığı, ör. "15 Ara – 14 Oca"; aksi halde nil.
     static func rangeText(_ ym: YearMonth, locale: Locale = L10n.locale) -> String? {
-        guard safeStartDay > 1 else { return nil }
-        let start = Date(millis: startMillis(ym))
-        let end = calendar.date(byAdding: .day, value: -1, to: Date(millis: startMillis(ym.shifted(by: 1))))!
+        rangeText(ym, startDay: startDay, locale: locale)
+    }
+
+    static func rangeText(_ ym: YearMonth, startDay: Int, locale: Locale = L10n.locale) -> String? {
+        let day = clampStartDay(startDay)
+        guard day > 1 else { return nil }
+        let start = Date(millis: startMillis(ym, startDay: day))
+        let end = calendar.date(byAdding: .day, value: -1, to: Date(millis: startMillis(ym.shifted(by: 1), startDay: day)))!
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.setLocalizedDateFormatFromTemplate("dMMM")
