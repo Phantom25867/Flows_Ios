@@ -194,6 +194,17 @@ struct SettingsView: View {
                         }
                     }
                     .disabled(!AppLock.isAvailable && !store.settings.biometricLockEnabled)
+                    // Fişten ortak market fiyatlarına isimsiz paylaşım (settings/preferences.sharePrices).
+                    Toggle(isOn: Binding(get: { store.settings.sharePrices }, set: { value in
+                        store.settings.sharePrices = value
+                        store.prefs.set(true, forKey: MarketPriceRepository.shareAskedKey)
+                    })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("share_prices_setting"))
+                            Text(L("share_prices_setting_desc"))
+                                .font(.caption).foregroundStyle(GFColor.textSecondary)
+                        }
+                    }
                 } header: {
                     Text(L("butce_ve_gizlilik") + " · " + L("gizlilik"))
                 } footer: {

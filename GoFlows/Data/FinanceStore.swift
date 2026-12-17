@@ -779,12 +779,15 @@ extension FinanceStore {
         let familyRepository = family ?? FamilyRepository(uid: userId, prefs: prefs)
         family = familyRepository
         familyRepository.start()
+        // Fiş tarama hakkı da canlı dinlenir (ana sayfa kartı ve tarama öncesi kontrol).
+        marketPrices.start()
     }
 
     func stopCloudSync() {
         cloud?.stop()
         cloud = nil
         family?.stop()
+        marketPrices.stop()
         cloudSyncError = false
     }
 

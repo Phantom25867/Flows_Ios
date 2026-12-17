@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import FirebaseCore
 import FirebaseFirestore
 
 /// Ortak market fiyatları ve fiş tarama hakkının Firestore katmanı (Android `MarketPriceRepository` karşılığı).
@@ -19,6 +20,12 @@ final class MarketPriceRepository {
     static let claimsCollection = "priceClaims"
     static let labelKeysCollection = "labelKeys"
     static let creditsCollection = "scanCredits"
+    /// Bu kullanıcıya fişten fiyat paylaşımı bir kez soruldu mu (kullanıcının UserDefaults alanında).
+    static let shareAskedKey = "share_prices_asked"
+    /// Raf etiketi formunda son seçilen zincir ("other" = Diğer) ve Diğer market adı.
+    static let lastChainKey = "market_last_chain"
+    static let lastOtherNameKey = "market_last_other_name"
+    static let otherChoice = "other"
     private static let serverTimeoutNanos: UInt64 = 20_000_000_000
     private static let cardRefreshSeconds: TimeInterval = 300
 
@@ -58,6 +65,8 @@ final class MarketPriceRepository {
     }
 
     // Firestore yalnızca kullanıldığında açılır (Firebase yapılandırılmamış ortamda çökmesin).
+    /// Firebase yapılandırılmamışsa (GoogleService-Info.plist yok) Firestore'a hiç dokunulmaz.
+    private var isAvailable: Bool { FirebaseApp.app() != nil }
     private var db: Firestore { Firestore.firestore() }
     private var userDoc: DocumentReference { db.collection("users").document(uid) }
     private var stateRef: DocumentReference { userDoc.collection(Self.creditsCollection).document("state") }
@@ -72,7 +81,7 @@ final class MarketPriceRepository {
 
     /// Tarama hakkı belgesini canlı dinler (ana ekran açıkken).
     func start() {
-        guard creditsListener == nil else { return }
+        guard isAvailable, creditsListener == nil else { return }
         creditsListener = stateRef.addSnapshotListener { [weak self] snapshot, error in
             MainActor.assumeIsolated {
                 guard let self else { return }
@@ -99,8 +108,9 @@ final class MarketPriceRepository {
 
     /// Taramadan ÖNCE: kalan hak var mı? Okunamazsa (çevrimdışı) bilinen son duruma bakılır.
     func hasScanCredit() async -> Bool {
-        guard ScanCredits.FREE_MONTHLY_SCANS != nil else { return true }
-        if let snapshot = try? await stateRef.getDocument() {
+        guard ScanCredits.FREE_MONTHLY_SCANS != nil, isAvailable else { return true }
+        // Canlı dinleyici durumu getirdiyse beklemeden ona bakılır; yoksa belge bir kez okunur.
+        if !creditsLoaded, let snapshot = try? await stateRef.getDocument() {
             credits = ScanCreditsState.from(snapshot.exists ? snapshot.data(with: .estimate) : nil)
             creditsLoaded = true
         }
@@ -110,7 +120,7 @@ final class MarketPriceRepository {
     /// OCR sonuç verdikten SONRA bir hak harcanır. Yazım beklenmez; başarısız olsa da tarama engellenmez
     /// (çevrimdışıyken Firestore önbelleği yazımı sıraya alır).
     func spendScan() {
-        guard ScanCredits.FREE_MONTHLY_SCANS != nil else { return }
+        guard ScanCredits.FREE_MONTHLY_SCANS != nil, isAvailable else { return }
         Task { @MainActor in
             if let snapshot = try? await stateRef.getDocument() {
                 credits = ScanCreditsState.from(snapshot.exists ? snapshot.data(with: .estimate) : nil)
@@ -129,6 +139,7 @@ final class MarketPriceRepository {
     /// [chainId]: bilinen zincir; "Diğer" için nil ve [storeName] kullanıcının yazdığı ad.
     func shareLabel(productName: String, price: Double, chainId: String?, storeName: String?, currency: String) async
         -> MarketPrices.LabelOutcome {
+        guard isAvailable else { return .failed }
         let name = MarketPrices.clippedName(productName, max: MarketPrices.maxProductName)
         let store = chainId == nil ? storeName.map { MarketPrices.clippedName($0, max: MarketPrices.maxStoreName) } : nil
         let rounded = MarketPrices.roundedPrice(price)
@@ -254,7 +265,7 @@ final class MarketPriceRepository {
     /// Her ürün ayrı batch: prices(source='receipt') + priceClaims + (aralıktaysa) priceIndex; hak yazılmaz.
     /// Kişisel veri (kart, isim, fiş no, adres, toplam, ödeme yöntemi) gönderilmez.
     func shareReceipt(_ result: ReceiptScanResult) {
-        guard let chain = result.chainId else { return }
+        guard isAvailable, let chain = result.chainId else { return }
         let items = MarketPrices.receiptShareItems(result.items)
         guard !items.isEmpty else { return }
         let currency = CloudModels.currency(result.currencyCode)
@@ -281,6 +292,7 @@ final class MarketPriceRepository {
 
     /// Ana sayfa kartı: kullanıcının son paylaştığı en çok 3 ürün için en ucuz zincir.
     func refreshCard(force: Bool = false) async {
+        guard isAvailable else { cardLoaded = true; return }
         if !force, let last = cardRefreshedAt, Date().timeIntervalSince(last) < Self.cardRefreshSeconds { return }
         cardRefreshedAt = Date()
         do {
@@ -310,6 +322,7 @@ final class MarketPriceRepository {
 
     /// Fiyat listesi: arama metninin ürün anahtarıyla başlayan ürünler; arama boşsa son güncellenenler.
     func search(_ text: String) async throws -> [ProductPrices] {
+        guard isAvailable else { throw Invalid() }
         let documents: [QueryDocumentSnapshot]
         if let prefix = MarketPrices.productKey(text) {
             documents = try await indexRef

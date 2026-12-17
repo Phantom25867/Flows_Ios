@@ -83,7 +83,7 @@ struct AppSettings: Equatable {
 
 /// Genel Bakış kartları (Android `DashboardCardType`).
 enum DashboardCardType: String, CaseIterable, Codable, Identifiable {
-    case budget, savings, payments, accounts, investments, family, cards, limits, goals
+    case budget, savings, payments, accounts, investments, family, cards, limits, goals, marketPrices
 
     var id: String { rawValue }
 
@@ -98,6 +98,7 @@ enum DashboardCardType: String, CaseIterable, Codable, Identifiable {
         case .cards: return L("kartlarim")
         case .limits: return L("kategori_limitleri")
         case .goals: return L("finansal_hedefler")
+        case .marketPrices: return L("market_prices_title")
         }
     }
 
@@ -112,10 +113,11 @@ enum DashboardCardType: String, CaseIterable, Codable, Identifiable {
         case .cards: return L("bu_ay_kredi_kartiyla")
         case .limits: return L("market_yakit_ve_fatura")
         case .goals: return L("kisa_ve_uzun_vadeli")
+        case .marketPrices: return L("ios_market_prices_card_desc")
         }
     }
 
-    var defaultExpanded: Bool { self == .budget || self == .limits }
+    var defaultExpanded: Bool { self == .budget || self == .limits || self == .marketPrices }
     var defaultVisible: Bool { ![.cards, .limits, .goals].contains(self) }
 }
 

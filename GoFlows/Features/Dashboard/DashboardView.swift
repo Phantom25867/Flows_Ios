@@ -8,6 +8,8 @@ struct DashboardView: View {
     let onEdit: (TransactionItem) -> Void
     /// Hesaplar/Yatırımlar gibi kendi ekranı olan kartlara dokunulduğunda.
     var onOpenCard: (DashboardCardType) -> Void = { _ in }
+    /// Market fiyatları kartındaki "Etiket ekle" düğmesi.
+    var onAddLabel: () -> Void = {}
 
     @State private var showCardManager = false
 
@@ -47,7 +49,14 @@ struct DashboardView: View {
             .padding(.top, 8)
         }
         .background(GFColor.background.ignoresSafeArea())
-        .refreshable { await store.refreshRates(force: true) }
+        .refreshable {
+            await store.refreshRates(force: true)
+            if visible.contains(where: { $0.type == .marketPrices }) { await store.marketPrices.refreshCard(force: true) }
+        }
+        // Market fiyatları kartı görünürse son paylaşılan ürünlerin fiyatları okunur (5 dk'da bir).
+        .task(id: visible.contains { $0.type == .marketPrices }) {
+            if visible.contains(where: { $0.type == .marketPrices }) { await store.marketPrices.refreshCard() }
+        }
         .sheet(isPresented: $showCardManager) {
             CardManagerView(store: store)
                 .presentationDetents([.medium, .large])
@@ -88,8 +97,8 @@ struct DashboardView: View {
     }
 
     private func card(_ card: DashboardCardItem, figures: DashboardFigures) -> some View {
-        DashboardCardView(card: card, figures: figures)
-            .frame(height: card.isExpanded ? 120 : 128)
+        DashboardCardView(card: card, figures: figures, market: store.marketPrices, onAddLabel: onAddLabel)
+            .frame(height: Self.height(of: card))
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .onTapGesture { onOpenCard(card.type) }
             .contextMenu {
@@ -105,6 +114,12 @@ struct DashboardView: View {
                     Label(L("ios_hide_card"), systemImage: "eye.slash")
                 }
             }
+    }
+
+    /// Market fiyatları kartı geniş hâlde üç ürün satırı gösterdiği için daha uzundur.
+    private static func height(of card: DashboardCardItem) -> CGFloat {
+        if card.type == .marketPrices && card.isExpanded { return 196 }
+        return card.isExpanded ? 120 : 128
     }
 
     private func toggle(_ card: DashboardCardItem, _ keyPath: WritableKeyPath<DashboardCardItem, Bool>) {
@@ -168,6 +183,8 @@ struct DashboardFigures {
 private struct DashboardCardView: View {
     let card: DashboardCardItem
     let figures: DashboardFigures
+    let market: MarketPriceRepository
+    let onAddLabel: () -> Void
 
     var body: some View {
         Group {
@@ -211,6 +228,8 @@ private struct DashboardCardView: View {
                             ? L("birikim_hedefi", Money.format(figures.savingsTarget, showDecimals: false))
                             : L("hedef_belirlenmedi_2"),
                         GFColor.green)
+            case .marketPrices:
+                MarketPricesCardContent(market: market, expanded: card.isExpanded, onAddLabel: onAddLabel)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -256,6 +275,87 @@ private struct DashboardCardView: View {
             Text(subtitle).font(.caption).foregroundStyle(GFColor.textSecondary).lineLimit(2)
         }
         .padding(14)
+    }
+}
+
+/// "Market fiyatları" kartı: kalan tarama hakkı, son paylaşılan en çok 3 ürünün en ucuz zinciri ve fiyat tarihi.
+private struct MarketPricesCardContent: View {
+    let market: MarketPriceRepository
+    let expanded: Bool
+    let onAddLabel: () -> Void
+
+    var body: some View {
+        let entries = market.cardEntries.filter { $0.cheapest != nil }
+        if expanded {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(L("market_prices_title")).font(.system(size: 17, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    if market.creditsLoaded {
+                        Text(MarketPriceFormat.credits(market)).font(.caption).foregroundStyle(GFColor.textSecondary)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                }
+                if entries.isEmpty {
+                    Spacer(minLength: 0)
+                    if market.cardLoaded { empty }
+                    Spacer(minLength: 0)
+                } else {
+                    ForEach(Array(entries.prefix(3))) { entry in
+                        if let cheapest = entry.cheapest {
+                            VStack(alignment: .leading, spacing: 1) {
+                                HStack {
+                                    Text(entry.productName).font(.caption.weight(.semibold)).foregroundStyle(GFColor.textPrimary)
+                                        .lineLimit(1)
+                                    Spacer(minLength: 8)
+                                    Text(MarketPriceFormat.price(cheapest)).font(.caption.weight(.bold)).foregroundStyle(GFColor.green)
+                                }
+                                Text(L("market_prices_cheapest", MarketPriceFormat.chain(cheapest)) + " · " + MarketPriceFormat.age(cheapest))
+                                    .font(.caption2).foregroundStyle(GFColor.textSecondary).lineLimit(1)
+                            }
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+            .padding(16)
+        } else {
+            VStack(alignment: .leading) {
+                Text(L("market_prices_title")).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
+                Spacer(minLength: 4)
+                if let entry = entries.first, let cheapest = entry.cheapest {
+                    Text(MarketPriceFormat.price(cheapest)).font(.system(size: 18, weight: .heavy)).foregroundStyle(GFColor.green)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                    Spacer(minLength: 4)
+                    Text(entry.productName + " · " + MarketPriceFormat.chain(cheapest))
+                        .font(.caption).foregroundStyle(GFColor.textSecondary).lineLimit(2)
+                } else {
+                    Text(market.remainingScans.map { "\($0)" } ?? "∞")
+                        .font(.system(size: 18, weight: .heavy)).foregroundStyle(GFColor.green).lineLimit(1)
+                    Spacer(minLength: 4)
+                    Text(L("scan_credits_left", market.remainingScans.map { "\($0)" } ?? "∞"))
+                        .font(.caption).foregroundStyle(GFColor.textSecondary).lineLimit(2)
+                }
+            }
+            .padding(14)
+        }
+    }
+
+    /// Boş kart: "Raf etiketi çek, fiş tarama hakkı kazan" + "Etiket ekle".
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(L("market_prices_empty")).font(.caption).foregroundStyle(GFColor.textSecondary).lineLimit(3)
+            Button(action: onAddLabel) {
+                Label(L("market_prices_add_label"), systemImage: "tag.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(GFColor.onAccent)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 7)
+                    .background(GFColor.accent, in: Capsule())
+            }
+            .buttonStyle(.plain)
+        }
     }
 }
 

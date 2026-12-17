@@ -65,6 +65,16 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(merged.budgetStartDay, 28)
         XCTAssertEqual(merged.country, "tr-TR")
         XCTAssertFalse(merged.paymentRemindersEnabled)
+        XCTAssertFalse(merged.sharePrices)
+    }
+
+    func testFiyatPaylasimAyariYazilirVeOkunur() {
+        var local = CloudSettings(mainCurrency: "TRY", country: "tr-TR", budgetStartDay: 1, storyHorizonDays: 7,
+                                  budgetAlertsEnabled: true, paymentRemindersEnabled: true)
+        local.sharePrices = true
+        XCTAssertEqual(local.toMap()["sharePrices"] as? Bool, true)
+        XCTAssertTrue(CloudSettings.from([:], fallback: local).sharePrices)
+        XCTAssertFalse(CloudSettings.from(["sharePrices": false], fallback: local).sharePrices)
     }
 
     // MARK: Eşitleme

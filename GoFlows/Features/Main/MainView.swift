@@ -22,12 +22,17 @@ struct MainView: View {
     @State private var photoItem: PhotosPickerItem?
     @State private var analyzingReceipt = false
     @State private var receiptError: String?
+    @State private var showMarketPrices = false
+    @State private var showLabelScan = false
+    @State private var showNoScanCredit = false
+    /// Bilinen zincir fişinde paylaşım onayı beklerken açılacak düzenleyici ve paylaşılacak fiş.
+    @State private var pendingShare: PendingReceiptShare?
 
     var body: some View {
         TabView(selection: $selectedTab) {
             NavigationStack {
                 DashboardView(store: store, onSeeAll: { selectedTab = .transactions }, onEdit: { editor = .edit($0) },
-                              onOpenCard: openCard)
+                              onOpenCard: openCard, onAddLabel: { showLabelScan = true })
                     .toolbar { topBar(title: L("genel_bakis")) }
             }
             .tabItem { Label(L("genel_bakis"), systemImage: "house.fill") }
@@ -151,6 +156,29 @@ struct MainView: View {
         .alert(receiptError ?? "", isPresented: Binding(get: { receiptError != nil }, set: { if !$0 { receiptError = nil } })) {
             Button(L("tamam"), role: .cancel) {}
         }
+        // Tarama hakkı bitti: fiş taraması yerine bilgi penceresi ve "Etiket ekle".
+        .alert(L("scan_credits_none_title"), isPresented: $showNoScanCredit) {
+            Button(L("market_prices_add_label")) { showLabelScan = true }
+            Button(L("tamam"), role: .cancel) {}
+        } message: {
+            Text(L("scan_credits_none_body"))
+        }
+        // Bilinen zincirin ilk fişinde bir kez sorulur; cevap ne olursa olsun düzenleyici sonra açılır.
+        .alert(L("share_prices_ask_title"), isPresented: Binding(get: { pendingShare != nil }, set: { _ in })) {
+            Button(L("share_prices_ask_no"), role: .cancel) { answerShare(false) }
+            Button(L("share_prices_ask_yes")) { answerShare(true) }
+        } message: {
+            Text(L("share_prices_ask_body"))
+        }
+        .sheet(isPresented: $showMarketPrices) {
+            MarketPricesView(store: store, onAddLabel: {
+                // Liste kapanınca etiket akışı açılır.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { showLabelScan = true }
+            })
+        }
+        .sheet(isPresented: $showLabelScan) {
+            LabelScanView(store: store)
+        }
         .sheet(isPresented: $showSettings) {
             SettingsView(store: store, onLogout: onLogout, auth: auth)
         }
@@ -169,6 +197,7 @@ struct MainView: View {
     }
 
     /// Fiş fotoğrafındaki toplamı okur ve düzenleyiciyi açar (Android: toplam + fotoğraf, tür gider).
+    /// Başarılı okumada 1 tarama hakkı harcanır; bilinen zincir fişinde fiyatlar (onaylıysa) paylaşılır.
     private func analyzeReceipt(_ image: UIImage) {
         analyzingReceipt = true
         Task {
@@ -176,9 +205,48 @@ struct MainView: View {
             analyzingReceipt = false
             if outcome.result == nil { receiptError = L("fis_uzerindeki_metin_okunamadi") }
             let prefill = EditorPrefill(amount: outcome.result?.totalAmount, receiptImage: outcome.image, isAiScanned: true)
+            if let result = outcome.result {
+                store.marketPrices.spendScan()
+                if result.chainId != nil {
+                    if store.settings.sharePrices {
+                        store.marketPrices.shareReceipt(result)
+                    } else if !store.prefs.bool(forKey: MarketPriceRepository.shareAskedKey) {
+                        // Önce paylaşım sorulur; düzenleyici cevaptan sonra açılır.
+                        pendingShare = PendingReceiptShare(result: result, prefill: prefill)
+                        return
+                    }
+                }
+            }
             try? await Task.sleep(nanoseconds: 450_000_000)
             if receiptError == nil { editor = .prefilled(prefill) }
         }
+    }
+
+    /// Fiş taraması (kamera ya da galeri) öncesi hak kontrolü; hak bittiyse bilgi penceresi gösterilir.
+    private func startReceiptScan(camera: Bool) {
+        if camera && !DocumentCameraView.isSupported {
+            receiptError = L("kamera_kullanilamiyor")
+            return
+        }
+        Task {
+            guard await store.marketPrices.hasScanCredit() else {
+                showNoScanCredit = true
+                return
+            }
+            if camera { showScanner = true } else { showPhotoPicker = true }
+        }
+    }
+
+    /// Paylaşım sorusunun cevabı: bir daha sorulmaz; evetse ayar açılır ve bu fiş paylaşılır.
+    private func answerShare(_ accepted: Bool) {
+        guard let pending = pendingShare else { return }
+        pendingShare = nil
+        store.prefs.set(true, forKey: MarketPriceRepository.shareAskedKey)
+        if accepted {
+            store.settings.sharePrices = true
+            store.marketPrices.shareReceipt(pending.result)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { editor = .prefilled(pending.prefill) }
     }
 
     /// Söylenen cümleyi ayrıştırır (Android `handleSpokenText`).
@@ -201,6 +269,7 @@ struct MainView: View {
         case .cards: selectedTab = .reports
         case .investments: showInvestments = true
         case .family: showFamily = true
+        case .marketPrices: showMarketPrices = true
         }
     }
 
@@ -241,16 +310,12 @@ struct MainView: View {
                 Label(L("sesle_yaz"), systemImage: "mic.fill")
             }
             Button {
-                if DocumentCameraView.isSupported {
-                    showScanner = true
-                } else {
-                    receiptError = L("kamera_kullanilamiyor")
-                }
+                startReceiptScan(camera: true)
             } label: {
                 Label(L("fis_tara"), systemImage: "doc.text.viewfinder")
             }
             Button {
-                showPhotoPicker = true
+                startReceiptScan(camera: false)
             } label: {
                 Label(L("galeriden_sec"), systemImage: "photo.on.rectangle")
             }
@@ -309,6 +374,12 @@ struct EditorPrefill {
     /// Taranan fiş fotoğrafı: düzenleyicide gösterilir, Android'deki gibi kayda eklenmez.
     var receiptImage: UIImage?
     var isAiScanned = false
+}
+
+/// Paylaşım sorusu cevaplanınca kullanılacak fiş sonucu ve düzenleyici değerleri.
+private struct PendingReceiptShare {
+    let result: ReceiptScanResult
+    let prefill: EditorPrefill
 }
 
 private struct NotificationInputs: Equatable {

@@ -22,6 +22,13 @@ enum ReceiptRecognizer {
         return Outcome(image: prepared, result: result)
     }
 
+    /// Görüntüdeki koordinatlı metin satırları (raf etiketi okuması da bu altyapıyı kullanır).
+    static func lines(in image: UIImage, country: AppCountry, currencyCode: String) async -> [OcrLine] {
+        let prepared = downscaled(image)
+        let script = ReceiptScript.choose(L10n.locale.language.languageCode?.identifier, country.locale.region?.identifier, currencyCode)
+        return await recognizeLines(prepared, script: script)
+    }
+
     private static func recognizeLines(_ image: UIImage, script: ReceiptScript) async -> [OcrLine] {
         guard let cgImage = image.cgImage else { return [] }
         let width = CGFloat(cgImage.width)
