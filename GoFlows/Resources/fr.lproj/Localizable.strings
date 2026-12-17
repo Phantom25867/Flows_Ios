@@ -109,6 +109,7 @@
 "cihazindaki_fotograflardan_birin" = "Choisissez une photo de votre appareil";
 "cikis_yap" = "Se déconnecter";
 "cikis_yapmak_istiyor_musunuz" = "Voulez-vous vraiment vous déconnecter ?";
+"cloud_sync_error" = "Tes dernières modifications n'ont pas pu être enregistrées dans le cloud. Vérifie ta connexion et rouvre l'app. Touche pour fermer.";
 "cok_fazla_deneme_yapildi" = "Trop de tentatives. Réessayez plus tard.";
 "csv_olarak_disa_aktar" = "Exporter en CSV";
 "csv_olusturulamadi" = "Impossible de créer le CSV.";

@@ -105,6 +105,7 @@
 "cihazindaki_fotograflardan_birin" = "端末内の写真を選択します";
 "cikis_yap" = "ログアウト";
 "cikis_yapmak_istiyor_musunuz" = "本当にログアウトしますか？";
+"cloud_sync_error" = "最新の変更をクラウドに保存できませんでした。接続を確認してアプリを開き直してください。タップして閉じます。";
 "cok_fazla_deneme_yapildi" = "試行回数が多すぎます。しばらくしてからもう一度お試しください。";
 "csv_olarak_disa_aktar" = "CSV でエクスポート";
 "csv_olusturulamadi" = "CSV を作成できませんでした。";

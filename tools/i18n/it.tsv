@@ -784,6 +784,7 @@ fam_err_already	Fai già parte di una famiglia. Esci prima da quella.
 fam_err_full	Impossibile unirsi: la famiglia potrebbe essere al completo o il codice non è più valido.
 fam_err_denied	Il server non ha accettato questa operazione. Aggiorna l'app e riprova; se continua, scrivici.
 fam_sync_error	Alcune modifiche della famiglia non sono state salvate. Tocca per chiudere.
+cloud_sync_error	Le ultime modifiche non sono state salvate nel cloud. Controlla la connessione e riapri l'app. Tocca per chiudere.
 region_setup_country_hint	Scegli il paese in cui usi l'app. Gli importi vengono mostrati nel formato di quel paese.
 region_setup_currency_hint	Ti abbiamo suggerito la valuta del tuo paese. Cambiala se vuoi; puoi farlo anche più tardi nelle Impostazioni.
 fam_also_add	Aggiungi anche alla famiglia

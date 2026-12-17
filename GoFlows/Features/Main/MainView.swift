@@ -55,6 +55,26 @@ struct MainView: View {
             .tag(Tab.reports)
         }
         .overlay(alignment: .bottomTrailing) { addButton }
+        // Buluta yazılamayan değişiklik artık sessiz kalmaz; dokununca kapanır.
+        .overlay(alignment: .top) {
+            if store.cloudSyncError {
+                Button { store.cloudSyncError = false } label: {
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "exclamationmark.icloud.fill").foregroundStyle(GFColor.orange)
+                        Text(L("cloud_sync_error")).font(.caption).foregroundStyle(GFColor.textPrimary)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 4)
+                        Image(systemName: "xmark").font(.caption2).foregroundStyle(GFColor.textSecondary)
+                    }
+                    .padding(12)
+                    .background(GFColor.card, in: RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(GFColor.orange.opacity(0.5)))
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+            }
+        }
         // Portföy kartı güncel kalsın diye fiyatlar açılışta (15 dk'dan eskiyse) yenilenir.
         .task(id: store.assets.map(\.id)) { await store.refreshPrices() }
         // Bildirimler: işlemler, limitler veya bildirim ayarları değişince yeniden kurulur.

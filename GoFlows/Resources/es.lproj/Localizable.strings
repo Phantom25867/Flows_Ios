@@ -109,6 +109,7 @@
 "cihazindaki_fotograflardan_birin" = "Elige una foto de tu dispositivo";
 "cikis_yap" = "Cerrar sesión";
 "cikis_yapmak_istiyor_musunuz" = "¿Seguro que quieres cerrar sesión?";
+"cloud_sync_error" = "Tus últimos cambios no se pudieron guardar en la nube. Revisa tu conexión y vuelve a abrir la app. Toca para cerrar.";
 "cok_fazla_deneme_yapildi" = "Demasiados intentos. Inténtalo de nuevo más tarde.";
 "csv_olarak_disa_aktar" = "Exportar como CSV";
 "csv_olusturulamadi" = "No se pudo crear el CSV.";

@@ -19,6 +19,9 @@ final class FinanceStore {
     @ObservationIgnored private(set) var cloud: CloudSync?
     /// Aile bütçesi (ortak alan); eşitlemeyle birlikte başlar ve durur (bkz. `startCloudSync`).
     private(set) var family: FamilyRepository?
+    /// Buluta bir değişiklik yazılamadı veya bulut dinlenemedi; ana ekranda kapatılabilir uyarı gösterilir.
+    /// Önceden hata yalnızca konsola yazılıyordu ve kullanıcı eşitlemenin durduğunu fark etmiyordu.
+    var cloudSyncError = false
 
     // MARK: Durum
 
@@ -648,9 +651,11 @@ final class FinanceStore {
 
     /// İşlemlerin Excel uyumlu CSV dökümü.
     func makeCsv() -> String {
+        // ISO tarih her dildeki Excel'de tarih olarak okunur; ayraçlar ülkenin Excel'ine göredir (Android ile aynı).
         let formatter = DateFormatter()
-        formatter.locale = L10n.locale
-        formatter.dateFormat = "dd.MM.yyyy HH:mm"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd HH:mm"
+        let format = BackupCodec.csvFormat(locale: MoneyPreferences.locale)
         let rows = transactions.map { item -> [String] in
             let typeLabel: String
             switch item.type {
@@ -659,11 +664,11 @@ final class FinanceStore {
             case .TRANSFER: typeLabel = L("transfer")
             }
             return [formatter.string(from: item.date), item.title, categoryDisplay(for: item).label, typeLabel,
-                    String(item.amount).replacingOccurrences(of: ".", with: ","), item.paymentMethod.label,
+                    BackupCodec.csvAmount(item.amount, decimal: format.decimal), item.paymentMethod.label,
                     item.isRecurring ? item.recurringFrequency.rawValue : "-"]
         }
         return BackupCodec.csv(header: [L("tarih"), L("baslik"), L("kategori"), L("tur"), L("tutar"), L("odeme_yontemi"), L("tekrarlayan")],
-                               rows: rows)
+                               rows: rows, delimiter: format.delimiter)
     }
 
     // MARK: Yardımcılar
@@ -777,6 +782,7 @@ extension FinanceStore {
         cloud?.stop()
         cloud = nil
         family?.stop()
+        cloudSyncError = false
     }
 
     /// Aile ekranında üyenin görünen adı (profil adı, yoksa e-postanın @ öncesi).

@@ -769,6 +769,7 @@ fam_err_already	Du gehörst schon zu einer Familie. Verlasse sie zuerst.
 fam_err_full	Beitritt fehlgeschlagen: Die Familie ist vielleicht voll oder der Code nicht mehr gültig.
 fam_err_denied	Der Server hat diese Aktion nicht angenommen. Aktualisiere die App und versuch es erneut; wenn es weiter passiert, schreib uns.
 fam_sync_error	Einige Familienänderungen konnten nicht gespeichert werden. Zum Schließen tippen.
+cloud_sync_error	Deine letzten Änderungen konnten nicht in der Cloud gespeichert werden. Prüfe deine Verbindung und öffne die App erneut. Zum Schließen tippen.
 region_setup_country_hint	Wähle das Land, in dem du die App nutzt. Beträge werden im Format dieses Landes angezeigt.
 region_setup_currency_hint	Wir haben die Währung deines Landes vorgeschlagen. Ändere sie bei Bedarf; das geht auch später in den Einstellungen.
 fam_also_add	Auch zur Familie hinzufügen

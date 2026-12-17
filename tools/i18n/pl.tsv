@@ -799,6 +799,7 @@ fam_err_already	Należysz już do rodziny. Najpierw ją opuść.
 fam_err_full	Nie udało się dołączyć: rodzina może być pełna albo kod jest już nieważny.
 fam_err_denied	Serwer nie przyjął tej operacji. Zaktualizuj aplikację i spróbuj ponownie; jeśli to się powtarza, napisz do nas.
 fam_sync_error	Nie udało się zapisać niektórych zmian rodziny. Dotknij, aby zamknąć.
+cloud_sync_error	Nie udało się zapisać ostatnich zmian w chmurze. Sprawdź połączenie i otwórz aplikację ponownie. Dotknij, aby zamknąć.
 region_setup_country_hint	Wybierz kraj, w którym korzystasz z aplikacji. Kwoty będą wyświetlane w formacie tego kraju.
 region_setup_currency_hint	Zaproponowaliśmy walutę Twojego kraju. Zmień ją, jeśli chcesz; możesz to też zrobić później w Ustawieniach.
 fam_also_add	Dodaj też do rodziny

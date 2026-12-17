@@ -270,9 +270,19 @@ private struct LimitScale {
         switch currency {
         case .TRY: return LimitScale(step: 250, max: 300_000, presets: [1_500, 3_000, 5_000, 10_000])
         case .JPY: return LimitScale(step: 1_000, max: 1_500_000, presets: [10_000, 30_000, 50_000, 100_000])
+        // Değeri düşük birimlerde eski 20.000 üst sınırı gerçekçi bir aylık limite bile yetmiyordu (Android ile aynı).
+        case .KRW: return LimitScale(step: 10_000, max: 30_000_000, presets: [200_000, 500_000, 1_000_000, 2_000_000])
+        case .HUF: return LimitScale(step: 5_000, max: 10_000_000, presets: [50_000, 100_000, 200_000, 500_000])
+        case .INR: return LimitScale(step: 500, max: 2_000_000, presets: [5_000, 10_000, 20_000, 50_000])
+        case .CZK, .TWD, .MXN, .ZAR: return LimitScale(step: 100, max: 500_000, presets: [2_000, 5_000, 10_000, 20_000])
+        case .SEK, .NOK, .DKK, .CNY, .HKD: return LimitScale(step: 50, max: 200_000, presets: [1_000, 2_500, 5_000, 10_000])
+        case .BRL, .PLN, .RON: return LimitScale(step: 25, max: 100_000, presets: [500, 1_000, 2_500, 5_000])
         default: return LimitScale(step: 10, max: 20_000, presets: [100, 250, 500, 1_000])
         }
     }
+
+    /// Elle yazılabilecek en yüksek limit; kaydırıcının üst sınırından bağımsızdır.
+    static let maxTyped: Double = 999_999_999
 }
 
 private struct CategoryLimitEditor: View {
@@ -294,11 +304,13 @@ private struct CategoryLimitEditor: View {
         let scale = LimitScale.of(MoneyPreferences.main)
         let initial = currentLimit ?? (spent > 0 ? spent * 1.25 : scale.presets[1])
         _value = State(initialValue: min(max(initial, scale.step), scale.max))
-        _text = State(initialValue: String(Int(initial.rounded())))
+        _text = State(initialValue: Money.inputText(Money.roundToCurrency(initial, MoneyPreferences.main)))
     }
 
+    /// Yazılan limit ülkenin ayraçlarıyla çözülür ("60.000" veya "60.000,50"); kaydırıcı sınırını aşabilir.
     private var parsed: Double? {
-        guard let v = Double(text), v.isFinite, v > 0, v <= scale.max else { return nil }
+        guard let v = Money.parseInput(text).map({ Money.roundToCurrency($0, MoneyPreferences.main) }),
+              v > 0, v <= LimitScale.maxTyped else { return nil }
         return v
     }
 
@@ -313,26 +325,26 @@ private struct CategoryLimitEditor: View {
                     }
                 }
                 TextField(L("aylik_tavan_tutar", MoneyPreferences.main.symbol), text: $text)
-                    .keyboardType(.numberPad)
+                    .keyboardType(.decimalPad)
                     .font(.title2.bold())
                     .padding(12)
                     .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(parsed == nil && !text.isEmpty ? GFColor.red : .clear))
                     .onChange(of: text) { _, raw in
-                        let digits = String(raw.filter(\.isNumber).prefix(9))
-                        if digits != raw { text = digits }
-                        if let v = Double(digits) { value = min(max(v, scale.step), scale.max) }
+                        if raw.count > 16 { text = String(raw.prefix(16)) }
+                        if let v = parsed { value = min(max(v, scale.step), scale.max) }
                     }
                 Slider(value: Binding(get: { value }, set: { newValue in
                     let stepped = (newValue / scale.step).rounded() * scale.step
                     value = stepped
-                    text = String(Int(stepped))
+                    text = Money.inputText(stepped)
                 }), in: scale.step...scale.max)
                 .tint(category.color)
                 HStack {
                     ForEach(scale.presets, id: \.self) { preset in
                         Button(Money.format(preset, showDecimals: false, ignorePrivacy: true)) {
                             value = preset
-                            text = String(Int(preset))
+                            text = Money.inputText(preset)
                         }
                         .font(.caption.weight(.semibold))
                         .buttonStyle(.bordered)

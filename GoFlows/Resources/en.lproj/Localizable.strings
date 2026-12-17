@@ -107,6 +107,7 @@
 "cihazindaki_fotograflardan_birin" = "Pick one of the photos on your device";
 "cikis_yap" = "Sign Out";
 "cikis_yapmak_istiyor_musunuz" = "Are you sure you want to sign out?";
+"cloud_sync_error" = "Your latest changes couldn't be saved to the cloud. Check your connection and reopen the app. Tap to dismiss.";
 "cok_fazla_deneme_yapildi" = "Too many attempts. Please try again later.";
 "csv_olarak_disa_aktar" = "Export as CSV";
 "csv_olusturulamadi" = "Couldn't create the CSV.";

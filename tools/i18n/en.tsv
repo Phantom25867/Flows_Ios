@@ -769,6 +769,7 @@ fam_err_already	You already belong to a family. Leave it first.
 fam_err_full	Couldn't join: the family may be full or the code is no longer valid.
 fam_err_denied	The server didn't accept this action. Update the app and try again; if it keeps happening, let us know.
 fam_sync_error	Some family changes couldn't be saved. Tap to dismiss.
+cloud_sync_error	Your latest changes couldn't be saved to the cloud. Check your connection and reopen the app. Tap to dismiss.
 region_setup_country_hint	Choose the country where you use the app. Amounts are shown in that country's format.
 region_setup_currency_hint	We suggested your country's currency. Change it if you like; you can also change it later in Settings.
 fam_also_add	Also add to family

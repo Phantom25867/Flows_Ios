@@ -547,8 +547,18 @@ private struct FamilyTransactionEditor: View {
     @State private var note = ""
     @State private var confirmDelete = false
     @State private var loaded = false
+    @FocusState private var amountFocused: Bool
 
-    private var amount: Double? { Money.parseInput(amountText) }
+    /// Para biriminin hanesine yuvarlanmış tutar; sıfıra düşen tutar geçersizdir.
+    private var amount: Double? {
+        Money.parseInput(amountText).map { Money.roundToCurrency($0, currency) }.flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    /// Alan bırakılınca veya para birimi değişince tutarı "60.000,00" biçimine getirir.
+    private func formatAmountText() {
+        guard !readOnly, let value = Money.parseInput(amountText) else { return }
+        amountText = Money.moneyInputText(Money.roundToCurrency(value, currency), currency: currency)
+    }
 
     private var categories: [TransactionCategory] {
         (type == .INCOME ? FamilyModels.incomeCategoryIds : FamilyModels.expenseCategoryIds).compactMap { TransactionCategory.fromId($0) }
@@ -597,6 +607,11 @@ private struct FamilyTransactionEditor: View {
                         TextField(L("fam_tx_amount"), text: $amountText)
                             .keyboardType(.decimalPad)
                             .font(.system(size: 30, weight: .bold, design: .rounded))
+                            .focused($amountFocused)
+                            .onChange(of: amountFocused) { _, focused in
+                                if !focused { formatAmountText() }
+                            }
+                            .onChange(of: currency) { _, _ in formatAmountText() }
                     }
                     TextField(L("fam_tx_title"), text: $title)
                 } header: {
@@ -674,8 +689,8 @@ private struct FamilyTransactionEditor: View {
         currency = familyCurrency
         guard let item = existing?.item else { return }
         type = item.type == .INCOME ? .INCOME : .EXPENSE
-        amountText = Money.inputText(item.amount)
         currency = AppCurrency.fromCode(item.currencyCode) ?? familyCurrency
+        amountText = Money.moneyInputText(item.amount, currency: currency)
         title = item.title
         categoryId = FamilyModels.isBuiltInCategory(item.categoryId, type: type)
             ? item.categoryId
@@ -787,7 +802,7 @@ private struct FamilyLimitsTab: View {
             return
         }
         var updated = repository.limits
-        if let value = Money.parseInput(limitText) {
+        if let value = Money.parseInput(limitText).map({ Money.roundToCurrency($0, currency) }), value > 0 {
             updated[category.id] = value
         } else if limitText.trimmingCharacters(in: .whitespaces).isEmpty {
             updated.removeValue(forKey: category.id)

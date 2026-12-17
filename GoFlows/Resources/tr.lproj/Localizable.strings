@@ -107,6 +107,7 @@
 "cihazindaki_fotograflardan_birin" = "Cihazındaki fotoğraflardan birini seç";
 "cikis_yap" = "Çıkış Yap";
 "cikis_yapmak_istiyor_musunuz" = "Hesabından çıkış yapmak istediğine emin misin?";
+"cloud_sync_error" = "Son değişikliklerin buluta kaydedilemedi. İnternet bağlantını kontrol edip uygulamayı yeniden aç. Dokunarak kapat.";
 "cok_fazla_deneme_yapildi" = "Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.";
 "csv_olarak_disa_aktar" = "CSV Olarak Dışa Aktar";
 "csv_olusturulamadi" = "CSV oluşturulamadı.";

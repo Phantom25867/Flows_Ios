@@ -52,9 +52,11 @@ struct TransactionEditorView: View {
         let now = Date()
         let calendar = Calendar.current
         _type = State(initialValue: newType)
-        _amountText = State(initialValue: (item?.amount ?? prefill?.amount).map { Money.inputText($0) } ?? "")
-        _currency = State(initialValue: item.flatMap { AppCurrency.fromCode($0.currencyCode) }
-            ?? prefill?.currencyCode.flatMap { AppCurrency.fromCode($0) } ?? store.mainCurrency)
+        let initialCurrency = item.flatMap { AppCurrency.fromCode($0.currencyCode) }
+            ?? prefill?.currencyCode.flatMap { AppCurrency.fromCode($0) } ?? store.mainCurrency
+        _amountText = State(initialValue: (item?.amount ?? prefill?.amount)
+            .map { Money.moneyInputText($0, currency: initialCurrency) } ?? "")
+        _currency = State(initialValue: initialCurrency)
         _title = State(initialValue: item?.title ?? prefill?.title ?? "")
         _categoryId = State(initialValue: item?.categoryId ?? prefillCategoryId
             ?? (presetCategory ?? (newType == .INCOME ? .SALARY : .DINING)).id)
@@ -83,7 +85,16 @@ struct TransactionEditorView: View {
         existing == nil && (type == .EXPENSE || type == .INCOME) && store.family?.household != nil
     }
 
-    private var parsedAmount: Double? { Money.parseInput(amountText) }
+    /// Girilen tutar, seçili para biriminin hanesine yuvarlanmış hâliyle (¥ 0,4 gibi sıfıra düşen tutar geçersizdir).
+    private var parsedAmount: Double? {
+        Money.parseInput(amountText).map { Money.roundToCurrency($0, currency) }.flatMap { $0 > 0 ? $0 : nil }
+    }
+
+    /// Alan bırakılınca veya para birimi değişince tutarı "60.000,00" biçimine getirir.
+    private func formatAmountText() {
+        guard let value = Money.parseInput(amountText) else { return }
+        amountText = Money.moneyInputText(Money.roundToCurrency(value, currency), currency: currency)
+    }
     private var isValid: Bool { parsedAmount != nil }
     private var accentColor: Color { type == .INCOME ? GFColor.green : GFColor.red }
 
@@ -136,6 +147,10 @@ struct TransactionEditorView: View {
                             .keyboardType(.decimalPad)
                             .font(.system(size: 32, weight: .bold, design: .rounded))
                             .focused($amountFocused)
+                            .onChange(of: amountFocused) { _, focused in
+                                if !focused { formatAmountText() }
+                            }
+                            .onChange(of: currency) { _, _ in formatAmountText() }
                     }
                     .listRowBackground(GFColor.card)
 
