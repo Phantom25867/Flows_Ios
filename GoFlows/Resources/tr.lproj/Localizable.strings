@@ -669,6 +669,16 @@
 "para_birimini_degistir" = "Para birimini değiştir";
 "payment_count#one" = "%1$@ ödeme";
 "payment_count#other" = "%1$@ ödeme";
+"products_all_cities" = "Tüm şehirler";
+"products_city" = "Şehir";
+"products_city_hint" = "Sonuçlar bu şehre göre gösterilir. Boş bırakırsan tüm şehirler.";
+"products_city_select" = "Şehir seç";
+"products_empty" = "Son 30 günde bu ürün için paylaşılan fiyat yok.";
+"products_in_city" = "%1$@";
+"products_mine" = "Senin";
+"products_search_hint" = "Ürün ara, ör. süt";
+"products_start" = "Bir ürün ara: hangi markette, hangi tarihte, kaç para olduğunu gör.";
+"products_title" = "Ürünler";
 "profil_resmi" = "Profil Resmi";
 "profil_resmi_guncellendi" = "Profil resmi güncellendi.";
 "profil_resmini_degistir" = "Profil Resmini Değiştir";
@@ -799,6 +809,7 @@
 "voice_listening" = "Dinliyorum…";
 "voice_open_settings" = "Ayarları aç";
 "voice_permission_needed" = "Sesle giriş için mikrofon izni gerekiyor.";
+"voice_price_saved" = "%1$@ fiyatı kaydedildi.";
 "voice_processing" = "Anlıyorum…";
 "voice_prompt" = "Harcamanı söyle (ör. 150 TL market)";
 "within_days#one" = "%1$@ gün içinde";

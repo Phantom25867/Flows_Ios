@@ -669,6 +669,16 @@
 "para_birimini_degistir" = "Währung ändern";
 "payment_count#one" = "%1$@ Zahlung";
 "payment_count#other" = "%1$@ Zahlungen";
+"products_all_cities" = "Alle Städte";
+"products_city" = "Stadt";
+"products_city_hint" = "Ergebnisse werden für diese Stadt angezeigt. Leer lassen für alle Städte.";
+"products_city_select" = "Stadt wählen";
+"products_empty" = "In den letzten 30 Tagen wurde für dieses Produkt kein Preis geteilt.";
+"products_in_city" = "%1$@";
+"products_mine" = "Deins";
+"products_search_hint" = "Produkt suchen, z. B. Milch";
+"products_start" = "Suche ein Produkt: Sieh, in welchem Markt, an welchem Tag und zu welchem Preis.";
+"products_title" = "Produkte";
 "profil_resmi" = "Profilbild";
 "profil_resmi_guncellendi" = "Profilbild aktualisiert.";
 "profil_resmini_degistir" = "Profilbild ändern";
@@ -799,6 +809,7 @@
 "voice_listening" = "Ich höre zu…";
 "voice_open_settings" = "Einstellungen öffnen";
 "voice_permission_needed" = "Für die Spracheingabe wird die Mikrofonberechtigung benötigt.";
+"voice_price_saved" = "Preis für %1$@ gespeichert.";
 "voice_processing" = "Wird verarbeitet…";
 "voice_prompt" = "Sag deine Ausgabe (z. B. „12 Euro Kaffee“)";
 "within_days#one" = "innerhalb von %1$@ Tag";

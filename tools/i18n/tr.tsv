@@ -821,3 +821,14 @@ ios_market_prices_card_desc	Ortak market fiyatları ve fiş tarama hakkın
 ios_label_reading	Etiket okunuyor…
 ios_market_prices_load_failed	Fiyatlar yüklenemedi. Bağlantını kontrol edip tekrar dene.
 ios_label_take_photo	Etiketi çek
+products_title	Ürünler
+products_search_hint	Ürün ara, ör. süt
+products_empty	Son 30 günde bu ürün için paylaşılan fiyat yok.
+products_start	Bir ürün ara: hangi markette, hangi tarihte, kaç para olduğunu gör.
+products_city	Şehir
+products_city_select	Şehir seç
+products_city_hint	Sonuçlar bu şehre göre gösterilir. Boş bırakırsan tüm şehirler.
+products_all_cities	Tüm şehirler
+products_mine	Senin
+products_in_city	%1$s
+voice_price_saved	%1$s fiyatı kaydedildi.

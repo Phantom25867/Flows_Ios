@@ -683,6 +683,16 @@
 "payment_count#many" = "%1$@ pagos";
 "payment_count#one" = "%1$@ pago";
 "payment_count#other" = "%1$@ pagos";
+"products_all_cities" = "Todas las ciudades";
+"products_city" = "Ciudad";
+"products_city_hint" = "Los resultados se muestran para esta ciudad. Déjalo vacío para todas las ciudades.";
+"products_city_select" = "Elegir ciudad";
+"products_empty" = "No hay precios compartidos para este producto en los últimos 30 días.";
+"products_in_city" = "%1$@";
+"products_mine" = "Tuyo";
+"products_search_hint" = "Buscar producto, p. ej. leche";
+"products_start" = "Busca un producto: mira en qué tienda, en qué fecha y cuánto cuesta.";
+"products_title" = "Productos";
 "profil_resmi" = "Foto de perfil";
 "profil_resmi_guncellendi" = "Foto de perfil actualizada.";
 "profil_resmini_degistir" = "Cambiar foto de perfil";
@@ -814,6 +824,7 @@
 "voice_listening" = "Escuchando…";
 "voice_open_settings" = "Abrir ajustes";
 "voice_permission_needed" = "La entrada por voz necesita permiso para usar el micrófono.";
+"voice_price_saved" = "Precio de %1$@ guardado.";
 "voice_processing" = "Procesando…";
 "voice_prompt" = "Di tu gasto (p. ej., «12 euros café»)";
 "within_days#many" = "en %1$@ días";

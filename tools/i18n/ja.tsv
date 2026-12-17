@@ -805,3 +805,14 @@ ios_market_prices_card_desc	共有のスーパー価格とレシート読み取�
 ios_label_reading	値札を読み取り中…
 ios_market_prices_load_failed	価格を読み込めませんでした。接続を確認してもう一度お試しください。
 ios_label_take_photo	値札を撮影
+products_title	商品
+products_search_hint	商品を検索（例: 牛乳）
+products_empty	過去30日間にこの商品の価格は共有されていません。
+products_start	商品を検索：どの店で、いつ、いくらだったかを確認できます。
+products_city	都市
+products_city_select	都市を選択
+products_city_hint	この都市の結果が表示されます。空欄にするとすべての都市が対象です。
+products_all_cities	すべての都市
+products_mine	あなた
+products_in_city	%1$s
+voice_price_saved	%1$sの価格を保存しました。

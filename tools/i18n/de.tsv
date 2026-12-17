@@ -821,3 +821,14 @@ ios_market_prices_card_desc	Gemeinsame Supermarktpreise und deine Beleg-Scans
 ios_label_reading	Etikett wird gelesen…
 ios_market_prices_load_failed	Preise konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.
 ios_label_take_photo	Etikett fotografieren
+products_title	Produkte
+products_search_hint	Produkt suchen, z. B. Milch
+products_empty	In den letzten 30 Tagen wurde für dieses Produkt kein Preis geteilt.
+products_start	Suche ein Produkt: Sieh, in welchem Markt, an welchem Tag und zu welchem Preis.
+products_city	Stadt
+products_city_select	Stadt wählen
+products_city_hint	Ergebnisse werden für diese Stadt angezeigt. Leer lassen für alle Städte.
+products_all_cities	Alle Städte
+products_mine	Deins
+products_in_city	%1$s
+voice_price_saved	Preis für %1$s gespeichert.

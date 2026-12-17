@@ -655,6 +655,16 @@
 "para_birimi_secin" = "통화 선택";
 "para_birimini_degistir" = "통화 변경";
 "payment_count#other" = "결제 %1$@건";
+"products_all_cities" = "모든 도시";
+"products_city" = "도시";
+"products_city_hint" = "이 도시 기준으로 결과가 표시됩니다. 비워 두면 모든 도시가 표시됩니다.";
+"products_city_select" = "도시 선택";
+"products_empty" = "최근 30일 동안 이 상품에 공유된 가격이 없습니다.";
+"products_in_city" = "%1$@";
+"products_mine" = "내 기록";
+"products_search_hint" = "상품 검색 (예: 우유)";
+"products_start" = "상품을 검색하세요: 어느 매장에서, 언제, 얼마였는지 확인할 수 있습니다.";
+"products_title" = "상품";
 "profil_resmi" = "프로필 사진";
 "profil_resmi_guncellendi" = "프로필 사진을 업데이트했습니다.";
 "profil_resmini_degistir" = "프로필 사진 변경";
@@ -784,6 +794,7 @@
 "voice_listening" = "듣고 있어요…";
 "voice_open_settings" = "설정 열기";
 "voice_permission_needed" = "음성 입력에는 마이크 권한이 필요해요.";
+"voice_price_saved" = "%1$@ 가격을 저장했습니다.";
 "voice_processing" = "처리하고 있어요…";
 "voice_prompt" = "지출을 말해 주세요 (예: \"커피 5000원\")";
 "within_days#other" = "%1$@일 이내";

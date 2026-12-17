@@ -683,6 +683,16 @@
 "payment_count#many" = "%1$@ pagamenti";
 "payment_count#one" = "%1$@ pagamento";
 "payment_count#other" = "%1$@ pagamenti";
+"products_all_cities" = "Tutte le città";
+"products_city" = "Città";
+"products_city_hint" = "I risultati sono mostrati per questa città. Lascia vuoto per tutte le città.";
+"products_city_select" = "Scegli città";
+"products_empty" = "Nessun prezzo condiviso per questo prodotto negli ultimi 30 giorni.";
+"products_in_city" = "%1$@";
+"products_mine" = "Tuo";
+"products_search_hint" = "Cerca un prodotto, es. latte";
+"products_start" = "Cerca un prodotto: scopri in quale negozio, in che data e a quanto.";
+"products_title" = "Prodotti";
 "profil_resmi" = "Foto del profilo";
 "profil_resmi_guncellendi" = "Foto del profilo aggiornata.";
 "profil_resmini_degistir" = "Cambia foto del profilo";
@@ -814,6 +824,7 @@
 "voice_listening" = "Ti ascolto…";
 "voice_open_settings" = "Apri impostazioni";
 "voice_permission_needed" = "L'inserimento vocale richiede l'autorizzazione al microfono.";
+"voice_price_saved" = "Prezzo di %1$@ salvato.";
 "voice_processing" = "Elaborazione…";
 "voice_prompt" = "Di' la tua spesa (es. \"12 euro caffè\")";
 "within_days#many" = "entro %1$@ giorni";

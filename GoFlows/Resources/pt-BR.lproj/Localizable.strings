@@ -683,6 +683,16 @@
 "payment_count#many" = "%1$@ pagamentos";
 "payment_count#one" = "%1$@ pagamento";
 "payment_count#other" = "%1$@ pagamentos";
+"products_all_cities" = "Todas as cidades";
+"products_city" = "Cidade";
+"products_city_hint" = "Os resultados são mostrados para esta cidade. Deixe em branco para todas as cidades.";
+"products_city_select" = "Escolher cidade";
+"products_empty" = "Nenhum preço compartilhado para este produto nos últimos 30 dias.";
+"products_in_city" = "%1$@";
+"products_mine" = "Seu";
+"products_search_hint" = "Buscar produto, ex. leite";
+"products_start" = "Busque um produto: veja em qual mercado, em que data e por quanto.";
+"products_title" = "Produtos";
 "profil_resmi" = "Foto do perfil";
 "profil_resmi_guncellendi" = "Foto do perfil atualizada.";
 "profil_resmini_degistir" = "Alterar foto do perfil";
@@ -814,6 +824,7 @@
 "voice_listening" = "Ouvindo…";
 "voice_open_settings" = "Abrir configurações";
 "voice_permission_needed" = "A entrada por voz precisa de permissão para usar o microfone.";
+"voice_price_saved" = "Preço de %1$@ salvo.";
 "voice_processing" = "Processando…";
 "voice_prompt" = "Diga sua despesa (ex.: \"30 reais mercado\")";
 "within_days#many" = "em %1$@ dias";

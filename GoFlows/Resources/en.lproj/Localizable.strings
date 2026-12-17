@@ -669,6 +669,16 @@
 "para_birimini_degistir" = "Change currency";
 "payment_count#one" = "%1$@ payment";
 "payment_count#other" = "%1$@ payments";
+"products_all_cities" = "All cities";
+"products_city" = "City";
+"products_city_hint" = "Results are shown for this city. Leave it empty for all cities.";
+"products_city_select" = "Choose city";
+"products_empty" = "No prices shared for this product in the last 30 days.";
+"products_in_city" = "%1$@";
+"products_mine" = "Yours";
+"products_search_hint" = "Search products, e.g. milk";
+"products_start" = "Search for a product: see which store, which date and how much.";
+"products_title" = "Products";
 "profil_resmi" = "Profile Photo";
 "profil_resmi_guncellendi" = "Profile photo updated.";
 "profil_resmini_degistir" = "Change Profile Photo";
@@ -799,6 +809,7 @@
 "voice_listening" = "Listening…";
 "voice_open_settings" = "Open settings";
 "voice_permission_needed" = "Voice input needs microphone permission.";
+"voice_price_saved" = "Price for %1$@ saved.";
 "voice_processing" = "Processing…";
 "voice_prompt" = "Say your expense (e.g. \"12 coffee\")";
 "within_days#one" = "within %1$@ day";

@@ -655,6 +655,16 @@
 "para_birimi_secin" = "通貨を選択";
 "para_birimini_degistir" = "通貨を変更";
 "payment_count#other" = "支払い%1$@件";
+"products_all_cities" = "すべての都市";
+"products_city" = "都市";
+"products_city_hint" = "この都市の結果が表示されます。空欄にするとすべての都市が対象です。";
+"products_city_select" = "都市を選択";
+"products_empty" = "過去30日間にこの商品の価格は共有されていません。";
+"products_in_city" = "%1$@";
+"products_mine" = "あなた";
+"products_search_hint" = "商品を検索（例: 牛乳）";
+"products_start" = "商品を検索：どの店で、いつ、いくらだったかを確認できます。";
+"products_title" = "商品";
 "profil_resmi" = "プロフィール写真";
 "profil_resmi_guncellendi" = "プロフィール写真を更新しました。";
 "profil_resmini_degistir" = "プロフィール写真を変更";
@@ -784,6 +794,7 @@
 "voice_listening" = "聞き取っています…";
 "voice_open_settings" = "設定を開く";
 "voice_permission_needed" = "音声入力にはマイクの許可が必要です。";
+"voice_price_saved" = "%1$@の価格を保存しました。";
 "voice_processing" = "処理しています…";
 "voice_prompt" = "支出を話してください（例:「コーヒー 500円」）";
 "within_days#other" = "%1$@日以内";

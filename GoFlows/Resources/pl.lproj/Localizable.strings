@@ -697,6 +697,16 @@
 "payment_count#many" = "%1$@ płatności";
 "payment_count#one" = "%1$@ płatność";
 "payment_count#other" = "%1$@ płatności";
+"products_all_cities" = "Wszystkie miasta";
+"products_city" = "Miasto";
+"products_city_hint" = "Wyniki są pokazywane dla tego miasta. Zostaw puste, aby widzieć wszystkie miasta.";
+"products_city_select" = "Wybierz miasto";
+"products_empty" = "Brak cen udostępnionych dla tego produktu w ostatnich 30 dniach.";
+"products_in_city" = "%1$@";
+"products_mine" = "Twoje";
+"products_search_hint" = "Szukaj produktu, np. mleko";
+"products_start" = "Wyszukaj produkt: zobacz, w którym sklepie, kiedy i za ile.";
+"products_title" = "Produkty";
 "profil_resmi" = "Zdjęcie profilowe";
 "profil_resmi_guncellendi" = "Zdjęcie profilowe zaktualizowane.";
 "profil_resmini_degistir" = "Zmień zdjęcie profilowe";
@@ -829,6 +839,7 @@
 "voice_listening" = "Słucham…";
 "voice_open_settings" = "Otwórz ustawienia";
 "voice_permission_needed" = "Wprowadzanie głosowe wymaga uprawnienia do mikrofonu.";
+"voice_price_saved" = "Zapisano cenę: %1$@.";
 "voice_processing" = "Przetwarzam…";
 "voice_prompt" = "Powiedz, ile wydałeś (np. „50 zł zakupy”)";
 "within_days#few" = "w ciągu %1$@ dni";

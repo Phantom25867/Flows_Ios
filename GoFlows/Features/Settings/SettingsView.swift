@@ -28,6 +28,7 @@ struct SettingsView: View {
     @State private var driveFiles: [DriveBackupFile]?
     @State private var pendingDriveRestore: DriveBackupFile?
     @State private var confirmDriveDisconnect = false
+    @State private var editingCity = false
     @AppStorage("goflows_last_backup_at") private var lastBackupAt: Double = 0
 
     var body: some View {
@@ -205,6 +206,19 @@ struct SettingsView: View {
                                 .font(.caption).foregroundStyle(GFColor.textSecondary)
                         }
                     }
+                    // Ürün aramasında ve paylaşılan fiyatlarda kullanılan şehir (settings/preferences.city).
+                    Button { editingCity = true } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(L("products_city")).foregroundStyle(GFColor.textPrimary)
+                                Text(L("products_city_hint")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                            }
+                            Spacer(minLength: 8)
+                            Text(store.settings.city.isEmpty ? L("products_city_select") : store.settings.city)
+                                .foregroundStyle(GFColor.textSecondary)
+                                .lineLimit(1)
+                        }
+                    }
                 } header: {
                     Text(L("butce_ve_gizlilik") + " · " + L("gizlilik"))
                 } footer: {
@@ -246,6 +260,7 @@ struct SettingsView: View {
             }
             .scrollContentBackground(.hidden)
             .background(GFColor.surface.ignoresSafeArea())
+            .cityEditor(isPresented: $editingCity, store: store)
             .navigationTitle(L("ayarlar"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

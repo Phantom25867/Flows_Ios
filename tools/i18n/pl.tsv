@@ -853,3 +853,14 @@ ios_market_prices_card_desc	Wspólne ceny w sklepach i twoje skany paragonów
 ios_label_reading	Odczytywanie etykiety…
 ios_market_prices_load_failed	Nie udało się wczytać cen. Sprawdź połączenie i spróbuj ponownie.
 ios_label_take_photo	Zrób zdjęcie etykiety
+products_title	Produkty
+products_search_hint	Szukaj produktu, np. mleko
+products_empty	Brak cen udostępnionych dla tego produktu w ostatnich 30 dniach.
+products_start	Wyszukaj produkt: zobacz, w którym sklepie, kiedy i za ile.
+products_city	Miasto
+products_city_select	Wybierz miasto
+products_city_hint	Wyniki są pokazywane dla tego miasta. Zostaw puste, aby widzieć wszystkie miasta.
+products_all_cities	Wszystkie miasta
+products_mine	Twoje
+products_in_city	%1$s
+voice_price_saved	Zapisano cenę: %1$s.
