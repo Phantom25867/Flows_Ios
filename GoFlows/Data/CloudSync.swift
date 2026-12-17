@@ -261,6 +261,8 @@ final class CloudSync {
         let db = Firestore.firestore()
         let userDoc = db.collection("users").document(uid)
         try await userDoc.setData(["uid": uid, "deletingAt": FieldValue.serverTimestamp()], merge: true)
+        // Ortak fiyatlar: önce sahiplenilen prices raporları, sonra priceClaims, labelKeys, scanCredits.
+        try await MarketPriceRepository.deleteUserData(uid: uid)
         for name in allCollections {
             let docs = try await userDoc.collection(name).getDocuments(source: .server).documents
             for start in stride(from: 0, to: docs.count, by: batchLimit) {

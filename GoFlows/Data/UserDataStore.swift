@@ -42,6 +42,8 @@ struct AppSettings: Equatable {
     var lastBackupAtMillis: Int64 = 0
     var budgetAlertsEnabled: Bool = true
     var paymentRemindersEnabled: Bool = true
+    /// Fişten fiyatları isimsiz ortak listeye paylaş (`settings/preferences.sharePrices`).
+    var sharePrices: Bool = false
 
     private enum Keys {
         static let storyHorizonDays = "story_horizon_days"
@@ -51,6 +53,7 @@ struct AppSettings: Equatable {
         static let lastBackupAt = "last_backup_at"
         static let budgetAlerts = "budget_alerts_enabled"
         static let paymentReminders = "payment_reminders_enabled"
+        static let sharePrices = "share_prices_enabled"
     }
 
     static func load(_ defaults: UserDefaults = .standard) -> AppSettings {
@@ -62,6 +65,7 @@ struct AppSettings: Equatable {
         s.lastBackupAtMillis = Int64(defaults.double(forKey: Keys.lastBackupAt))
         if defaults.object(forKey: Keys.budgetAlerts) != nil { s.budgetAlertsEnabled = defaults.bool(forKey: Keys.budgetAlerts) }
         if defaults.object(forKey: Keys.paymentReminders) != nil { s.paymentRemindersEnabled = defaults.bool(forKey: Keys.paymentReminders) }
+        s.sharePrices = defaults.bool(forKey: Keys.sharePrices)
         return s
     }
 
@@ -73,6 +77,7 @@ struct AppSettings: Equatable {
         defaults.set(Double(lastBackupAtMillis), forKey: Keys.lastBackupAt)
         defaults.set(budgetAlertsEnabled, forKey: Keys.budgetAlerts)
         defaults.set(paymentRemindersEnabled, forKey: Keys.paymentReminders)
+        defaults.set(sharePrices, forKey: Keys.sharePrices)
     }
 }
 

@@ -798,3 +798,40 @@ fam_export_first	Exportar primeiro
 fam_limits_owner_only	Só o administrador pode alterar os limites da família.
 fam_csv_added_by	Adicionado por
 fam_former_named	%1$s (ex-membro)
+market_prices_title	Preços do mercado
+market_prices_empty	Ainda não há preços compartilhados. Fotografe uma etiqueta de prateleira para ganhar leituras de cupom.
+market_prices_add_label	Adicionar etiqueta
+market_prices_open_list	Lista de preços
+market_prices_search	Buscar produto
+market_prices_cheapest	Mais barato: %1$s
+market_prices_days_ago	há %1$s dias
+market_prices_today	Hoje
+scan_credits_left	Leituras restantes: %1$s
+scan_credits_detail	Este mês %1$s grátis + %2$s ganhas
+scan_credits_unlimited	Leituras de cupom ilimitadas
+scan_credits_none_title	Suas leituras acabaram
+scan_credits_none_body	Suas leituras de cupom gratuitas deste mês acabaram. Adicione etiquetas de prateleira para ganhar 1 leitura por etiqueta.
+label_scan_title	Adicionar etiqueta de prateleira
+label_scan_hint	Fotografe a etiqueta inteira com o preço bem visível.
+label_unreadable	Não foi possível ler a etiqueta. Fotografe de novo com o preço visível.
+label_product	Produto
+label_price	Preço
+label_store	Loja
+label_store_other	Outra loja
+label_store_other_name	Nome da loja
+label_share	Compartilhar
+label_credit_earned	Obrigado! Você ganhou 1 leitura de cupom.
+label_credit_none_duplicate	Preço compartilhado. Nenhuma leitura ganha porque você adicionou este produto nesta loja nos últimos 7 dias.
+label_credit_none_daily	Preço compartilhado. Você atingiu o limite de 10 etiquetas de hoje.
+label_credit_none_outlier	Preço compartilhado, mas nenhuma leitura ganha porque ele é muito diferente do preço conhecido.
+label_share_failed	Não foi possível compartilhar o preço. Verifique sua conexão e tente de novo.
+share_prices_setting	Compartilhar preços de cupons anonimamente
+share_prices_setting_desc	Produto, preço, loja e data dos cupons que você lê são adicionados à lista de preços comum. Seu nome, dados do cartão, número do cupom e total nunca são compartilhados.
+share_prices_ask_title	Compartilhar os preços?
+share_prices_ask_body	Podemos adicionar anonimamente os preços deste cupom à lista comum. Só produto, preço, loja e data são compartilhados. Você pode desativar quando quiser nos Ajustes.
+share_prices_ask_yes	Compartilhar
+share_prices_ask_no	Não compartilhar
+ios_market_prices_card_desc	Preços comuns do mercado e suas leituras de cupom
+ios_label_reading	Lendo etiqueta…
+ios_market_prices_load_failed	Não foi possível carregar os preços. Verifique sua conexão e tente de novo.
+ios_label_take_photo	Fotografar etiqueta

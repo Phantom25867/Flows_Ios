@@ -768,3 +768,40 @@ fam_export_first	先に書き出す
 fam_limits_owner_only	家族の上限を変更できるのは管理者だけです。
 fam_csv_added_by	追加した人
 fam_former_named	%1$s（元メンバー）
+market_prices_title	スーパーの価格
+market_prices_empty	まだ共有された価格はありません。棚の値札を撮影して、レシート読み取り回数を獲得しましょう。
+market_prices_add_label	値札を追加
+market_prices_open_list	価格一覧
+market_prices_search	商品を検索
+market_prices_cheapest	最安: %1$s
+market_prices_days_ago	%1$s日前
+market_prices_today	今日
+scan_credits_left	残りの読み取り回数: %1$s
+scan_credits_detail	今月 無料%1$s回 + 獲得%2$s回
+scan_credits_unlimited	レシート読み取り無制限
+scan_credits_none_title	読み取り回数がありません
+scan_credits_none_body	今月の無料レシート読み取りを使い切りました。棚の値札を追加すると、1枚ごとに1回の読み取りを獲得できます。
+label_scan_title	棚の値札を追加
+label_scan_hint	値札全体と価格がはっきり写るように撮影してください。
+label_unreadable	値札を読み取れませんでした。価格が写るように撮り直してください。
+label_product	商品
+label_price	価格
+label_store	店舗
+label_store_other	その他の店舗
+label_store_other_name	店舗名
+label_share	共有
+label_credit_earned	ありがとうございます！レシート読み取りを1回獲得しました。
+label_credit_none_duplicate	価格を共有しました。この店舗でこの商品を過去7日以内に追加しているため、読み取り回数は付与されません。
+label_credit_none_daily	価格を共有しました。今日の値札10枚の上限に達しました。
+label_credit_none_outlier	価格を共有しましたが、既知の価格と大きく異なるため読み取り回数は付与されません。
+label_share_failed	価格を共有できませんでした。接続を確認してもう一度お試しください。
+share_prices_setting	レシートの価格を匿名で共有
+share_prices_setting_desc	読み取ったレシートの商品・価格・店舗・日付が共有の価格一覧に追加されます。名前、カード情報、レシート番号、合計金額は共有されません。
+share_prices_ask_title	価格を共有しますか？
+share_prices_ask_body	このレシートの商品価格を匿名で共有リストに追加できます。共有されるのは商品・価格・店舗・日付のみです。設定からいつでもオフにできます。
+share_prices_ask_yes	共有
+share_prices_ask_no	共有しない
+ios_market_prices_card_desc	共有のスーパー価格とレシート読み取り回数
+ios_label_reading	値札を読み取り中…
+ios_market_prices_load_failed	価格を読み込めませんでした。接続を確認してもう一度お試しください。
+ios_label_take_photo	値札を撮影

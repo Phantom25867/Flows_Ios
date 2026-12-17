@@ -19,6 +19,8 @@ final class FinanceStore {
     @ObservationIgnored private(set) var cloud: CloudSync?
     /// Aile bütçesi (ortak alan); eşitlemeyle birlikte başlar ve durur (bkz. `startCloudSync`).
     private(set) var family: FamilyRepository?
+    /// Ortak market fiyatları ve fiş tarama hakkı (Firestore'a yalnızca kullanılınca bağlanır).
+    let marketPrices: MarketPriceRepository
     /// Buluta bir değişiklik yazılamadı veya bulut dinlenemedi; ana ekranda kapatılabilir uyarı gösterilir.
     /// Önceden hata yalnızca konsola yazılıyordu ve kullanıcı eşitlemenin durduğunu fark etmiyordu.
     var cloudSyncError = false
@@ -75,6 +77,7 @@ final class FinanceStore {
         container = try UserDataStore.makeContainer(for: userId)
         context = ModelContext(container)
         prefs = UserDataStore.userDefaults(for: userId)
+        marketPrices = MarketPriceRepository(uid: userId)
 
         let deviceCountry = AppCountry.deviceDefault()
         profileEmail = prefs.string(forKey: "profile_email") ?? ""
@@ -761,7 +764,7 @@ final class FinanceStore {
 /// Ayarların cihazlar arasında ortak olan kısmı (kilit, bakiye gizleme gibi cihaz ayarları hariç).
 extension AppSettings {
     var sharedPart: [Int] {
-        [budgetStartDay, storyHorizonDays, budgetAlertsEnabled ? 1 : 0, paymentRemindersEnabled ? 1 : 0]
+        [budgetStartDay, storyHorizonDays, budgetAlertsEnabled ? 1 : 0, paymentRemindersEnabled ? 1 : 0, sharePrices ? 1 : 0]
     }
 }
 
@@ -840,7 +843,8 @@ extension FinanceStore {
     func cloudSettings() -> CloudSettings {
         CloudSettings(mainCurrency: mainCurrency.code, country: country.localeTag,
                       budgetStartDay: settings.budgetStartDay, storyHorizonDays: settings.storyHorizonDays,
-                      budgetAlertsEnabled: settings.budgetAlertsEnabled, paymentRemindersEnabled: settings.paymentRemindersEnabled)
+                      budgetAlertsEnabled: settings.budgetAlertsEnabled, paymentRemindersEnabled: settings.paymentRemindersEnabled,
+                      sharePrices: settings.sharePrices)
     }
 
     // MARK: Buluttan gelen değişiklikleri uygulama
@@ -1063,6 +1067,7 @@ extension FinanceStore {
         next.storyHorizonDays = shared.storyHorizonDays
         next.budgetAlertsEnabled = shared.budgetAlertsEnabled
         next.paymentRemindersEnabled = shared.paymentRemindersEnabled
+        next.sharePrices = shared.sharePrices
         if next != settings { settings = next }
         applyGlobalPreferences()
     }

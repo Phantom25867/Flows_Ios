@@ -472,6 +472,8 @@ struct CloudSettings: Equatable {
     var storyHorizonDays: Int
     var budgetAlertsEnabled: Bool
     var paymentRemindersEnabled: Bool
+    /// Fişten fiyatları isimsiz ortak listeye paylaşma onayı (yoksa false).
+    var sharePrices: Bool = false
 
     func toMap() -> [String: Any] {
         [
@@ -481,6 +483,7 @@ struct CloudSettings: Equatable {
             "storyHorizonDays": min(max(storyHorizonDays, 3), 30),
             "budgetAlertsEnabled": budgetAlertsEnabled,
             "paymentRemindersEnabled": paymentRemindersEnabled,
+            "sharePrices": sharePrices,
             "updatedBy": CloudModels.source
         ]
     }
@@ -494,7 +497,8 @@ struct CloudSettings: Equatable {
             budgetStartDay: CloudModels.int(d["budgetStartDay"]).map { min(max($0, 1), 28) } ?? fallback.budgetStartDay,
             storyHorizonDays: CloudModels.int(d["storyHorizonDays"]).map { min(max($0, 3), 30) } ?? fallback.storyHorizonDays,
             budgetAlertsEnabled: CloudModels.bool(d["budgetAlertsEnabled"]) ?? fallback.budgetAlertsEnabled,
-            paymentRemindersEnabled: CloudModels.bool(d["paymentRemindersEnabled"]) ?? fallback.paymentRemindersEnabled
+            paymentRemindersEnabled: CloudModels.bool(d["paymentRemindersEnabled"]) ?? fallback.paymentRemindersEnabled,
+            sharePrices: CloudModels.bool(d["sharePrices"]) ?? fallback.sharePrices
         )
     }
 }
