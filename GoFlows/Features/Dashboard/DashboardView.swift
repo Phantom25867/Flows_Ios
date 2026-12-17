@@ -184,14 +184,9 @@ private struct DashboardCardView: View {
                             : LP("gun_icinde_odeme_yok", figures.upcomingHorizonDays),
                         GFColor.orange)
             case .accounts:
-                compact(L("acc_title"),
-                        (figures.accountsTotalApproximate ? "≈ " : "") + (figures.accountsTotal < 0 ? "-" : "") + Money.format(figures.accountsTotal),
-                        LP("acc_count", figures.accountCount), GFColor.blue)
+                compact(L("acc_title"), accountsValue, LP("acc_count", figures.accountCount), GFColor.blue)
             case .investments:
-                compact(L("inv_title"),
-                        (figures.portfolio.approximate ? "≈ " : "") + Money.format(figures.portfolio.total),
-                        figures.portfolio.count > 0 ? LP("inv_count", figures.portfolio.count) : L("inv_card_empty"),
-                        GFColor.gold)
+                compact(L("inv_title"), investmentsValue, investmentsSubtitle, GFColor.gold)
             case .family:
                 compact(L("fam_title"),
                         figures.family.map { Money.format($0.expense, currency: $0.currency) } ?? "—",
@@ -245,6 +240,26 @@ private struct DashboardCardView: View {
             }
             .padding(14)
         }
+    }
+
+    // Metinler ayrı, açık türlü özelliklerde kurulur: görünüm içindeki uzun `+` / `?:` zincirleri
+    // bazı Mac'lerde "unable to type-check this expression in reasonable time" hatası verebiliyor.
+    private var accountsValue: String {
+        let prefix: String = figures.accountsTotalApproximate ? "≈ " : ""
+        let sign: String = figures.accountsTotal < 0 ? "-" : ""
+        let amount: String = Money.format(figures.accountsTotal)
+        return prefix + sign + amount
+    }
+
+    private var investmentsValue: String {
+        let prefix: String = figures.portfolio.approximate ? "≈ " : ""
+        let amount: String = Money.format(figures.portfolio.total)
+        return prefix + amount
+    }
+
+    private var investmentsSubtitle: String {
+        if figures.portfolio.count > 0 { return LP("inv_count", figures.portfolio.count) }
+        return L("inv_card_empty")
     }
 
     private func compact(_ title: String, _ value: String, _ subtitle: String, _ color: Color) -> some View {
