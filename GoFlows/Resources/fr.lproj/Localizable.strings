@@ -222,6 +222,8 @@
 "exp_transport_taxi_rideshare" = "Taxi et VTC";
 "fam_added_by" = "Ajouté par %1$@";
 "fam_admin_badge" = "Admin";
+"fam_also_add" = "Ajouter aussi à la famille";
+"fam_also_add_hint" = "Une copie de cette opération est aussi ajoutée au budget familial.";
 "fam_by_category" = "Par catégorie";
 "fam_by_member" = "Par membre";
 "fam_card_desc" = "Dépenses et limites partagées avec ta famille";
@@ -235,6 +237,7 @@
 "fam_err_code_expired" = "Ce code d'invitation a expiré. Demandes-en un nouveau.";
 "fam_err_code_invalid" = "Le code doit comporter 6 caractères (lettres et chiffres).";
 "fam_err_code_not_found" = "Ce code d'invitation est introuvable.";
+"fam_err_denied" = "Le serveur n'a pas accepté cette action. Mets l'appli à jour et réessaie ; si cela continue, écris-nous.";
 "fam_err_full" = "Impossible de rejoindre : la famille est peut-être complète ou le code n'est plus valable.";
 "fam_err_generic" = "Action impossible. Réessaie.";
 "fam_err_offline" = "Connexion impossible. Vérifie ta connexion Internet et réessaie.";
@@ -269,8 +272,11 @@
 "fam_name_label" = "Nom de la famille";
 "fam_no_spending" = "Aucune dépense familiale pour cette période.";
 "fam_no_transactions" = "Aucune opération familiale pour l'instant. Ajoute la première avec + en haut à droite.";
+"fam_only_owner_edits" = "Seule la personne qui a ajouté cette opération ou l'administrateur peut la modifier.";
 "fam_period_expense" = "Dépenses familiales de la période";
 "fam_period_income" = "Revenus : %1$@";
+"fam_period_start" = "Début de période de la famille";
+"fam_period_start_hint" = "Le résumé et les limites de la famille utilisent ce jour pour tout le monde. Seul l'administrateur peut le modifier.";
 "fam_remove_confirm" = "Retirer %1$@ de la famille ? Les opérations ajoutées restent dans la famille.";
 "fam_remove_member" = "Retirer de la famille";
 "fam_rename" = "Renommer la famille";

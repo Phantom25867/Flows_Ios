@@ -22,6 +22,8 @@ struct TransactionEditorView: View {
     @State private var dayOfWeek: Int
     @State private var dayOfMonth: Int
     @State private var note: String
+    /// "Aileye de ekle": kaydedilirken aileye ayrı bir kopya da yazılır (yalnızca yeni gelir / gider kaydında).
+    @State private var alsoAddToFamily = false
     @State private var confirmDelete = false
     @State private var categorySheet: CustomCategorySheet?
     @State private var pendingDeletion: CustomCategorySheet?
@@ -74,6 +76,11 @@ struct TransactionEditorView: View {
 
     private var categoryLabel: String {
         store.customCategory(categoryId)?.nameKey ?? category.label
+    }
+
+    /// "Aileye de ekle" anahtarı: kullanıcı bir aileye üyeyse, yeni kayıtta ve tür gelir / giderse görünür.
+    private var canAlsoAddToFamily: Bool {
+        existing == nil && (type == .EXPENSE || type == .INCOME) && store.family?.household != nil
     }
 
     private var parsedAmount: Double? { Money.parseInput(amountText) }
@@ -234,6 +241,15 @@ struct TransactionEditorView: View {
                 }
                 .listRowBackground(GFColor.card)
 
+                if canAlsoAddToFamily {
+                    Section {
+                        Toggle(L("fam_also_add"), isOn: $alsoAddToFamily)
+                    } footer: {
+                        Text(L("fam_also_add_hint"))
+                    }
+                    .listRowBackground(GFColor.card)
+                }
+
                 if existing != nil {
                     Section {
                         Button(L("islemi_sil"), role: .destructive) { confirmDelete = true }
@@ -344,6 +360,11 @@ struct TransactionEditorView: View {
             receiptUri: existing?.receiptUri
         )
         store.upsert(item)
+        // Aileye yeni kimlikli tek bir kopya yazılır (tekrarlayan kayıtta sonraki tekrarlar aileye gitmez).
+        if alsoAddToFamily, canAlsoAddToFamily, let family = store.family,
+           let copy = FamilyModels.familyCopy(of: item) {
+            family.saveTransaction(.init(item: copy, createdBy: family.uid))
+        }
         dismiss()
     }
 }

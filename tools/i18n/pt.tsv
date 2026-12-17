@@ -782,4 +782,10 @@ fam_err_code_not_found	Este código de convite não foi encontrado.
 fam_err_code_expired	Este código de convite expirou. Peça um novo.
 fam_err_already	Você já participa de uma família. Saia dela primeiro.
 fam_err_full	Não foi possível entrar: a família pode estar cheia ou o código não vale mais.
+fam_err_denied	O servidor não aceitou esta ação. Atualize o app e tente de novo; se continuar, fale com a gente.
 fam_sync_error	Algumas alterações da família não foram salvas. Toque para fechar.
+fam_also_add	Adicionar também à família
+fam_also_add_hint	Uma cópia deste lançamento também é adicionada ao orçamento da família.
+fam_only_owner_edits	Só quem adicionou este lançamento ou o administrador pode alterá-lo.
+fam_period_start	Início do período da família
+fam_period_start_hint	O resumo e os limites da família usam este dia para todos. Só o administrador pode alterá-lo.

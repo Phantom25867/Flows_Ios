@@ -225,6 +225,8 @@
 "exp_transport_taxi_rideshare" = "Taksówki i przejazdy";
 "fam_added_by" = "Dodane przez: %1$@";
 "fam_admin_badge" = "Administrator";
+"fam_also_add" = "Dodaj też do rodziny";
+"fam_also_add_hint" = "Kopia tego wpisu zostanie też dodana do budżetu rodziny.";
 "fam_by_category" = "Według kategorii";
 "fam_by_member" = "Według członków";
 "fam_card_desc" = "Wspólne wydatki i limity z rodziną";
@@ -238,6 +240,7 @@
 "fam_err_code_expired" = "Ten kod zaproszenia wygasł. Poproś o nowy.";
 "fam_err_code_invalid" = "Kod musi mieć 6 znaków (litery i cyfry).";
 "fam_err_code_not_found" = "Nie znaleziono tego kodu zaproszenia.";
+"fam_err_denied" = "Serwer nie przyjął tej operacji. Zaktualizuj aplikację i spróbuj ponownie; jeśli to się powtarza, napisz do nas.";
 "fam_err_full" = "Nie udało się dołączyć: rodzina może być pełna albo kod jest już nieważny.";
 "fam_err_generic" = "Nie udało się. Spróbuj ponownie.";
 "fam_err_offline" = "Brak połączenia. Sprawdź internet i spróbuj ponownie.";
@@ -272,8 +275,11 @@
 "fam_name_label" = "Nazwa rodziny";
 "fam_no_spending" = "W tym okresie nie ma jeszcze wydatków rodziny.";
 "fam_no_transactions" = "Brak wpisów rodziny. Dodaj pierwszy przyciskiem + w prawym górnym rogu.";
+"fam_only_owner_edits" = "Ten wpis może zmienić tylko osoba, która go dodała, albo administrator.";
 "fam_period_expense" = "Wydatki rodziny w tym okresie";
 "fam_period_income" = "Przychody: %1$@";
+"fam_period_start" = "Początek okresu rodziny";
+"fam_period_start_hint" = "Podsumowanie i limity rodziny liczą się od tego dnia dla wszystkich. Zmienić go może tylko administrator.";
 "fam_remove_confirm" = "Usunąć z rodziny: %1$@? Dodane wpisy pozostaną w rodzinie.";
 "fam_remove_member" = "Usuń z rodziny";
 "fam_rename" = "Zmień nazwę rodziny";

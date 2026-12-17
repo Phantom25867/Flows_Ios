@@ -767,4 +767,10 @@ fam_err_code_not_found	Dieser Einladungscode wurde nicht gefunden.
 fam_err_code_expired	Dieser Einladungscode ist abgelaufen. Bitte um einen neuen.
 fam_err_already	Du gehörst schon zu einer Familie. Verlasse sie zuerst.
 fam_err_full	Beitritt fehlgeschlagen: Die Familie ist vielleicht voll oder der Code nicht mehr gültig.
+fam_err_denied	Der Server hat diese Aktion nicht angenommen. Aktualisiere die App und versuch es erneut; wenn es weiter passiert, schreib uns.
 fam_sync_error	Einige Familienänderungen konnten nicht gespeichert werden. Zum Schließen tippen.
+fam_also_add	Auch zur Familie hinzufügen
+fam_also_add_hint	Eine Kopie dieses Eintrags wird auch zum Familienbudget hinzugefügt.
+fam_only_owner_edits	Nur die Person, die diesen Eintrag hinzugefügt hat, oder der Admin kann ihn ändern.
+fam_period_start	Beginn des Familienzeitraums
+fam_period_start_hint	Familienübersicht und Limits richten sich für alle nach diesem Tag. Nur der Admin kann ihn ändern.

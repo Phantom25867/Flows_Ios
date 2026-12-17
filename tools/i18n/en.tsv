@@ -767,4 +767,10 @@ fam_err_code_not_found	This invite code wasn't found.
 fam_err_code_expired	This invite code has expired. Ask for a new one.
 fam_err_already	You already belong to a family. Leave it first.
 fam_err_full	Couldn't join: the family may be full or the code is no longer valid.
+fam_err_denied	The server didn't accept this action. Update the app and try again; if it keeps happening, let us know.
 fam_sync_error	Some family changes couldn't be saved. Tap to dismiss.
+fam_also_add	Also add to family
+fam_also_add_hint	A copy of this entry is also added to the family budget.
+fam_only_owner_edits	Only the person who added this entry or the admin can change it.
+fam_period_start	Family period start
+fam_period_start_hint	The family summary and limits use this day for everyone. Only the admin can change it.

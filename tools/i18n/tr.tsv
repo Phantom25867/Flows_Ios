@@ -767,4 +767,10 @@ fam_err_code_not_found	Bu davet kodu bulunamadı.
 fam_err_code_expired	Bu davet kodunun süresi dolmuş. Yeni bir kod iste.
 fam_err_already	Zaten bir aileye üyesin. Önce o aileden ayrılmalısın.
 fam_err_full	Katılınamadı: aile dolu olabilir ya da kod artık geçerli değil.
+fam_err_denied	Sunucu bu işlemi kabul etmedi. Uygulamayı güncelleyip tekrar dene; sürerse bize yaz.
 fam_sync_error	Bazı aile değişiklikleri kaydedilemedi. Dokunarak kapat.
+fam_also_add	Aileye de ekle
+fam_also_add_hint	Kaydın bir kopyası aile bütçesine de eklenir.
+fam_only_owner_edits	Bu kaydı yalnızca ekleyen kişi ya da yönetici değiştirebilir.
+fam_period_start	Ailenin dönem başlangıcı
+fam_period_start_hint	Aile özeti ve limitleri herkes için bu güne göre hesaplanır. Yalnızca yönetici değiştirebilir.
