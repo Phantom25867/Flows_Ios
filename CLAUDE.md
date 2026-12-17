@@ -37,4 +37,6 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
   aile işlemleri `createdBy` taşır, hesap `"family"`, yalnızca yerleşik kategoriler, transfer yok.
   Kaydı yalnızca ekleyen ya da yönetici düzenler/siler (kurallar da böyle). Ailenin ortak dönem başlangıcı
   `households/{hid}.periodStartDay` (1–28, yoksa üyenin kendi günü). Kişisel formdaki "Aileye de ekle" yeni kimlikli kopya yazar.
+  Ayrılan/çıkarılan üyenin adı aynı yazımda `formerNames.<uid>` olarak saklanır (en çok 50; hesap silinirken saklanmaz).
+  Aile limitlerini yalnızca yönetici yazar. Aile kayıtları yedeğe girmez; Üyeler sekmesinden CSV olarak dışa aktarılır (`FamilyModels.csv`, web ile aynı biçim).
 - Google ile giriş `AuthManager.signInWithGoogle` (GoogleSignIn + GoogleService-Info.plist'teki iOS istemcisi).

@@ -791,3 +791,9 @@ fam_also_add_hint	Une copie de cette opération est aussi ajoutée au budget fam
 fam_only_owner_edits	Seule la personne qui a ajouté cette opération ou l'administrateur peut la modifier.
 fam_period_start	Début de période de la famille
 fam_period_start_hint	Le résumé et les limites de la famille utilisent ce jour pour tout le monde. Seul l'administrateur peut le modifier.
+fam_export	Exporter les opérations familiales
+fam_export_hint	Les opérations familiales ne sont pas incluses dans les sauvegardes. Tu peux télécharger ta propre copie en CSV à tout moment.
+fam_export_first	Exporter d'abord
+fam_limits_owner_only	Seul l'administrateur peut modifier les limites familiales.
+fam_csv_added_by	Ajouté par
+fam_former_named	%1$s (ancien membre)

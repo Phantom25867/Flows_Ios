@@ -230,6 +230,7 @@
 "fam_card_empty" = "Crée une famille ou rejoins-en une avec un code";
 "fam_code_label" = "Code d'invitation";
 "fam_create_title" = "Créer une famille";
+"fam_csv_added_by" = "Ajouté par";
 "fam_currency_label" = "Devise de la famille (totaux et limites)";
 "fam_delete" = "Supprimer la famille";
 "fam_delete_confirm" = "La famille, toutes les opérations communes et les limites seront définitivement supprimées pour tout le monde.";
@@ -241,7 +242,11 @@
 "fam_err_full" = "Impossible de rejoindre : la famille est peut-être complète ou le code n'est plus valable.";
 "fam_err_generic" = "Action impossible. Réessaie.";
 "fam_err_offline" = "Connexion impossible. Vérifie ta connexion Internet et réessaie.";
+"fam_export" = "Exporter les opérations familiales";
+"fam_export_first" = "Exporter d'abord";
+"fam_export_hint" = "Les opérations familiales ne sont pas incluses dans les sauvegardes. Tu peux télécharger ta propre copie en CSV à tout moment.";
 "fam_former_member" = "Ancien membre";
+"fam_former_named" = "%1$@ (ancien membre)";
 "fam_intro_text" = "L'espace familial est séparé de ton budget personnel. Les membres voient et ajoutent ensemble les dépenses communes, et chaque opération indique qui l'a ajoutée. Une famille compte jusqu'à 6 membres, et tu peux appartenir à une seule famille.";
 "fam_intro_title" = "Un budget commun avec ta famille";
 "fam_invite_create" = "Créer un code d'invitation";
@@ -264,6 +269,7 @@
 "fam_limit_of" = "%1$@ / %2$@";
 "fam_limit_set_title" = "Limite %1$@";
 "fam_limits_hint" = "Les limites sont dans la devise de la famille (%1$@). Laisse le montant vide pour en supprimer une.";
+"fam_limits_owner_only" = "Seul l'administrateur peut modifier les limites familiales.";
 "fam_loading" = "Chargement de la famille… Une connexion Internet est nécessaire.";
 "fam_make_admin" = "Nommer admin";
 "fam_make_admin_confirm" = "Nommer %1$@ admin ? Tu deviendras un membre ordinaire.";

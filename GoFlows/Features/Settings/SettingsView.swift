@@ -619,13 +619,14 @@ private struct MailComposeView: UIViewControllerRepresentable {
     }
 }
 
-private struct ShareFile: Identifiable {
+/// Paylaşılacak geçici dosya (Ayarlar'daki dışa aktarmalar ve aile CSV'si).
+struct ShareFile: Identifiable {
     let url: URL
     var id: String { url.absoluteString }
 }
 
 /// Paylaşım sayfası (UIActivityViewController).
-private struct ActivityView: UIViewControllerRepresentable {
+struct ActivityView: UIViewControllerRepresentable {
     let items: [Any]
 
     func makeUIViewController(context: Context) -> UIActivityViewController {

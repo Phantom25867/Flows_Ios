@@ -6,11 +6,13 @@ import Foundation
 /// Alanlar ve sınırlar Flows_Web deposundaki `docs/veri-modeli.md` → "Aile bütçesi" ve
 /// `firestore.rules` (match /households, /invites) ile birebir aynıdır:
 /// - `households/{hid}`: ad, yönetici, üyeler (en çok 6), üye adları, ailenin para birimi, isteğe bağlı ortak
-///   dönem başlangıç günü (`periodStartDay`, 1-28; yalnızca yönetici yazar)
+///   dönem başlangıç günü (`periodStartDay`, 1-28; yalnızca yönetici yazar), ayrılan / çıkarılan üyelerin adları
+///   (`formerNames`, en çok 50; yalnızca ayrılma / çıkarma yazımında eklenir)
 /// - `households/{hid}/transactions/{txId}`: kişisel işlem alanları + `createdBy`; hesap her zaman `"family"`,
 ///   kategori yalnızca yerleşik kategori (alt kategori yalnızca yerleşik alt kategori), transfer yok;
 ///   kaydı yalnızca ekleyen ya da yönetici düzenler / siler
-/// - `households/{hid}/budget/current`: aile limitleri (ailenin para biriminde), birikim alanları 0
+/// - `households/{hid}/budget/current`: aile limitleri (ailenin para biriminde), birikim alanları 0; yalnızca
+///   yönetici yazar ve siler
 /// - `invites/{code}`: 6 karakterlik davet kodu, en çok 7 gün geçerli
 ///
 /// `updatedAt` (sunucu zaman damgası) ve `FieldValue` kullanan güncellemeler `Data/FamilyRepository.swift` içindedir.
@@ -19,6 +21,8 @@ enum FamilyModels {
     static let familyAccountId = "family"
     static let maxNameLength = 60
     static let maxMemberNameLength = 100
+    /// Kurallardaki sınır: en çok 50 eski üye adı saklanır.
+    static let maxFormerNames = 50
 
     static let inviteLength = 6
     /// Davet kodu alfabesi: `A–Z` ve `2–9`; karışan `0 O 1 I L` yok (kurallar: `^[A-HJKMNP-Z2-9]{6}$`).
@@ -57,6 +61,8 @@ enum FamilyModels {
         var createdAt: Int64
         /// Ailenin ortak bütçe dönemi başlangıç günü (1-28); eski ailelerde yok (nil).
         var periodStartDay: Int? = nil
+        /// Ayrılan ya da çıkarılan üyelerin adları (uid → ad): eklediği kayıtlarda adı görünmeye devam eder.
+        var formerNames: [String: String] = [:]
 
         var isFull: Bool { memberUids.count >= FamilyModels.maxMembers }
 
@@ -73,6 +79,20 @@ enum FamilyModels {
         }
 
         func isMember(_ uid: String) -> Bool { memberUids.contains(uid) }
+
+        /// Aile limitlerini yalnızca yönetici değiştirir ve siler (kurallar da böyle).
+        func canEditLimits(by uid: String) -> Bool { isOwner(uid) }
+
+        /// Kaydı ekleyenin görünen adı: üyenin adı; adı olmayan üyede "Üye"; ayrılmış üyede saklanan adıyla
+        /// "Cem (eski üye)", adı saklanmadıysa "Eski üye".
+        func displayName(of uid: String) -> String {
+            if let name = memberNames[uid]?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty { return name }
+            if isMember(uid) { return L("fam_unnamed_member") }
+            if let former = formerNames[uid]?.trimmingCharacters(in: .whitespacesAndNewlines), !former.isEmpty {
+                return L("fam_former_named", former)
+            }
+            return L("fam_former_member")
+        }
 
         /// Üyenin görünen adı; ayrılmış üyede ya da ad yoksa nil.
         func nameOf(_ uid: String) -> String? {
@@ -94,10 +114,7 @@ enum FamilyModels {
             members.append(uid)
         }
         guard !members.isEmpty else { return nil }
-        var names: [String: String] = [:]
-        for (key, value) in (d["memberNames"] as? [String: Any]) ?? [:] {
-            if let text = value as? String { names[key] = text }
-        }
+        let names = stringMap(d["memberNames"])
         let currency = CloudModels.string(d["mainCurrency"]).flatMap { isCurrencyCode($0) ? $0 : nil } ?? "TRY"
         return Household(
             id: docId,
@@ -108,9 +125,31 @@ enum FamilyModels {
             mainCurrency: currency,
             joinCode: CloudModels.nonEmpty(d["joinCode"]),
             createdAt: CloudModels.int64(d["createdAt"]) ?? 0,
-            periodStartDay: periodStartDay(from: d["periodStartDay"])
+            periodStartDay: periodStartDay(from: d["periodStartDay"]),
+            formerNames: stringMap(d["formerNames"])
         )
     }
+
+    /// Yalnızca metin değerleri alınır (bozuk ya da başka türdeki değerler atlanır).
+    private static func stringMap(_ value: Any?) -> [String: String] {
+        var out: [String: String] = [:]
+        for (key, item) in (value as? [String: Any]) ?? [:] {
+            if let text = item as? String { out[key] = text }
+        }
+        return out
+    }
+
+    /// Ayrılırken ya da çıkarılırken saklanacak eski üye adı (kırpılmış, en çok 100 karakter); adı yoksa ya da
+    /// 50 ad dolduysa (bu üye zaten listede değilse) nil. Hesap silinirken çağrılmaz, ad saklanmaz.
+    static func formerNameToKeep(_ household: Household, uid: String) -> String? {
+        let name = cleanMemberName(household.memberNames[uid] ?? "")
+        guard !name.isEmpty else { return nil }
+        if household.formerNames[uid] == nil && household.formerNames.count >= maxFormerNames { return nil }
+        return name
+    }
+
+    /// `updateData` ile eski üye adını yazmak için alan yolu (`formerNames.<uid>`).
+    static func formerNameField(_ uid: String) -> String { "formerNames.\(uid)" }
 
     /// Ailenin dönem başlangıç günü: 1-28 dışında ya da sayı değilse nil (üyenin kişisel günü kullanılır).
     static func periodStartDay(from value: Any?) -> Int? {
@@ -259,6 +298,73 @@ enum FamilyModels {
     static func limits(from d: [String: Any]?) -> [String: Double] {
         guard let d else { return [:] }
         return CloudBudget.from(d).categoryLimits.filter { expenseCategoryIds.contains($0.key) }
+    }
+
+    // MARK: CSV dışa aktarma
+
+    /// Aile kayıtlarının CSV metni (ilk satır başlık). Aile kayıtları yedeğe girmediği için her üye kendi
+    /// kopyasını indirebilir. Web `familyCsv` ile aynı biçim: `;` ayraçlı, her alan çift tırnak içinde
+    /// (içteki tırnaklar ikilenir), satırlar `\n` ile ayrılır; tarihe göre eskiden yeniye, tarih yerel saatle
+    /// YYYY-MM-DD, tutar virgüllü ve binlik ayraçsız ("12,5"). Dosyaya yazarken UTF-8 BOM eklenir (Excel).
+    static func csv(household: Household, transactions: [FamilyTransaction], timeZone: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let header = [L("tarih"), L("tur"), L("baslik"), L("kategori"), L("alt_kategori_adi"), L("tutar"),
+                      L("acc_currency"), L("fam_tx_note"), L("fam_csv_added_by")]
+        let sorted = transactions.enumerated()
+            .sorted { a, b in
+                a.element.item.timestampMillis != b.element.item.timestampMillis
+                    ? a.element.item.timestampMillis < b.element.item.timestampMillis
+                    : a.offset < b.offset
+            }
+            .map(\.element)
+        var rows: [[String]] = [header]
+        for tx in sorted {
+            let item = tx.item
+            let currency = item.currencyCode.isEmpty ? household.mainCurrency : item.currencyCode
+            rows.append([
+                csvDate(item.timestampMillis, calendar: calendar),
+                item.type == .INCOME ? L("gelir") : L("gider"),
+                item.title,
+                TransactionCategory.fromId(item.categoryId)?.label ?? L(item.categoryId),
+                item.subCategoryId.map { L($0) } ?? "",
+                csvAmount(item.amount),
+                currency,
+                item.note,
+                household.displayName(of: tx.createdBy)
+            ])
+        }
+        return rows.map { row in row.map(csvQuote).joined(separator: ";") }.joined(separator: "\n")
+    }
+
+    /// Her alan çift tırnak içine alınır, içteki tırnaklar ikilenir: `A "B"` → `"A ""B"""`.
+    private static func csvQuote(_ value: String) -> String {
+        let escaped = value.replacingOccurrences(of: "\"", with: "\"\"")
+        return "\"\(escaped)\""
+    }
+
+    /// Dışa aktarılan dosyanın adı: `flows-aile-YYYY-MM-DD.csv` (yerel tarih).
+    static func csvFileName(now: Date = Date(), timeZone: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return "flows-aile-\(csvDate(now.millis, calendar: calendar)).csv"
+    }
+
+    private static func csvDate(_ millis: Int64, calendar: Calendar) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: Date(millis: millis))
+        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    /// Ondalık ayraç virgül, binlik ayraç yok, gereksiz sıfır yok: 12.5 → "12,5", 1000 → "1000".
+    static func csvAmount(_ amount: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.numberStyle = .decimal
+        formatter.usesGroupingSeparator = false
+        formatter.decimalSeparator = ","
+        formatter.minimumFractionDigits = 0
+        formatter.maximumFractionDigits = 8
+        return formatter.string(from: NSNumber(value: amount)) ?? String(amount).replacingOccurrences(of: ".", with: ",")
     }
 
     // MARK: Davet kodları

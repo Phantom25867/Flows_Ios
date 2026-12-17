@@ -791,3 +791,9 @@ fam_also_add_hint	Una copia di questa voce viene aggiunta anche al budget famili
 fam_only_owner_edits	Solo chi ha aggiunto questa voce o l'amministratore può modificarla.
 fam_period_start	Inizio del periodo familiare
 fam_period_start_hint	Il riepilogo e i limiti della famiglia usano questo giorno per tutti. Solo l'amministratore può cambiarlo.
+fam_export	Esporta i movimenti di famiglia
+fam_export_hint	I movimenti di famiglia non sono inclusi nei backup. Puoi scaricare la tua copia in CSV quando vuoi.
+fam_export_first	Esporta prima
+fam_limits_owner_only	Solo l'amministratore può modificare i limiti della famiglia.
+fam_csv_added_by	Aggiunto da
+fam_former_named	%1$s (ex membro)

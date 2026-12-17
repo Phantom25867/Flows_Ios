@@ -11,6 +11,7 @@ import FirebaseFirestore
 ///   zaman aşımıyla `FamilyError.offline` fırlatır ve arayüz kullanıcıya söyler.
 /// - Katılma, ayrılma ve üye çıkarma `updateData` ile alan güncellemesidir (arrayUnion / arrayRemove,
 ///   `memberNames.<uid>`, `FieldValue.delete()`); iki üyenin aynı anda yaptığı değişiklik birbirini ezmez.
+///   Ayrılan ya da çıkarılan üyenin adı aynı yazımda `formerNames.<uid>` olarak saklanır (hesap silinirken saklanmaz).
 ///
 /// Ayrıntılar: Flows_Web `docs/veri-modeli.md` → "Aile bütçesi".
 @MainActor
@@ -223,10 +224,12 @@ final class FamilyRepository {
     /// Aileden ayrılır. Yönetici yöneticiliği en eski üyeye devreder; son üye ayrılırken aile silinir.
     func leave() async throws {
         guard let household else { return }
-        try await leaveHousehold(household)
+        try await leaveHousehold(household, keepName: true)
     }
 
-    private func leaveHousehold(_ household: Household) async throws {
+    /// [keepName]: adı eski üye adı olarak saklanır, eklediği kayıtlarda görünmeye devam eder
+    /// (hesap silinirken false: ad saklanmaz).
+    private func leaveHousehold(_ household: Household, keepName: Bool) async throws {
         guard let successor = household.successor(for: uid) else {
             try await deleteHouseholdData(household)
             return
@@ -235,19 +238,26 @@ final class FamilyRepository {
             "memberUids": FieldValue.arrayRemove([uid]),
             FamilyModels.memberNameField(uid): FieldValue.delete()
         ]
+        if keepName, let former = FamilyModels.formerNameToKeep(household, uid: uid) {
+            updates[FamilyModels.formerNameField(uid)] = former
+        }
         if household.isOwner(uid) { updates["ownerUid"] = successor }
         let data = withMeta(updates)
         let ref = householdRef(household.id)
         try await awaitServer { try await ref.updateData(data) }
     }
 
-    /// Yönetici başka bir üyeyi aileden çıkarır.
+    /// Yönetici başka bir üyeyi aileden çıkarır; üyenin adı eski üye adı olarak saklanır.
     func removeMember(_ memberUid: String) async throws {
         guard let household, household.isOwner(uid), memberUid != uid else { return }
-        let data = withMeta([
+        var updates: [String: Any] = [
             "memberUids": FieldValue.arrayRemove([memberUid]),
             FamilyModels.memberNameField(memberUid): FieldValue.delete()
-        ])
+        ]
+        if let former = FamilyModels.formerNameToKeep(household, uid: memberUid) {
+            updates[FamilyModels.formerNameField(memberUid)] = former
+        }
+        let data = withMeta(updates)
         let ref = householdRef(household.id)
         try await awaitServer { try await ref.updateData(data) }
     }
@@ -315,11 +325,12 @@ final class FamilyRepository {
     }
 
     /// Hesap silinmeden önce: tek üyeyse aile silinir, yöneticiyse yöneticilik en eski diğer üyeye
-    /// devredilip ayrılınır, değilse yalnızca ayrılınır. Kullanıcının eklediği aile işlemleri ailede kalır.
+    /// devredilip ayrılınır, değilse yalnızca ayrılınır. Kullanıcının eklediği aile işlemleri ailede kalır;
+    /// adı eski üye adı olarak saklanmaz (kayıtlarda "Eski üye" görünür).
     func leaveAllForAccountDeletion() async throws {
         stop()
         for household in try await findMyHouseholdsOnServer() {
-            try await leaveHousehold(household)
+            try await leaveHousehold(household, keepName: false)
         }
     }
 
@@ -363,8 +374,14 @@ final class FamilyRepository {
         }
     }
 
+    /// Aile limitlerini bu kullanıcı değiştirebilir mi: yalnızca yönetici.
+    var canEditLimits: Bool {
+        household?.canEditLimits(by: uid) ?? false
+    }
+
+    /// Limitleri yazar; yalnızca yönetici (kurallar da diğer üyeleri reddeder).
     func saveLimits(_ limits: [String: Double]) {
-        guard let household else { return }
+        guard let household, household.canEditLimits(by: uid) else { return }
         budgetRef(household.id).setData(withMeta(FamilyModels.budgetToMap(limits))) { [weak self] error in
             guard let error else { return }
             MainActor.assumeIsolated { self?.reportError("Aile limitleri yazılamadı", error) }
