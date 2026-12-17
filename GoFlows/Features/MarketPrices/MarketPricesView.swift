@@ -18,7 +18,7 @@ enum MarketPriceFormat {
     /// "Bugün" ya da "3 gün önce".
     static func age(_ entry: MarketPrices.IndexEntry) -> String {
         let days = MarketPrices.daysAgo(entry.observedAt, now: nowMillis)
-        return days == 0 ? L("market_prices_today") : L("market_prices_days_ago", days)
+        return days == 0 ? L("market_prices_today") : LP("market_prices_days_ago", days, days)
     }
 
     /// Kalan tarama hakkı satırı ("Bu ay 7 ücretsiz + 3 kazanılmış"); sınırsızsa ona göre.

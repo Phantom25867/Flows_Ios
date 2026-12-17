@@ -789,7 +789,8 @@ market_prices_add_label	Etiket ekle
 market_prices_open_list	Fiyat listesi
 market_prices_search	Ürün ara
 market_prices_cheapest	En ucuz: %1$s
-market_prices_days_ago	%1$s gün önce
+market_prices_days_ago#one	%1$s gün önce
+market_prices_days_ago#other	%1$s gün önce
 market_prices_today	Bugün
 scan_credits_left	Kalan tarama hakkı: %1$s
 scan_credits_detail	Bu ay %1$s ücretsiz + %2$s kazanılmış
