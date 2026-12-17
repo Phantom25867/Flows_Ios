@@ -640,6 +640,8 @@
 "profil_resmini_degistir" = "Change Profile Photo";
 "profili_duzenle" = "Edit Profile";
 "raporlar" = "Reports";
+"region_setup_country_hint" = "Choose the country where you use the app. Amounts are shown in that country's format.";
+"region_setup_currency_hint" = "We suggested your country's currency. Change it if you like; you can also change it later in Settings.";
 "renk_temasi" = "Color theme";
 "sabit" = "Fixed %1$@";
 "sabit_islem" = "Recurring Transaction";

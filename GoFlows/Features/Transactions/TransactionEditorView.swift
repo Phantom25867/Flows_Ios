@@ -122,7 +122,7 @@ struct TransactionEditorView: View {
 
                     HStack(spacing: 8) {
                         Menu {
-                            ForEach(AppCurrency.sorted(for: L10n.locale)) { option in
+                            ForEach(AppCurrency.byUsage) { option in
                                 Button("\(option.symbol)  \(option.displayName(locale: L10n.locale)) (\(option.code))") { currency = option }
                             }
                         } label: {

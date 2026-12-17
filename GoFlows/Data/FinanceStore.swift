@@ -36,6 +36,18 @@ final class FinanceStore {
     /// Ana para birimi ayar metni ("₺ Türk Lirası (TRY)" biçimi, Android ile uyumlu).
     private(set) var currencySetting: String
     private(set) var countrySetting: String
+    /// Bu kullanıcının bu cihazda bölgesel ayarı yoksa ilk açılışta ülke ve para birimi sorulur.
+    /// Cevaplanmadan kapatılırsa bir sonraki açılışta yine sorulur.
+    private(set) var needsRegionSetup: Bool {
+        didSet { prefs.set(needsRegionSetup, forKey: Self.regionSetupPendingKey) }
+    }
+    /// İlk açılışta seçilen ülke ve para birimi; Ayarlar'daki listelerde en üstte gösterilir.
+    var regionSetupCountry: AppCountry? { AppCountry.fromStorage(prefs.string(forKey: Self.regionSetupCountryKey)) }
+    var regionSetupCurrency: AppCurrency? { AppCurrency.fromCode(prefs.string(forKey: Self.regionSetupCurrencyKey)) }
+
+    static let regionSetupPendingKey = "region_setup_pending"
+    static let regionSetupCountryKey = "region_setup_country"
+    static let regionSetupCurrencyKey = "region_setup_currency"
 
     private(set) var categoryLimits: [TransactionCategory: Double] = [:]
     private(set) var savingsTarget: Double
@@ -64,6 +76,9 @@ final class FinanceStore {
         let deviceCountry = AppCountry.deviceDefault()
         profileEmail = prefs.string(forKey: "profile_email") ?? ""
         profileName = prefs.string(forKey: "profile_name") ?? ""
+        // Değer, aşağıda varsayılanlar kaydedilmeden önce okunur; mevcut kullanıcılara soru gelmez.
+        needsRegionSetup = prefs.bool(forKey: Self.regionSetupPendingKey)
+            || (prefs.string(forKey: "currency") == nil && prefs.string(forKey: "profile_country") == nil)
         currencySetting = prefs.string(forKey: "currency") ?? deviceCountry.defaultCurrency.displayLabel
         countrySetting = prefs.string(forKey: "profile_country") ?? deviceCountry.storageName
         savingsTarget = prefs.object(forKey: "savings_target") as? Double ?? 0
@@ -73,6 +88,7 @@ final class FinanceStore {
         dashboardCards = Self.decodeDashboardCards(prefs.data(forKey: "dashboard_cards_json"))
 
         if profileName.isEmpty { profileName = profileEmail.components(separatedBy: "@").first ?? "" }
+        prefs.set(needsRegionSetup, forKey: Self.regionSetupPendingKey)
         prefs.set(currencySetting, forKey: "currency")
         prefs.set(countrySetting, forKey: "profile_country")
 
@@ -430,6 +446,20 @@ final class FinanceStore {
         prefs.set(countrySetting, forKey: "profile_country")
         applyGlobalPreferences()
         cloud?.localChanged()
+    }
+
+    /// İlk açılış sorusunun cevabı: seçimler uygulanır ve Ayarlar'da en üstte gösterilmek üzere saklanır.
+    func completeRegionSetup(country: AppCountry, currency: AppCurrency) {
+        prefs.set(country.storageName, forKey: Self.regionSetupCountryKey)
+        prefs.set(currency.code, forKey: Self.regionSetupCurrencyKey)
+        needsRegionSetup = false
+        setCountry(country)
+        setMainCurrency(currency)
+    }
+
+    /// Hesabın bulutta zaten ayarı var (yeni cihaz / yeniden kurulum): ilk açılış sorusu kapanır.
+    func cloudSettingsExist() {
+        if needsRegionSetup { needsRegionSetup = false }
     }
 
     func setCategoryLimit(_ category: TransactionCategory, _ value: Double?) {

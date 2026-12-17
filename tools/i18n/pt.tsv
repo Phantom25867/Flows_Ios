@@ -784,6 +784,8 @@ fam_err_already	Você já participa de uma família. Saia dela primeiro.
 fam_err_full	Não foi possível entrar: a família pode estar cheia ou o código não vale mais.
 fam_err_denied	O servidor não aceitou esta ação. Atualize o app e tente de novo; se continuar, fale com a gente.
 fam_sync_error	Algumas alterações da família não foram salvas. Toque para fechar.
+region_setup_country_hint	Escolha o país onde você usa o app. Os valores são exibidos no formato desse país.
+region_setup_currency_hint	Sugerimos a moeda do seu país. Altere se quiser; você também pode mudar depois em Configurações.
 fam_also_add	Adicionar também à família
 fam_also_add_hint	Uma cópia deste lançamento também é adicionada ao orçamento da família.
 fam_only_owner_edits	Só quem adicionou este lançamento ou o administrador pode alterá-lo.

@@ -769,6 +769,8 @@ fam_err_already	Zaten bir aileye üyesin. Önce o aileden ayrılmalısın.
 fam_err_full	Katılınamadı: aile dolu olabilir ya da kod artık geçerli değil.
 fam_err_denied	Sunucu bu işlemi kabul etmedi. Uygulamayı güncelleyip tekrar dene; sürerse bize yaz.
 fam_sync_error	Bazı aile değişiklikleri kaydedilemedi. Dokunarak kapat.
+region_setup_country_hint	Uygulamayı kullandığın ülkeyi seç. Tutarlar bu ülkenin biçiminde gösterilir.
+region_setup_currency_hint	Seçtiğin ülkenin para birimini önerdik. İstersen değiştir; sonra Ayarlar'dan da değiştirebilirsin.
 fam_also_add	Aileye de ekle
 fam_also_add_hint	Kaydın bir kopyası aile bütçesine de eklenir.
 fam_only_owner_edits	Bu kaydı yalnızca ekleyen kişi ya da yönetici değiştirebilir.

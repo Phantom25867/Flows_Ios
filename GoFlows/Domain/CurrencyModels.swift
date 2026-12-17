@@ -105,12 +105,15 @@ enum AppCurrency: String, CaseIterable, Identifiable, Codable {
         return allCases.first { trimmed.hasPrefix($0.symbol) } ?? .TRY
     }
 
-    /// Seçim listesi için [locale] diline göre alfabetik sıralı para birimleri.
-    static func sorted(for locale: Locale) -> [AppCurrency] {
-        allCases.sorted {
-            $0.displayName(locale: locale).compare($1.displayName(locale: locale), locale: locale) == .orderedAscending
-        }
-    }
+    /// Seçim listelerindeki sıra: dünyada en çok kullanılandan en aza (BIS Üç Yıllık Anketi,
+    /// Nisan 2025, döviz işlem hacmi payı). CZK, RON ve AZN ankette ayrı yer almadığı için sondadır.
+    /// Android (`AppCurrency.byUsage`) ve web (`src/lib/currency.ts` CURRENCIES) aynı sırayı kullanır;
+    /// değiştirirsen üçünü birlikte değiştir.
+    static let byUsage: [AppCurrency] = [
+        .USD, .EUR, .JPY, .GBP, .CNY, .CHF, .AUD, .CAD, .HKD, .SGD,
+        .INR, .KRW, .SEK, .MXN, .NZD, .NOK, .TWD, .BRL, .ZAR, .PLN,
+        .DKK, .TRY, .HUF, .CZK, .RON, .AZN,
+    ]
 }
 
 /// Ülke tercihi: varsayılan para birimini ve sayı biçimini belirler (Android `AppCountry`).
@@ -184,6 +187,38 @@ enum AppCountry: String, CaseIterable, Identifiable, Codable {
         return allCases.first { $0.regionCode.caseInsensitiveCompare(regionCode) == .orderedSame }
     }
 
+    /// Kayıtlı ülke adına uyan ülke; bilinmiyorsa nil (varsayılana düşmez).
+    static func fromStorage(_ value: String?) -> AppCountry? {
+        guard let trimmed = value?.trimmingCharacters(in: .whitespaces), !trimmed.isEmpty else { return nil }
+        return allCases.first { $0.storageName.compare(trimmed, options: .caseInsensitive) == .orderedSame }
+    }
+
+    /// App Store vitrininin ISO 3166-1 alfa-3 kodu ("TUR") -> ülke; desteklenmiyorsa nil.
+    static func fromStorefront(_ alpha3: String?) -> AppCountry? {
+        guard let code = alpha3?.uppercased(), let alpha2 = storefrontCodes[code] else { return nil }
+        return fromRegion(alpha2)
+    }
+
+    private static let storefrontCodes: [String: String] = [
+        "TUR": "TR", "USA": "US", "GBR": "GB", "IRL": "IE", "CAN": "CA", "AUS": "AU", "NZL": "NZ",
+        "DEU": "DE", "AUT": "AT", "CHE": "CH", "FRA": "FR", "BEL": "BE", "NLD": "NL", "ITA": "IT",
+        "ESP": "ES", "PRT": "PT", "BRA": "BR", "MEX": "MX", "POL": "PL", "CZE": "CZ", "HUN": "HU",
+        "ROU": "RO", "GRC": "GR", "SWE": "SE", "NOR": "NO", "DNK": "DK", "FIN": "FI", "JPN": "JP",
+        "KOR": "KR", "CHN": "CN", "HKG": "HK", "TWN": "TW", "SGP": "SG", "IND": "IN", "ZAF": "ZA",
+        "AZE": "AZ"
+    ]
+
+    /// Ülkenin App Store vitrin kodu (testlerde eşlemenin eksiksizliği için).
+    static func storefrontCode(for country: AppCountry) -> String? {
+        storefrontCodes.first { $0.value == country.regionCode }?.key
+    }
+
+    /// İlk açılış sorusunda önce seçili gelecek ülke: uygulamanın indirildiği App Store ülkesi,
+    /// desteklenmiyorsa cihaz bölgesi, o da desteklenmiyorsa ABD (Android `firstLaunchGuess`).
+    static func firstLaunchGuess(storefront alpha3: String?, regionCode: String?) -> AppCountry {
+        fromStorefront(alpha3) ?? fromRegion(regionCode) ?? .USA
+    }
+
     /// Yeni kullanıcı için varsayılan ülke: cihaz bölgesi, desteklenmiyorsa ABD.
     static func deviceDefault(regionCode: String? = Locale.current.region?.identifier) -> AppCountry {
         fromRegion(regionCode) ?? .USA
@@ -218,5 +253,18 @@ struct ExchangeRates: Codable, Equatable {
         if from.caseInsensitiveCompare(to) == .orderedSame { return amount }
         guard let fromRate = rate(of: from), let toRate = rate(of: to) else { return nil }
         return amount / fromRate * toRate
+    }
+}
+
+extension AppCurrency {
+    /// Seçim listesi: [pinned] (ilk açılışta seçilen) en üstte, kalanı kullanım sırasıyla.
+    static func pickerOrder(pinned: AppCurrency?) -> [AppCurrency] { byUsage.pinnedFirst(pinned) }
+}
+
+extension Array where Element: Equatable {
+    /// [pinned] listede varsa en başa alınır; kalanların sırası korunur.
+    func pinnedFirst(_ pinned: Element?) -> [Element] {
+        guard let pinned, contains(pinned) else { return self }
+        return [pinned] + filter { $0 != pinned }
     }
 }

@@ -627,6 +627,8 @@
 "profil_resmini_degistir" = "프로필 사진 변경";
 "profili_duzenle" = "프로필 수정";
 "raporlar" = "보고서";
+"region_setup_country_hint" = "앱을 사용하는 국가를 선택하세요. 금액은 해당 국가의 형식으로 표시됩니다.";
+"region_setup_currency_hint" = "해당 국가의 통화를 추천했습니다. 원하면 변경하세요. 나중에 설정에서도 변경할 수 있습니다.";
 "renk_temasi" = "색상 테마";
 "sabit" = "고정 %1$@";
 "sabit_islem" = "반복 거래";

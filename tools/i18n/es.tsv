@@ -784,6 +784,8 @@ fam_err_already	Ya perteneces a una familia. Sal de ella primero.
 fam_err_full	No se pudo unir: la familia puede estar completa o el código ya no es válido.
 fam_err_denied	El servidor no aceptó esta acción. Actualiza la app y vuelve a intentarlo; si sigue pasando, escríbenos.
 fam_sync_error	Algunos cambios de la familia no se pudieron guardar. Toca para cerrar.
+region_setup_country_hint	Elige el país donde usas la app. Los importes se muestran con el formato de ese país.
+region_setup_currency_hint	Te sugerimos la moneda de tu país. Cámbiala si quieres; también puedes hacerlo más tarde en Ajustes.
 fam_also_add	Añadir también a la familia
 fam_also_add_hint	También se añade una copia de este registro al presupuesto familiar.
 fam_only_owner_edits	Solo quien añadió este registro o el administrador puede cambiarlo.

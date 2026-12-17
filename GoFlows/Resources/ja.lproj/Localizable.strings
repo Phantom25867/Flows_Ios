@@ -627,6 +627,8 @@
 "profil_resmini_degistir" = "プロフィール写真を変更";
 "profili_duzenle" = "プロフィールを編集";
 "raporlar" = "レポート";
+"region_setup_country_hint" = "アプリを使う国を選択してください。金額はその国の形式で表示されます。";
+"region_setup_currency_hint" = "お住まいの国の通貨を提案しました。必要なら変更してください。後から設定でも変更できます。";
 "renk_temasi" = "カラーテーマ";
 "sabit" = "固定 %1$@";
 "sabit_islem" = "繰り返しの取引";

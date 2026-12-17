@@ -653,6 +653,8 @@
 "profil_resmini_degistir" = "Changer la photo de profil";
 "profili_duzenle" = "Modifier le profil";
 "raporlar" = "Rapports";
+"region_setup_country_hint" = "Choisis le pays où tu utilises l'app. Les montants sont affichés au format de ce pays.";
+"region_setup_currency_hint" = "Nous avons proposé la devise de ton pays. Modifie-la si tu veux ; tu pourras aussi le faire plus tard dans les Paramètres.";
 "renk_temasi" = "Thème de couleur";
 "sabit" = "Fixe %1$@";
 "sabit_islem" = "Opération récurrente";

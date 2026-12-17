@@ -640,6 +640,8 @@
 "profil_resmini_degistir" = "Profilbild ändern";
 "profili_duzenle" = "Profil bearbeiten";
 "raporlar" = "Berichte";
+"region_setup_country_hint" = "Wähle das Land, in dem du die App nutzt. Beträge werden im Format dieses Landes angezeigt.";
+"region_setup_currency_hint" = "Wir haben die Währung deines Landes vorgeschlagen. Ändere sie bei Bedarf; das geht auch später in den Einstellungen.";
 "renk_temasi" = "Farbschema";
 "sabit" = "Fix %1$@";
 "sabit_islem" = "Wiederkehrende Buchung";
