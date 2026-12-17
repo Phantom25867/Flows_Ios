@@ -219,6 +219,8 @@
 "exp_transport_taxi_rideshare" = "Taxi & Fahrdienste";
 "fam_added_by" = "Hinzugefügt von %1$@";
 "fam_admin_badge" = "Admin";
+"fam_also_add" = "Auch zur Familie hinzufügen";
+"fam_also_add_hint" = "Eine Kopie dieses Eintrags wird auch zum Familienbudget hinzugefügt.";
 "fam_by_category" = "Nach Kategorie";
 "fam_by_member" = "Nach Mitglied";
 "fam_card_desc" = "Gemeinsame Ausgaben und Limits mit deiner Familie";
@@ -267,8 +269,11 @@
 "fam_name_label" = "Name der Familie";
 "fam_no_spending" = "In diesem Zeitraum gibt es noch keine Familienausgaben.";
 "fam_no_transactions" = "Noch keine Familieneinträge. Füge den ersten mit + oben rechts hinzu.";
+"fam_only_owner_edits" = "Nur die Person, die diesen Eintrag hinzugefügt hat, oder der Admin kann ihn ändern.";
 "fam_period_expense" = "Familienausgaben in diesem Zeitraum";
 "fam_period_income" = "Einnahmen: %1$@";
+"fam_period_start" = "Beginn des Familienzeitraums";
+"fam_period_start_hint" = "Familienübersicht und Limits richten sich für alle nach diesem Tag. Nur der Admin kann ihn ändern.";
 "fam_remove_confirm" = "%1$@ aus der Familie entfernen? Hinzugefügte Einträge bleiben in der Familie.";
 "fam_remove_member" = "Aus der Familie entfernen";
 "fam_rename" = "Familie umbenennen";

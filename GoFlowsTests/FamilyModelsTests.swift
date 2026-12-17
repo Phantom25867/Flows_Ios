@@ -121,6 +121,35 @@ final class FamilyModelsTests: XCTestCase {
         XCTAssertTrue(full.isFull)
     }
 
+    func testDonemBaslangicGunuOkunurVeYoksaKisiselGunKullanilir() {
+        var map = FamilyModels.newHouseholdMap(id: "h1", name: "Ev", ownerUid: "anne", ownerName: "Ayşe",
+                                               mainCurrency: "TRY", createdAt: 5, periodStartDay: 31)
+        XCTAssertEqual(map["periodStartDay"] as? Int, 28)
+        XCTAssertEqual(FamilyModels.household(id: "h1", map)?.periodStartDay, 28)
+        map["periodStartDay"] = NSNumber(value: 15)
+        XCTAssertEqual(FamilyModels.household(id: "h1", map)?.effectivePeriodStartDay(personal: 1), 15)
+        let invalid: [Any] = [0, 29, "15", NSNull()]
+        for bad in invalid {
+            map["periodStartDay"] = bad
+            XCTAssertNil(FamilyModels.household(id: "h1", map)?.periodStartDay, "\(bad)")
+        }
+        map.removeValue(forKey: "periodStartDay")
+        let old = FamilyModels.household(id: "h1", map)
+        XCTAssertNil(old?.periodStartDay)
+        XCTAssertEqual(old?.effectivePeriodStartDay(personal: 10), 10)
+        XCTAssertNil(FamilyModels.newHouseholdMap(id: "h1", name: "Ev", ownerUid: "anne", ownerName: "Ayşe",
+                                                  mainCurrency: "TRY", createdAt: 5)["periodStartDay"])
+        XCTAssertEqual(FamilyModels.periodStartDayUpdate(0)["periodStartDay"] as? Int, 1)
+    }
+
+    func testKaydiYalnizcaEkleyenYaDaYoneticiDuzenler() {
+        let byBaba = tx("t1", 10, by: "baba")
+        XCTAssertTrue(household.canEdit(byBaba, by: "baba"))
+        XCTAssertTrue(household.canEdit(byBaba, by: "anne")) // yönetici
+        XCTAssertFalse(household.canEdit(byBaba, by: "cocuk"))
+        XCTAssertFalse(household.canEdit(tx("t2", 10, by: "eski"), by: "baba"))
+    }
+
     // MARK: İşlemler
 
     func testAileIslemiEkleyeniVeAileHesabiniTasir() {
@@ -148,6 +177,58 @@ final class FamilyModelsTests: XCTestCase {
         XCTAssertEqual(map["type"] as? String, "EXPENSE")
         XCTAssertEqual(map["categoryId"] as? String, "exp_general")
         XCTAssertTrue(map["transferToAmount"] is NSNull)
+    }
+
+    func testAileyeDeEkleKopyasiYeniKimlikVeAileKurallariyla() {
+        var personal = TransactionItem(
+            id: "kisisel", title: "Market", amount: 250, type: .EXPENSE, category: .DINING,
+            paymentMethod: .DEBIT_CARD, timestampMillis: 1_234, isAiScanned: true, isRecurring: true,
+            recurringFrequency: .WEEKLY, recurringDayOfWeek: 3, recurringDayOfMonth: 9, note: "not",
+            recurringId: "plan", categoryId: "exp_dining", subCategoryId: "exp_dining_groceries",
+            currencyCode: "EUR", accountId: "acc_bank", receiptUri: "file://fis.jpg"
+        )
+        let copy = FamilyModels.familyCopy(of: personal, id: "yeni")!
+        XCTAssertEqual(copy.id, "yeni")
+        XCTAssertEqual(copy.title, "Market")
+        XCTAssertEqual(copy.amount, 250)
+        XCTAssertEqual(copy.currencyCode, "EUR")
+        XCTAssertEqual(copy.type, .EXPENSE)
+        XCTAssertEqual(copy.timestampMillis, 1_234)
+        XCTAssertEqual(copy.note, "not")
+        XCTAssertEqual(copy.paymentMethod, .DEBIT_CARD)
+        XCTAssertEqual(copy.accountId, "family")
+        XCTAssertEqual(copy.categoryId, "exp_dining")
+        XCTAssertEqual(copy.subCategoryId, "exp_dining_groceries")
+        XCTAssertFalse(copy.isRecurring)
+        XCTAssertNil(copy.recurringId)
+        XCTAssertFalse(copy.isAiScanned)
+        XCTAssertNil(copy.receiptUri)
+        XCTAssertNil(copy.transferToAccountId)
+        XCTAssertNotEqual(FamilyModels.familyCopy(of: personal)?.id, personal.id)
+
+        let map = FamilyModels.transactionToMap(.init(item: copy, createdBy: "baba"))
+        XCTAssertEqual(map["subCategoryId"] as? String, "exp_dining_groceries")
+        XCTAssertEqual(map["isRecurring"] as? Bool, false)
+        XCTAssertTrue(map["recurringPeriod"] is NSNull)
+        XCTAssertTrue(map["recurringId"] is NSNull)
+
+        // Özel alt kategori ya da başka kategorinin alt kategorisi taşınmaz.
+        personal.subCategoryId = "custom_sub_abc"
+        XCTAssertNil(FamilyModels.familyCopy(of: personal)?.subCategoryId)
+        personal.subCategoryId = "exp_housing_dues"
+        XCTAssertNil(FamilyModels.familyCopy(of: personal)?.subCategoryId)
+
+        // Özel kategori: giderde "exp_general", gelirde "inc_other", alt kategori boş.
+        personal.categoryId = "custom_expense_x"
+        personal.subCategoryId = "custom_sub_abc"
+        XCTAssertEqual(FamilyModels.familyCopy(of: personal)?.categoryId, "exp_general")
+        XCTAssertNil(FamilyModels.familyCopy(of: personal)?.subCategoryId)
+        personal.type = .INCOME
+        personal.categoryId = "custom_income_y"
+        XCTAssertEqual(FamilyModels.familyCopy(of: personal)?.categoryId, "inc_other")
+
+        personal.type = .TRANSFER
+        XCTAssertNil(FamilyModels.familyCopy(of: personal))
     }
 
     func testTransferBelgeleriOkunurkenAtlanir() {

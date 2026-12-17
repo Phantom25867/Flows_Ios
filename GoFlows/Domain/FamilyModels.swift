@@ -5,9 +5,11 @@ import Foundation
 ///
 /// Alanlar ve sınırlar Flows_Web deposundaki `docs/veri-modeli.md` → "Aile bütçesi" ve
 /// `firestore.rules` (match /households, /invites) ile birebir aynıdır:
-/// - `households/{hid}`: ad, yönetici, üyeler (en çok 6), üye adları, ailenin para birimi
+/// - `households/{hid}`: ad, yönetici, üyeler (en çok 6), üye adları, ailenin para birimi, isteğe bağlı ortak
+///   dönem başlangıç günü (`periodStartDay`, 1-28; yalnızca yönetici yazar)
 /// - `households/{hid}/transactions/{txId}`: kişisel işlem alanları + `createdBy`; hesap her zaman `"family"`,
-///   kategori yalnızca yerleşik kategori, transfer yok
+///   kategori yalnızca yerleşik kategori (alt kategori yalnızca yerleşik alt kategori), transfer yok;
+///   kaydı yalnızca ekleyen ya da yönetici düzenler / siler
 /// - `households/{hid}/budget/current`: aile limitleri (ailenin para biriminde), birikim alanları 0
 /// - `invites/{code}`: 6 karakterlik davet kodu, en çok 7 gün geçerli
 ///
@@ -53,10 +55,22 @@ enum FamilyModels {
         var mainCurrency: String
         var joinCode: String?
         var createdAt: Int64
+        /// Ailenin ortak bütçe dönemi başlangıç günü (1-28); eski ailelerde yok (nil).
+        var periodStartDay: Int? = nil
 
         var isFull: Bool { memberUids.count >= FamilyModels.maxMembers }
 
         func isOwner(_ uid: String) -> Bool { ownerUid == uid }
+
+        /// Aile hesaplarında kullanılacak dönem başlangıç günü: ailenin günü, yoksa üyenin kişisel günü.
+        func effectivePeriodStartDay(personal: Int) -> Int {
+            periodStartDay ?? FamilyModels.clampPeriodStartDay(personal)
+        }
+
+        /// Kaydı yalnızca ekleyen üye ya da yönetici düzenleyip silebilir (kurallarla aynı).
+        func canEdit(_ tx: FamilyTransaction, by uid: String) -> Bool {
+            tx.createdBy == uid || isOwner(uid)
+        }
 
         func isMember(_ uid: String) -> Bool { memberUids.contains(uid) }
 
@@ -93,8 +107,22 @@ enum FamilyModels {
             memberNames: names,
             mainCurrency: currency,
             joinCode: CloudModels.nonEmpty(d["joinCode"]),
-            createdAt: CloudModels.int64(d["createdAt"]) ?? 0
+            createdAt: CloudModels.int64(d["createdAt"]) ?? 0,
+            periodStartDay: periodStartDay(from: d["periodStartDay"])
         )
+    }
+
+    /// Ailenin dönem başlangıç günü: 1-28 dışında ya da sayı değilse nil (üyenin kişisel günü kullanılır).
+    static func periodStartDay(from value: Any?) -> Int? {
+        guard let day = CloudModels.int(value), (1...28).contains(day) else { return nil }
+        return day
+    }
+
+    static func clampPeriodStartDay(_ day: Int) -> Int { min(max(day, 1), 28) }
+
+    /// Yöneticinin dönem başlangıç gününü değiştirmesi: yalnızca bu alan (`updatedAt` / `updatedBy` yazımda eklenir).
+    static func periodStartDayUpdate(_ day: Int) -> [String: Any] {
+        ["periodStartDay": clampPeriodStartDay(day)]
     }
 
     static func cleanFamilyName(_ name: String) -> String {
@@ -106,12 +134,12 @@ enum FamilyModels {
     }
 
     /// Yeni aile belgesi: kuran kişi tek üye ve yöneticidir, `joinCode` yazılmaz (kurallar oluştururken
-    /// reddeder). `updatedAt` yazım sırasında eklenir.
+    /// reddeder). Dönem başlangıç günü kurucunun kişisel günüdür (1-28). `updatedAt` yazım sırasında eklenir.
     static func newHouseholdMap(id: String, name: String, ownerUid: String, ownerName: String,
-                                mainCurrency: String, createdAt: Int64) -> [String: Any] {
+                                mainCurrency: String, createdAt: Int64, periodStartDay: Int? = nil) -> [String: Any] {
         let clean = cleanFamilyName(name)
         let currency = mainCurrency.uppercased()
-        return [
+        var map: [String: Any] = [
             "id": id,
             "name": clean.isEmpty ? "?" : clean,
             "ownerUid": ownerUid,
@@ -121,6 +149,8 @@ enum FamilyModels {
             "createdAt": max(createdAt, 0),
             "updatedBy": CloudModels.source
         ]
+        if let periodStartDay { map["periodStartDay"] = clampPeriodStartDay(periodStartDay) }
+        return map
     }
 
     /// `updateData` ile tek üyenin adını yazmak/silmek için alan yolu (`memberNames.<uid>`).
@@ -144,25 +174,66 @@ enum FamilyModels {
         }
     }
 
+    /// Kategorinin yerleşik alt kategorisi mi (kimlik `<kategori>_<anahtar>`, `DefaultCategories`)?
+    /// Kullanıcının eklediği alt kategoriler (`custom_sub_...`) aile alanına taşınmaz.
+    static func isBuiltInSubCategory(_ subCategoryId: String?, of categoryId: String) -> Bool {
+        guard let subCategoryId, let seed = DefaultCategories.seed(for: categoryId) else { return false }
+        return seed.subCategories.contains { "\(categoryId)_\($0.key)" == subCategoryId }
+    }
+
+    /// Aile kaydında kullanılacak kategori ve alt kategori: yerleşik kategori (ve onun yerleşik alt
+    /// kategorisi) aynen kalır; özel kategori giderde "exp_general", gelirde "inc_other" olur, alt kategori boşalır.
+    static func familyCategory(categoryId: String, subCategoryId: String?,
+                               type: TransactionType) -> (categoryId: String, subCategoryId: String?) {
+        guard isBuiltInCategory(categoryId, type: type) else {
+            return (type == .INCOME ? fallbackIncomeCategory : fallbackExpenseCategory, nil)
+        }
+        return (categoryId, isBuiltInSubCategory(subCategoryId, of: categoryId) ? subCategoryId : nil)
+    }
+
     /// Kaydı aile alanının kurallarına getirir: transfer gidere çevrilir, hesap `"family"` olur,
-    /// yerleşik olmayan kategori "Diğer"e düşer, alt kategori ve transfer alanları boşaltılır,
-    /// fiş yolu (cihaza özel) atılır.
+    /// yerleşik olmayan kategori "Diğer"e düşer, yerleşik olmayan (ya da kategoriye ait olmayan) alt kategori
+    /// ve transfer alanları boşaltılır, fiş yolu (cihaza özel) atılır.
     static func normalize(_ item: TransactionItem) -> TransactionItem {
         var copy = item
         let type: TransactionType = item.type == .TRANSFER ? .EXPENSE : item.type
-        let categoryId = isBuiltInCategory(item.categoryId, type: type)
-            ? item.categoryId
-            : (type == .INCOME ? fallbackIncomeCategory : fallbackExpenseCategory)
+        let resolved = familyCategory(categoryId: item.categoryId, subCategoryId: item.subCategoryId, type: type)
+        let categoryId = resolved.categoryId
         copy.type = type
         copy.categoryId = categoryId
         copy.category = TransactionCategory.fromId(categoryId) ?? .fallback(for: type)
-        copy.subCategoryId = nil
+        copy.subCategoryId = resolved.subCategoryId
         copy.accountId = familyAccountId
         copy.receiptUri = nil
         copy.transferToAccountId = nil
         copy.transferToAmount = nil
         copy.originalAmount = nil
         return copy
+    }
+
+    /// "Aileye de ekle": kişisel gelir / gider kaydının aileye yazılacak yeni kimlikli kopyası (transferde nil).
+    /// Başlık, tutar, para birimi, tür, tarih, not ve ödeme yöntemi aynı kalır; hesap `"family"`, tekrarlama
+    /// ve yapay zekâ işareti kapalı (sonraki tekrarlar aileye gitmez), kategori [familyCategory] ile.
+    static func familyCopy(of item: TransactionItem, id: String = UUID().uuidString) -> TransactionItem? {
+        guard item.type == .EXPENSE || item.type == .INCOME else { return nil }
+        let resolved = familyCategory(categoryId: item.categoryId, subCategoryId: item.subCategoryId, type: item.type)
+        return TransactionItem(
+            id: id,
+            title: item.title,
+            amount: item.amount,
+            type: item.type,
+            category: TransactionCategory.fromId(resolved.categoryId) ?? .fallback(for: item.type),
+            paymentMethod: item.paymentMethod,
+            timestampMillis: item.timestampMillis,
+            isAiScanned: false,
+            isRecurring: false,
+            note: item.note,
+            recurringId: nil,
+            categoryId: resolved.categoryId,
+            subCategoryId: resolved.subCategoryId,
+            currencyCode: item.currencyCode,
+            accountId: familyAccountId
+        )
     }
 
     static func transactionToMap(_ tx: FamilyTransaction) -> [String: Any] {

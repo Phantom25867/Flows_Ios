@@ -154,13 +154,15 @@ final class FamilyRepository {
     // MARK: Aile kurma ve davet
 
     /// Yeni aile kurar; kullanıcı zaten bir aileye üyeyse `FamilyError.alreadyInFamily` fırlatır.
-    func createHousehold(name: String, myName: String, mainCurrency: String) async throws {
+    /// [periodStartDay] kurucunun kişisel bütçe dönemi başlangıç günüdür; ailenin ortak günü olur.
+    func createHousehold(name: String, myName: String, mainCurrency: String, periodStartDay: Int) async throws {
         if household != nil { throw FamilyError.alreadyInFamily }
         let existing = try await findMyHouseholdsOnServer()
         if !existing.isEmpty { throw FamilyError.alreadyInFamily }
         let id = UUID().uuidString.lowercased()
         let data = withMeta(FamilyModels.newHouseholdMap(id: id, name: name, ownerUid: uid, ownerName: myName,
-                                                         mainCurrency: mainCurrency, createdAt: .nowMillis))
+                                                         mainCurrency: mainCurrency, createdAt: .nowMillis,
+                                                         periodStartDay: periodStartDay))
         let ref = householdRef(id)
         try await awaitServer { try await ref.setData(data) }
     }
@@ -268,6 +270,14 @@ final class FamilyRepository {
         try await awaitServer { try await ref.updateData(data) }
     }
 
+    /// Ailenin ortak dönem başlangıç gününü değiştirir (yalnızca yönetici; kurallar diğer üyeleri reddeder).
+    func updatePeriodStartDay(_ day: Int) async throws {
+        guard let household, household.isOwner(uid) else { return }
+        let data = withMeta(FamilyModels.periodStartDayUpdate(day))
+        let ref = householdRef(household.id)
+        try await awaitServer { try await ref.updateData(data) }
+    }
+
     /// Yönetici aileyi siler: işlemler, limitler, bilinen davet kodları, en son aile belgesi.
     func deleteHousehold() async throws {
         guard let household, household.isOwner(uid) else { return }
@@ -325,11 +335,18 @@ final class FamilyRepository {
 
     // MARK: İşlemler ve limitler (beklenmeyen yazımlar)
 
+    /// Kaydı bu kullanıcı düzenleyip silebilir mi: yalnızca ekleyen ya da yönetici.
+    func canEdit(_ tx: FamilyTransaction) -> Bool {
+        household?.canEdit(tx, by: uid) ?? false
+    }
+
     /// İşlemi kaydeder; yeni kayıtta ekleyen bu kullanıcıdır, düzenlemede ekleyen değişmez.
+    /// Başkasının kaydını yalnızca yönetici değiştirebilir (kurallar da reddeder).
     func saveTransaction(_ tx: FamilyTransaction) {
         guard let household else { return }
         var copy = tx
         if copy.createdBy.isEmpty { copy.createdBy = uid }
+        guard household.canEdit(copy, by: uid) else { return }
         transactionsRef(household.id).document(copy.id)
             .setData(withMeta(FamilyModels.transactionToMap(copy))) { [weak self] error in
                 guard let error else { return }
@@ -339,6 +356,7 @@ final class FamilyRepository {
 
     func deleteTransaction(_ id: String) {
         guard let household else { return }
+        if let tx = transactions.first(where: { $0.id == id }), !household.canEdit(tx, by: uid) { return }
         transactionsRef(household.id).document(id).delete { [weak self] error in
             guard let error else { return }
             MainActor.assumeIsolated { self?.reportError("Aile işlemi silinemedi", error) }

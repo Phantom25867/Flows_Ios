@@ -216,6 +216,8 @@
 "exp_transport_taxi_rideshare" = "タクシー・配車サービス";
 "fam_added_by" = "%1$@が追加";
 "fam_admin_badge" = "管理者";
+"fam_also_add" = "家族にも追加";
+"fam_also_add_hint" = "この記録のコピーが家族の予算にも追加されます。";
 "fam_by_category" = "カテゴリ別";
 "fam_by_member" = "メンバー別";
 "fam_card_desc" = "家族と共有する支出と上限";
@@ -264,8 +266,11 @@
 "fam_name_label" = "家族の名前";
 "fam_no_spending" = "今期の家族の支出はまだありません。";
 "fam_no_transactions" = "家族の記録はまだありません。右上の＋で最初の記録を追加してください。";
+"fam_only_owner_edits" = "この記録を変更できるのは、追加した人か管理者だけです。";
 "fam_period_expense" = "今期の家族の支出";
 "fam_period_income" = "収入：%1$@";
+"fam_period_start" = "家族の期間の開始日";
+"fam_period_start_hint" = "家族のまとめと上限は全員この日を基準に計算されます。変更できるのは管理者だけです。";
 "fam_remove_confirm" = "%1$@を家族から外しますか？追加した記録は家族に残ります。";
 "fam_remove_member" = "家族から外す";
 "fam_rename" = "家族の名前を変更";

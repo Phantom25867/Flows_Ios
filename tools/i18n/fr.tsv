@@ -784,3 +784,8 @@ fam_err_already	Tu fais déjà partie d'une famille. Quitte-la d'abord.
 fam_err_full	Impossible de rejoindre : la famille est peut-être complète ou le code n'est plus valable.
 fam_err_denied	Le serveur n'a pas accepté cette action. Mets l'appli à jour et réessaie ; si cela continue, écris-nous.
 fam_sync_error	Certaines modifications familiales n'ont pas pu être enregistrées. Touche pour fermer.
+fam_also_add	Ajouter aussi à la famille
+fam_also_add_hint	Une copie de cette opération est aussi ajoutée au budget familial.
+fam_only_owner_edits	Seule la personne qui a ajouté cette opération ou l'administrateur peut la modifier.
+fam_period_start	Début de période de la famille
+fam_period_start_hint	Le résumé et les limites de la famille utilisent ce jour pour tout le monde. Seul l'administrateur peut le modifier.

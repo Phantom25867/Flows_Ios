@@ -216,6 +216,8 @@
 "exp_transport_taxi_rideshare" = "택시 및 차량 호출";
 "fam_added_by" = "%1$@ 님이 추가";
 "fam_admin_badge" = "관리자";
+"fam_also_add" = "가족에도 추가";
+"fam_also_add_hint" = "이 기록의 사본이 가족 예산에도 추가됩니다.";
 "fam_by_category" = "카테고리별";
 "fam_by_member" = "구성원별";
 "fam_card_desc" = "가족과 함께하는 지출과 한도";
@@ -264,8 +266,11 @@
 "fam_name_label" = "가족 이름";
 "fam_no_spending" = "이번 기간에는 아직 가족 지출이 없습니다.";
 "fam_no_transactions" = "아직 가족 기록이 없습니다. 오른쪽 위의 +로 첫 기록을 추가하세요.";
+"fam_only_owner_edits" = "이 기록은 추가한 사람이나 관리자만 변경할 수 있습니다.";
 "fam_period_expense" = "이번 기간 가족 지출";
 "fam_period_income" = "수입: %1$@";
+"fam_period_start" = "가족 기간 시작일";
+"fam_period_start_hint" = "가족 요약과 한도는 모두 이 날을 기준으로 계산됩니다. 관리자만 변경할 수 있습니다.";
 "fam_remove_confirm" = "%1$@ 님을 가족에서 내보낼까요? 추가한 기록은 가족에 남습니다.";
 "fam_remove_member" = "가족에서 내보내기";
 "fam_rename" = "가족 이름 변경";

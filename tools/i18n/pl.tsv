@@ -799,3 +799,8 @@ fam_err_already	Należysz już do rodziny. Najpierw ją opuść.
 fam_err_full	Nie udało się dołączyć: rodzina może być pełna albo kod jest już nieważny.
 fam_err_denied	Serwer nie przyjął tej operacji. Zaktualizuj aplikację i spróbuj ponownie; jeśli to się powtarza, napisz do nas.
 fam_sync_error	Nie udało się zapisać niektórych zmian rodziny. Dotknij, aby zamknąć.
+fam_also_add	Dodaj też do rodziny
+fam_also_add_hint	Kopia tego wpisu zostanie też dodana do budżetu rodziny.
+fam_only_owner_edits	Ten wpis może zmienić tylko osoba, która go dodała, albo administrator.
+fam_period_start	Początek okresu rodziny
+fam_period_start_hint	Podsumowanie i limity rodziny liczą się od tego dnia dla wszystkich. Zmienić go może tylko administrator.

@@ -219,6 +219,8 @@
 "exp_transport_taxi_rideshare" = "Taxi & Rideshare";
 "fam_added_by" = "Added by %1$@";
 "fam_admin_badge" = "Admin";
+"fam_also_add" = "Also add to family";
+"fam_also_add_hint" = "A copy of this entry is also added to the family budget.";
 "fam_by_category" = "By category";
 "fam_by_member" = "By member";
 "fam_card_desc" = "Shared spending and limits with your family";
@@ -267,8 +269,11 @@
 "fam_name_label" = "Family name";
 "fam_no_spending" = "No family spending this period yet.";
 "fam_no_transactions" = "No family records yet. Add the first one with + at the top right.";
+"fam_only_owner_edits" = "Only the person who added this entry or the admin can change it.";
 "fam_period_expense" = "Family spending this period";
 "fam_period_income" = "Income: %1$@";
+"fam_period_start" = "Family period start";
+"fam_period_start_hint" = "The family summary and limits use this day for everyone. Only the admin can change it.";
 "fam_remove_confirm" = "Remove %1$@ from the family? Records they added stay in the family.";
 "fam_remove_member" = "Remove from family";
 "fam_rename" = "Rename family";

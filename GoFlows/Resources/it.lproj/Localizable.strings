@@ -222,6 +222,8 @@
 "exp_transport_taxi_rideshare" = "Taxi e NCC";
 "fam_added_by" = "Aggiunto da %1$@";
 "fam_admin_badge" = "Admin";
+"fam_also_add" = "Aggiungi anche alla famiglia";
+"fam_also_add_hint" = "Una copia di questa voce viene aggiunta anche al budget familiare.";
 "fam_by_category" = "Per categoria";
 "fam_by_member" = "Per membro";
 "fam_card_desc" = "Spese e limiti condivisi con la tua famiglia";
@@ -270,8 +272,11 @@
 "fam_name_label" = "Nome della famiglia";
 "fam_no_spending" = "Ancora nessuna spesa familiare in questo periodo.";
 "fam_no_transactions" = "Ancora nessun movimento familiare. Aggiungi il primo con + in alto a destra.";
+"fam_only_owner_edits" = "Solo chi ha aggiunto questa voce o l'amministratore può modificarla.";
 "fam_period_expense" = "Spese familiari di questo periodo";
 "fam_period_income" = "Entrate: %1$@";
+"fam_period_start" = "Inizio del periodo familiare";
+"fam_period_start_hint" = "Il riepilogo e i limiti della famiglia usano questo giorno per tutti. Solo l'amministratore può cambiarlo.";
 "fam_remove_confirm" = "Rimuovere %1$@ dalla famiglia? I movimenti aggiunti restano nella famiglia.";
 "fam_remove_member" = "Rimuovi dalla famiglia";
 "fam_rename" = "Rinomina famiglia";
