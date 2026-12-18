@@ -783,3 +783,52 @@ fam_export_first	Önce dışa aktar
 fam_limits_owner_only	Aile limitlerini yalnızca yönetici değiştirebilir.
 fam_csv_added_by	Ekleyen
 fam_former_named	%1$s (eski üye)
+market_prices_title	Market fiyatları
+market_prices_empty	Henüz paylaşılan fiyat yok. Raf etiketi çek, fiş tarama hakkı kazan.
+market_prices_add_label	Etiket ekle
+market_prices_open_list	Fiyat listesi
+market_prices_search	Ürün ara
+market_prices_cheapest	En ucuz: %1$s
+market_prices_days_ago#one	%1$s gün önce
+market_prices_days_ago#other	%1$s gün önce
+market_prices_today	Bugün
+scan_credits_left	Kalan tarama hakkı: %1$s
+scan_credits_detail	Bu ay %1$s ücretsiz + %2$s kazanılmış
+scan_credits_unlimited	Sınırsız fiş tarama
+scan_credits_none_title	Tarama hakkın bitti
+scan_credits_none_body	Bu ayki ücretsiz fiş taramaların bitti. Raf etiketi ekleyerek her etiket için 1 tarama hakkı kazanabilirsin.
+label_scan_title	Raf etiketi ekle
+label_scan_hint	Etiketin tamamı ve fiyatı görünecek şekilde çek.
+label_unreadable	Etiket okunamadı. Fiyat görünecek şekilde tekrar çek.
+label_product	Ürün
+label_price	Fiyat
+label_store	Market
+label_store_other	Diğer market
+label_store_other_name	Market adı
+label_share	Paylaş
+label_credit_earned	Teşekkürler! 1 fiş tarama hakkı kazandın.
+label_credit_none_duplicate	Fiyat paylaşıldı. Bu ürünü bu markette son 7 günde eklediğin için hak verilmedi.
+label_credit_none_daily	Fiyat paylaşıldı. Bugünkü 10 etiket sınırına ulaştın.
+label_credit_none_outlier	Fiyat paylaşıldı ama bilinen fiyattan çok farklı olduğu için hak verilmedi.
+label_share_failed	Fiyat paylaşılamadı. Bağlantını kontrol edip tekrar dene.
+share_prices_setting	Fiş fiyatlarını isimsiz paylaş
+share_prices_setting_desc	Taradığın fişlerdeki ürün, fiyat, market ve tarih ortak fiyat listesine eklenir. Adın, kart bilgin, fiş numaran ve toplam tutar paylaşılmaz.
+share_prices_ask_title	Fiyatları paylaşalım mı?
+share_prices_ask_body	Bu fişteki ürün fiyatlarını isimsiz olarak ortak listeye ekleyebiliriz. Yalnızca ürün, fiyat, market ve tarih paylaşılır. Ayarlar'dan istediğin zaman kapatabilirsin.
+share_prices_ask_yes	Paylaş
+share_prices_ask_no	Paylaşma
+products_title	Ürünler
+products_search_hint	Ürün ara, ör. süt
+products_empty	Son 30 günde bu ürün için paylaşılan fiyat yok.
+products_start	Bir ürün ara: hangi markette, hangi tarihte, kaç para olduğunu gör.
+products_city	Şehir
+products_city_select	Şehir seç
+products_city_hint	Sonuçlar bu şehre göre gösterilir. Boş bırakırsan tüm şehirler.
+products_all_cities	Tüm şehirler
+products_mine	Senin
+products_in_city	%1$s
+voice_price_saved	%1$s fiyatı kaydedildi.
+ios_market_prices_card_desc	Ortak market fiyatları ve fiş tarama hakkın
+ios_label_reading	Etiket okunuyor…
+ios_market_prices_load_failed	Fiyatlar yüklenemedi. Bağlantını kontrol edip tekrar dene.
+ios_label_take_photo	Etiketi çek

@@ -843,6 +843,100 @@ enum VoiceExpenseParser {
     }
 }
 
+// MARK: - Sesle fiyat (ortak market fiyatları, EK 2)
+
+/// Sesle söylenen ürün fiyatı: "Migros, süt, 70 TL" → (Migros/migros, "Süt", 70).
+struct VoicePriceItem: Equatable {
+    /// Market adı: bilinen zincirde zincirin görünen adı, değilse söylenen ad.
+    let store: String
+    /// Bilinen zincir kimliği ("migros"…); bilinmeyen markette nil.
+    let chainId: String?
+    let productName: String
+    let price: Double
+    /// Söylenen para birimi; söylenmediyse nil (ana para birimi kullanılır).
+    var currencyCode: String? = nil
+}
+
+extension VoiceExpenseParser {
+    /// Ürün adına alınmayan dolgu kelimeleri (fiiller, para birimi adları, edatlar).
+    private static let priceFillerWords: Set<String> = [
+        "aldım", "aldim", "aldık", "aldik", "bought", "tl", "lira", "fiyat", "fiyatı", "fiyati", "price",
+        "at", "for", "from", "the", "a", "an", "i",
+    ]
+    private static let priceWordSeparators = regex(#"[\s.?!:;()\-_/"€$£¥₺₩₹]+"#)
+
+    /// Metinde bir tutar, bir market ve bir ürün kelimesi varsa ürün fiyatını döndürür; yoksa nil.
+    /// Market: bilinen zincir (`detectMarketChainId`) ya da virgülle ayrılmış ilk parça. Ürün: tutar, para birimi,
+    /// market ve dolgu kelimeleri çıkınca kalan kelimeler (en çok 80 karakter).
+    /// "70 TL market" → nil (ürün yok), "süt 70 TL" → nil (market yok).
+    static func parseVoicePriceItem(_ text: String, languageCode: String, mainCurrencyCode: String? = nil) -> VoicePriceItem? {
+        let language = (languageCode.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? languageCode).lowercased()
+        let locale = Locale(identifier: languageCode)
+        let flat = flatLowercase(text)
+        let mentions = currencyMentions(flat)
+        guard let amount = extractAmount(flat, language: language, mentions: mentions),
+              let value = Double(amount.text) else { return nil }
+        let price = MarketPrices.roundedPrice(value)
+        guard MarketPrices.isValidPrice(price) else { return nil }
+        let currency = amount.currency.map { resolveCurrency($0.codes, mainCurrencyCode: mainCurrencyCode) }
+
+        // Seçilen tutar ve para birimi metinden çıkarılır (konumlar UTF-16 birimidir).
+        var units = Array(text.utf16)
+        for range in amount.consumed {
+            for i in range where i >= 0 && i < units.count { units[i] = 0x20 }
+        }
+        let rest = String(utf16CodeUnits: units, count: units.count)
+
+        // Virgülle ayrılmış parçaların kelimeleri; kesme işaretli ekler atılır ("Migros'tan" → "Migros").
+        let parts: [[String]] = rest.components(separatedBy: ",").map { part in
+            let withoutSuffix = replacing(apostropheSuffix, in: part, with: "")
+            return replacing(priceWordSeparators, in: withoutSuffix, with: "\u{0}")
+                .split(separator: "\u{0}")
+                .map { $0.trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty }
+        }
+
+        let store: String
+        let chainId: String?
+        var productParts = parts
+        if let chain = detectMarketChainId(text), let window = chainWindow(chain, in: parts) {
+            // Bilinen zincir: zinciri adlandıran kelimeler üründen çıkarılır.
+            chainId = chain
+            store = MarketPrices.chainDisplayName(chain, storeName: nil)
+            productParts[window.part].removeSubrange(window.range)
+        } else {
+            // Bilinmeyen market: virgülle ayrılmış ilk parça (içinde harf olmalı).
+            guard parts.count >= 2 else { return nil }
+            let storeWords = parts[0].filter { !priceFillerWords.contains($0.lowercased(with: locale)) }
+            let name = storeWords.joined(separator: " ")
+            guard name.unicodeScalars.contains(where: { $0.properties.isAlphabetic }) else { return nil }
+            chainId = nil
+            store = MarketPrices.clippedName(titleCase(name, locale: locale), max: MarketPrices.maxStoreName)
+            productParts[0] = []
+        }
+
+        let productWords = productParts.joined().filter { !priceFillerWords.contains($0.lowercased(with: locale)) }
+        let product = MarketPrices.clippedName(titleCase(productWords.joined(separator: " "), locale: locale),
+                                               max: MarketPrices.maxProductName)
+        guard product.unicodeScalars.contains(where: { $0.properties.isAlphabetic }), !store.isEmpty else { return nil }
+        return VoicePriceItem(store: store, chainId: chainId, productName: product, price: price, currencyCode: currency)
+    }
+
+    /// Zinciri adlandıran en erken ve en kısa kelime dizisi (en çok 3 kelime, tek parça içinde):
+    /// "Carrefour SA" → iki kelime ("Carrefour" tek başına başka zincirdir).
+    private static func chainWindow(_ chain: String, in parts: [[String]]) -> (part: Int, range: Range<Int>)? {
+        for (partIndex, words) in parts.enumerated() {
+            for start in words.indices {
+                for length in 1...3 where start + length <= words.count {
+                    let phrase = words[start..<(start + length)].joined(separator: " ")
+                    if detectMarketChainId(phrase) == chain { return (partIndex, start..<(start + length)) }
+                }
+            }
+        }
+        return nil
+    }
+}
+
 /// Konuşma tanımadaki ses seviyesini (dB) dalga efekti için 0...1 aralığına çevirir (Android `VoiceLevel`).
 enum VoiceLevel {
     static func normalize(_ db: Float, minDb: Float = -2, maxDb: Float = 10) -> Float {

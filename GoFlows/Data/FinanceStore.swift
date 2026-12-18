@@ -19,6 +19,8 @@ final class FinanceStore {
     @ObservationIgnored private(set) var cloud: CloudSync?
     /// Aile bütçesi (ortak alan); eşitlemeyle birlikte başlar ve durur (bkz. `startCloudSync`).
     private(set) var family: FamilyRepository?
+    /// Ortak market fiyatları ve fiş tarama hakkı (Firestore'a yalnızca kullanılınca bağlanır).
+    let marketPrices: MarketPriceRepository
     /// Buluta bir değişiklik yazılamadı veya bulut dinlenemedi; ana ekranda kapatılabilir uyarı gösterilir.
     /// Önceden hata yalnızca konsola yazılıyordu ve kullanıcı eşitlemenin durduğunu fark etmiyordu.
     var cloudSyncError = false
@@ -64,7 +66,7 @@ final class FinanceStore {
         didSet {
             settings.save()
             applyGlobalPreferences()
-            if settings.sharedPart != oldValue.sharedPart { cloud?.localChanged() }
+            if settings.sharedPart != oldValue.sharedPart || settings.city != oldValue.city { cloud?.localChanged() }
         }
     }
 
@@ -75,6 +77,7 @@ final class FinanceStore {
         container = try UserDataStore.makeContainer(for: userId)
         context = ModelContext(container)
         prefs = UserDataStore.userDefaults(for: userId)
+        marketPrices = MarketPriceRepository(uid: userId, prefs: prefs)
 
         let deviceCountry = AppCountry.deviceDefault()
         profileEmail = prefs.string(forKey: "profile_email") ?? ""
@@ -523,6 +526,8 @@ final class FinanceStore {
         for key in ["category_limits_json", "savings_contributions_json", "savings_target", "savings_current", "monthly_limit"] {
             prefs.removeObject(forKey: key)
         }
+        // Telefondaki 1 aylık fiyat kaydı da silinir (paylaşılmış fiyatlar havuzda kalır).
+        marketPrices.clearLocal()
         save()
     }
 
@@ -761,7 +766,7 @@ final class FinanceStore {
 /// Ayarların cihazlar arasında ortak olan kısmı (kilit, bakiye gizleme gibi cihaz ayarları hariç).
 extension AppSettings {
     var sharedPart: [Int] {
-        [budgetStartDay, storyHorizonDays, budgetAlertsEnabled ? 1 : 0, paymentRemindersEnabled ? 1 : 0]
+        [budgetStartDay, storyHorizonDays, budgetAlertsEnabled ? 1 : 0, paymentRemindersEnabled ? 1 : 0, sharePrices ? 1 : 0]
     }
 }
 
@@ -776,12 +781,15 @@ extension FinanceStore {
         let familyRepository = family ?? FamilyRepository(uid: userId, prefs: prefs)
         family = familyRepository
         familyRepository.start()
+        // Fiş tarama hakkı da canlı dinlenir (ana sayfa kartı ve tarama öncesi kontrol).
+        marketPrices.start()
     }
 
     func stopCloudSync() {
         cloud?.stop()
         cloud = nil
         family?.stop()
+        marketPrices.stop()
         cloudSyncError = false
     }
 
@@ -840,7 +848,8 @@ extension FinanceStore {
     func cloudSettings() -> CloudSettings {
         CloudSettings(mainCurrency: mainCurrency.code, country: country.localeTag,
                       budgetStartDay: settings.budgetStartDay, storyHorizonDays: settings.storyHorizonDays,
-                      budgetAlertsEnabled: settings.budgetAlertsEnabled, paymentRemindersEnabled: settings.paymentRemindersEnabled)
+                      budgetAlertsEnabled: settings.budgetAlertsEnabled, paymentRemindersEnabled: settings.paymentRemindersEnabled,
+                      sharePrices: settings.sharePrices, city: CloudSettings.cleanCity(settings.city))
     }
 
     // MARK: Buluttan gelen değişiklikleri uygulama
@@ -1063,6 +1072,8 @@ extension FinanceStore {
         next.storyHorizonDays = shared.storyHorizonDays
         next.budgetAlertsEnabled = shared.budgetAlertsEnabled
         next.paymentRemindersEnabled = shared.paymentRemindersEnabled
+        next.sharePrices = shared.sharePrices
+        next.city = shared.city ?? ""
         if next != settings { settings = next }
         applyGlobalPreferences()
     }
@@ -1072,6 +1083,7 @@ extension FinanceStore {
     /// Bu kullanıcının yerel verisini (SwiftData dosyası ve UserDefaults alanı) siler.
     func deleteLocalData() {
         stopCloudSync()
+        marketPrices.clearLocal()
         try? context.delete(model: TransactionRecord.self)
         try? context.delete(model: AssetTradeRecord.self)
         try? context.delete(model: AssetRecord.self)

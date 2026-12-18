@@ -375,6 +375,8 @@ struct TransactionEditorView: View {
             receiptUri: existing?.receiptUri
         )
         store.upsert(item)
+        // Sesle girilen harcamada ürün fiyatı da kaydedilir (yalnızca yeni, doldurulmuş kayıtta).
+        prefill?.onSaved?()
         // Aileye yeni kimlikli tek bir kopya yazılır (tekrarlayan kayıtta sonraki tekrarlar aileye gitmez).
         if alsoAddToFamily, canAlsoAddToFamily, let family = store.family,
            let copy = FamilyModels.familyCopy(of: item) {

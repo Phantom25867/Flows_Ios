@@ -42,6 +42,10 @@ struct AppSettings: Equatable {
     var lastBackupAtMillis: Int64 = 0
     var budgetAlertsEnabled: Bool = true
     var paymentRemindersEnabled: Bool = true
+    /// Fişten fiyatları isimsiz ortak listeye paylaş (`settings/preferences.sharePrices`).
+    var sharePrices: Bool = false
+    /// Ürün aramasında ve paylaşılan fiyatlarda kullanılan şehir (`settings/preferences.city`); boşsa "".
+    var city: String = ""
 
     private enum Keys {
         static let storyHorizonDays = "story_horizon_days"
@@ -51,6 +55,8 @@ struct AppSettings: Equatable {
         static let lastBackupAt = "last_backup_at"
         static let budgetAlerts = "budget_alerts_enabled"
         static let paymentReminders = "payment_reminders_enabled"
+        static let sharePrices = "share_prices_enabled"
+        static let city = "price_city"
     }
 
     static func load(_ defaults: UserDefaults = .standard) -> AppSettings {
@@ -62,6 +68,8 @@ struct AppSettings: Equatable {
         s.lastBackupAtMillis = Int64(defaults.double(forKey: Keys.lastBackupAt))
         if defaults.object(forKey: Keys.budgetAlerts) != nil { s.budgetAlertsEnabled = defaults.bool(forKey: Keys.budgetAlerts) }
         if defaults.object(forKey: Keys.paymentReminders) != nil { s.paymentRemindersEnabled = defaults.bool(forKey: Keys.paymentReminders) }
+        s.sharePrices = defaults.bool(forKey: Keys.sharePrices)
+        s.city = defaults.string(forKey: Keys.city) ?? ""
         return s
     }
 
@@ -73,12 +81,14 @@ struct AppSettings: Equatable {
         defaults.set(Double(lastBackupAtMillis), forKey: Keys.lastBackupAt)
         defaults.set(budgetAlertsEnabled, forKey: Keys.budgetAlerts)
         defaults.set(paymentRemindersEnabled, forKey: Keys.paymentReminders)
+        defaults.set(sharePrices, forKey: Keys.sharePrices)
+        defaults.set(city, forKey: Keys.city)
     }
 }
 
 /// Genel Bakış kartları (Android `DashboardCardType`).
 enum DashboardCardType: String, CaseIterable, Codable, Identifiable {
-    case budget, savings, payments, accounts, investments, family, cards, limits, goals
+    case budget, savings, payments, accounts, investments, family, cards, limits, goals, marketPrices
 
     var id: String { rawValue }
 
@@ -93,6 +103,7 @@ enum DashboardCardType: String, CaseIterable, Codable, Identifiable {
         case .cards: return L("kartlarim")
         case .limits: return L("kategori_limitleri")
         case .goals: return L("finansal_hedefler")
+        case .marketPrices: return L("products_title")
         }
     }
 
@@ -107,10 +118,11 @@ enum DashboardCardType: String, CaseIterable, Codable, Identifiable {
         case .cards: return L("bu_ay_kredi_kartiyla")
         case .limits: return L("market_yakit_ve_fatura")
         case .goals: return L("kisa_ve_uzun_vadeli")
+        case .marketPrices: return L("ios_market_prices_card_desc")
         }
     }
 
-    var defaultExpanded: Bool { self == .budget || self == .limits }
+    var defaultExpanded: Bool { self == .budget || self == .limits || self == .marketPrices }
     var defaultVisible: Bool { ![.cards, .limits, .goals].contains(self) }
 }
 

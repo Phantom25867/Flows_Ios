@@ -472,17 +472,35 @@ struct CloudSettings: Equatable {
     var storyHorizonDays: Int
     var budgetAlertsEnabled: Bool
     var paymentRemindersEnabled: Bool
+    /// Fişten fiyatları isimsiz ortak listeye paylaşma onayı (yoksa false).
+    var sharePrices: Bool = false
+    /// Ürün aramasında ve paylaşılan fiyatlarda kullanılan şehir (görünen ad, en çok 40); boşsa nil.
+    var city: String? = nil
 
     func toMap() -> [String: Any] {
-        [
+        var map: [String: Any] = [
             "mainCurrency": CloudModels.currency(mainCurrency),
             "country": String(country.prefix(8)),
             "budgetStartDay": min(max(budgetStartDay, 1), 28),
             "storyHorizonDays": min(max(storyHorizonDays, 3), 30),
             "budgetAlertsEnabled": budgetAlertsEnabled,
             "paymentRemindersEnabled": paymentRemindersEnabled,
+            "sharePrices": sharePrices,
             "updatedBy": CloudModels.source
         ]
+        // Boş şehir null yazılır (kurallar: string ≤ 40 ya da null).
+        if let city = Self.cleanCity(city) {
+            map["city"] = city
+        } else {
+            map["city"] = NSNull()
+        }
+        return map
+    }
+
+    /// Şehir metni: kırpılmış, en çok 40 karakter; boşsa nil.
+    static func cleanCity(_ value: String?) -> String? {
+        guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
+        return String(trimmed.prefix(40)).trimmingCharacters(in: .whitespaces)
     }
 
     /// Eksik alanlar [fallback] değerlerinden alınır (web ayarları kısmen yazabilir).
@@ -494,7 +512,10 @@ struct CloudSettings: Equatable {
             budgetStartDay: CloudModels.int(d["budgetStartDay"]).map { min(max($0, 1), 28) } ?? fallback.budgetStartDay,
             storyHorizonDays: CloudModels.int(d["storyHorizonDays"]).map { min(max($0, 3), 30) } ?? fallback.storyHorizonDays,
             budgetAlertsEnabled: CloudModels.bool(d["budgetAlertsEnabled"]) ?? fallback.budgetAlertsEnabled,
-            paymentRemindersEnabled: CloudModels.bool(d["paymentRemindersEnabled"]) ?? fallback.paymentRemindersEnabled
+            paymentRemindersEnabled: CloudModels.bool(d["paymentRemindersEnabled"]) ?? fallback.paymentRemindersEnabled,
+            sharePrices: CloudModels.bool(d["sharePrices"]) ?? fallback.sharePrices,
+            // Alan hiç yoksa (eski istemci) yerel değer kalır; null ise şehir boştur.
+            city: d.keys.contains("city") ? cleanCity(d["city"] as? String) : fallback.city
         )
     }
 }

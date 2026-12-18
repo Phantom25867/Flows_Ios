@@ -798,3 +798,53 @@ fam_export_first	Exportar primero
 fam_limits_owner_only	Solo el administrador puede cambiar los límites familiares.
 fam_csv_added_by	Añadido por
 fam_former_named	%1$s (antiguo miembro)
+market_prices_title	Precios del súper
+market_prices_empty	Aún no hay precios compartidos. Fotografía una etiqueta de estante y gana escaneos de tickets.
+market_prices_add_label	Añadir etiqueta
+market_prices_open_list	Lista de precios
+market_prices_search	Buscar producto
+market_prices_cheapest	Más barato: %1$s
+market_prices_days_ago#one	hace %1$s día
+market_prices_days_ago#many	hace %1$s días
+market_prices_days_ago#other	hace %1$s días
+market_prices_today	Hoy
+scan_credits_left	Escaneos restantes: %1$s
+scan_credits_detail	Este mes %1$s gratis + %2$s ganados
+scan_credits_unlimited	Escaneos de tickets ilimitados
+scan_credits_none_title	Sin escaneos
+scan_credits_none_body	Ya usaste los escaneos gratuitos de tickets de este mes. Añade etiquetas de estante para ganar 1 escaneo por etiqueta.
+label_scan_title	Añadir etiqueta de estante
+label_scan_hint	Toma la foto de modo que se vean la etiqueta completa y el precio.
+label_unreadable	No se pudo leer la etiqueta. Vuelve a tomarla con el precio visible.
+label_product	Producto
+label_price	Precio
+label_store	Tienda
+label_store_other	Otra tienda
+label_store_other_name	Nombre de la tienda
+label_share	Compartir
+label_credit_earned	¡Gracias! Ganaste 1 escaneo de ticket.
+label_credit_none_duplicate	Precio compartido. No ganaste escaneo porque añadiste este producto en esta tienda en los últimos 7 días.
+label_credit_none_daily	Precio compartido. Llegaste al límite de 10 etiquetas de hoy.
+label_credit_none_outlier	Precio compartido, pero sin escaneo porque es muy distinto del precio conocido.
+label_share_failed	No se pudo compartir el precio. Revisa tu conexión e inténtalo de nuevo.
+share_prices_setting	Compartir precios de tickets de forma anónima
+share_prices_setting_desc	Los productos, precios, tienda y fecha de los tickets que escaneas se añaden a la lista de precios común. Tu nombre, tarjeta, número de ticket y total nunca se comparten.
+share_prices_ask_title	¿Compartimos los precios?
+share_prices_ask_body	Podemos añadir de forma anónima los precios de este ticket a la lista común. Solo se comparten producto, precio, tienda y fecha. Puedes desactivarlo cuando quieras en Ajustes.
+share_prices_ask_yes	Compartir
+share_prices_ask_no	No compartir
+products_title	Productos
+products_search_hint	Buscar producto, p. ej. leche
+products_empty	No se han compartido precios de este producto en los últimos 30 días.
+products_start	Busca un producto: mira en qué tienda, en qué fecha y a qué precio.
+products_city	Ciudad
+products_city_select	Elegir ciudad
+products_city_hint	Los resultados se muestran para esta ciudad. Déjalo vacío para ver todas las ciudades.
+products_all_cities	Todas las ciudades
+products_mine	Tuyo
+products_in_city	%1$s
+voice_price_saved	Precio de %1$s guardado.
+ios_market_prices_card_desc	Precios comunes del súper y tus escaneos de tickets
+ios_label_reading	Leyendo etiqueta…
+ios_market_prices_load_failed	No se pudieron cargar los precios. Revisa tu conexión e inténtalo de nuevo.
+ios_label_take_photo	Fotografiar etiqueta
