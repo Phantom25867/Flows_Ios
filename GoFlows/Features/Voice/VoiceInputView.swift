@@ -113,7 +113,15 @@ final class VoiceRecognizer {
                 // 1110: konuşma algılanmadı; 1101/203: ağ veya tanıma hatası.
                 let noSpeech = error.domain == "kAFAssistantErrorDomain" && [1110, 203].contains(error.code)
                 let network = error.domain == NSURLErrorDomain || (error.domain == "kAFAssistantErrorDomain" && error.code == 1101)
-                phase = .failed(noSpeech ? L("voice_error_no_match") : network ? L("voice_error_network") : L("voice_error_generic"))
+                let message: String
+                if noSpeech {
+                    message = L("voice_error_no_match")
+                } else if network {
+                    message = L("voice_error_network")
+                } else {
+                    message = L("voice_error_generic")
+                }
+                phase = .failed(message)
             }
         }
     }
@@ -259,25 +267,44 @@ struct VoiceInputView: View {
 }
 
 /// Ses seviyesine göre yükselen çubuklar.
+/// Hesaplar açık türlerle ayrı fonksiyonlarda yapılır; tek satırlık uzun ifade bazı Mac'lerde
+/// "unable to type-check this expression in reasonable time" hatası veriyordu.
 private struct VoiceWave: View {
     let level: Float
     let active: Bool
     private let bars = 9
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 20, paused: !active)) { context in
-            let t = context.date.timeIntervalSinceReferenceDate
-            HStack(alignment: .center, spacing: 6) {
-                ForEach(0..<bars, id: \.self) { index in
-                    let phase = sin(t * 6 + Double(index) * 0.8) * 0.5 + 0.5
-                    let center = 1 - abs(Double(index) - Double(bars - 1) / 2) / Double(bars)
-                    let height = 10 + (active ? Double(level) * 70 * center * (0.5 + phase * 0.5) : 0)
-                    Capsule()
-                        .fill(GFColor.accent.opacity(active ? 0.9 : 0.35))
-                        .frame(width: 8, height: height)
-                }
-            }
-            .animation(.easeOut(duration: 0.12), value: level)
+        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !active)) { context in
+            waveBars(at: context.date.timeIntervalSinceReferenceDate)
         }
+    }
+
+    private func waveBars(at time: Double) -> some View {
+        HStack(alignment: .center, spacing: 6) {
+            ForEach(0..<bars, id: \.self) { index in
+                Capsule()
+                    .fill(barColor)
+                    .frame(width: 8, height: barHeight(index: index, time: time))
+            }
+        }
+        .animation(.easeOut(duration: 0.12), value: level)
+    }
+
+    private var barColor: Color {
+        let opacity: Double = active ? 0.9 : 0.35
+        return GFColor.accent.opacity(opacity)
+    }
+
+    /// Dinlemiyorken 10 pt; dinlerken ses seviyesi, çubuğun ortaya yakınlığı ve zamanla dalgalanan bir payla uzar.
+    private func barHeight(index: Int, time: Double) -> CGFloat {
+        guard active else { return 10 }
+        let position = Double(index)
+        let wave: Double = sin(time * 6.0 + position * 0.8) * 0.5 + 0.5
+        let middle: Double = Double(bars - 1) / 2.0
+        let center: Double = 1.0 - abs(position - middle) / Double(bars)
+        let loudness: Double = Double(level) * 70.0
+        let boost: Double = loudness * center * (0.5 + wave * 0.5)
+        return CGFloat(10.0 + boost)
     }
 }

@@ -306,7 +306,8 @@ private struct InsightsCard: View {
 
     var body: some View {
         let comparison = report.isCurrent ? L("onceki_ayin_ayni_gunune") : L("onceki_aya_gore")
-        let capitalized = comparison.prefix(1).uppercased(with: L10n.locale) + comparison.dropFirst()
+        let firstLetter: String = comparison.prefix(1).uppercased(with: L10n.locale)
+        let capitalized: String = firstLetter + String(comparison.dropFirst())
         let diff = report.expense - report.prevExpense
         let hasPrev = report.prevExpense > 0
         let diffText: String = {
@@ -316,6 +317,15 @@ private struct InsightsCard: View {
             return L("giderlerin_ayni_seviyede", comparison)
         }()
         let top = report.expenseByCategory.first?.0
+        // Açık türlü ara değerler: uzun `?:` zincirleri görünüm içinde derleyiciyi yavaşlatıyordu.
+        let trend: (symbol: String, color: Color) = {
+            if !hasPrev { return ("info.circle", GFColor.textSecondary) }
+            if diff <= 0 { return ("chart.line.downtrend.xyaxis", GFColor.green) }
+            return ("chart.line.uptrend.xyaxis", GFColor.orange)
+        }()
+        let balanceText: String = report.income >= report.expense
+            ? L("gelirler_giderleri_tutarinda", Money.format(report.income - report.expense))
+            : L("giderler_gelirleri_tutarinda", Money.format(report.expense - report.income))
 
         GFCard {
             VStack(alignment: .leading, spacing: 10) {
@@ -325,13 +335,8 @@ private struct InsightsCard: View {
                 if let top {
                     bullet(top.symbol, top.color, L("bu_ay_en_yuksek", top.label))
                 }
-                bullet(!hasPrev ? "info.circle" : (diff <= 0 ? "chart.line.downtrend.xyaxis" : "chart.line.uptrend.xyaxis"),
-                       !hasPrev ? GFColor.textSecondary : (diff <= 0 ? GFColor.green : GFColor.orange),
-                       diffText)
-                bullet("wallet.pass", GFColor.blue,
-                       report.income >= report.expense
-                        ? L("gelirler_giderleri_tutarinda", Money.format(report.income - report.expense))
-                        : L("giderler_gelirleri_tutarinda", Money.format(report.expense - report.income)))
+                bullet(trend.symbol, trend.color, diffText)
+                bullet("wallet.pass", GFColor.blue, balanceText)
             }
         }
     }

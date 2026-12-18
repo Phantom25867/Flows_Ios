@@ -31,8 +31,12 @@ targets:
     platform: iOS
     # GoFlows/Resources/GoogleService-Info.plist varsa (bkz. README) kaynaklara otomatik eklenir;
     # dosyayı ekledikten sonra `xcodegen generate` tekrar çalıştırılmalı.
+    # Yanlışlıkla GoFlows/ köküne konan ikinci bir kopya dışarıda bırakılır; yoksa ikisi de uygulamaya
+    # kopyalanır ve "Multiple commands produce .../GoogleService-Info.plist" hatası çıkar.
     sources:
       - path: GoFlows
+        excludes:
+          - "GoogleService-Info.plist"
     dependencies:
       - package: Firebase
         product: FirebaseAuth
