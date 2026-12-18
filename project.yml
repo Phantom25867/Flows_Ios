@@ -37,6 +37,10 @@ targets:
       - path: GoFlows
         excludes:
           - "GoogleService-Info.plist"
+          - "Resources/PrivacyInfo.xcprivacy"
+      # App Store gizlilik bildirimi: kaynak olarak (Copy Bundle Resources) paketin köküne kopyalanır.
+      - path: GoFlows/Resources/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - package: Firebase
         product: FirebaseAuth

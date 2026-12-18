@@ -19,6 +19,8 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
 - Her kayıt kendi `currencyCode`'unda saklanır; toplamlar `FinanceStore.displayTransactions` ile ana birime
   çevrilir. Yazma yolları gösterim kopyasını değil `store.original(of:)` ile özgün kaydı kullanır.
 - `GoFlows/Domain` saf Swift kalır (SwiftUI/SwiftData/Firebase yok) ki Linux'ta da `swift test` ile test edilebilsin.
+- `GoFlows/Resources/PrivacyInfo.xcprivacy` App Store gizlilik bildirimidir; yeni bir "required reason" API
+  (ör. dosya tarihi, systemUptime) ya da yeni toplanan veri türü eklenirse burası ve gizlilik politikası güncellenir.
 - Mac yoksa derleme doğrulaması GitHub Actions (`.github/workflows/ios.yml`) ile yapılır.
 
 ## Bulut eşitlemesi ve hesap silme
