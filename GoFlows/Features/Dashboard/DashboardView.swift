@@ -13,6 +13,17 @@ struct DashboardView: View {
     /// Kart düzenleme sayfası; üst çubuktaki simgeyle açılır (Android `GoFlowsTopBar`).
     @Binding var showCardManager: Bool
 
+    // Uzun basıp sürükleyerek sıralama (Android `GenelBakisContent`): seçili kartta kaldırma rozeti ve
+    // Büyüt/Küçült düğmesi çıkar; sürüklenen kart parmağı izler, üstüne geldiği kartla yer değiştirir.
+    @State private var selectedId: String?
+    @State private var draggingId: String?
+    @State private var dropTargetId: String?
+    @State private var cardFrames: [String: CGRect] = [:]
+    @State private var grabOffset: CGSize = .zero
+    @State private var fingerLocation: CGPoint = .zero
+    @State private var lastSwap: Date = .distantPast
+    @GestureState private var gestureActive = false
+
     var body: some View {
         let display = store.displayTransactions
         let snapshot = store.snapshot()
@@ -29,6 +40,7 @@ struct DashboardView: View {
                                        savingsTarget: store.savingsTarget, savingsCurrent: store.savingsCurrent)
 
                 cardRows(visible, figures: figures)
+                    .zIndex(1)
 
                 RecentTransactionsCard(
                     items: Array(display.sorted { $0.timestampMillis > $1.timestampMillis }.prefix(3)),
@@ -41,8 +53,19 @@ struct DashboardView: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
+            // Boş alana dokununca seçim kalkar.
+            .background(Color.clear.contentShape(Rectangle()).onTapGesture { clearSelection() })
         }
+        .scrollDisabled(draggingId != nil)
         .background(GFColor.background.ignoresSafeArea())
+        .sensoryFeedback(.impact(weight: .medium), trigger: draggingId) { _, new in new != nil }
+        .onChange(of: gestureActive) { _, active in
+            // Sürükleme sistemce kesilirse (onEnded gelmeyebilir) sürükleme durumu temizlenir; sıra korunur.
+            if !active && draggingId != nil { finishDrag() }
+        }
+        .onChange(of: visible.map(\.id)) { _, ids in
+            if let selectedId, !ids.contains(selectedId) { clearSelection() }
+        }
         .refreshable {
             await store.refreshRates(force: true)
             if visible.contains(where: { $0.type == .marketPrices }) { await store.marketPrices.refreshCard(force: true) }
@@ -86,28 +109,184 @@ struct DashboardView: View {
                         Color.clear.frame(maxWidth: .infinity)
                     }
                 }
+                // Seçili ya da sürüklenen kartın satırı, üstündeki satırların önünde çizilir.
+                .zIndex(row.contains { $0.id == draggingId || $0.id == selectedId } ? 2 : 0)
             }
+        }
+        .coordinateSpace(name: Self.space)
+        .onPreferenceChange(CardFramesKey.self) { cardFrames = $0 }
+    }
+
+    private static let space = "dashboardCards"
+
+    private func card(_ card: DashboardCardItem, figures: DashboardFigures) -> some View {
+        let isSelected = selectedId == card.id
+        let isDragging = draggingId == card.id
+        let isDropTarget = dropTargetId == card.id
+        return DashboardCardView(card: card, figures: figures, market: store.marketPrices, onAddLabel: onAddLabel)
+            .frame(height: Self.height(of: card))
+            .background(GeometryReader { proxy in
+                Color.clear.preference(key: CardFramesKey.self, value: [card.id: proxy.frame(in: .named(Self.space))])
+            })
+            .overlay {
+                if isSelected || isDragging {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous).fill(GFColor.cardActive.opacity(0.35))
+                        .allowsHitTesting(false)
+                }
+            }
+            .overlay {
+                if isDropTarget {
+                    RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(GFColor.accent, lineWidth: 2)
+                }
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(alignment: .topTrailing) {
+                if isSelected || isDragging {
+                    removeBadge(card)
+                }
+            }
+            .overlay(alignment: .top) {
+                if isSelected && draggingId == nil {
+                    sizeButton(card)
+                }
+            }
+            .scaleEffect(isDragging ? 1.03 : (isSelected ? 0.9 : 1))
+            .shadow(color: .black.opacity(isDragging ? 0.3 : (isSelected ? 0.15 : 0)), radius: isDragging ? 16 : 8, y: 4)
+            .offset(isDragging ? dragOffset(for: card) : .zero)
+            .zIndex(isDragging ? 10 : 0)
+            .animation(.spring(duration: 0.25), value: isSelected)
+            .animation(.spring(duration: 0.2), value: isDragging)
+            .onTapGesture {
+                // Android: seçim varken dokunmak kartı açmaz, seçimi kaldırır (bütçe kartı hariç).
+                if selectedId == nil || card.type == .budget {
+                    clearSelection()
+                    onOpenCard(card.type)
+                } else {
+                    clearSelection()
+                }
+            }
+            .gesture(dragGesture(for: card))
+            .accessibilityAction(named: card.isExpanded ? L("kucult") : L("buyut")) { toggle(card, \.isExpanded) }
+            .accessibilityAction(named: L("ios_hide_card")) { toggle(card, \.isVisible) }
+    }
+
+    /// Seçili kartın sağ üstündeki kaldırma rozeti (Android: kırmızı eksi, kart gizlenir).
+    private func removeBadge(_ card: DashboardCardItem) -> some View {
+        Button {
+            clearSelection()
+            toggle(card, \.isVisible)
+        } label: {
+            Capsule().fill(GFColor.red).frame(width: 12, height: 2.5)
+                .frame(width: 26, height: 26)
+                .background(GFColor.card, in: Circle())
+                .overlay(Circle().stroke(GFColor.divider, lineWidth: 1))
+                .shadow(color: .black.opacity(0.2), radius: 4)
+        }
+        .buttonStyle(.plain)
+        .offset(x: 6, y: -6)
+        .accessibilityLabel(L("ios_hide_card"))
+    }
+
+    /// Seçili kartın üstündeki Büyüt / Küçült düğmesi (Android `EditSizePopup`).
+    private func sizeButton(_ card: DashboardCardItem) -> some View {
+        Button {
+            clearSelection()
+            toggle(card, \.isExpanded)
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: card.isExpanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+                    .font(.system(size: 13, weight: .bold))
+                Text(card.isExpanded ? L("kucult") : L("buyut"))
+                    .font(.system(size: 12, weight: .bold))
+            }
+            .foregroundStyle(GFColor.onAccent)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .background(GFColor.accent, in: Capsule())
+            .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
+            .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .offset(y: -44)
+    }
+
+    /// Uzun bas (0,35 sn) ve sürükle. Geniş kart yalnızca dikeyde hareket eder.
+    private func dragGesture(for card: DashboardCardItem) -> some Gesture {
+        LongPressGesture(minimumDuration: 0.35)
+            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space)))
+            .updating($gestureActive) { _, state, _ in state = true }
+            .onChanged { value in
+                switch value {
+                case .first(true):
+                    // Uzun basma tamamlandı: kart seçilir, sürükleme başlar.
+                    if draggingId != card.id { startDrag(card, at: nil) }
+                case .second(true, let drag?):
+                    if draggingId != card.id { startDrag(card, at: drag.startLocation) }
+                    if grabOffset == .zero, let frame = cardFrames[card.id] {
+                        grabOffset = CGSize(width: drag.startLocation.x - frame.minX, height: drag.startLocation.y - frame.minY)
+                    }
+                    fingerLocation = drag.location
+                    dragMoved(card)
+                default:
+                    break
+                }
+            }
+            .onEnded { _ in finishDrag() }
+    }
+
+    private func startDrag(_ card: DashboardCardItem, at location: CGPoint?) {
+        selectedId = card.id
+        draggingId = card.id
+        dropTargetId = nil
+        if let location, let frame = cardFrames[card.id] {
+            grabOffset = CGSize(width: location.x - frame.minX, height: location.y - frame.minY)
+            fingerLocation = location
+        } else {
+            grabOffset = .zero
         }
     }
 
-    private func card(_ card: DashboardCardItem, figures: DashboardFigures) -> some View {
-        DashboardCardView(card: card, figures: figures, market: store.marketPrices, onAddLabel: onAddLabel)
-            .frame(height: Self.height(of: card))
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .onTapGesture { onOpenCard(card.type) }
-            .contextMenu {
-                Button {
-                    toggle(card, \.isExpanded)
-                } label: {
-                    Label(card.isExpanded ? L("daralt") : L("genislet"),
-                          systemImage: card.isExpanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
-                }
-                Button(role: .destructive) {
-                    toggle(card, \.isVisible)
-                } label: {
-                    Label(L("ios_hide_card"), systemImage: "eye.slash")
-                }
-            }
+    /// Sürüklenen kart, parmağın altında kalacak şekilde kendi (değişen) yuvasına göre kaydırılır.
+    private func dragOffset(for card: DashboardCardItem) -> CGSize {
+        guard grabOffset != .zero, let frame = cardFrames[card.id] else { return .zero }
+        let x = fingerLocation.x - grabOffset.width - frame.minX
+        let y = fingerLocation.y - grabOffset.height - frame.minY
+        return CGSize(width: card.isExpanded ? 0 : x, height: y)
+    }
+
+    private func dragMoved(_ card: DashboardCardItem) {
+        let visible = store.dashboardCards.filter(\.isVisible)
+        let hit = visible.first { $0.id != card.id && cardFrames[$0.id]?.contains(fingerLocation) == true }
+        dropTargetId = hit?.id
+        guard let hit, Date().timeIntervalSince(lastSwap) > 0.16,
+              let from = visible.firstIndex(where: { $0.id == card.id }),
+              let to = visible.firstIndex(where: { $0.id == hit.id }) else { return }
+        let moved = DashboardCardOrder.move(visible, from: from, to: to, isExpanded: { $0.isExpanded })
+        let updated = DashboardCardOrder.fillGaps(moved, isExpanded: { $0.isExpanded })
+        guard updated.map(\.id) != visible.map(\.id) else { return }
+        lastSwap = Date()
+        dropTargetId = nil
+        // Android `setVisibleCardsOrder`: görünenler yeni sırada, gizliler sonda.
+        withAnimation(.spring(duration: 0.3)) {
+            store.dashboardCards = updated + store.dashboardCards.filter { !$0.isVisible }
+        }
+    }
+
+    private func finishDrag() {
+        withAnimation(.spring(duration: 0.25)) {
+            draggingId = nil
+            dropTargetId = nil
+            grabOffset = .zero
+        }
+    }
+
+    private func clearSelection() {
+        guard selectedId != nil || draggingId != nil else { return }
+        selectedId = nil
+        draggingId = nil
+        dropTargetId = nil
+        grabOffset = .zero
     }
 
     /// Market fiyatları kartı geniş hâlde üç ürün satırı gösterdiği için daha uzundur.
@@ -121,6 +300,14 @@ struct DashboardView: View {
     private func toggle(_ card: DashboardCardItem, _ keyPath: WritableKeyPath<DashboardCardItem, Bool>) {
         guard let index = store.dashboardCards.firstIndex(where: { $0.id == card.id }) else { return }
         withAnimation(.spring(duration: 0.3)) { store.dashboardCards[index][keyPath: keyPath].toggle() }
+    }
+}
+
+/// Kartların Genel Bakış içindeki çerçeveleri (sürükleme isabeti için).
+private struct CardFramesKey: PreferenceKey {
+    static var defaultValue: [String: CGRect] = [:]
+    static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
+        value.merge(nextValue()) { $1 }
     }
 }
 
