@@ -118,6 +118,8 @@ struct DashboardView: View {
     }
 
     private static let space = "dashboardCards"
+    /// Düzenleme modunu açan basılı tutma süresi (iOS'un bağlam menüsü gibi yarım saniye).
+    private static let holdDuration: Double = 0.5
 
     private func card(_ card: DashboardCardItem, figures: DashboardFigures) -> some View {
         let isSelected = selectedId == card.id
@@ -211,15 +213,21 @@ struct DashboardView: View {
         .offset(y: -44)
     }
 
-    /// Uzun bas (0,35 sn) ve sürükle. Geniş kart yalnızca dikeyde hareket eder.
+    /// Uzun bas (0,5 sn, parmak 10 pt'den fazla kaymadan) ve sürükle. Geniş kart yalnızca dikeyde hareket eder.
+    ///
+    /// Dikkat: `.first(true)` parmak ekrana değer değmez gelir (basma sürüyor demektir, uzun basma tamamlanmadı).
+    /// Seçim orada başlatılırsa her kaydırma denemesi düzenleme modunu açar ve kaydırmayı kilitler.
+    /// Uzun basma yalnızca `.second` geldiğinde tamamlanmıştır.
     private func dragGesture(for card: DashboardCardItem) -> some Gesture {
-        LongPressGesture(minimumDuration: 0.35)
+        LongPressGesture(minimumDuration: Self.holdDuration, maximumDistance: 10)
             .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space)))
-            .updating($gestureActive) { _, state, _ in state = true }
+            .updating($gestureActive) { value, state, _ in
+                if case .second(_, _) = value { state = true }
+            }
             .onChanged { value in
                 switch value {
-                case .first(true):
-                    // Uzun basma tamamlandı: kart seçilir, sürükleme başlar.
+                case .second(true, nil):
+                    // Uzun basma tamamlandı, parmak henüz kıpırdamadı: kart seçilir, sürükleme başlar.
                     if draggingId != card.id { startDrag(card, at: nil) }
                 case .second(true, let drag?):
                     if draggingId != card.id { startDrag(card, at: drag.startLocation) }
