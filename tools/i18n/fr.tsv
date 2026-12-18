@@ -316,6 +316,13 @@ gunluk_harcama_onerisi	Conseil de dépense quotidien
 oneri_icin_bu_aya	Ajoutez vos revenus du mois pour obtenir un conseil.
 haftalik_harcama_onerisi	Conseil de dépense hebdomadaire
 aylik_harcama_onerisi	Conseil de dépense mensuel
+oneri_birikim_payi	%1$s mis de côté cette période pour votre objectif d'épargne.
+oneri_birikim_ayrildi	Vous avez déjà mis de côté la part d'épargne de cette période.
+oneri_hedef_tamam	Vous avez atteint votre objectif d'épargne, rien n'est mis de côté.
+oneri_hedef_yok	Fixez un objectif d'épargne et la suggestion s'y adapte.
+oneri_harcanan	Dépensé
+oneri_cizgisi	Suggestion
+oneri_grafik_aciklama	%1$s : %2$s dépensés, suggestion %3$s
 gun_3	%1$s / jour
 bu_ayki_harcanabilir_butcen	Votre budget disponible pour ce mois est épuisé.
 hafta	%1$s / semaine

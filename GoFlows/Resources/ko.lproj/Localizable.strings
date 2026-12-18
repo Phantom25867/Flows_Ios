@@ -641,6 +641,13 @@
 "onceki_aya_ait_gider" = "지난달 지출 데이터가 없습니다.";
 "onceki_aya_gore" = "지난달 대비";
 "onceki_ayin_ayni_gunune" = "지난달 같은 날 대비";
+"oneri_birikim_ayrildi" = "이번 기간 저축분은 이미 떼어 두었습니다.";
+"oneri_birikim_payi" = "이번 기간 저축 목표를 위해 %1$@을(를) 따로 떼어 둡니다.";
+"oneri_cizgisi" = "추천";
+"oneri_grafik_aciklama" = "%1$@: %2$@ 지출, 추천 %3$@";
+"oneri_harcanan" = "지출";
+"oneri_hedef_tamam" = "저축 목표를 달성해서 따로 떼어 두는 금액이 없습니다.";
+"oneri_hedef_yok" = "저축 목표를 정하면 추천 금액이 그에 맞게 바뀝니다.";
 "oneri_icin_bu_aya" = "가이드를 보려면 이번 달 수입을 추가하세요.";
 "onumuzdeki_gun_icin_harcanabilir#other" = "앞으로 %1$@일 동안 쓸 수 있는 금액입니다.";
 "orn_migros_market_akaryakit" = "예: 마트, 주유...";

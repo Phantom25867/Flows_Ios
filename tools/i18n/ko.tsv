@@ -300,6 +300,13 @@ gunluk_harcama_onerisi	하루 지출 가이드
 oneri_icin_bu_aya	가이드를 보려면 이번 달 수입을 추가하세요.
 haftalik_harcama_onerisi	주간 지출 가이드
 aylik_harcama_onerisi	월간 지출 가이드
+oneri_birikim_payi	이번 기간 저축 목표를 위해 %1$s을(를) 따로 떼어 둡니다.
+oneri_birikim_ayrildi	이번 기간 저축분은 이미 떼어 두었습니다.
+oneri_hedef_tamam	저축 목표를 달성해서 따로 떼어 두는 금액이 없습니다.
+oneri_hedef_yok	저축 목표를 정하면 추천 금액이 그에 맞게 바뀝니다.
+oneri_harcanan	지출
+oneri_cizgisi	추천
+oneri_grafik_aciklama	%1$s: %2$s 지출, 추천 %3$s
 gun_3	%1$s / 일
 bu_ayki_harcanabilir_butcen	이번 달 사용 가능한 예산을 모두 썼습니다.
 hafta	%1$s / 주

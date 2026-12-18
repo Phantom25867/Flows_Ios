@@ -653,6 +653,13 @@
 "onceki_aya_ait_gider" = "Önceki aya ait gider verisi bulunmuyor.";
 "onceki_aya_gore" = "önceki aya göre";
 "onceki_ayin_ayni_gunune" = "önceki ayın aynı gününe kadar";
+"oneri_birikim_ayrildi" = "Bu dönemin birikim payını ayırdın.";
+"oneri_birikim_payi" = "Birikim hedefin için bu dönem %1$@ ayrıldı.";
+"oneri_cizgisi" = "Öneri";
+"oneri_grafik_aciklama" = "%1$@: %2$@ harcandı, öneri %3$@";
+"oneri_harcanan" = "Harcanan";
+"oneri_hedef_tamam" = "Birikim hedefine ulaştın; öneriden birikim payı düşülmedi.";
+"oneri_hedef_yok" = "Birikim hedefi koyarsan öneri ona göre ayarlanır.";
 "oneri_icin_bu_aya" = "Öneri için bu aya ait gelirini ekle.";
 "onumuzdeki_gun_icin_harcanabilir#one" = "Önümüzdeki %1$@ gün için harcanabilir tutar.";
 "onumuzdeki_gun_icin_harcanabilir#other" = "Önümüzdeki %1$@ gün için harcanabilir tutar.";

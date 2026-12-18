@@ -665,6 +665,13 @@
 "onceki_aya_ait_gider" = "Sem dados de despesas do mês anterior.";
 "onceki_aya_gore" = "em relação ao mês anterior";
 "onceki_ayin_ayni_gunune" = "em relação ao mesmo dia do mês anterior";
+"oneri_birikim_ayrildi" = "Você já reservou a parte de economia deste período.";
+"oneri_birikim_payi" = "Neste período, %1$@ ficam reservados para sua meta de economia.";
+"oneri_cizgisi" = "Sugestão";
+"oneri_grafik_aciklama" = "%1$@: %2$@ gastos, sugestão %3$@";
+"oneri_harcanan" = "Gasto";
+"oneri_hedef_tamam" = "Você atingiu sua meta de economia, então nada é reservado.";
+"oneri_hedef_yok" = "Defina uma meta de economia e a sugestão se ajusta a ela.";
 "oneri_icin_bu_aya" = "Adicione a receita deste mês para ver uma sugestão.";
 "onumuzdeki_gun_icin_harcanabilir#many" = "Quanto você pode gastar nos próximos %1$@ dias.";
 "onumuzdeki_gun_icin_harcanabilir#one" = "Quanto você pode gastar em %1$@ dia.";

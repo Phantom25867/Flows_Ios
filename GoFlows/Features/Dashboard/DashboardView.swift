@@ -25,7 +25,8 @@ struct DashboardView: View {
                     RatesWarning(count: store.unconvertedCount)
                 }
 
-                SpendingSuggestionCard(snapshot: snapshot)
+                SpendingSuggestionCard(snapshot: snapshot, transactions: display,
+                                       savingsTarget: store.savingsTarget, savingsCurrent: store.savingsCurrent)
 
                 cardRows(visible, figures: figures)
 
@@ -375,69 +376,6 @@ private struct RatesWarning: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(GFColor.orange.opacity(0.14), in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(GFColor.orange.opacity(0.4)))
-    }
-}
-
-/// Günlük / haftalık / aylık harcama önerisi (sayfalı kart).
-private struct SpendingSuggestionCard: View {
-    let snapshot: MonthBudgetSnapshot
-    @State private var page = 0
-
-    private var pages: [(String, String, String)] {
-        if snapshot.income <= 0 {
-            return [
-                (L("gunluk_harcama_onerisi"), "—", L("oneri_icin_bu_aya")),
-                (L("haftalik_harcama_onerisi"), "—", L("oneri_icin_bu_aya")),
-                (L("aylik_harcama_onerisi"), "—", L("oneri_icin_bu_aya"))
-            ]
-        }
-        let zero = Money.format(0, showDecimals: false)
-        if snapshot.safeToSpend <= 0 {
-            return [
-                (L("gunluk_harcama_onerisi"), L("gun_3", zero), L("bu_ayki_harcanabilir_butcen")),
-                (L("haftalik_harcama_onerisi"), L("hafta", zero), L("bu_ayki_harcanabilir_butcen")),
-                (L("aylik_harcama_onerisi"), L("ay", zero), L("giderler_ve_planli_odemeler"))
-            ]
-        }
-        let weekDays = min(7, snapshot.remainingDays)
-        let weekly = snapshot.dailySafeLimit * Double(weekDays)
-        return [
-            (L("gunluk_harcama_onerisi"), L("gun_3", Money.format(snapshot.dailySafeLimit, showDecimals: false)),
-             LP("ay_sonuna_kadar_kalan", snapshot.remainingDays)),
-            (L("haftalik_harcama_onerisi"), L("hafta", Money.format(weekly, showDecimals: false)),
-             LP("onumuzdeki_gun_icin_harcanabilir", weekDays)),
-            (L("aylik_harcama_onerisi"), L("ay", Money.format(snapshot.safeToSpend, showDecimals: false)),
-             L("giderler_planli_odemeler_ve"))
-        ]
-    }
-
-    var body: some View {
-        let pages = self.pages
-        VStack(spacing: 10) {
-            TabView(selection: $page) {
-                ForEach(pages.indices, id: \.self) { index in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(pages[index].0).font(.caption).foregroundStyle(GFColor.textSecondary)
-                        Text(pages[index].1).font(.system(size: 21, weight: .bold)).foregroundStyle(GFColor.textPrimary)
-                        Text(pages[index].2).font(.caption).foregroundStyle(GFColor.textMuted).lineLimit(2)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .tag(index)
-                }
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .frame(height: 78)
-
-            HStack(spacing: 6) {
-                ForEach(pages.indices, id: \.self) { index in
-                    Circle()
-                        .fill(page == index ? GFColor.accent : GFColor.textSecondary.opacity(0.35))
-                        .frame(width: page == index ? 8 : 6, height: page == index ? 8 : 6)
-                }
-            }
-        }
-        .padding(14)
-        .background(GFColor.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 

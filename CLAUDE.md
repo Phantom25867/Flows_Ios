@@ -44,3 +44,12 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
   `scanCredits`; yazım sırası Flows_Web kurallarına uyar), `Features/MarketPrices/`. Fiş taraması öncesi hak kontrolü
   `MainView.startReceiptScan`; hesap silmede `MarketPriceRepository.deleteUserData` çağrılır.
 - Google ile giriş `AuthManager.signInWithGoogle` (GoogleSignIn + GoogleService-Info.plist'teki iOS istemcisi).
+
+## Harcama önerisi kartı
+
+- `Features/Dashboard/SpendingSuggestionCard.swift`: günlük / haftalık / aylık öneri, değişken (tekrarlamayan)
+  harcamaların çubuk grafiği ve kesikli öneri çizgisiyle. Kart 5 saniyede bir sağdan sola kendiliğinden kayar
+  (sonsuz sayfa; elle kaydırma çalışır, "Hareketi azalt" açıksa durur).
+- Hesap `Domain/SpendingSuggestion.swift` (saf, test edilir; Android `SpendingSuggestions.kt` ile aynı): birikim hedefi
+  varsa ve ulaşılmadıysa dönem gelirinin %20'sine kadar (bu dönemki katkılar düşülür, hedefe kalanı aşmaz) birikim
+  payı ayrılır, günlük limit kalan tutardan hesaplanır.

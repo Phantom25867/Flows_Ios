@@ -300,6 +300,13 @@ gunluk_harcama_onerisi	1日の支出目安
 oneri_icin_bu_aya	目安を表示するには今月の収入を追加してください。
 haftalik_harcama_onerisi	1週間の支出目安
 aylik_harcama_onerisi	1か月の支出目安
+oneri_birikim_payi	今期は貯金目標のために%1$sを取り分けています。
+oneri_birikim_ayrildi	今期の貯金分はすでに取り分けています。
+oneri_hedef_tamam	貯金目標を達成したため、取り分けはありません。
+oneri_hedef_yok	貯金目標を設定すると、目安がそれに合わせて変わります。
+oneri_harcanan	支出
+oneri_cizgisi	目安
+oneri_grafik_aciklama	%1$s: 支出%2$s、目安%3$s
 gun_3	%1$s / 日
 bu_ayki_harcanabilir_butcen	今月使える予算を使い切りました。
 hafta	%1$s / 週

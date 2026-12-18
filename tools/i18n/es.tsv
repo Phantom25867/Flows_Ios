@@ -316,6 +316,13 @@ gunluk_harcama_onerisi	Sugerencia de gasto diario
 oneri_icin_bu_aya	Añade los ingresos de este mes para ver una sugerencia.
 haftalik_harcama_onerisi	Sugerencia de gasto semanal
 aylik_harcama_onerisi	Sugerencia de gasto mensual
+oneri_birikim_payi	Este periodo se apartan %1$s para tu meta de ahorro.
+oneri_birikim_ayrildi	Ya apartaste la parte de ahorro de este periodo.
+oneri_hedef_tamam	Alcanzaste tu meta de ahorro, así que no se aparta nada.
+oneri_hedef_yok	Fija una meta de ahorro y la sugerencia se ajusta a ella.
+oneri_harcanan	Gastado
+oneri_cizgisi	Sugerencia
+oneri_grafik_aciklama	%1$s: %2$s gastado, sugerencia %3$s
 gun_3	%1$s / día
 bu_ayki_harcanabilir_butcen	Has agotado el presupuesto disponible de este mes.
 hafta	%1$s / semana

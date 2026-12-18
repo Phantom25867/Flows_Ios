@@ -653,6 +653,13 @@
 "onceki_aya_ait_gider" = "No expense data for the previous month.";
 "onceki_aya_gore" = "compared to last month";
 "onceki_ayin_ayni_gunune" = "compared to the same day last month";
+"oneri_birikim_ayrildi" = "You've set aside this period's savings share.";
+"oneri_birikim_payi" = "%1$@ set aside this period for your savings goal.";
+"oneri_cizgisi" = "Guide";
+"oneri_grafik_aciklama" = "%1$@: %2$@ spent, guide %3$@";
+"oneri_harcanan" = "Spent";
+"oneri_hedef_tamam" = "You've reached your savings goal, so nothing is set aside.";
+"oneri_hedef_yok" = "Set a savings goal and the guide adjusts to it.";
 "oneri_icin_bu_aya" = "Add this month's income to get a suggestion.";
 "onumuzdeki_gun_icin_harcanabilir#one" = "What you can spend over the next %1$@ day.";
 "onumuzdeki_gun_icin_harcanabilir#other" = "What you can spend over the next %1$@ days.";

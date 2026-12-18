@@ -308,6 +308,13 @@ gunluk_harcama_onerisi	Günlük Harcama Önerisi
 oneri_icin_bu_aya	Öneri için bu aya ait gelirini ekle.
 haftalik_harcama_onerisi	Haftalık Harcama Önerisi
 aylik_harcama_onerisi	Aylık Harcama Önerisi
+oneri_birikim_payi	Birikim hedefin için bu dönem %1$s ayrıldı.
+oneri_birikim_ayrildi	Bu dönemin birikim payını ayırdın.
+oneri_hedef_tamam	Birikim hedefine ulaştın; öneriden birikim payı düşülmedi.
+oneri_hedef_yok	Birikim hedefi koyarsan öneri ona göre ayarlanır.
+oneri_harcanan	Harcanan
+oneri_cizgisi	Öneri
+oneri_grafik_aciklama	%1$s: %2$s harcandı, öneri %3$s
 gun_3	%1$s / gün
 bu_ayki_harcanabilir_butcen	Bu ayki harcanabilir bütçen tükendi.
 hafta	%1$s / hafta
