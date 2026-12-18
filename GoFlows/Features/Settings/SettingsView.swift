@@ -28,6 +28,19 @@ struct SettingsView: View {
     @State private var mailFile: ShareFile?
     @State private var driveEmail: String?
     @State private var driveAuto = false
+    // Android'deki gibi: üst gruplar açık, içlerindeki kartlar kapalı başlar.
+    @State private var appearanceOpen = true
+    @State private var generalOpen = true
+    @State private var budgetOpen = true
+    @State private var dataOpen = true
+    @State private var aboutOpen = true
+    @State private var themeOpen = false
+    @State private var regionalOpen = false
+    @State private var notificationsOpen = false
+    @State private var budgetSettingsOpen = false
+    @State private var privacyOpen = false
+    @State private var backupOpen = false
+    @State private var sessionOpen = false
     @State private var driveBusy = false
     @State private var driveFiles: [DriveBackupFile]?
     @State private var pendingDriveRestore: DriveBackupFile?
@@ -54,7 +67,8 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    DisclosureGroup {
+                    if appearanceOpen {
+                    DisclosureGroup(isExpanded: $themeOpen) {
                         Picker(L("tema_modu"), selection: Binding(get: { ThemeState.shared.mode }, set: { ThemeState.shared.setMode($0) })) {
                             ForEach(ThemeMode.allCases) { Text($0.label).tag($0) }
                         }
@@ -65,13 +79,17 @@ struct SettingsView: View {
                         }
                         .padding(.vertical, 4)
                     } label: {
-                        SettingsActionLabel(title: L("tema"), subtitle: L("tema_aciklama"), symbol: "paintpalette")
+                        SettingsCardLabel(title: L("tema"), subtitle: L("tema_aciklama"), symbol: "paintpalette",
+                                          summary: themeOpen ? nil : ThemeState.shared.mode.label + " • " + ThemeState.shared.theme.label)
+                    }
                     }
                 } header: {
-                    Text(L("gorunum"))
+                    SettingsGroupHeader(title: L("gorunum"), isOpen: $appearanceOpen)
                 }
 
                 Section {
+                    if generalOpen {
+                    DisclosureGroup(isExpanded: $regionalOpen) {
                     Picker(L("ana_para_birimi"), selection: Binding(get: { store.mainCurrency }, set: { store.setMainCurrency($0) })) {
                         // İlk açılışta seçilen para birimi en üstte, kalanı kullanım sırasıyla.
                         ForEach(AppCurrency.pickerOrder(pinned: store.regionSetupCurrency)) { currency in
@@ -112,13 +130,19 @@ struct SettingsView: View {
                         }
                     }
                     .pickerStyle(.navigationLink)
+                    } label: {
+                        SettingsCardLabel(title: L("bolgesel_ayarlar"), subtitle: L("para_birimi_dil_ve"), symbol: "globe",
+                                          summary: regionalOpen ? nil
+                                            : store.country.displayName(locale: L10n.locale) + " • " + store.mainCurrency.symbol)
+                    }
+                    }
                 } header: {
-                    Text(L("genel_tercihler") + " · " + L("bolgesel_ayarlar"))
-                } footer: {
-                    Text(L("farkli_para_birimindeki_islemler"))
+                    SettingsGroupHeader(title: L("genel_tercihler"), isOpen: $generalOpen)
                 }
 
+                if generalOpen {
                 Section {
+                    DisclosureGroup(isExpanded: $notificationsOpen) {
                     if notificationsDenied {
                         Button {
                             if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
@@ -152,14 +176,17 @@ struct SettingsView: View {
                             }
                         }
                     }
-                } header: {
-                    Text(L("genel_tercihler") + " · " + L("bildirimler"))
+                    } label: {
+                        SettingsCardLabel(title: L("bildirimler"), subtitle: L("butce_ve_odeme_hatirlatici"), symbol: "bell.badge",
+                                          summary: notificationsOpen ? nil : notificationsSummary)
+                    }
                 }
                 .tint(GFColor.accent)
                 .task { notificationsDenied = await NotificationScheduler.isDenied() }
+                }
 
-                if onOpenAccounts != nil || onOpenInvestments != nil {
-                    Section {
+                Section {
+                    if budgetOpen {
                         if let onOpenAccounts {
                             Button(action: onOpenAccounts) {
                                 SettingsActionLabel(title: L("acc_title"), subtitle: L("acc_card_desc"), symbol: "wallet.pass")
@@ -170,17 +197,19 @@ struct SettingsView: View {
                                 SettingsActionLabel(title: L("inv_title"), subtitle: L("inv_card_desc"), symbol: "chart.line.uptrend.xyaxis")
                             }
                         }
-                    } header: {
-                        Text(L("butce_ve_gizlilik"))
-                    }
-                }
-
-                Section {
-                    if store.family != nil {
-                        Button { showFamily = true } label: {
-                            SettingsActionLabel(title: L("fam_title"), subtitle: L("fam_settings_subtitle"), symbol: "figure.2.and.child.holdinghands")
+                        if store.family != nil {
+                            Button { showFamily = true } label: {
+                                SettingsActionLabel(title: L("fam_title"), subtitle: L("fam_settings_subtitle"), symbol: "figure.2.and.child.holdinghands")
+                            }
                         }
                     }
+                } header: {
+                    SettingsGroupHeader(title: L("butce_ve_gizlilik"), isOpen: $budgetOpen)
+                }
+
+                if budgetOpen {
+                Section {
+                    DisclosureGroup(isExpanded: $budgetSettingsOpen) {
                     Picker(L("butce_donem_baslangici"), selection: $store.settings.budgetStartDay) {
                         ForEach(1...28, id: \.self) { Text(L("gun", $0)).tag($0) }
                     }
@@ -196,14 +225,22 @@ struct SettingsView: View {
                         }
                     }
                     .tint(GFColor.accent)
-                } header: {
-                    Text(L("butce_ve_gizlilik") + " · " + L("butce_ayarlari"))
-                } footer: {
                     Text(L("her_ayin_gunu_yeni", store.settings.budgetStartDay))
+                        .font(.caption).foregroundStyle(GFColor.textSecondary)
+                    } label: {
+                        SettingsCardLabel(title: L("butce_ayarlari"), subtitle: L("butce_donemi_ve_yaklasan"), symbol: "calendar",
+                                          summary: budgetSettingsOpen ? nil : L("gun", store.settings.budgetStartDay))
+                    }
                 }
 
                 Section {
-                    Toggle(L("bakiyeleri_gizle"), isOn: $store.settings.hideBalances)
+                    DisclosureGroup(isExpanded: $privacyOpen) {
+                    Toggle(isOn: $store.settings.hideBalances) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("bakiyeleri_gizle"))
+                            Text(L("ana_ekranda_tutarlari_olarak")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                        }
+                    }
                     // Fişten ortak market fiyatlarına isimsiz paylaşım (settings/preferences.sharePrices).
                     Toggle(isOn: Binding(get: { store.settings.sharePrices }, set: { value in
                         store.settings.sharePrices = value
@@ -236,13 +273,17 @@ struct SettingsView: View {
                         }
                     }
                     .disabled(!AppLock.isAvailable && !store.settings.biometricLockEnabled)
-                } header: {
-                    Text(L("butce_ve_gizlilik") + " · " + L("gizlilik"))
-                } footer: {
-                    Text(L("ana_ekranda_tutarlari_olarak"))
+                    } label: {
+                        SettingsCardLabel(title: L("gizlilik"), subtitle: L("gizlilik_aciklama"), symbol: "eye.slash",
+                                          summary: privacyOpen ? nil : privacySummary)
+                    }
+                }
+                .tint(GFColor.accent)
                 }
 
                 Section {
+                    if dataOpen {
+                    DisclosureGroup(isExpanded: $backupOpen) {
                     Button { exportBackup() } label: {
                         SettingsActionLabel(title: L("yedek_olustur"), subtitle: backupSubtitle, symbol: "square.and.arrow.down.on.square")
                     }
@@ -257,11 +298,18 @@ struct SettingsView: View {
                                             symbol: "tablecells")
                     }
                     driveRows
+                    } label: {
+                        SettingsCardLabel(title: L("yedekleme_ve_disa_aktarma"), subtitle: backupSubtitle, symbol: "externaldrive",
+                                          summary: nil)
+                    }
+                    }
                 } header: {
-                    Text(L("hesap") + " · " + L("yedekleme_ve_disa_aktarma"))
+                    SettingsGroupHeader(title: L("hesap"), isOpen: $dataOpen)
                 }
 
+                if dataOpen {
                 Section {
+                    DisclosureGroup(isExpanded: $sessionOpen) {
                     Button(L("tum_verileri_sifirla"), role: .destructive) { confirmReset = true }
                     Button(L("hesaptan_cikis_yap"), role: .destructive) { confirmLogout = true }
                     if auth?.isFirebaseConfigured == true {
@@ -272,13 +320,15 @@ struct SettingsView: View {
                             }
                         }
                     }
-                } header: {
-                    Text(L("hesap") + " · " + L("oturum_ve_veriler"))
-                } footer: {
-                    Text(L("verileri_sifirla_veya_oturumu"))
+                    } label: {
+                        SettingsCardLabel(title: L("oturum_ve_veriler"), subtitle: L("verileri_sifirla_veya_oturumu"),
+                                          symbol: "person.crop.circle.badge.exclamationmark", summary: nil)
+                    }
+                }
                 }
 
                 Section {
+                    if aboutOpen {
                     HStack {
                         SettingsActionLabel(title: L("surum"), subtitle: appVersion, symbol: "info.circle")
                     }
@@ -302,8 +352,9 @@ struct SettingsView: View {
                     Link(destination: Self.privacyPolicyURL) {
                         SettingsActionLabel(title: L("gizlilik_politikasi"), subtitle: L("gizlilik_politikasi_aciklama"), symbol: "lock")
                     }
+                    }
                 } header: {
-                    Text(L("hakkinda"))
+                    SettingsGroupHeader(title: L("hakkinda"), isOpen: $aboutOpen)
                 }
             }
             .scrollContentBackground(.hidden)
@@ -566,6 +617,22 @@ struct SettingsView: View {
         toast = store.restoreBackup(text) ? L("yedek_geri_yuklendi") : L("gecersiz_yedek_dosyasi")
     }
 
+    /// Bildirimler kartının kapalıyken özeti (Android: Kapalı / Açık / n/3 açık).
+    private var notificationsSummary: String {
+        let count = [store.settings.budgetAlertsEnabled, store.settings.paymentRemindersEnabled,
+                     store.settings.dailyReminderEnabled].filter { $0 }.count
+        switch count {
+        case 0: return L("kapali")
+        case 3: return L("acik")
+        default: return L("n_3_acik", count)
+        }
+    }
+
+    private var privacySummary: String {
+        if store.settings.biometricLockEnabled { return L("kilit_etkin") }
+        return store.settings.hideBalances ? L("gizli") : L("gorunur")
+    }
+
     private static let privacyPolicyURL = URL(string: "https://flowsbudget.app/privacy/")!
     private static let supportEmail = "gokhan.sanay@gmail.com"
 
@@ -745,6 +812,54 @@ struct ActivityView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
+}
+
+/// Ayarlar grubunun başlığı (Android `SettingsSectionHeader`): vurgu renginde ad, dokununca açılır/kapanır.
+private struct SettingsGroupHeader: View {
+    let title: String
+    @Binding var isOpen: Bool
+
+    var body: some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.2)) { isOpen.toggle() }
+        } label: {
+            HStack {
+                Text(title)
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(GFColor.accent)
+                Spacer()
+                Image(systemName: isOpen ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(GFColor.accent)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .textCase(nil)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Açılır kartın başlık satırı (Android `SettingsExpandableRow`): simge, ad, açıklama ve kapalıyken özet.
+private struct SettingsCardLabel: View {
+    let title: String
+    let subtitle: String
+    let symbol: String
+    let summary: String?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).foregroundStyle(GFColor.accent).frame(width: 24)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).foregroundStyle(GFColor.textPrimary)
+                Text(subtitle).font(.caption).foregroundStyle(GFColor.textSecondary)
+            }
+            Spacer(minLength: 6)
+            if let summary {
+                Text(summary).font(.caption).foregroundStyle(GFColor.textSecondary).lineLimit(1)
+            }
+        }
+    }
 }
 
 private struct SettingsActionLabel: View {
