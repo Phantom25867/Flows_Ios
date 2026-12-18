@@ -79,6 +79,16 @@ struct TransactionsView: View {
                                     selection = [item.id]
                                 }
                             }
+                            // Android'deki gibi sağa kaydırınca kayıt bugüne tekrarlanır.
+                            .swipeActions(edge: .leading) {
+                                Button {
+                                    store.repeatToday(item)
+                                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                                } label: {
+                                    Label(L("tekrarla"), systemImage: "arrow.clockwise")
+                                }
+                                .tint(GFColor.accent)
+                            }
                             .swipeActions(edge: .trailing) {
                                 Button(role: .destructive) {
                                     pendingDelete = [item.id]

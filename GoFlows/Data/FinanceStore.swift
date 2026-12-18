@@ -286,6 +286,16 @@ final class FinanceStore {
         subCategoriesByParent = Dictionary(grouping: subs, by: \.parentCategoryId)
     }
 
+    /// Kaydın bir kopyasını bugünün tarihiyle ekler (Android `repeatTransactionNow`). Kopya tekrarlayan değildir.
+    func repeatToday(_ item: TransactionItem) {
+        var copy = original(of: item)
+        copy.id = UUID().uuidString
+        copy.timestampMillis = Int64(Date().timeIntervalSince1970 * 1000)
+        copy.isRecurring = false
+        copy.recurringId = nil
+        upsert(copy)
+    }
+
     /// Yeni kaydı ekler veya aynı kimlikli kaydı günceller. Gösterim kopyası değil, özgün kayıt verilmelidir.
     func upsert(_ item: TransactionItem) {
         var stored = item
@@ -699,18 +709,46 @@ final class FinanceStore {
         formatter.dateFormat = "yyyy-MM-dd HH:mm"
         let format = BackupCodec.csvFormat(locale: MoneyPreferences.locale)
         let rows = transactions.map { item -> [String] in
-            let typeLabel: String
-            switch item.type {
-            case .INCOME: typeLabel = L("gelir")
-            case .EXPENSE: typeLabel = L("gider")
-            case .TRANSFER: typeLabel = L("transfer")
-            }
-            return [formatter.string(from: item.date), item.title, categoryDisplay(for: item).label, typeLabel,
-                    BackupCodec.csvAmount(item.amount, decimal: format.decimal), item.paymentMethod.label,
-                    item.isRecurring ? item.recurringFrequency.rawValue : "-"]
+            csvRow(for: item, formatter: formatter, decimal: format.decimal)
         }
-        return BackupCodec.csv(header: [L("tarih"), L("baslik"), L("kategori"), L("tur"), L("tutar"), L("odeme_yontemi"), L("tekrarlayan")],
-                               rows: rows, delimiter: format.delimiter)
+        // Sütunlar Android ve web'deki CSV ile aynı sırada.
+        let header: [String] = [
+            L("tarih"), L("baslik"), L("kategori"), L("alt_kategori_adi"), L("tur"), L("tutar"),
+            L("acc_currency"), L("acc_field"), L("odeme_yontemi"), L("tekrarlayan"), L("fam_tx_note")
+        ]
+        return BackupCodec.csv(header: header, rows: rows, delimiter: format.delimiter)
+    }
+
+    /// CSV'nin bir satırı. Swift derleyicisi uzun dizi ifadelerinde zorlandığı için adım adım kurulur.
+    private func csvRow(for item: TransactionItem, formatter: DateFormatter, decimal: String) -> [String] {
+        let typeLabel: String
+        switch item.type {
+        case .INCOME: typeLabel = L("gelir")
+        case .EXPENSE: typeLabel = L("gider")
+        case .TRANSFER: typeLabel = L("transfer")
+        }
+        var accountLabel = csvAccountName(item.accountId)
+        if let target = item.transferToAccountId {
+            accountLabel += " → " + csvAccountName(target)
+        }
+        let recurring = item.isRecurring ? item.recurringFrequency.rawValue : "-"
+        var row: [String] = []
+        row.append(formatter.string(from: item.date))
+        row.append(item.title)
+        row.append(categoryDisplay(for: item).label)
+        row.append(subCategoryName(item.subCategoryId) ?? "")
+        row.append(typeLabel)
+        row.append(BackupCodec.csvAmount(item.amount, decimal: decimal))
+        row.append(item.currencyCode)
+        row.append(accountLabel)
+        row.append(item.paymentMethod.label)
+        row.append(recurring)
+        row.append(item.note)
+        return row
+    }
+
+    private func csvAccountName(_ id: String) -> String {
+        account(id)?.displayName ?? id
     }
 
     // MARK: Yardımcılar
