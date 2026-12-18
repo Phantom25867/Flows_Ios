@@ -36,13 +36,23 @@ struct BudgetView: View {
                 limitsHeader(limits: limits, spent: spentByCategory)
 
                 ForEach(TransactionCategory.allCases.filter(\.canHaveLimit)) { category in
-                    CategoryBudgetCard(
-                        category: category,
-                        spent: spentByCategory[category] ?? 0,
-                        limit: limits[category],
-                        onTap: { editingCategory = category },
-                        onQuickAdd: { onQuickAdd(category) }
-                    )
+                    VStack(alignment: .leading, spacing: 6) {
+                        CategoryBudgetCard(
+                            category: category,
+                            spent: spentByCategory[category] ?? 0,
+                            limit: limits[category],
+                            onTap: { editingCategory = category },
+                            onQuickAdd: { onQuickAdd(category) }
+                        )
+                        // Özel kategorilerin harcaması "Diğer" limitine sayılır; hangi kategoriden ne kadar
+                        // geldiği burada adıyla gösterilir (Android a03e5ff).
+                        if category == .GENERAL, let summary = customCategorySummary(monthItems) {
+                            Text(summary)
+                                .font(.system(size: 12))
+                                .foregroundStyle(GFColor.textSecondary)
+                                .padding(.horizontal, 12)
+                        }
+                    }
                 }
 
                 RecurringObligationsCard(
@@ -90,6 +100,16 @@ struct BudgetView: View {
             SavingsEditor(store: store).presentationDetents([.medium])
         }
         .overlay(alignment: .bottom) { ToastView(text: $toast) }
+    }
+
+    private func customCategorySummary(_ items: [TransactionItem]) -> String? {
+        let custom = items.filter { $0.type == .EXPENSE && store.customCategory($0.categoryId) != nil }
+        guard !custom.isEmpty else { return nil }
+        let sums = Dictionary(grouping: custom) { store.categoryDisplay(for: $0).label }
+            .map { ($0.key, $0.value.reduce(0) { $0 + $1.amount }) }
+            .sorted { $0.1 > $1.1 }
+        let text = sums.map { "\($0.0) \(Money.format($0.1, showDecimals: false))" }.joined(separator: " · ")
+        return L("ozel_kategoriler_diger_icinde", text)
     }
 
     private func limitsHeader(limits: [TransactionCategory: Double], spent: [TransactionCategory: Double]) -> some View {
