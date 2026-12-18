@@ -265,19 +265,34 @@ private struct VoiceWave: View {
     private let bars = 9
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 20, paused: !active)) { context in
-            let t = context.date.timeIntervalSinceReferenceDate
-            HStack(alignment: .center, spacing: 6) {
-                ForEach(0..<bars, id: \.self) { index in
-                    let phase = sin(t * 6 + Double(index) * 0.8) * 0.5 + 0.5
-                    let center = 1 - abs(Double(index) - Double(bars - 1) / 2) / Double(bars)
-                    let height = 10 + (active ? Double(level) * 70 * center * (0.5 + phase * 0.5) : 0)
-                    Capsule()
-                        .fill(GFColor.accent.opacity(active ? 0.9 : 0.35))
-                        .frame(width: 8, height: height)
-                }
-            }
-            .animation(.easeOut(duration: 0.12), value: level)
+        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !active)) { context in
+            barsView(at: context.date.timeIntervalSinceReferenceDate)
         }
+    }
+
+    /// Çubukların bulunduğu satır. Yükseklik hesabı `barHeight` içinde, ifade derleyici
+    /// zaman aşımına düşmesin diye parçalara bölünmüştür.
+    private func barsView(at time: Double) -> some View {
+        HStack(alignment: .center, spacing: 6) {
+            ForEach(0..<bars, id: \.self) { index in
+                Capsule()
+                    .fill(GFColor.accent.opacity(active ? 0.9 : 0.35))
+                    .frame(width: 8, height: barHeight(index: index, time: time))
+            }
+        }
+        .animation(.easeOut(duration: 0.12), value: level)
+    }
+
+    /// Tek bir çubuğun yüksekliği; ses yokken (pasifken) sabit 10.
+    private func barHeight(index: Int, time: Double) -> CGFloat {
+        guard active else { return 10 }
+        let count: Double = Double(bars)
+        let position: Double = Double(index)
+        let phase: Double = sin(time * 6.0 + position * 0.8) * 0.5 + 0.5
+        let distance: Double = abs(position - (count - 1.0) / 2.0) / count
+        let center: Double = 1.0 - distance
+        let amplitude: Double = Double(level) * 70.0 * center
+        let motion: Double = 0.5 + phase * 0.5
+        return CGFloat(10.0 + amplitude * motion)
     }
 }
