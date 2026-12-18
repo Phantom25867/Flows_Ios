@@ -46,6 +46,8 @@ struct AppSettings: Equatable {
     var sharePrices: Bool = false
     /// Ürün aramasında ve paylaşılan fiyatlarda kullanılan şehir (`settings/preferences.city`); boşsa "".
     var city: String = ""
+    /// Tekrarlayan ödemeler günü gelince kendiliğinden işlenir (Android `autoRecordRecurring`).
+    var autoRecordRecurring: Bool = true
 
     private enum Keys {
         static let storyHorizonDays = "story_horizon_days"
@@ -57,6 +59,7 @@ struct AppSettings: Equatable {
         static let paymentReminders = "payment_reminders_enabled"
         static let sharePrices = "share_prices_enabled"
         static let city = "price_city"
+        static let autoRecordRecurring = "auto_record_recurring"
     }
 
     static func load(_ defaults: UserDefaults = .standard) -> AppSettings {
@@ -70,6 +73,7 @@ struct AppSettings: Equatable {
         if defaults.object(forKey: Keys.paymentReminders) != nil { s.paymentRemindersEnabled = defaults.bool(forKey: Keys.paymentReminders) }
         s.sharePrices = defaults.bool(forKey: Keys.sharePrices)
         s.city = defaults.string(forKey: Keys.city) ?? ""
+        if defaults.object(forKey: Keys.autoRecordRecurring) != nil { s.autoRecordRecurring = defaults.bool(forKey: Keys.autoRecordRecurring) }
         return s
     }
 
@@ -83,6 +87,7 @@ struct AppSettings: Equatable {
         defaults.set(paymentRemindersEnabled, forKey: Keys.paymentReminders)
         defaults.set(sharePrices, forKey: Keys.sharePrices)
         defaults.set(city, forKey: Keys.city)
+        defaults.set(autoRecordRecurring, forKey: Keys.autoRecordRecurring)
     }
 }
 

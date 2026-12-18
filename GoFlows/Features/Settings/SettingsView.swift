@@ -152,6 +152,13 @@ struct SettingsView: View {
                         Text(L("n_7_gun")).tag(7)
                         Text(L("tum_ay")).tag(30)
                     }
+                    Toggle(isOn: $store.settings.autoRecordRecurring) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("tekrarlayanlari_otomatik_isle"))
+                            Text(L("tekrarlayanlari_otomatik_isle_aciklama")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                        }
+                    }
+                    .tint(GFColor.accent)
                 } header: {
                     Text(L("butce_ve_gizlilik") + " · " + L("butce_ayarlari"))
                 } footer: {
@@ -253,6 +260,12 @@ struct SettingsView: View {
                         requestReview()
                     } label: {
                         SettingsActionLabel(title: L("uygulamayi_degerlendir"), subtitle: L("ios_rate_hint"), symbol: "star")
+                    }
+                    Button(action: sendFeedback) {
+                        SettingsActionLabel(title: L("geri_bildirim_gonder"), subtitle: L("geri_bildirim_aciklama"), symbol: "envelope")
+                    }
+                    Link(destination: Self.privacyPolicyURL) {
+                        SettingsActionLabel(title: L("gizlilik_politikasi"), subtitle: L("gizlilik_politikasi_aciklama"), symbol: "lock")
                     }
                 } header: {
                     Text(L("hakkinda"))
@@ -498,6 +511,24 @@ struct SettingsView: View {
             return
         }
         toast = store.restoreBackup(text) ? L("yedek_geri_yuklendi") : L("gecersiz_yedek_dosyasi")
+    }
+
+    private static let privacyPolicyURL = URL(string: "https://flowsbudget.app/privacy/")!
+    private static let supportEmail = "gokhan.sanay@gmail.com"
+
+    /// Destek adresine e-posta taslağı açar (Android `sendFeedbackEmail`); gövdeye sürüm ve cihaz bilgisi eklenir.
+    private func sendFeedback() {
+        let device = UIDevice.current
+        let body = "\n\n\n---\nFlows \(appVersion)\n\(device.systemName) \(device.systemVersion)\n\(device.model)"
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = Self.supportEmail
+        components.queryItems = [URLQueryItem(name: "subject", value: L("geri_bildirim_konu")),
+                                 URLQueryItem(name: "body", value: body)]
+        guard let url = components.url else { return }
+        UIApplication.shared.open(url) { opened in
+            if !opened { toast = L("e_posta_uygulamasi_yok", Self.supportEmail) }
+        }
     }
 
     private var initials: String {

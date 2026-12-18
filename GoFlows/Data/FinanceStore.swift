@@ -307,7 +307,36 @@ final class FinanceStore {
         guard !ids.isEmpty else { return }
         let all = (try? context.fetch(FetchDescriptor<TransactionRecord>())) ?? []
         for record in all where ids.contains(record.id) { context.delete(record) }
+        // Kendiliğinden işlenmiş bir tekrarlayan kayıt silinirse aynı gün bir daha eklenmez.
+        let autoIds = ids.filter { $0.hasPrefix(RecurringAutoRecord.idPrefix) }
+        if !autoIds.isEmpty {
+            let merged = RecurringAutoRecord.mergeDismissed(dismissedAutoRecords, adding: Array(autoIds))
+            prefs.set(Array(merged), forKey: Self.dismissedAutoRecordsKey)
+        }
         save()
+    }
+
+    private static let dismissedAutoRecordsKey = "dismissed_auto_records"
+
+    private var dismissedAutoRecords: Set<String> {
+        Set(prefs.stringArray(forKey: Self.dismissedAutoRecordsKey) ?? [])
+    }
+
+    /// Günü gelen tekrarlayan ödemeleri kendiliğinden ekler (Android `pendingRecurringOccurrences`);
+    /// eklenen kayıt sayısını döndürür. Ayar kapalıysa hiçbir şey yapmaz.
+    @discardableResult
+    func autoRecordRecurring() -> Int {
+        guard settings.autoRecordRecurring else { return 0 }
+        let existing = Set(transactions.map(\.id))
+        let pending = RecurringAutoRecord.pendingOccurrences(all: transactions, nowMillis: .nowMillis,
+                                                             dismissedIds: dismissedAutoRecords)
+            .filter { !existing.contains($0.id) }
+        guard !pending.isEmpty else { return 0 }
+        for item in pending {
+            context.insert(TransactionRecord(item: item))
+        }
+        save()
+        return pending.count
     }
 
     /// Gösterim kopyasından saklanan özgün kaydı bulur.

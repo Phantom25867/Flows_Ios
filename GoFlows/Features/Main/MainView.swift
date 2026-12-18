@@ -31,6 +31,7 @@ struct MainView: View {
     @State private var pendingShare: PendingPriceShare?
     /// Kısa bilgi satırı (ör. sesli fiyat kaydedildi); birkaç saniye sonra kaybolur.
     @State private var toast: String?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         VStack(spacing: 0) {
@@ -117,6 +118,14 @@ struct MainView: View {
             try? await Task.sleep(nanoseconds: 2_500_000_000)
             guard !Task.isCancelled else { return }
             withAnimation { toast = nil }
+        }
+        // Tekrarlayan ödemeler günü gelince kendiliğinden işlenir (açılışta ve uygulamaya dönüldüğünde).
+        .task { runAutoRecord() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { runAutoRecord() }
+        }
+        .onChange(of: store.settings.autoRecordRecurring) { _, enabled in
+            if enabled { runAutoRecord() }
         }
         // Portföy kartı güncel kalsın diye fiyatlar açılışta (15 dk'dan eskiyse) yenilenir.
         .task(id: store.assets.map(\.id)) { await store.refreshPrices() }
@@ -346,6 +355,11 @@ struct MainView: View {
         .opacity(isSelected ? 1 : 0)
         .allowsHitTesting(isSelected)
         .accessibilityHidden(!isSelected)
+    }
+
+    private func runAutoRecord() {
+        let count = store.autoRecordRecurring()
+        if count > 0 { withAnimation { toast = L("tekrarlayan_otomatik_islendi", count) } }
     }
 
     private func closeAiHub() {
