@@ -10,6 +10,9 @@ struct SettingsView: View {
     let onLogout: () -> Void
     /// Hesap silme için (Firebase yapılandırılmamışsa nil).
     var auth: AuthManager? = nil
+    /// Hesaplar ve Yatırımlar, Genel Bakış kartı gizlense de buradan açılabilir (Android e0d2bad).
+    var onOpenAccounts: (() -> Void)? = nil
+    var onOpenInvestments: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.requestReview) private var requestReview
@@ -46,6 +49,21 @@ struct SettingsView: View {
                             TextField(L("ad_soyad"), text: $store.profileName)
                                 .font(.headline)
                             Text(store.profileEmail).font(.caption).foregroundStyle(GFColor.textSecondary)
+                        }
+                    }
+                }
+
+                if onOpenAccounts != nil || onOpenInvestments != nil {
+                    Section {
+                        if let onOpenAccounts {
+                            Button(action: onOpenAccounts) {
+                                SettingsActionLabel(title: L("acc_title"), subtitle: L("acc_card_desc"), symbol: "wallet.pass")
+                            }
+                        }
+                        if let onOpenInvestments {
+                            Button(action: onOpenInvestments) {
+                                SettingsActionLabel(title: L("inv_title"), subtitle: L("inv_card_desc"), symbol: "chart.line.uptrend.xyaxis")
+                            }
                         }
                     }
                 }

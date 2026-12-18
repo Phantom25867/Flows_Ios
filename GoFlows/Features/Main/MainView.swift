@@ -227,7 +227,9 @@ struct MainView: View {
             LabelScanView(store: store)
         }
         .sheet(isPresented: $showSettings) {
-            SettingsView(store: store, onLogout: onLogout, auth: auth)
+            SettingsView(store: store, onLogout: onLogout, auth: auth,
+                         onOpenAccounts: { openFromSettings { showAccounts = true } },
+                         onOpenInvestments: { openFromSettings { showInvestments = true } })
         }
         // İlk açılışta ülke ve para birimi sorulur; bu cihazda ayarı olan ya da bulutta
         // ayar belgesi bulunan hesaplara gösterilmez.
@@ -363,6 +365,12 @@ struct MainView: View {
         if count > 0 { withAnimation { toast = L("tekrarlayan_otomatik_islendi", count) } }
         // Drive otomatik yedeği (açıksa ve son yedek 20 saatten eskiyse); Android'de günlük arka plan işi.
         Task { await DriveBackup.runAutoBackupIfDue(prefs: store.prefs, makeJson: store.makeBackup) }
+    }
+
+    /// Ayarlar kapanınca başka bir sayfa açar (iki sayfa aynı anda açılamaz).
+    private func openFromSettings(_ open: @escaping () -> Void) {
+        showSettings = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: open)
     }
 
     private func closeAiHub() {
