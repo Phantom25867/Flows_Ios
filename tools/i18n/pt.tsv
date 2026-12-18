@@ -679,6 +679,12 @@ drive_baglan	Conectar ao Google Drive
 drive_baglan_aciklama	Guarde seus backups no seu Drive
 drive_yedekle	Fazer backup no Drive
 drive_son_yedek	%1$s • Último backup: %2$s
+drive_otomatik_yedek	Backup automático
+drive_otomatik_aciklama#one	Uma vez por dia, carregando e no Wi-Fi. O último %1$d backup automático é mantido.
+drive_otomatik_aciklama#other	Uma vez por dia, carregando e no Wi-Fi. Os últimos %1$d backups automáticos são mantidos.
+drive_otomatik_aciklama#many	Uma vez por dia, carregando e no Wi-Fi. Os últimos %1$d backups automáticos são mantidos.
+drive_otomatik_izin_gerekli	O último backup automático falhou: o Google precisa da sua permissão de novo. Toque em "Fazer backup no Drive" para renová-la.
+drive_otomatik_etiket	Automático
 drive_yedek_yok	%1$s • Nenhum backup no Drive ainda
 drive_geri_yukle	Restaurar do Drive
 drive_geri_yukle_aciklama	Escolha um dos seus backups no Drive
@@ -692,6 +698,7 @@ drive_yedekler	Backups no Drive
 drive_yedek_bulunamadi	Ainda não há backups no Drive
 yedek_geri_yuklensin_mi	Restaurar este backup?
 yedek_geri_yukle_uyari	Seus dados atuais serão substituídos pelo backup de %1$s.
+yedek_dosyadan_geri_yukle_uyari	Seus dados atuais serão substituídos pelo backup do arquivo selecionado.
 geri_yukle	Restaurar
 drive_baglanti_kesilsin_mi	Desconectar o Google Drive?
 drive_baglanti_kes_uyari	Seus backups no Drive são mantidos; você pode reconectar quando quiser.
@@ -715,6 +722,7 @@ hesap_silme_sifre	Sua senha para confirmar
 hesap_silme_google	Para confirmar, você precisará entrar novamente com sua conta Google.
 kalici_olarak_sil	Excluir permanentemente
 hesap_silinemedi	Não foi possível excluir a conta. Verifique sua conexão com a internet e tente novamente.
+bulut_esitleme_hatasi	A sincronização na nuvem parou; por enquanto suas alterações estão só neste dispositivo. Abra o app novamente.
 hesap_silindi	Sua conta foi excluída.
 google_giris_yapilandirilmadi	O login com Google ainda não está configurado nesta versão.
 google_giris_basarisiz	Não foi possível entrar com o Google. Tente novamente.
@@ -806,6 +814,29 @@ fam_export_first	Exportar primeiro
 fam_limits_owner_only	Só o administrador pode alterar os limites da família.
 fam_csv_added_by	Adicionado por
 fam_former_named	%1$s (ex-membro)
+aylik_toplam_butce	Orçamento mensal total
+aylik_toplam_butce_yok	Defina um limite de gastos para todo o período
+aylik_toplam_butce_gunluk	Você pode gastar %1$s por dia até o fim do período
+aylik_toplam_butce_aciklama	Todos os gastos do período contam para este limite. Deixe vazio ou digite 0 para removê-lo.
+toplam_sinir	Limite total (%1$s)
+ozel_kategoriler_diger_icinde	Inclui suas categorias próprias: %1$s
+gizlilik_politikasi	Política de privacidade
+gizlilik_politikasi_aciklama	Veja quais dados são guardados
+geri_bildirim_gonder	Enviar feedback
+geri_bildirim_aciklama	Escreva-nos sobre um erro, ideia ou dúvida
+geri_bildirim_konu	Feedback do Flows
+e_posta_uygulamasi_yok	Nenhum app de e-mail encontrado. Endereço: %1$s
+cokme_raporlari	Enviar relatórios de falhas
+cokme_raporlari_aciklama	Se o app falhar, são enviados dados técnicos; nunca valores ou registros
+tekrarlayanlari_otomatik_isle	Registrar pagamentos recorrentes automaticamente
+tekrarlayanlari_otomatik_isle_aciklama	Adiciona o registro no dia; apague se não foi pago
+tekrarlayan_otomatik_islendi	%1$d pagamento(s) recorrente(s) registrado(s) automaticamente
+gunluk_hatirlatici	Lembrete diário
+gunluk_hatirlatici_aciklama	Avisa no horário escolhido se nada foi registrado hoje
+gonderim_saati	Horário do lembrete
+gunluk_hatirlatici_metin	Você ainda não registrou nada hoje. Não esqueça de adicionar seus gastos!
+gunluk_hatirlatici_test	Testar o lembrete agora
+n_3_acik	%1$s/3 ativados
 market_prices_title	Preços de mercado
 market_prices_empty	Ainda não há preços compartilhados. Fotografe uma etiqueta de prateleira e ganhe leituras de cupom.
 market_prices_add_label	Adicionar etiqueta
@@ -841,6 +872,10 @@ share_prices_ask_title	Compartilhar os preços?
 share_prices_ask_body	Podemos adicionar anonimamente os preços deste cupom à lista comum. Só produto, preço, mercado e data são compartilhados. Você pode desativar isso a qualquer momento em Configurações.
 share_prices_ask_yes	Compartilhar
 share_prices_ask_no	Não compartilhar
+android_label_reading	Lendo a etiqueta...
+android_label_credit_none	Preço compartilhado, mas esta etiqueta não rendeu leitura.
+android_label_retake	Tirar de novo
+android_market_prices_load_failed	Não foi possível carregar os preços. Verifique sua conexão e tente novamente.
 products_title	Produtos
 products_search_hint	Buscar produto, ex.: leite
 products_empty	Nenhum preço compartilhado para este produto nos últimos 30 dias.

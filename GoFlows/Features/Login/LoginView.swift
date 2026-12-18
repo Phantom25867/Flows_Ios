@@ -17,19 +17,23 @@ struct LoginView: View {
     private enum Field { case name, email, password }
 
     var body: some View {
+        // Android'deki gibi: ortada kenarlıklı bir kart, içinde logo, başlık, Giriş/Kayıt seçici ve alanlar.
         ScrollView {
-            VStack(spacing: 22) {
-                VStack(spacing: 12) {
-                    AppLogo(size: 72)
+            VStack(spacing: 16) {
+                VStack(spacing: 4) {
+                    AppLogo(size: 80)
+                        .padding(.bottom, 12)
                     Text(isRegister ? L("yeni_hesap_olustur") : L("hesabiniza_giris_yapin"))
-                        .font(.title2.bold())
+                        .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(GFColor.textPrimary)
+                        .multilineTextAlignment(.center)
                     Text(L("bulut_finans_panelinize_erismek"))
-                        .font(.subheadline)
+                        .font(.system(size: 13))
                         .foregroundStyle(GFColor.textSecondary)
                         .multilineTextAlignment(.center)
                 }
-                .padding(.top, 48)
+
+                modeSelector
 
                 if !auth.isFirebaseConfigured {
                     Label("GoogleService-Info.plist", systemImage: "exclamationmark.triangle.fill")
@@ -82,6 +86,7 @@ struct LoginView: View {
                     }
                     .padding(14)
                     .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(GFColor.divider))
                 }
 
                 if !isRegister {
@@ -106,23 +111,14 @@ struct LoginView: View {
                         if isLoading {
                             ProgressView().tint(GFColor.onAccent)
                         } else {
-                            Text(isRegister ? L("hesap_olustur") : L("giris_yap_2")).font(.headline)
+                            Text(isRegister ? L("hesap_olustur") : L("giris_yap_2")).font(.system(size: 15, weight: .bold))
                         }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .frame(maxWidth: .infinity, minHeight: 50)
                     .background(GFColor.accent, in: RoundedRectangle(cornerRadius: 14))
                     .foregroundStyle(GFColor.onAccent)
                 }
                 .disabled(isLoading || !auth.isFirebaseConfigured)
-
-                Button {
-                    withAnimation { isRegister.toggle() }
-                    message = nil
-                } label: {
-                    Text(isRegister ? L("giris_yap") : L("yeni_hesap_olustur"))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(GFColor.textMuted)
-                }
 
                 HStack(spacing: 10) {
                     Rectangle().fill(GFColor.divider).frame(height: 1)
@@ -134,19 +130,24 @@ struct LoginView: View {
                 }
 
                 Button(action: signInWithGoogle) {
-                    HStack(spacing: 10) {
-                        Text(verbatim: "G").font(.headline.bold())
-                        Text(L("google_ile_giris")).font(.headline)
+                    HStack(spacing: 8) {
+                        Text(verbatim: "G").font(.system(size: 16, weight: .heavy)).foregroundStyle(Color(hex: "#EA4335"))
+                        Text(L("google_ile_giris")).font(.system(size: 14, weight: .semibold)).foregroundStyle(GFColor.textPrimary)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .frame(maxWidth: .infinity, minHeight: 48)
                     .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
-                    .foregroundStyle(GFColor.textPrimary)
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(GFColor.divider))
                 }
                 .disabled(isLoading || !auth.isFirebaseConfigured)
             }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 32)
+            .padding(24)
+            .background(GFColor.card, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(GFColor.divider))
+            .padding(24)
+            .frame(maxWidth: 520)
+            .frame(maxWidth: .infinity)
         }
+        .defaultScrollAnchor(.center)
         .scrollDismissesKeyboard(.interactively)
         .background(GFColor.background.ignoresSafeArea())
     }
@@ -158,6 +159,39 @@ struct LoginView: View {
         }
         .padding(14)
         .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(GFColor.divider))
+    }
+
+    /// Giriş Yap / Yeni Hesap Oluştur seçici (Android'deki sekme seçici).
+    private var modeSelector: some View {
+        HStack(spacing: 0) {
+            modeTab(L("giris_yap"), selected: !isRegister) { setRegister(false) }
+            modeTab(L("yeni_hesap_olustur"), selected: isRegister) { setRegister(true) }
+        }
+        .padding(4)
+        .frame(height: 48)
+        .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func modeTab(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(selected ? GFColor.textPrimary : GFColor.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(selected ? GFColor.cardActive : Color.clear, in: RoundedRectangle(cornerRadius: 11))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
+    }
+
+    private func setRegister(_ value: Bool) {
+        guard isRegister != value else { return }
+        withAnimation(.easeInOut(duration: 0.2)) { isRegister = value }
+        message = nil
     }
 
     private func show(_ text: String, error: Bool) {

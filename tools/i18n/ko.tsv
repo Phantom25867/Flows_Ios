@@ -649,6 +649,10 @@ drive_baglan	Google 드라이브 연결
 drive_baglan_aciklama	내 드라이브에 백업 보관
 drive_yedekle	드라이브에 백업
 drive_son_yedek	%1$s • 마지막 백업: %2$s
+drive_otomatik_yedek	자동 백업
+drive_otomatik_aciklama#other	하루에 한 번, 충전 중이고 Wi-Fi에 연결되어 있을 때 실행됩니다. 최근 자동 백업 %1$d개를 보관합니다.
+drive_otomatik_izin_gerekli	마지막 자동 백업에 실패했습니다. Google 권한이 다시 필요합니다. '드라이브에 백업'을 탭해 갱신하세요.
+drive_otomatik_etiket	자동
 drive_yedek_yok	%1$s • 아직 드라이브 백업 없음
 drive_geri_yukle	드라이브에서 복원
 drive_geri_yukle_aciklama	드라이브 백업 중 하나를 선택
@@ -662,6 +666,7 @@ drive_yedekler	드라이브 백업
 drive_yedek_bulunamadi	드라이브에 아직 백업이 없습니다
 yedek_geri_yuklensin_mi	이 백업을 복원할까요?
 yedek_geri_yukle_uyari	현재 데이터가 %1$s 백업으로 바뀝니다.
+yedek_dosyadan_geri_yukle_uyari	현재 데이터가 선택한 파일의 백업으로 바뀝니다.
 geri_yukle	복원
 drive_baglanti_kesilsin_mi	Google 드라이브 연결을 해제할까요?
 drive_baglanti_kes_uyari	드라이브의 백업은 유지되며 언제든 다시 연결할 수 있습니다.
@@ -685,6 +690,7 @@ hesap_silme_sifre	확인을 위한 비밀번호
 hesap_silme_google	확인을 위해 Google 계정으로 다시 로그인하라는 요청이 표시됩니다.
 kalici_olarak_sil	영구 삭제
 hesap_silinemedi	계정을 삭제하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.
+bulut_esitleme_hatasi	클라우드 동기화가 중지되었습니다. 변경 사항은 현재 이 기기에만 있습니다. 앱을 다시 열어 보세요.
 hesap_silindi	계정이 삭제되었습니다.
 google_giris_yapilandirilmadi	이 버전에서는 아직 Google 로그인이 설정되지 않았습니다.
 google_giris_basarisiz	Google로 로그인하지 못했습니다. 다시 시도하세요.
@@ -776,6 +782,29 @@ fam_export_first	먼저 내보내기
 fam_limits_owner_only	가족 한도는 관리자만 변경할 수 있습니다.
 fam_csv_added_by	추가한 사람
 fam_former_named	%1$s(이전 구성원)
+aylik_toplam_butce	월 전체 예산
+aylik_toplam_butce_yok	기간 전체에 대한 지출 한도를 하나 정하세요
+aylik_toplam_butce_gunluk	기간이 끝날 때까지 하루 %1$s를 쓸 수 있습니다
+aylik_toplam_butce_aciklama	기간 내 모든 지출이 이 한도에 포함됩니다. 없애려면 비워 두거나 0을 입력하세요.
+toplam_sinir	전체 한도 (%1$s)
+ozel_kategoriler_diger_icinde	직접 만든 카테고리 포함: %1$s
+gizlilik_politikasi	개인정보 처리방침
+gizlilik_politikasi_aciklama	저장되는 데이터 안내
+geri_bildirim_gonder	의견 보내기
+geri_bildirim_aciklama	오류, 제안, 질문을 보내 주세요
+geri_bildirim_konu	Flows 의견
+e_posta_uygulamasi_yok	이메일 앱이 없습니다. 주소: %1$s
+cokme_raporlari	충돌 보고서 보내기
+cokme_raporlari_aciklama	앱이 멈추면 기술 정보만 보내며 금액과 기록은 보내지 않습니다
+tekrarlayanlari_otomatik_isle	정기 결제 자동 기록
+tekrarlayanlari_otomatik_isle_aciklama	결제일에 기록을 추가합니다. 결제하지 않았다면 삭제하세요
+tekrarlayan_otomatik_islendi	정기 결제 %1$d건이 자동으로 기록되었습니다
+gunluk_hatirlatici	매일 알림
+gunluk_hatirlatici_aciklama	오늘 아직 기록이 없으면 선택한 시간에 알려줘요
+gonderim_saati	알림 시간
+gunluk_hatirlatici_metin	오늘 아직 기록하지 않았어요. 지출 기록을 잊지 마세요!
+gunluk_hatirlatici_test	지금 알림 테스트
+n_3_acik	%1$s/3 켬
 market_prices_title	마트 가격
 market_prices_empty	아직 공유된 가격이 없습니다. 진열대 가격표를 찍고 영수증 스캔 횟수를 받으세요.
 market_prices_add_label	가격표 추가
@@ -809,6 +838,10 @@ share_prices_ask_title	가격을 공유할까요?
 share_prices_ask_body	이 영수증의 상품 가격을 익명으로 공동 목록에 추가할 수 있습니다. 상품, 가격, 매장, 날짜만 공유됩니다. 설정에서 언제든지 끌 수 있습니다.
 share_prices_ask_yes	공유
 share_prices_ask_no	공유 안 함
+android_label_reading	가격표를 읽는 중...
+android_label_credit_none	가격을 공유했지만 이 가격표로는 횟수가 지급되지 않았습니다.
+android_label_retake	다시 찍기
+android_market_prices_load_failed	가격을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.
 products_title	상품
 products_search_hint	상품 검색 (예: 우유)
 products_empty	최근 30일 동안 이 상품에 공유된 가격이 없습니다.

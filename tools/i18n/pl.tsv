@@ -694,6 +694,13 @@ drive_baglan	Połącz z Dyskiem Google
 drive_baglan_aciklama	Przechowuj kopie na własnym Dysku
 drive_yedekle	Kopia na Dysk
 drive_son_yedek	%1$s • Ostatnia kopia: %2$s
+drive_otomatik_yedek	Automatyczna kopia
+drive_otomatik_aciklama#one	Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywana jest %1$d ostatnia kopia automatyczna.
+drive_otomatik_aciklama#few	Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywane są %1$d ostatnie kopie automatyczne.
+drive_otomatik_aciklama#many	Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywanych jest %1$d ostatnich kopii automatycznych.
+drive_otomatik_aciklama#other	Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywane jest %1$d ostatniej kopii automatycznej.
+drive_otomatik_izin_gerekli	Ostatnia automatyczna kopia nie powiodła się: Google ponownie potrzebuje Twojej zgody. Stuknij „Kopia na Dysk”, aby ją odnowić.
+drive_otomatik_etiket	Automatyczna
 drive_yedek_yok	%1$s • Brak kopii na Dysku
 drive_geri_yukle	Przywróć z Dysku
 drive_geri_yukle_aciklama	Wybierz jedną z kopii na Dysku
@@ -707,6 +714,7 @@ drive_yedekler	Kopie na Dysku
 drive_yedek_bulunamadi	Brak kopii na Dysku
 yedek_geri_yuklensin_mi	Przywrócić tę kopię?
 yedek_geri_yukle_uyari	Obecne dane zostaną zastąpione kopią z %1$s.
+yedek_dosyadan_geri_yukle_uyari	Obecne dane zostaną zastąpione kopią z wybranego pliku.
 geri_yukle	Przywróć
 drive_baglanti_kesilsin_mi	Odłączyć Dysk Google?
 drive_baglanti_kes_uyari	Kopie na Dysku zostaną zachowane; możesz połączyć się ponownie w każdej chwili.
@@ -730,6 +738,7 @@ hesap_silme_sifre	Twoje hasło do potwierdzenia
 hesap_silme_google	Aby potwierdzić, musisz ponownie zalogować się kontem Google.
 kalici_olarak_sil	Usuń trwale
 hesap_silinemedi	Nie udało się usunąć konta. Sprawdź połączenie z internetem i spróbuj ponownie.
+bulut_esitleme_hatasi	Synchronizacja z chmurą została zatrzymana; zmiany są na razie tylko na tym urządzeniu. Otwórz aplikację ponownie.
 hesap_silindi	Twoje konto zostało usunięte.
 google_giris_yapilandirilmadi	Logowanie przez Google nie jest jeszcze skonfigurowane w tej wersji.
 google_giris_basarisiz	Logowanie przez Google nie powiodło się. Spróbuj ponownie.
@@ -821,6 +830,29 @@ fam_export_first	Najpierw eksportuj
 fam_limits_owner_only	Tylko administrator może zmieniać limity rodziny.
 fam_csv_added_by	Dodane przez
 fam_former_named	%1$s (były członek)
+aylik_toplam_butce	Łączny budżet miesięczny
+aylik_toplam_butce_yok	Ustaw jeden limit wydatków na cały okres
+aylik_toplam_butce_gunluk	Do końca okresu możesz wydawać %1$s dziennie
+aylik_toplam_butce_aciklama	Wszystkie wydatki z okresu liczą się do tego limitu. Zostaw puste lub wpisz 0, aby go usunąć.
+toplam_sinir	Limit łączny (%1$s)
+ozel_kategoriler_diger_icinde	W tym Twoje kategorie: %1$s
+gizlilik_politikasi	Polityka prywatności
+gizlilik_politikasi_aciklama	Jakie dane są przechowywane
+geri_bildirim_gonder	Wyślij opinię
+geri_bildirim_aciklama	Napisz do nas w sprawie błędu, pomysłu lub pytania
+geri_bildirim_konu	Opinia o Flows
+e_posta_uygulamasi_yok	Nie znaleziono aplikacji e-mail. Adres: %1$s
+cokme_raporlari	Wysyłaj raporty o awariach
+cokme_raporlari_aciklama	Po awarii wysyłane są dane techniczne, bez kwot i wpisów
+tekrarlayanlari_otomatik_isle	Automatycznie zapisuj płatności cykliczne
+tekrarlayanlari_otomatik_isle_aciklama	Dodaje wpis w dniu płatności; usuń go, jeśli nie zapłacono
+tekrarlayan_otomatik_islendi	Automatycznie zapisano płatności cykliczne: %1$d
+gunluk_hatirlatici	Codzienne przypomnienie
+gunluk_hatirlatici_aciklama	Przypomnij o wybranej porze, jeśli dziś nic nie zapisano
+gonderim_saati	Godzina przypomnienia
+gunluk_hatirlatici_metin	Dzisiaj nic jeszcze nie zapisałeś. Nie zapomnij dodać wydatków!
+gunluk_hatirlatici_test	Przetestuj przypomnienie teraz
+n_3_acik	Włączone: %1$s/3
 market_prices_title	Ceny w sklepach
 market_prices_empty	Brak udostępnionych cen. Zrób zdjęcie etykiety z półki i zdobądź skany paragonów.
 market_prices_add_label	Dodaj etykietę
@@ -857,6 +889,10 @@ share_prices_ask_title	Udostępnić ceny?
 share_prices_ask_body	Możemy anonimowo dodać ceny produktów z tego paragonu do wspólnej listy. Udostępniane są tylko produkt, cena, sklep i data. W każdej chwili możesz to wyłączyć w Ustawieniach.
 share_prices_ask_yes	Udostępnij
 share_prices_ask_no	Nie udostępniaj
+android_label_reading	Odczytywanie etykiety...
+android_label_credit_none	Cena udostępniona, ale ta etykieta nie dała skanu.
+android_label_retake	Zrób ponownie
+android_market_prices_load_failed	Nie udało się wczytać cen. Sprawdź połączenie i spróbuj ponownie.
 products_title	Produkty
 products_search_hint	Szukaj produktu, np. mleko
 products_empty	W ciągu ostatnich 30 dni nikt nie udostępnił ceny tego produktu.

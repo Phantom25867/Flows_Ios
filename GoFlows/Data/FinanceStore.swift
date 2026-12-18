@@ -475,6 +475,14 @@ final class FinanceStore {
         cloud?.localChanged()
     }
 
+    /// Aylık toplam bütçe sınırı (Android `monthlyLimit`); 0 sınırı kaldırır.
+    func setMonthlyLimit(_ value: Double) {
+        guard value.isFinite else { return }
+        monthlyLimit = max(value, 0)
+        prefs.set(monthlyLimit, forKey: "monthly_limit")
+        cloud?.localChanged()
+    }
+
     func setSavingsTarget(_ value: Double) {
         savingsTarget = max(value, 0)
         prefs.set(savingsTarget, forKey: "savings_target")

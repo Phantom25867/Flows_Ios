@@ -45,6 +45,10 @@
 "ana_para_birimi_2" = "Waluta główna: %1$@ → %2$@";
 "ana_para_birimi_olarak" = "Waluta główna ustawiona na %1$@ (%2$@)";
 "ana_para_birimini_yapmak" = "Ustawić %1$@ jako walutę główną?";
+"android_label_credit_none" = "Cena udostępniona, ale ta etykieta nie dała skanu.";
+"android_label_reading" = "Odczytywanie etykiety...";
+"android_label_retake" = "Zrób ponownie";
+"android_market_prices_load_failed" = "Nie udało się wczytać cen. Sprawdź połączenie i spróbuj ponownie.";
 "app_logo" = "Logo aplikacji";
 "app_logo_large" = "Logo aplikacji";
 "arama_kelimesini_veya_secili" = "Wyczyść wyszukiwanie lub filtry, aby zobaczyć wszystkie wpisy.";
@@ -66,6 +70,10 @@
 "aylik_harcama_onerisi" = "Sugerowany wydatek miesięczny";
 "aylik_limiti" = "Limit miesięczny: %1$@";
 "aylik_tavan_tutar" = "Limit miesięczny (%1$@)";
+"aylik_toplam_butce" = "Łączny budżet miesięczny";
+"aylik_toplam_butce_aciklama" = "Wszystkie wydatki z okresu liczą się do tego limitu. Zostaw puste lub wpisz 0, aby go usunąć.";
+"aylik_toplam_butce_gunluk" = "Do końca okresu możesz wydawać %1$@ dziennie";
+"aylik_toplam_butce_yok" = "Ustaw jeden limit wydatków na cały okres";
 "baglantiyi_kes" = "Odłącz";
 "bakiyeleri_gizle" = "Ukryj salda";
 "banka_karti" = "Karta debetowa";
@@ -95,6 +103,7 @@
 "bugun" = "Dziś";
 "bugun_2" = "dziś";
 "bugune_tekrarlandi" = "Powtórzono „%1$@” na dziś";
+"bulut_esitleme_hatasi" = "Synchronizacja z chmurą została zatrzymana; zmiany są na razie tylko na tym urządzeniu. Otwórz aplikację ponownie.";
 "bulut_finans_panelinize_erismek" = "Podaj swoje dane, aby uzyskać dostęp do panelu finansów w chmurze.";
 "butce" = "Budżet";
 "butce_asimi" = "Przekroczony budżet";
@@ -113,6 +122,8 @@
 "cikis_yapmak_istiyor_musunuz" = "Czy na pewno chcesz się wylogować?";
 "cloud_sync_error" = "Nie udało się zapisać ostatnich zmian w chmurze. Sprawdź połączenie i otwórz aplikację ponownie. Dotknij, aby zamknąć.";
 "cok_fazla_deneme_yapildi" = "Zbyt wiele prób. Spróbuj ponownie później.";
+"cokme_raporlari" = "Wysyłaj raporty o awariach";
+"cokme_raporlari_aciklama" = "Po awarii wysyłane są dane techniczne, bez kwot i wpisów";
 "csv_olarak_disa_aktar" = "Eksportuj do CSV";
 "csv_olusturulamadi" = "Nie udało się utworzyć pliku CSV.";
 "daha_az_gider_olustu" = "%1$@ wydano o %2$@ mniej.";
@@ -140,6 +151,13 @@
 "drive_geri_yukle" = "Przywróć z Dysku";
 "drive_geri_yukle_aciklama" = "Wybierz jedną z kopii na Dysku";
 "drive_isleniyor" = "Trwa…";
+"drive_otomatik_aciklama#few" = "Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywane są %1$d ostatnie kopie automatyczne.";
+"drive_otomatik_aciklama#many" = "Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywanych jest %1$d ostatnich kopii automatycznych.";
+"drive_otomatik_aciklama#one" = "Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywana jest %1$d ostatnia kopia automatyczna.";
+"drive_otomatik_aciklama#other" = "Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywane jest %1$d ostatniej kopii automatycznej.";
+"drive_otomatik_etiket" = "Automatyczna";
+"drive_otomatik_izin_gerekli" = "Ostatnia automatyczna kopia nie powiodła się: Google ponownie potrzebuje Twojej zgody. Stuknij „Kopia na Dysk”, aby ją odnowić.";
+"drive_otomatik_yedek" = "Automatyczna kopia";
 "drive_son_yedek" = "%1$@ • Ostatnia kopia: %2$@";
 "drive_yedek_bulunamadi" = "Brak kopii na Dysku";
 "drive_yedek_yok" = "%1$@ • Brak kopii na Dysku";
@@ -150,6 +168,7 @@
 "duzenle" = "Edytuj";
 "e_posta" = "E-mail";
 "e_posta_adresi" = "Adres e-mail";
+"e_posta_uygulamasi_yok" = "Nie znaleziono aplikacji e-mail. Adres: %1$@";
 "e_posta_veya_sifre" = "Nieprawidłowy e-mail lub hasło.";
 "ekle" = "Dodaj";
 "elle_gir" = "Wpisz ręcznie";
@@ -337,6 +356,9 @@
 "genislet" = "Rozwiń";
 "geri" = "Wstecz";
 "geri_al" = "Cofnij";
+"geri_bildirim_aciklama" = "Napisz do nas w sprawie błędu, pomysłu lub pytania";
+"geri_bildirim_gonder" = "Wyślij opinię";
+"geri_bildirim_konu" = "Opinia o Flows";
 "geri_yukle" = "Przywróć";
 "gider" = "Wydatek";
 "gider_2" = "Wydatek (-)";
@@ -353,6 +375,9 @@
 "gizli" = "Ukryte";
 "gizlilik" = "Prywatność";
 "gizlilik_aciklama" = "Ukrywanie kwot i blokada aplikacji";
+"gizlilik_politikasi" = "Polityka prywatności";
+"gizlilik_politikasi_aciklama" = "Jakie dane są przechowywane";
+"gonderim_saati" = "Godzina przypomnienia";
 "google_giris_basarisiz" = "Logowanie przez Google nie powiodło się. Spróbuj ponownie.";
 "google_giris_yapilandirilmadi" = "Logowanie przez Google nie jest jeszcze skonfigurowane w tej wersji.";
 "google_ile_giris" = "Zaloguj się przez Google";
@@ -384,6 +409,10 @@
 "guncellendi_kaynak" = "Zaktualizowano: %1$@ · Źródło: %2$@%3$@";
 "gunluk" = "Codziennie";
 "gunluk_harcama_onerisi" = "Sugerowany wydatek dzienny";
+"gunluk_hatirlatici" = "Codzienne przypomnienie";
+"gunluk_hatirlatici_aciklama" = "Przypomnij o wybranej porze, jeśli dziś nic nie zapisano";
+"gunluk_hatirlatici_metin" = "Dzisiaj nic jeszcze nie zapisałeś. Nie zapomnij dodać wydatków!";
+"gunluk_hatirlatici_test" = "Przetestuj przypomnienie teraz";
 "hafta" = "%1$@ / tydzień";
 "haftalik" = "Co tydzień";
 "haftalik_harcama_onerisi" = "Sugerowany wydatek tygodniowy";
@@ -657,6 +686,7 @@
 "n_2_4_kategori_simgesini" = "2/4: Wybierz ikonę kategorii";
 "n_2_acik" = "Włączone: %1$@/2";
 "n_3_4_alt_kategori" = "3/4: Podaj nazwę podkategorii";
+"n_3_acik" = "Włączone: %1$@/3";
 "n_3_gun" = "3 dni";
 "n_4_4_alt_kategori" = "4/4: Wybierz ikonę podkategorii";
 "n_6_aylik_gelir_gider" = "Przychody / wydatki z 6 miesięcy";
@@ -696,6 +726,7 @@
 "ozel_alt_kategori_silme_notu" = "Wpisy z tej podkategorii pozostaną w swojej kategorii, bez podkategorii.";
 "ozel_kategori_basili_tut" = "Przytrzymaj własną kategorię, aby zmienić jej nazwę lub ją usunąć.";
 "ozel_kategori_silme_notu" = "Wpisy z tej kategorii zostaną przeniesione do Inne.";
+"ozel_kategoriler_diger_icinde" = "W tym Twoje kategorie: %1$@";
 "ozet_icgoruler" = "Najważniejsze wnioski";
 "para_birimi_de_degissin" = "Zmienić też walutę?";
 "para_birimi_dil_ve" = "Waluta, język i kraj";
@@ -777,6 +808,9 @@
 "tekrarla" = "Powtórz";
 "tekrarlama_ayarlari" = "Ustawienia powtarzania";
 "tekrarlayan" = "Cykliczna";
+"tekrarlayan_otomatik_islendi" = "Automatycznie zapisano płatności cykliczne: %1$d";
+"tekrarlayanlari_otomatik_isle" = "Automatycznie zapisuj płatności cykliczne";
+"tekrarlayanlari_otomatik_isle_aciklama" = "Dodaje wpis w dniu płatności; usuń go, jeśli nie zapłacono";
 "tema" = "Motyw";
 "tema_aciklama" = "Tryb jasny, ciemny i motyw kolorystyczny";
 "tema_ametist" = "Ametyst";
@@ -796,6 +830,7 @@
 "temizle" = "Wyczyść";
 "toplam_gelir" = "Przychody łącznie";
 "toplam_gider" = "Wydatki łącznie";
+"toplam_sinir" = "Limit łączny (%1$@)";
 "toplu_sil" = "Usuń zaznaczone";
 "transfer" = "Przelew";
 "transfer_amount" = "Kwota wysłana";
@@ -860,6 +895,7 @@
 "yaklasan_sabit_odemeler" = "Nadchodzące stałe płatności";
 "yarin" = "jutro";
 "yedegi_eposta_ile_gonder" = "Wyślij do siebie e-mailem";
+"yedek_dosyadan_geri_yukle_uyari" = "Obecne dane zostaną zastąpione kopią z wybranego pliku.";
 "yedek_eposta_aciklama" = "Wysyła plik kopii jako załącznik";
 "yedek_eposta_konu" = "Kopia zapasowa Flows";
 "yedek_eposta_metin" = "Kopia Flows jest w załączniku. Aby ją przywrócić, otwórz w aplikacji Ustawienia > Konto > Przywróć kopię.";

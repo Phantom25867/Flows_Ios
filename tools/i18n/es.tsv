@@ -679,6 +679,12 @@ drive_baglan	Conectar Google Drive
 drive_baglan_aciklama	Guarda tus copias en tu propio Drive
 drive_yedekle	Copia en Drive
 drive_son_yedek	%1$s • Última copia: %2$s
+drive_otomatik_yedek	Copia automática
+drive_otomatik_aciklama#one	Una vez al día, mientras se carga y con Wi-Fi. Se conserva la última %1$d copia automática.
+drive_otomatik_aciklama#other	Una vez al día, mientras se carga y con Wi-Fi. Se conservan las últimas %1$d copias automáticas.
+drive_otomatik_aciklama#many	Una vez al día, mientras se carga y con Wi-Fi. Se conservan las últimas %1$d copias automáticas.
+drive_otomatik_izin_gerekli	La última copia automática falló: Google necesita de nuevo tu permiso. Toca «Copia en Drive» para renovarlo.
+drive_otomatik_etiket	Automática
 drive_yedek_yok	%1$s • Aún no hay copias en Drive
 drive_geri_yukle	Restaurar desde Drive
 drive_geri_yukle_aciklama	Elige una de tus copias en Drive
@@ -692,6 +698,7 @@ drive_yedekler	Copias en Drive
 drive_yedek_bulunamadi	Aún no hay copias en Drive
 yedek_geri_yuklensin_mi	¿Restaurar esta copia?
 yedek_geri_yukle_uyari	Tus datos actuales se sustituirán por la copia del %1$s.
+yedek_dosyadan_geri_yukle_uyari	Tus datos actuales se sustituirán por la copia del archivo seleccionado.
 geri_yukle	Restaurar
 drive_baglanti_kesilsin_mi	¿Desconectar Google Drive?
 drive_baglanti_kes_uyari	Tus copias en Drive se conservan; puedes volver a conectar cuando quieras.
@@ -715,6 +722,7 @@ hesap_silme_sifre	Tu contraseña para confirmar
 hesap_silme_google	Para confirmar, se te pedirá que vuelvas a iniciar sesión con tu cuenta de Google.
 kalici_olarak_sil	Eliminar definitivamente
 hesap_silinemedi	No se pudo eliminar la cuenta. Revisa tu conexión a Internet e inténtalo de nuevo.
+bulut_esitleme_hatasi	La sincronización en la nube se detuvo; por ahora tus cambios solo están en este dispositivo. Vuelve a abrir la app.
 hesap_silindi	Tu cuenta se ha eliminado.
 google_giris_yapilandirilmadi	El inicio de sesión con Google aún no está configurado en esta versión.
 google_giris_basarisiz	No se pudo iniciar sesión con Google. Inténtalo de nuevo.
@@ -806,6 +814,29 @@ fam_export_first	Exportar primero
 fam_limits_owner_only	Solo el administrador puede cambiar los límites familiares.
 fam_csv_added_by	Añadido por
 fam_former_named	%1$s (antiguo miembro)
+aylik_toplam_butce	Presupuesto mensual total
+aylik_toplam_butce_yok	Pon un límite de gasto para todo el periodo
+aylik_toplam_butce_gunluk	Puedes gastar %1$s al día hasta el final del periodo
+aylik_toplam_butce_aciklama	Todos los gastos del periodo cuentan para este límite. Déjalo vacío o escribe 0 para quitarlo.
+toplam_sinir	Límite total (%1$s)
+ozel_kategoriler_diger_icinde	Incluye tus categorías propias: %1$s
+gizlilik_politikasi	Política de privacidad
+gizlilik_politikasi_aciklama	Qué datos se guardan
+geri_bildirim_gonder	Enviar comentarios
+geri_bildirim_aciklama	Escríbenos sobre un error, idea o pregunta
+geri_bildirim_konu	Comentarios sobre Flows
+e_posta_uygulamasi_yok	No se encontró una app de correo. Dirección: %1$s
+cokme_raporlari	Enviar informes de fallos
+cokme_raporlari_aciklama	Si la app falla, se envían datos técnicos; nunca importes ni registros
+tekrarlayanlari_otomatik_isle	Registrar pagos recurrentes automáticamente
+tekrarlayanlari_otomatik_isle_aciklama	Añade el registro en su día; bórralo si no se pagó
+tekrarlayan_otomatik_islendi	%1$d pago(s) recurrente(s) registrado(s) automáticamente
+gunluk_hatirlatici	Recordatorio diario
+gunluk_hatirlatici_aciklama	Avisa a la hora elegida si hoy no has registrado nada
+gonderim_saati	Hora del recordatorio
+gunluk_hatirlatici_metin	Hoy aún no has registrado nada. ¡No olvides añadir tus gastos!
+gunluk_hatirlatici_test	Probar el recordatorio ahora
+n_3_acik	%1$s/3 activados
 market_prices_title	Precios del súper
 market_prices_empty	Aún no hay precios compartidos. Fotografía una etiqueta de estante y gana escaneos de tickets.
 market_prices_add_label	Añadir etiqueta
@@ -841,6 +872,10 @@ share_prices_ask_title	¿Compartimos los precios?
 share_prices_ask_body	Podemos añadir de forma anónima los precios de este ticket a la lista común. Solo se comparten producto, precio, tienda y fecha. Puedes desactivarlo cuando quieras en Ajustes.
 share_prices_ask_yes	Compartir
 share_prices_ask_no	No compartir
+android_label_reading	Leyendo la etiqueta...
+android_label_credit_none	Precio compartido, pero esta etiqueta no sumó escaneos.
+android_label_retake	Repetir foto
+android_market_prices_load_failed	No se pudieron cargar los precios. Revisa tu conexión e inténtalo de nuevo.
 products_title	Productos
 products_search_hint	Buscar producto, p. ej. leche
 products_empty	No se han compartido precios de este producto en los últimos 30 días.
