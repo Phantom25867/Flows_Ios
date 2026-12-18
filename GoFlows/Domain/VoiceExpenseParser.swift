@@ -14,6 +14,75 @@ enum VoiceExpenseParser {
         let categoryId: String?
         let subCategoryId: String?
         var currencyCode: String? = nil
+        /// Cümle bir gelir anlatıyorsa ("maaş yattı 30000") true; `categoryId` gelir kategorisidir.
+        var isIncome = false
+    }
+
+    private struct IncomeRule {
+        let categoryId: String
+        let words: KeyValuePairs<String, [String]>
+    }
+
+    // Gelir sözcükleri tam kelime olarak eşleşir ("gelirken" gelir sayılmaz); çok kelimeli ifadeler bütün aranır.
+    // Sıra önemlidir: kira geliri, kira giderinden önce yakalanır (Android INCOME_RULES ile aynı).
+    private static let incomeRules: [IncomeRule] = [
+        IncomeRule(categoryId: "inc_rental", words: [
+            "tr": ["kira geliri", "kira gelirim", "kira geldi", "kirayı aldım", "kiracı ödedi"],
+            "en": ["rental income", "rent received", "tenant paid"],
+            "de": ["mieteinnahme", "mieteinnahmen", "miete erhalten"],
+            "es": ["ingreso por alquiler", "alquiler cobrado"],
+            "fr": ["revenu locatif", "revenus locatifs", "loyer reçu"],
+            "it": ["affitto incassato", "reddito da affitto"],
+            "pt": ["renda de aluguel", "aluguel recebido"],
+            "pl": ["przychód z najmu", "czynsz otrzymany"],
+            "ja": ["家賃収入"],
+            "ko": ["임대 수입", "임대수입"],
+        ]),
+        IncomeRule(categoryId: "inc_salary", words: [
+            "tr": ["maaş", "maaşım", "maaşı", "maaşımı", "maaşlar", "ikramiye", "ikramiyem", "prim", "primim"],
+            "en": ["salary", "paycheck", "paycheque", "payday", "wage", "wages", "bonus"],
+            "de": ["gehalt", "lohn", "bonus"],
+            "es": ["salario", "sueldo", "nómina"],
+            "fr": ["salaire", "paie"],
+            "it": ["stipendio", "salario", "tredicesima"],
+            "pt": ["salário", "ordenado", "bônus", "bónus"],
+            "pl": ["pensja", "wypłata", "wynagrodzenie", "premia"],
+            "ja": ["給料", "給与", "ボーナス"],
+            "ko": ["월급", "급여", "보너스"],
+        ]),
+        IncomeRule(categoryId: "inc_other", words: [
+            "tr": ["gelir", "geliri", "gelirim", "kazandım", "kazanç", "harçlık", "para geldi", "para yattı"],
+            "en": ["income", "earned", "got paid", "i received"],
+            "de": ["einnahme", "einnahmen", "verdient", "einkommen"],
+            "es": ["ingreso", "ingresos", "gané", "cobré"],
+            "fr": ["revenu", "revenus", "gagné", "j'ai reçu"],
+            "it": ["entrata", "entrate", "guadagnato", "incassato"],
+            "pt": ["receita", "ganhei", "recebi"],
+            "pl": ["przychód", "dochód", "zarobiłem", "zarobiłam"],
+            "ja": ["収入"],
+            "ko": ["수입"],
+        ]),
+    ]
+
+    private static let incomeSeparators = regex(#"[^\p{L}\p{N}']+"#)
+
+    private static func hasCjk(_ word: String) -> Bool { word.unicodeScalars.contains { $0.value > 0x2E80 } }
+
+    /// Söylenen cümlede gelir sözcüğü varsa gelir kategorisinin kimliği; yoksa nil.
+    static func incomeCategory(_ lower: String, language: String) -> String? {
+        let tokens = replacing(incomeSeparators, in: lower, with: " ").split(separator: " ")
+        let joined = " " + tokens.joined(separator: " ") + " "
+        func has(_ word: String) -> Bool { hasCjk(word) ? lower.contains(word) : joined.contains(" \(word) ") }
+        for rule in incomeRules {
+            let words = rule.words.first { $0.key == language }?.value ?? []
+            if words.contains(where: has) { return rule.categoryId }
+        }
+        for rule in incomeRules {
+            for (wordLanguage, words) in rule.words where wordLanguage != language {
+                if words.contains(where: { ($0.count > 3 || hasCjk($0)) && has($0) }) { return rule.categoryId }
+            }
+        }
+        return nil
     }
 
     private struct Rule {
@@ -791,6 +860,14 @@ enum VoiceExpenseParser {
         let currency = amount?.currency.map { resolveCurrency($0.codes, mainCurrencyCode: mainCurrencyCode) }
 
         let hit = findRule(lower, language: language)
+        // Gelir sözcüğü, marka ya da vergi kuralı yoksa gider kelimelerinin önüne geçer
+        // ("kira geliri" gelirdir, "gelir vergisi" gider).
+        if let incomeId = incomeCategory(lower, language: language),
+           hit == nil || (hit?.brand == nil && hit?.rule.subCategoryId != "exp_finance_taxes_fees") {
+            return Result(amountText: amount?.text,
+                          title: extractTitle(spokenText, language: language, locale: locale, consumed: amount?.consumed ?? []),
+                          categoryId: incomeId, subCategoryId: nil, currencyCode: currency, isIncome: true)
+        }
         let title = hit?.brand.map { titleCase($0, locale: locale) }
             ?? extractTitle(spokenText, language: language, locale: locale, consumed: amount?.consumed ?? [])
 

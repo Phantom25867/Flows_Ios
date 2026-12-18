@@ -244,4 +244,39 @@ final class VoiceExpenseParserTests: XCTestCase {
         XCTAssertEqual(item?.price, 2)
         XCTAssertNil(V("Migros, süt"))   // tutar yok
     }
+
+    // MARK: Sesle gelir (Android testleriyle aynı)
+
+    func test_maas_cumlesi_gelir_olarak_okunur() {
+        let r = P("maaş yattı 45000 lira", "tr-TR")
+        XCTAssertTrue(r.isIncome)
+        XCTAssertEqual("inc_salary", r.categoryId)
+        XCTAssertNil(r.subCategoryId)
+        XCTAssertEqual("45000", r.amountText)
+        XCTAssertEqual("TRY", r.currencyCode)
+    }
+
+    func test_kira_geliri_gelir_kira_gider() {
+        XCTAssertEqual("inc_rental", P("kira geliri 15000", "tr-TR").categoryId)
+        let rent = P("kira 15000", "tr-TR")
+        XCTAssertFalse(rent.isIncome)
+        XCTAssertEqual("exp_housing_rent_mortgage", rent.subCategoryId)
+    }
+
+    func test_gelir_vergisi_gider_kalir() {
+        let r = P("gelir vergisi 2000 lira", "tr-TR")
+        XCTAssertFalse(r.isIncome)
+        XCTAssertEqual("exp_finance_taxes_fees", r.subCategoryId)
+    }
+
+    func test_gelir_kelimesi_baska_kelimenin_basinda_gelir_sayilmaz() {
+        XCTAssertFalse(P("eve gelirken 30 lira ekmek", "tr-TR").isIncome)
+    }
+
+    func test_diger_dillerde_gelir() {
+        XCTAssertEqual("inc_salary", P("got my salary 3200 dollars", "en-US").categoryId)
+        XCTAssertEqual("inc_salary", P("Gehalt 2800 Euro", "de-DE").categoryId)
+        XCTAssertEqual("inc_other", P("freelance income 500 euros", "en-GB").categoryId)
+        XCTAssertEqual("inc_salary", P("給料 250000円", "ja-JP").categoryId)
+    }
 }
