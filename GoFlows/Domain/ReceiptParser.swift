@@ -340,7 +340,12 @@ enum CurrencyDetector {
     }
 
     private static func localeCurrency(_ locale: Locale) -> String? {
+        #if canImport(Darwin)
+        guard let code = locale.currency?.identifier, code.count == 3 else { return nil }
+        #else
+        // Linux'taki `swift test` için (eski Foundation'da `Locale.currency` olmayabilir).
         guard let code = locale.currencyCode, code.count == 3 else { return nil }
+        #endif
         return code
     }
 }
