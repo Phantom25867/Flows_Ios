@@ -123,8 +123,10 @@ final class MarketPriceRepository {
             }
             guard let next = ScanCredits.afterSpend(credits, now: Self.nowMillis) else { return }
             credits = next
-            stateRef.setData(withMeta(next.toMap())) { error in
-                if let error { print("MarketPriceRepository: tarama hakkı yazılamadı: \(error)") }
+            do {
+                try await stateRef.setData(withMeta(next.toMap()))
+            } catch {
+                print("MarketPriceRepository: tarama hakkı yazılamadı: \(error)")
             }
         }
     }
@@ -294,8 +296,13 @@ final class MarketPriceRepository {
                 }
                 let batch = db.batch()
                 addReport(report, id: item.id, existing: existing, inBand: inBand, to: batch)
-                batch.commit { error in
-                    if let error { print("MarketPriceRepository: fiyat paylaşılamadı: \(error)") }
+                // Yazım beklenmez (çevrimdışıyken onay gelmeyebilir); sıradaki ürünler bekletilmez.
+                Task {
+                    do {
+                        try await batch.commit()
+                    } catch {
+                        print("MarketPriceRepository: fiyat paylaşılamadı: \(error)")
+                    }
                 }
             }
         }
