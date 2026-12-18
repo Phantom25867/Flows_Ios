@@ -38,7 +38,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section(L("hesap")) {
+                Section {
                     HStack(spacing: 14) {
                         Text(initials)
                             .font(.title3.bold())
@@ -51,57 +51,6 @@ struct SettingsView: View {
                             Text(store.profileEmail).font(.caption).foregroundStyle(GFColor.textSecondary)
                         }
                     }
-                }
-
-                if onOpenAccounts != nil || onOpenInvestments != nil {
-                    Section {
-                        if let onOpenAccounts {
-                            Button(action: onOpenAccounts) {
-                                SettingsActionLabel(title: L("acc_title"), subtitle: L("acc_card_desc"), symbol: "wallet.pass")
-                            }
-                        }
-                        if let onOpenInvestments {
-                            Button(action: onOpenInvestments) {
-                                SettingsActionLabel(title: L("inv_title"), subtitle: L("inv_card_desc"), symbol: "chart.line.uptrend.xyaxis")
-                            }
-                        }
-                    }
-                }
-
-                Section {
-                    Button { exportBackup() } label: {
-                        SettingsActionLabel(title: L("yedek_olustur"), subtitle: backupSubtitle, symbol: "square.and.arrow.down.on.square")
-                    }
-                    Button { emailBackup() } label: {
-                        SettingsActionLabel(title: L("yedegi_eposta_ile_gonder"), subtitle: L("yedek_eposta_aciklama"), symbol: "envelope")
-                    }
-                    driveRows
-                    Button { importing = true } label: {
-                        SettingsActionLabel(title: L("yedekten_geri_yukle"), subtitle: L("daha_once_disa_aktarilan"), symbol: "icloud.and.arrow.down")
-                    }
-                    Button { exportCsv() } label: {
-                        SettingsActionLabel(title: L("csv_olarak_disa_aktar"), subtitle: LP("kayit_excel_uyumlu_csv", store.transactions.count),
-                                            symbol: "tablecells")
-                    }
-                } header: {
-                    Text(L("yedekleme_ve_disa_aktarma"))
-                }
-
-                Section {
-                    Button(L("tum_verileri_sifirla"), role: .destructive) { confirmReset = true }
-                    Button(L("hesaptan_cikis_yap"), role: .destructive) { confirmLogout = true }
-                    if auth?.isFirebaseConfigured == true {
-                        Button(role: .destructive) { showDeleteAccount = true } label: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(L("hesabi_sil"))
-                                Text(L("hesabi_sil_aciklama")).font(.caption).foregroundStyle(GFColor.textSecondary)
-                            }
-                        }
-                    }
-                } header: {
-                    Text(L("oturum_ve_veriler"))
-                } footer: {
-                    Text(L("verileri_sifirla_veya_oturumu"))
                 }
 
                 Section {
@@ -131,13 +80,18 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.navigationLink)
 
-                    Picker(L("ulke"), selection: Binding(get: { store.country }, set: { store.setCountry($0) })) {
-                        // İlk açılışta seçilen ülke en üstte, kalanı alfabetik.
-                        ForEach(AppCountry.sorted(for: L10n.locale).pinnedFirst(store.regionSetupCountry)) { country in
-                            Text(country.displayName(locale: L10n.locale)).tag(country)
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("doviz_kurlari")).foregroundStyle(GFColor.textPrimary)
+                            Text(ratesStatus).font(.caption).foregroundStyle(GFColor.textSecondary)
                         }
+                        Spacer()
+                        Button(L("yenile")) {
+                            Task { await store.refreshRates(force: true) }
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(store.rates.isRefreshing)
                     }
-                    .pickerStyle(.navigationLink)
 
                     Button {
                         // iOS'ta uygulama dili Ayarlar > GoFlows > Dil üzerinden seçilir.
@@ -151,37 +105,17 @@ struct SettingsView: View {
                             Image(systemName: "arrow.up.forward.app").foregroundStyle(GFColor.textSecondary)
                         }
                     }
+                    Picker(L("ulke"), selection: Binding(get: { store.country }, set: { store.setCountry($0) })) {
+                        // İlk açılışta seçilen ülke en üstte, kalanı alfabetik.
+                        ForEach(AppCountry.sorted(for: L10n.locale).pinnedFirst(store.regionSetupCountry)) { country in
+                            Text(country.displayName(locale: L10n.locale)).tag(country)
+                        }
+                    }
+                    .pickerStyle(.navigationLink)
                 } header: {
-                    Text(L("bolgesel_ayarlar"))
+                    Text(L("genel_tercihler") + " · " + L("bolgesel_ayarlar"))
                 } footer: {
                     Text(L("farkli_para_birimindeki_islemler"))
-                }
-
-                Section {
-                    if store.family != nil {
-                        Button { showFamily = true } label: {
-                            SettingsActionLabel(title: L("fam_title"), subtitle: L("fam_settings_subtitle"), symbol: "figure.2.and.child.holdinghands")
-                        }
-                    }
-                    Picker(L("butce_donem_baslangici"), selection: $store.settings.budgetStartDay) {
-                        ForEach(1...28, id: \.self) { Text(L("gun", $0)).tag($0) }
-                    }
-                    Picker(L("yaklasan_odemeler"), selection: $store.settings.storyHorizonDays) {
-                        Text(L("n_3_gun")).tag(3)
-                        Text(L("n_7_gun")).tag(7)
-                        Text(L("tum_ay")).tag(30)
-                    }
-                    Toggle(isOn: $store.settings.autoRecordRecurring) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(L("tekrarlayanlari_otomatik_isle"))
-                            Text(L("tekrarlayanlari_otomatik_isle_aciklama")).font(.caption).foregroundStyle(GFColor.textSecondary)
-                        }
-                    }
-                    .tint(GFColor.accent)
-                } header: {
-                    Text(L("butce_ve_gizlilik") + " · " + L("butce_ayarlari"))
-                } footer: {
-                    Text(L("her_ayin_gunu_yeni", store.settings.budgetStartDay))
                 }
 
                 Section {
@@ -219,21 +153,57 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    Text(L("bildirimler"))
+                    Text(L("genel_tercihler") + " · " + L("bildirimler"))
                 }
                 .tint(GFColor.accent)
                 .task { notificationsDenied = await NotificationScheduler.isDenied() }
 
+                if onOpenAccounts != nil || onOpenInvestments != nil {
+                    Section {
+                        if let onOpenAccounts {
+                            Button(action: onOpenAccounts) {
+                                SettingsActionLabel(title: L("acc_title"), subtitle: L("acc_card_desc"), symbol: "wallet.pass")
+                            }
+                        }
+                        if let onOpenInvestments {
+                            Button(action: onOpenInvestments) {
+                                SettingsActionLabel(title: L("inv_title"), subtitle: L("inv_card_desc"), symbol: "chart.line.uptrend.xyaxis")
+                            }
+                        }
+                    } header: {
+                        Text(L("butce_ve_gizlilik"))
+                    }
+                }
+
                 Section {
-                    Toggle(L("bakiyeleri_gizle"), isOn: $store.settings.hideBalances)
-                    Toggle(isOn: Binding(get: { store.settings.biometricLockEnabled }, set: { setLock($0) })) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(L("uygulama_kilidi"))
-                            Text(AppLock.isAvailable ? L("ios_lock_hint") : L("ios_lock_unavailable"))
-                                .font(.caption).foregroundStyle(GFColor.textSecondary)
+                    if store.family != nil {
+                        Button { showFamily = true } label: {
+                            SettingsActionLabel(title: L("fam_title"), subtitle: L("fam_settings_subtitle"), symbol: "figure.2.and.child.holdinghands")
                         }
                     }
-                    .disabled(!AppLock.isAvailable && !store.settings.biometricLockEnabled)
+                    Picker(L("butce_donem_baslangici"), selection: $store.settings.budgetStartDay) {
+                        ForEach(1...28, id: \.self) { Text(L("gun", $0)).tag($0) }
+                    }
+                    Picker(L("yaklasan_odemeler"), selection: $store.settings.storyHorizonDays) {
+                        Text(L("n_3_gun")).tag(3)
+                        Text(L("n_7_gun")).tag(7)
+                        Text(L("tum_ay")).tag(30)
+                    }
+                    Toggle(isOn: $store.settings.autoRecordRecurring) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("tekrarlayanlari_otomatik_isle"))
+                            Text(L("tekrarlayanlari_otomatik_isle_aciklama")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                        }
+                    }
+                    .tint(GFColor.accent)
+                } header: {
+                    Text(L("butce_ve_gizlilik") + " · " + L("butce_ayarlari"))
+                } footer: {
+                    Text(L("her_ayin_gunu_yeni", store.settings.budgetStartDay))
+                }
+
+                Section {
+                    Toggle(L("bakiyeleri_gizle"), isOn: $store.settings.hideBalances)
                     // Fişten ortak market fiyatlarına isimsiz paylaşım (settings/preferences.sharePrices).
                     Toggle(isOn: Binding(get: { store.settings.sharePrices }, set: { value in
                         store.settings.sharePrices = value
@@ -258,21 +228,54 @@ struct SettingsView: View {
                                 .lineLimit(1)
                         }
                     }
+                    Toggle(isOn: Binding(get: { store.settings.biometricLockEnabled }, set: { setLock($0) })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("uygulama_kilidi"))
+                            Text(AppLock.isAvailable ? L("ios_lock_hint") : L("ios_lock_unavailable"))
+                                .font(.caption).foregroundStyle(GFColor.textSecondary)
+                        }
+                    }
+                    .disabled(!AppLock.isAvailable && !store.settings.biometricLockEnabled)
                 } header: {
                     Text(L("butce_ve_gizlilik") + " · " + L("gizlilik"))
                 } footer: {
                     Text(L("ana_ekranda_tutarlari_olarak"))
                 }
 
-                Section(L("doviz_kurlari")) {
-                    HStack {
-                        Text(ratesStatus).font(.footnote).foregroundStyle(GFColor.textSecondary)
-                        Spacer()
-                        Button(L("yenile")) {
-                            Task { await store.refreshRates(force: true) }
-                        }
-                        .disabled(store.rates.isRefreshing)
+                Section {
+                    Button { exportBackup() } label: {
+                        SettingsActionLabel(title: L("yedek_olustur"), subtitle: backupSubtitle, symbol: "square.and.arrow.down.on.square")
                     }
+                    Button { emailBackup() } label: {
+                        SettingsActionLabel(title: L("yedegi_eposta_ile_gonder"), subtitle: L("yedek_eposta_aciklama"), symbol: "envelope")
+                    }
+                    Button { importing = true } label: {
+                        SettingsActionLabel(title: L("yedekten_geri_yukle"), subtitle: L("daha_once_disa_aktarilan"), symbol: "icloud.and.arrow.down")
+                    }
+                    Button { exportCsv() } label: {
+                        SettingsActionLabel(title: L("csv_olarak_disa_aktar"), subtitle: LP("kayit_excel_uyumlu_csv", store.transactions.count),
+                                            symbol: "tablecells")
+                    }
+                    driveRows
+                } header: {
+                    Text(L("hesap") + " · " + L("yedekleme_ve_disa_aktarma"))
+                }
+
+                Section {
+                    Button(L("tum_verileri_sifirla"), role: .destructive) { confirmReset = true }
+                    Button(L("hesaptan_cikis_yap"), role: .destructive) { confirmLogout = true }
+                    if auth?.isFirebaseConfigured == true {
+                        Button(role: .destructive) { showDeleteAccount = true } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(L("hesabi_sil"))
+                                Text(L("hesabi_sil_aciklama")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                            }
+                        }
+                    }
+                } header: {
+                    Text(L("hesap") + " · " + L("oturum_ve_veriler"))
+                } footer: {
+                    Text(L("verileri_sifirla_veya_oturumu"))
                 }
 
                 Section {
