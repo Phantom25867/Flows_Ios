@@ -203,4 +203,45 @@ final class VoiceExpenseParserTests: XCTestCase {
         XCTAssertEqual(VoiceLevel.normalize(40), 1, accuracy: 0.0001)
         XCTAssertEqual(VoiceLevel.normalize(.nan), 0, accuracy: 0.0001)
     }
+
+    // MARK: Sesle fiyat (ortak market fiyatları, EK 2)
+
+    private func V(_ text: String, _ language: String = "tr-TR") -> VoicePriceItem? {
+        VoiceExpenseParser.parseVoicePriceItem(text, languageCode: language, mainCurrencyCode: "TRY")
+    }
+
+    func test_sesli_fiyat_spec_ornekleri() {
+        let expected = VoicePriceItem(store: "Migros", chainId: "migros", productName: "Süt", price: 70, currencyCode: "TRY")
+        XCTAssertEqual(V("Migros, süt, 70 TL"), expected)
+        XCTAssertEqual(V("Migros'tan süt aldım 70 lira"), expected)
+        XCTAssertNil(V("70 TL market"))   // ürün yok
+        XCTAssertNil(V("süt 70 TL"))      // market yok
+    }
+
+    func test_sesli_fiyat_bilinmeyen_market_virgulle_ilk_parca() {
+        let item = V("Köşe bakkal, ekmek, 10 lira")
+        XCTAssertEqual(item?.store, "Köşe Bakkal")
+        XCTAssertNil(item?.chainId)
+        XCTAssertEqual(item?.productName, "Ekmek")
+        XCTAssertEqual(item?.price, 10)
+    }
+
+    func test_sesli_fiyat_iki_kelimelik_zincir_ve_kurus() {
+        let item = V("Carrefour SA, süt, 40 TL")
+        XCTAssertEqual(item?.chainId, "carrefoursa")
+        XCTAssertEqual(item?.store, "CarrefourSA")
+        XCTAssertEqual(item?.productName, "Süt")
+        let liter = V("Migros süt 1 litre 45,90 TL")
+        XCTAssertEqual(liter?.productName, "Süt 1 Litre")
+        XCTAssertEqual(liter?.price ?? 0, 45.9, accuracy: 0.0001)
+    }
+
+    func test_sesli_fiyat_ingilizce_para_birimi() {
+        let item = V("Lidl, milk, 2 euros", "en-US")
+        XCTAssertEqual(item?.chainId, "lidl")
+        XCTAssertEqual(item?.productName, "Milk")
+        XCTAssertEqual(item?.currencyCode, "EUR")
+        XCTAssertEqual(item?.price, 2)
+        XCTAssertNil(V("Migros, süt"))   // tutar yok
+    }
 }

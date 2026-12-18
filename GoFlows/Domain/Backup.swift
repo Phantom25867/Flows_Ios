@@ -342,11 +342,24 @@ enum BackupCodec {
     // MARK: CSV
 
     /// Noktalı virgül ayraçlı, Excel uyumlu CSV (Android `buildTransactionsCsv`). Başlıklar ve etiketler çağırandan gelir.
-    static func csv(header: [String], rows: [[String]]) -> String {
+    static func csv(header: [String], rows: [[String]], delimiter: Character = ";") -> String {
         func escape(_ value: String) -> String {
-            value.contains(where: { $0 == ";" || $0 == "\"" || $0 == "\n" || $0 == "\r" })
+            value.contains(where: { $0 == delimiter || $0 == "\"" || $0 == "\n" || $0 == "\r" })
                 ? "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\"" : value
         }
-        return ([header] + rows).map { $0.map(escape).joined(separator: ";") }.joined(separator: "\n") + "\n"
+        return ([header] + rows).map { $0.map(escape).joined(separator: String(delimiter)) }.joined(separator: "\n") + "\n"
+    }
+
+    /// Ülkenin Excel'inin okuduğu CSV biçimi (Android `CsvFormat.forLocale`):
+    /// ondalık ayracı virgül olan ülkelerde ";" ve ",", diğerlerinde "," ve ".".
+    static func csvFormat(locale: Locale) -> (delimiter: Character, decimal: String) {
+        (locale.decimalSeparator ?? ".") == "," ? (";", ",") : (",", ".")
+    }
+
+    /// CSV tutarı: binlik ayraçsız, 2 hane, ülkenin ondalık ayracıyla ("60000,00" / "60000.00").
+    static func csvAmount(_ value: Double, decimal: String) -> String {
+        let safe = value.isFinite ? value : 0
+        return String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), safe)
+            .replacingOccurrences(of: ".", with: decimal)
     }
 }

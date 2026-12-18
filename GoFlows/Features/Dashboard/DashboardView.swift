@@ -8,6 +8,8 @@ struct DashboardView: View {
     let onEdit: (TransactionItem) -> Void
     /// Hesaplar/Yatırımlar gibi kendi ekranı olan kartlara dokunulduğunda.
     var onOpenCard: (DashboardCardType) -> Void = { _ in }
+    /// Raf etiketi ekleme isteği (Ürünler kartı artık arama ekranını açar; düğme arama ekranının araç çubuğundadır).
+    var onAddLabel: () -> Void = {}
 
     @State private var showCardManager = false
 
@@ -47,7 +49,14 @@ struct DashboardView: View {
             .padding(.top, 8)
         }
         .background(GFColor.background.ignoresSafeArea())
-        .refreshable { await store.refreshRates(force: true) }
+        .refreshable {
+            await store.refreshRates(force: true)
+            if visible.contains(where: { $0.type == .marketPrices }) { await store.marketPrices.refreshCard(force: true) }
+        }
+        // Market fiyatları kartı görünürse son paylaşılan ürünlerin fiyatları okunur (5 dk'da bir).
+        .task(id: visible.contains { $0.type == .marketPrices }) {
+            if visible.contains(where: { $0.type == .marketPrices }) { await store.marketPrices.refreshCard() }
+        }
         .sheet(isPresented: $showCardManager) {
             CardManagerView(store: store)
                 .presentationDetents([.medium, .large])
@@ -88,8 +97,8 @@ struct DashboardView: View {
     }
 
     private func card(_ card: DashboardCardItem, figures: DashboardFigures) -> some View {
-        DashboardCardView(card: card, figures: figures)
-            .frame(height: card.isExpanded ? 120 : 128)
+        DashboardCardView(card: card, figures: figures, market: store.marketPrices, onAddLabel: onAddLabel)
+            .frame(height: Self.height(of: card))
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .onTapGesture { onOpenCard(card.type) }
             .contextMenu {
@@ -105,6 +114,12 @@ struct DashboardView: View {
                     Label(L("ios_hide_card"), systemImage: "eye.slash")
                 }
             }
+    }
+
+    /// Market fiyatları kartı geniş hâlde üç ürün satırı gösterdiği için daha uzundur.
+    private static func height(of card: DashboardCardItem) -> CGFloat {
+        if card.type == .marketPrices && card.isExpanded { return 196 }
+        return card.isExpanded ? 120 : 128
     }
 
     private func toggle(_ card: DashboardCardItem, _ keyPath: WritableKeyPath<DashboardCardItem, Bool>) {
@@ -168,6 +183,8 @@ struct DashboardFigures {
 private struct DashboardCardView: View {
     let card: DashboardCardItem
     let figures: DashboardFigures
+    let market: MarketPriceRepository
+    let onAddLabel: () -> Void
 
     var body: some View {
         Group {
@@ -206,6 +223,8 @@ private struct DashboardCardView: View {
                             ? L("birikim_hedefi", Money.format(figures.savingsTarget, showDecimals: false))
                             : L("hedef_belirlenmedi_2"),
                         GFColor.green)
+            case .marketPrices:
+                MarketPricesCardContent(market: market, expanded: card.isExpanded)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -271,6 +290,62 @@ private struct DashboardCardView: View {
             Text(subtitle).font(.caption).foregroundStyle(GFColor.textSecondary).lineLimit(2)
         }
         .padding(14)
+    }
+}
+
+/// "Ürünler" kartı (eski Market fiyatları kartı, tip kimliği aynı): sepet resmi üstünde başlık, arama kutusu görünümü
+/// ve kalan tarama hakkı. Karta ya da kutuya dokununca Ürünler arama ekranı açılır (odak aramada).
+/// Resim kartı kaplar (sağa hizalı); soldan sağa siyah %62 → %0 karartma, yazılar beyaz; açık ve koyu temada aynı.
+private struct MarketPricesCardContent: View {
+    let market: MarketPriceRepository
+    let expanded: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: expanded ? 10 : 8) {
+            Text(L("products_title"))
+                .font(.system(size: expanded ? 17 : 15, weight: .bold))
+                .foregroundStyle(Color.white)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                Text(L("products_search_hint")).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Color.white)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .frame(maxWidth: expanded ? CGFloat(260) : CGFloat.infinity, alignment: .leading)
+            .background(Color.white.opacity(0.22), in: Capsule())
+            .overlay(Capsule().stroke(Color.white.opacity(0.45), lineWidth: 1))
+            if market.creditsLoaded, let free = market.freeScansLeft {
+                // Sınırsız taramada gösterilmez.
+                Text(L("scan_credits_detail", free, market.earnedScansLeft))
+                    .font(.caption2)
+                    .foregroundStyle(Color.white.opacity(0.9))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+        }
+        .padding(expanded ? 16 : 14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background {
+            ZStack {
+                Image(decorative: "CardUrunlerSepet")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                    .clipped()
+                LinearGradient(stops: [
+                    .init(color: Color.black.opacity(0.62), location: 0),
+                    .init(color: Color.black.opacity(0), location: 0.65),
+                ], startPoint: .leading, endPoint: .trailing)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
 

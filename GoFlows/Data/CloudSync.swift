@@ -183,8 +183,12 @@ final class CloudSync {
     }
 
     private func listen<T: CloudDocument>(_ collection: String, _: T.Type, onUpdate: @escaping ([T], Bool) -> Void) {
-        let registration = col(collection).addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
-            if let error { print("CloudSync: \(collection) dinleyicisi hatası: \(error)"); return }
+        let registration = col(collection).addSnapshotListener(includeMetadataChanges: true) { [weak self] snapshot, error in
+            if let error {
+                print("CloudSync: \(collection) dinleyicisi hatası: \(error)")
+                MainActor.assumeIsolated { self?.reportFailure() }
+                return
+            }
             guard let snapshot else { return }
             let docs = snapshot.documents.compactMap { T.from(id: $0.documentID, $0.data()) }
             let fromCache = snapshot.metadata.isFromCache
@@ -195,8 +199,12 @@ final class CloudSync {
     }
 
     private func listenDoc(_ ref: DocumentReference, onUpdate: @escaping ([String: Any]?, Bool) -> Void) {
-        let registration = ref.addSnapshotListener(includeMetadataChanges: true) { snapshot, error in
-            if let error { print("CloudSync: \(ref.path) dinleyicisi hatası: \(error)"); return }
+        let registration = ref.addSnapshotListener(includeMetadataChanges: true) { [weak self] snapshot, error in
+            if let error {
+                print("CloudSync: \(ref.path) dinleyicisi hatası: \(error)")
+                MainActor.assumeIsolated { self?.reportFailure() }
+                return
+            }
             guard let snapshot else { return }
             let data = snapshot.exists ? snapshot.data() : nil
             let fromCache = snapshot.metadata.isFromCache
@@ -212,9 +220,17 @@ final class CloudSync {
     }
 
     private func write(_ ref: DocumentReference?, _ data: [String: Any], merge: Bool) {
-        ref?.setData(withMeta(data), merge: merge) { error in
-            if let error { print("CloudSync: \(ref?.path ?? "") yazılamadı: \(error)") }
+        ref?.setData(withMeta(data), merge: merge) { [weak self] error in
+            if let error {
+                print("CloudSync: \(ref?.path ?? "") yazılamadı: \(error)")
+                MainActor.assumeIsolated { self?.reportFailure() }
+            }
         }
+    }
+
+    /// Reddedilen yazım veya kopan dinleyici kullanıcıya gösterilir (Firestore geri çağrıları ana kuyrukta gelir).
+    private func reportFailure() {
+        store?.cloudSyncError = true
     }
 
     /// Toplu yazım (bir toplu yazım en fazla 500 işlem alır; 400'lük parçalar kullanılır).
@@ -227,8 +243,11 @@ final class CloudSync {
             for (doc, data) in ops[start..<min(start + Self.batchLimit, ops.count)] {
                 if let data { batch.setData(withMeta(data), forDocument: doc) } else { batch.deleteDocument(doc) }
             }
-            batch.commit { error in
-                if let error { print("CloudSync: \(collection) yazımı başarısız: \(error)") }
+            batch.commit { [weak self] error in
+                if let error {
+                    print("CloudSync: \(collection) yazımı başarısız: \(error)")
+                    MainActor.assumeIsolated { self?.reportFailure() }
+                }
             }
         }
     }
@@ -242,6 +261,8 @@ final class CloudSync {
         let db = Firestore.firestore()
         let userDoc = db.collection("users").document(uid)
         try await userDoc.setData(["uid": uid, "deletingAt": FieldValue.serverTimestamp()], merge: true)
+        // Ortak fiyatlar: önce sahiplenilen prices raporları, sonra priceClaims, labelKeys, scanCredits.
+        try await MarketPriceRepository.deleteUserData(uid: uid)
         for name in allCollections {
             let docs = try await userDoc.collection(name).getDocuments(source: .server).documents
             for start in stride(from: 0, to: docs.count, by: batchLimit) {

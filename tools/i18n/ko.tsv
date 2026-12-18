@@ -754,6 +754,7 @@ fam_err_already	이미 가족에 속해 있습니다. 먼저 그 가족에서 �
 fam_err_full	참여하지 못했습니다. 가족 인원이 가득 찼거나 코드가 더 이상 유효하지 않을 수 있습니다.
 fam_err_denied	서버가 이 작업을 받아들이지 않았습니다. 앱을 업데이트하고 다시 시도하세요. 계속되면 문의해 주세요.
 fam_sync_error	일부 가족 변경 사항을 저장하지 못했습니다. 눌러서 닫으세요.
+cloud_sync_error	최근 변경 사항을 클라우드에 저장하지 못했습니다. 연결을 확인하고 앱을 다시 여세요. 눌러서 닫으세요.
 region_setup_country_hint	앱을 사용하는 국가를 선택하세요. 금액은 해당 국가의 형식으로 표시됩니다.
 region_setup_currency_hint	해당 국가의 통화를 추천했습니다. 원하면 변경하세요. 나중에 설정에서도 변경할 수 있습니다.
 fam_also_add	가족에도 추가
@@ -767,3 +768,51 @@ fam_export_first	먼저 내보내기
 fam_limits_owner_only	가족 한도는 관리자만 변경할 수 있습니다.
 fam_csv_added_by	추가한 사람
 fam_former_named	%1$s(이전 구성원)
+market_prices_title	마트 가격
+market_prices_empty	아직 공유된 가격이 없습니다. 진열대 가격표를 찍고 영수증 스캔 횟수를 받으세요.
+market_prices_add_label	가격표 추가
+market_prices_open_list	가격 목록
+market_prices_search	상품 검색
+market_prices_cheapest	최저가: %1$s
+market_prices_days_ago#other	%1$s일 전
+market_prices_today	오늘
+scan_credits_left	남은 스캔 횟수: %1$s
+scan_credits_detail	이번 달 무료 %1$s회 + 획득 %2$s회
+scan_credits_unlimited	영수증 스캔 무제한
+scan_credits_none_title	스캔 횟수 없음
+scan_credits_none_body	이번 달 무료 영수증 스캔을 모두 사용했습니다. 진열대 가격표를 추가하면 가격표마다 스캔 1회를 받을 수 있습니다.
+label_scan_title	진열대 가격표 추가
+label_scan_hint	가격표 전체와 가격이 보이도록 찍어 주세요.
+label_unreadable	가격표를 읽지 못했습니다. 가격이 보이도록 다시 찍어 주세요.
+label_product	상품
+label_price	가격
+label_store	매장
+label_store_other	기타 매장
+label_store_other_name	매장 이름
+label_share	공유
+label_credit_earned	감사합니다! 영수증 스캔 1회를 받았습니다.
+label_credit_none_duplicate	가격을 공유했습니다. 최근 7일 안에 이 매장에서 이 상품을 추가해서 횟수가 지급되지 않았습니다.
+label_credit_none_daily	가격을 공유했습니다. 오늘의 가격표 10개 한도에 도달했습니다.
+label_credit_none_outlier	가격을 공유했지만 알려진 가격과 차이가 커서 횟수가 지급되지 않았습니다.
+label_share_failed	가격을 공유하지 못했습니다. 연결을 확인하고 다시 시도하세요.
+share_prices_setting	영수증 가격 익명 공유
+share_prices_setting_desc	스캔한 영수증의 상품, 가격, 매장, 날짜가 공동 가격 목록에 추가됩니다. 이름, 카드 정보, 영수증 번호, 합계 금액은 공유되지 않습니다.
+share_prices_ask_title	가격을 공유할까요?
+share_prices_ask_body	이 영수증의 상품 가격을 익명으로 공동 목록에 추가할 수 있습니다. 상품, 가격, 매장, 날짜만 공유됩니다. 설정에서 언제든지 끌 수 있습니다.
+share_prices_ask_yes	공유
+share_prices_ask_no	공유 안 함
+products_title	상품
+products_search_hint	상품 검색 (예: 우유)
+products_empty	최근 30일 동안 이 상품에 공유된 가격이 없습니다.
+products_start	상품을 검색해 어느 매장에서 언제 얼마였는지 확인하세요.
+products_city	도시
+products_city_select	도시 선택
+products_city_hint	이 도시 기준으로 결과가 표시됩니다. 비워 두면 모든 도시가 표시됩니다.
+products_all_cities	모든 도시
+products_mine	내 기록
+products_in_city	%1$s
+voice_price_saved	%1$s 가격을 저장했습니다.
+ios_market_prices_card_desc	공유 마트 가격과 영수증 스캔 횟수
+ios_label_reading	가격표 읽는 중…
+ios_market_prices_load_failed	가격을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.
+ios_label_take_photo	가격표 촬영

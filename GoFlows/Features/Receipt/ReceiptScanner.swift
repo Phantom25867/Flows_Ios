@@ -16,13 +16,20 @@ enum ReceiptRecognizer {
     static func analyze(_ image: UIImage, country: AppCountry, currencyCode: String) async -> Outcome {
         let prepared = downscaled(image)
         let script = ReceiptScript.choose(L10n.locale.language.languageCode?.identifier, country.locale.region?.identifier, currencyCode)
-        let lines = await recognizeLines(prepared, script: script)
+        let lines = await recognizeLines(prepared, script: script, country: country)
         guard !lines.isEmpty else { return Outcome(image: prepared, result: nil) }
         let result = ReceiptTextAnalyzer(locale: country.locale).analyze(lines: lines)
         return Outcome(image: prepared, result: result)
     }
 
-    private static func recognizeLines(_ image: UIImage, script: ReceiptScript) async -> [OcrLine] {
+    /// Görüntüdeki koordinatlı metin satırları (raf etiketi okuması da bu altyapıyı kullanır).
+    static func lines(in image: UIImage, country: AppCountry, currencyCode: String) async -> [OcrLine] {
+        let prepared = downscaled(image)
+        let script = ReceiptScript.choose(L10n.locale.language.languageCode?.identifier, country.locale.region?.identifier, currencyCode)
+        return await recognizeLines(prepared, script: script, country: country)
+    }
+
+    private static func recognizeLines(_ image: UIImage, script: ReceiptScript, country: AppCountry) async -> [OcrLine] {
         guard let cgImage = image.cgImage else { return [] }
         let width = CGFloat(cgImage.width)
         let height = CGFloat(cgImage.height)
@@ -34,8 +41,8 @@ enum ReceiptRecognizer {
                 request.recognitionLevel = .accurate
                 request.usesLanguageCorrection = false
                 request.automaticallyDetectsLanguage = true
-                let supported = Set((try? request.supportedRecognitionLanguages()) ?? [])
-                request.recognitionLanguages = preferredLanguages(script).filter { supported.contains($0) }
+                let supported = (try? request.supportedRecognitionLanguages()) ?? []
+                request.recognitionLanguages = recognitionLanguages(script, country: country, supported: supported)
 
                 let handler = VNImageRequestHandler(cgImage: cgImage, orientation: orientation)
                 do {
@@ -61,15 +68,34 @@ enum ReceiptRecognizer {
         }
     }
 
-    private static func preferredLanguages(_ script: ReceiptScript) -> [String] {
+    private static func preferredLanguages(_ script: ReceiptScript, country: AppCountry) -> [String] {
         switch script {
         case .japanese: return ["ja-JP", "en-US"]
         case .korean: return ["ko-KR", "en-US"]
-        case .chinese: return ["zh-Hans", "zh-Hant", "en-US"]
+        case .chinese:
+            // Hong Kong ve Tayvan fişleri geleneksel Çince basılır.
+            if country == .HONG_KONG || country == .TAIWAN { return ["zh-Hant", "zh-Hans", "en-US"] }
+            return ["zh-Hans", "zh-Hant", "en-US"]
         case .latin:
+            // Önce fişin basıldığı ülkenin dili, sonra uygulama dili (Android ML Kit Latin modeli dil seçmez).
             let app = L10n.locale.identifier.replacingOccurrences(of: "_", with: "-")
-            return [app, "tr-TR", "en-US", "de-DE", "fr-FR", "es-ES", "pt-BR", "it-IT", "pl-PL"]
+            return [country.localeTag, app, "tr-TR", "en-US", "de-DE", "fr-FR", "es-ES", "pt-BR", "it-IT", "pl-PL"]
         }
+    }
+
+    /// Vision'ın desteklediği dillere eşler: tam etiket yoksa aynı dilin desteklenen bölgesi alınır
+    /// ("pt-PT" → "pt-BR", "nb-NO" → "no-NO"). Desteklenmeyen diller (el-GR, az-AZ…) düşer.
+    static func recognitionLanguages(_ script: ReceiptScript, country: AppCountry, supported: [String]) -> [String] {
+        func language(_ tag: String) -> String {
+            let code = tag.split(separator: "-").first.map(String.init)?.lowercased() ?? tag.lowercased()
+            return code == "nb" || code == "nn" ? "no" : code
+        }
+        var result: [String] = []
+        for wanted in preferredLanguages(script, country: country) {
+            let matches = supported.contains(wanted) ? [wanted] : supported.filter { language($0) == language(wanted) }
+            for tag in matches where !result.contains(tag) { result.append(tag) }
+        }
+        return result
     }
 
     private static func downscaled(_ image: UIImage) -> UIImage {

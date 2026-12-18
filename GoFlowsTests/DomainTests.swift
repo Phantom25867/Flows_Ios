@@ -245,6 +245,53 @@ final class MoneyTests: XCTestCase {
         }
     }
 
+    /// Kullanıcı bildirimi: "60.000,00" yazınca alan "60000,00" gösteriyordu. Alan artık binlik ayraçlı kalır.
+    func testTutarAlaniBinlikAyraciniKorur() {
+        let tr = AppCountry.TURKEY.locale, us = AppCountry.USA.locale
+        XCTAssertEqual(Money.moneyInputText(60_000, currency: .TRY, locale: tr), "60.000,00")
+        XCTAssertEqual(Money.parseInput("60.000,00", locale: tr), 60_000)
+        XCTAssertEqual(Money.moneyInputText(Money.parseInput("60.000,00", locale: tr)!, currency: .TRY, locale: tr), "60.000,00")
+        XCTAssertEqual(Money.moneyInputText(60_000, currency: .USD, locale: us), "60,000.00")
+        XCTAssertEqual(Money.moneyInputText(60_000, currency: .JPY, locale: AppCountry.JAPAN.locale), "60,000")
+        XCTAssertEqual(Money.inputText(60_000, locale: tr), "60.000")
+        XCTAssertEqual(Money.inputText(1234.5, locale: tr), "1.234,5")
+        XCTAssertEqual(Money.parseInput("60\u{2019}000.50", locale: AppCountry.SWITZERLAND.locale), 60_000.5)
+        XCTAssertEqual(Money.parseInput("60\u{2007}000,50", locale: AppCountry.FRANCE.locale), 60_000.5)
+    }
+
+    /// Her ülke ve para biriminde alana yazılan metin aynı tutara geri okunur.
+    func testTutarAlaniTumUlkelerdeGeriOkunur() {
+        let values: [Double] = [0.5, 1, 12.34, 999, 1_000, 1_500, 60_000, 1_234_567.89, 999_999_999.99]
+        for country in AppCountry.allCases {
+            for currency in AppCurrency.allCases {
+                for value in values {
+                    let expected = Money.roundToCurrency(value, currency)
+                    guard expected > 0 else { continue }
+                    let text = Money.moneyInputText(value, currency: currency, locale: country.locale)
+                    XCTAssertEqual(Money.parseInput(text, locale: country.locale), expected, "\(country) \(currency) \(text)")
+                    let loose = Money.inputText(value, locale: country.locale)
+                    XCTAssertEqual(Money.parseInput(loose, locale: country.locale), Money.round(value), "\(country) \(loose)")
+                }
+            }
+        }
+    }
+
+    func testTutarParaBirimiHanesineYuvarlanir() {
+        XCTAssertEqual(Money.roundToCurrency(10.005, .TRY), 10.01)
+        XCTAssertEqual(Money.roundToCurrency(1234.5, .JPY), 1235)
+        XCTAssertEqual(Money.roundToCurrency(0.4, .KRW), 0)
+    }
+
+    func testCsvTutariUlkeAyraciyla() {
+        let tr = BackupCodec.csvFormat(locale: AppCountry.TURKEY.locale)
+        XCTAssertEqual(tr.delimiter, ";")
+        XCTAssertEqual(BackupCodec.csvAmount(60_000, decimal: tr.decimal), "60000,00")
+        let us = BackupCodec.csvFormat(locale: AppCountry.USA.locale)
+        XCTAssertEqual(us.delimiter, ",")
+        XCTAssertEqual(BackupCodec.csvAmount(1234.5, decimal: us.decimal), "1234.50")
+        XCTAssertEqual(BackupCodec.csv(header: ["a", "b"], rows: [["x,y", "1"]], delimiter: ","), "a,b\n\"x,y\",1\n")
+    }
+
     /// İngilizce arayüzde tarih/saat biçimi cihaz bölgesine uyar (İngiltere "16 Dec", ABD "Dec 16").
     func testArayuzYereliBolgeyiKorur() {
         XCTAssertEqual(L10n.localeIdentifier(language: "en", region: "GB"), "en_GB")

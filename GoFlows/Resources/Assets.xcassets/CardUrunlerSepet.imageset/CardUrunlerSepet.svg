@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">
+  <!-- Flows "Ürünler" kartı: sepet üstünde karışık alışveriş ürünleri. Claude tarafından çizildi, telifsiz. Yalnızca path. -->
+  <path fill="#FFE9C7" d="M0,0h320v180h-320z"/>
+  <path fill="#FFD79A" d="M0,140C60,120 120,150 180,138C240,126 280,140 320,132V180H0z"/>
+  <!-- baget ekmek -->
+  <path fill="#D9913A" d="M120,96C126,58 160,30 196,20C206,17 214,25 210,34C196,64 168,90 134,104C124,108 118,104 120,96z"/>
+  <path fill="#B86F22" d="M150,64L160,74M166,48L176,58M182,36L190,44" stroke="#B86F22" stroke-width="4" stroke-linecap="round"/>
+  <!-- süt kutusu -->
+  <path fill="#FFFFFF" d="M150,58h40v62h-40z"/>
+  <path fill="#E8EEF7" d="M150,58l8,-16h24l8,16z"/>
+  <path fill="#3D7BD9" d="M150,84h40v20h-40z"/>
+  <path fill="#FFFFFF" d="M162,90a8,6 0 1,0 16,0a8,6 0 1,0 -16,0z"/>
+  <!-- şişe -->
+  <path fill="#4CAF7A" d="M210,44h12v12c8,6 10,12 10,20v44h-32v-44c0,-8 2,-14 10,-20z"/>
+  <path fill="#2E8A5A" d="M208,38h16v8h-16z"/>
+  <path fill="#E7F7EE" d="M202,82h28v16h-28z"/>
+  <!-- elma -->
+  <path fill="#E5483B" d="M100,78c-14,-8 -32,0 -32,20c0,18 14,32 26,30c3,0 4,-2 6,-2s3,2 6,2c12,2 26,-12 26,-30c0,-20 -18,-28 -32,-20z"/>
+  <path fill="#5B3A1E" d="M99,79c0,-8 3,-14 8,-18l3,3c-4,3 -6,8 -6,15z"/>
+  <path fill="#6CC04A" d="M106,68c6,-8 16,-8 20,-4c-6,6 -14,8 -20,4z"/>
+  <!-- muz -->
+  <path fill="#F7C93B" d="M232,76c18,10 40,10 56,-4c4,-3 8,0 6,4c-14,24 -50,28 -68,8c-3,-4 2,-10 6,-8z"/>
+  <path fill="#8A6A1E" d="M290,70l6,-6 3,3 -6,6z"/>
+  <!-- havuç -->
+  <path fill="#F08A24" d="M248,96l40,-30c4,-3 9,2 6,6l-36,36c-6,6 -16,-6 -10,-12z"/>
+  <path fill="#5DAE3A" d="M292,66c4,-10 12,-14 18,-12c-2,6 -8,12 -18,12zM290,64c-2,-10 2,-18 8,-20c2,6 0,14 -8,20z"/>
+  <!-- peynir -->
+  <path fill="#F9D65C" d="M62,112l36,-18 32,18v14h-68z"/>
+  <path fill="#E7B93A" d="M80,116a4,4 0 1,0 8,0a4,4 0 1,0 -8,0zM104,112a3,3 0 1,0 6,0a3,3 0 1,0 -6,0z"/>
+  <!-- sepet sapı -->
+  <path fill="none" stroke="#8A5A2B" stroke-width="8" stroke-linecap="round" d="M84,118C96,60 224,60 236,118"/>
+  <!-- sepet gövdesi -->
+  <path fill="#C98A4B" d="M56,114h208l-16,56h-176z"/>
+  <path fill="#A86E35" d="M52,108h216v12h-216z"/>
+  <path fill="none" stroke="#A86E35" stroke-width="4" d="M90,122l6,46M120,122l3,46M150,122l1,46M180,122l-1,46M210,122l-3,46M238,122l-6,46"/>
+  <path fill="none" stroke="#A86E35" stroke-width="4" d="M66,138h188M70,154h180"/>
+</svg>

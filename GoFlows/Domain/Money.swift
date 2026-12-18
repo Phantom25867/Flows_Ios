@@ -71,16 +71,39 @@ enum Money {
         return sign + original(item)
     }
 
-    /// Düzenleme alanına yazılacak tutar metni (binlik ayraçsız, gereksiz sıfırlar atılmış).
+    /// Düzenleme alanına yazılacak tutar metni: ülkenin binlik ayracıyla, gereksiz sıfırlar atılmış
+    /// (Türkiye: "60.000" · "1.234,5"; ABD: "60,000"). [parseInput] bu metni aynı değere geri çözer.
     static func inputText(_ value: Double, locale: Locale = MoneyPreferences.locale) -> String {
+        inputFormatter(locale: locale, minimumFractionDigits: 0, maximumFractionDigits: 2)
+            .string(from: NSNumber(value: value.isFinite ? abs(value) : 0)) ?? "\(value)"
+    }
+
+    /// Para tutarı alanının metni: binlik ayraçlı ve para biriminin ondalık hanesi kadar
+    /// (Türkiye + ₺: "60.000,00"; ABD + $: "60,000.00"; ¥: "60,000"). Alan bırakılınca bu biçime getirilir.
+    static func moneyInputText(
+        _ value: Double,
+        currency: AppCurrency = MoneyPreferences.main,
+        locale: Locale = MoneyPreferences.locale
+    ) -> String {
+        let digits = currency.fractionDigits
+        return inputFormatter(locale: locale, minimumFractionDigits: digits, maximumFractionDigits: digits)
+            .string(from: NSNumber(value: value.isFinite ? abs(value) : 0)) ?? "\(value)"
+    }
+
+    /// Girilen tutarı para biriminin hane sayısına yuvarlar (¥ ve ₩ tam sayı, diğerleri 2 hane).
+    static func roundToCurrency(_ value: Double, _ currency: AppCurrency) -> Double {
+        round(value, fractionDigits: currency.fractionDigits)
+    }
+
+    private static func inputFormatter(locale: Locale, minimumFractionDigits: Int, maximumFractionDigits: Int) -> NumberFormatter {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.locale = locale
-        formatter.usesGroupingSeparator = false
-        formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = 2
+        formatter.usesGroupingSeparator = true
+        formatter.minimumFractionDigits = minimumFractionDigits
+        formatter.maximumFractionDigits = maximumFractionDigits
         formatter.roundingMode = .halfUp
-        return formatter.string(from: NSNumber(value: value.isFinite ? value : 0)) ?? "\(value)"
+        return formatter
     }
 
     /// Tutar girişinde Türkçe ve uluslararası ondalık/binlik ayraçlarını güvenli biçimde çözer
@@ -137,7 +160,7 @@ enum Money {
     /// Tutar girişinde yok sayılan semboller ve boşluklar; uzun semboller önce silinir ("R$" "R"den önce).
     private static let inputIgnoredTokens: [String] = {
         let symbols = AppCurrency.allCases.map(\.symbol) + ["TL"]
-        let spaces = ["\u{00A0}", "\u{202F}", "\u{2009}", " ", "'", "\u{2019}"]
+        let spaces = ["\u{00A0}", "\u{202F}", "\u{2009}", "\u{2007}", " ", "'", "\u{2019}"]
         return symbols.sorted { $0.count > $1.count } + spaces
     }()
 

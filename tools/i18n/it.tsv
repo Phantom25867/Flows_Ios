@@ -784,6 +784,7 @@ fam_err_already	Fai già parte di una famiglia. Esci prima da quella.
 fam_err_full	Impossibile unirsi: la famiglia potrebbe essere al completo o il codice non è più valido.
 fam_err_denied	Il server non ha accettato questa operazione. Aggiorna l'app e riprova; se continua, scrivici.
 fam_sync_error	Alcune modifiche della famiglia non sono state salvate. Tocca per chiudere.
+cloud_sync_error	Le ultime modifiche non sono state salvate nel cloud. Controlla la connessione e riapri l'app. Tocca per chiudere.
 region_setup_country_hint	Scegli il paese in cui usi l'app. Gli importi vengono mostrati nel formato di quel paese.
 region_setup_currency_hint	Ti abbiamo suggerito la valuta del tuo paese. Cambiala se vuoi; puoi farlo anche più tardi nelle Impostazioni.
 fam_also_add	Aggiungi anche alla famiglia
@@ -797,3 +798,53 @@ fam_export_first	Esporta prima
 fam_limits_owner_only	Solo l'amministratore può modificare i limiti della famiglia.
 fam_csv_added_by	Aggiunto da
 fam_former_named	%1$s (ex membro)
+market_prices_title	Prezzi del supermercato
+market_prices_empty	Nessun prezzo condiviso finora. Fotografa un'etichetta dello scaffale e guadagna scansioni di scontrini.
+market_prices_add_label	Aggiungi etichetta
+market_prices_open_list	Elenco prezzi
+market_prices_search	Cerca prodotto
+market_prices_cheapest	Più economico: %1$s
+market_prices_days_ago#one	%1$s giorno fa
+market_prices_days_ago#many	%1$s giorni fa
+market_prices_days_ago#other	%1$s giorni fa
+market_prices_today	Oggi
+scan_credits_left	Scansioni rimaste: %1$s
+scan_credits_detail	Questo mese %1$s gratis + %2$s guadagnate
+scan_credits_unlimited	Scansioni di scontrini illimitate
+scan_credits_none_title	Scansioni esaurite
+scan_credits_none_body	Hai usato le scansioni gratuite di scontrini di questo mese. Aggiungi etichette dello scaffale per guadagnare 1 scansione per etichetta.
+label_scan_title	Aggiungi etichetta dello scaffale
+label_scan_hint	Scatta in modo che si vedano l'intera etichetta e il prezzo.
+label_unreadable	Impossibile leggere l'etichetta. Scatta di nuovo con il prezzo ben visibile.
+label_product	Prodotto
+label_price	Prezzo
+label_store	Negozio
+label_store_other	Altro negozio
+label_store_other_name	Nome del negozio
+label_share	Condividi
+label_credit_earned	Grazie! Hai guadagnato 1 scansione di scontrino.
+label_credit_none_duplicate	Prezzo condiviso. Nessuna scansione perché hai aggiunto questo prodotto in questo negozio negli ultimi 7 giorni.
+label_credit_none_daily	Prezzo condiviso. Hai raggiunto il limite di 10 etichette di oggi.
+label_credit_none_outlier	Prezzo condiviso, ma nessuna scansione perché è molto diverso dal prezzo noto.
+label_share_failed	Impossibile condividere il prezzo. Controlla la connessione e riprova.
+share_prices_setting	Condividi in forma anonima i prezzi degli scontrini
+share_prices_setting_desc	Prodotti, prezzi, negozio e data degli scontrini che scansioni vengono aggiunti all'elenco prezzi comune. Nome, carta, numero dello scontrino e totale non vengono mai condivisi.
+share_prices_ask_title	Condividiamo i prezzi?
+share_prices_ask_body	Possiamo aggiungere in forma anonima i prezzi di questo scontrino all'elenco comune. Vengono condivisi solo prodotto, prezzo, negozio e data. Puoi disattivarlo quando vuoi nelle Impostazioni.
+share_prices_ask_yes	Condividi
+share_prices_ask_no	Non condividere
+products_title	Prodotti
+products_search_hint	Cerca un prodotto, es. latte
+products_empty	Nessun prezzo condiviso per questo prodotto negli ultimi 30 giorni.
+products_start	Cerca un prodotto: scopri in quale negozio, in che data e a quale prezzo.
+products_city	Città
+products_city_select	Scegli città
+products_city_hint	I risultati sono mostrati per questa città. Lascia vuoto per tutte le città.
+products_all_cities	Tutte le città
+products_mine	Tuo
+products_in_city	%1$s
+voice_price_saved	Prezzo di %1$s salvato.
+ios_market_prices_card_desc	Prezzi comuni del supermercato e le tue scansioni di scontrini
+ios_label_reading	Lettura dell'etichetta…
+ios_market_prices_load_failed	Impossibile caricare i prezzi. Controlla la connessione e riprova.
+ios_label_take_photo	Fotografa l'etichetta

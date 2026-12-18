@@ -39,4 +39,8 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
   `households/{hid}.periodStartDay` (1–28, yoksa üyenin kendi günü). Kişisel formdaki "Aileye de ekle" yeni kimlikli kopya yazar.
   Ayrılan/çıkarılan üyenin adı aynı yazımda `formerNames.<uid>` olarak saklanır (en çok 50; hesap silinirken saklanmaz).
   Aile limitlerini yalnızca yönetici yazar. Aile kayıtları yedeğe girmez; Üyeler sekmesinden CSV olarak dışa aktarılır (`FamilyModels.csv`, web ile aynı biçim).
+- Ortak market fiyatları: `Domain/MarketPrices.swift` (ürün/zincir anahtarı, `ScanCredits.FREE_MONTHLY_SCANS`; saf, test edilir),
+  `Domain/ShelfLabelParser.swift`, `Data/MarketPriceRepository.swift` (`prices`, `priceIndex`, `priceClaims`, `labelKeys`,
+  `scanCredits`; yazım sırası Flows_Web kurallarına uyar), `Features/MarketPrices/`. Fiş taraması öncesi hak kontrolü
+  `MainView.startReceiptScan`; hesap silmede `MarketPriceRepository.deleteUserData` çağrılır.
 - Google ile giriş `AuthManager.signInWithGoogle` (GoogleSignIn + GoogleService-Info.plist'teki iOS istemcisi).
