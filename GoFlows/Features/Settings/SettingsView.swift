@@ -111,18 +111,13 @@ struct SettingsView: View {
                         .disabled(store.rates.isRefreshing)
                     }
 
-                    Button {
-                        // iOS'ta uygulama dili Ayarlar > GoFlows > Dil üzerinden seçilir.
-                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                    } label: {
-                        HStack {
-                            Text(L("uygulama_dili")).foregroundStyle(GFColor.textPrimary)
-                            Spacer()
-                            Text(L10n.locale.localizedString(forLanguageCode: L10n.languageCode)?.capitalized(with: L10n.locale) ?? L10n.languageCode)
-                                .foregroundStyle(GFColor.textSecondary)
-                            Image(systemName: "arrow.up.forward.app").foregroundStyle(GFColor.textSecondary)
+                    Picker(L("uygulama_dili"), selection: languageBinding) {
+                        Text(L("cihaz_dili", LanguageState.deviceLanguageName)).tag("")
+                        ForEach(LanguageState.supported, id: \.self) { code in
+                            Text(LanguageState.nativeName(code)).tag(code)
                         }
                     }
+                    .pickerStyle(.navigationLink)
                     Picker(L("ulke"), selection: Binding(get: { store.country }, set: { store.setCountry($0) })) {
                         // İlk açılışta seçilen ülke en üstte, kalanı alfabetik.
                         ForEach(AppCountry.sorted(for: L10n.locale).pinnedFirst(store.regionSetupCountry)) { country in
@@ -655,6 +650,11 @@ struct SettingsView: View {
         let parts = store.profileName.split(separator: " ").prefix(2)
         let letters = parts.compactMap(\.first).map(String.init).joined()
         return letters.isEmpty ? "?" : letters.uppercased()
+    }
+
+    /// "" cihaz dilidir; diğerleri `LanguageState.supported` kodları.
+    private var languageBinding: Binding<String> {
+        Binding(get: { LanguageState.shared.selected ?? "" }, set: { LanguageState.shared.select($0) })
     }
 
     private var ratesStatus: String {

@@ -29,6 +29,8 @@ struct TransactionEditorView: View {
     @State private var pendingDeletion: CustomCategorySheet?
     @FocusState private var amountFocused: Bool
     private let prefill: EditorPrefill?
+    /// Gösterilecek fiş fotoğrafı: yeni taramadan ya da kayıtlı işlemin cihazdaki görselinden.
+    private let receiptImage: UIImage?
 
     init(store: FinanceStore, request: EditorRequest) {
         self.store = store
@@ -41,12 +43,13 @@ struct TransactionEditorView: View {
         case .newExpense(let c): item = nil; newType = .EXPENSE; presetCategory = c
         case .edit(let i): item = i; newType = i.type
         case .newTransfer: item = nil; newType = .EXPENSE
-        case .prefilled(let p): item = nil; newType = .EXPENSE; prefill = p
+        case .prefilled(let p): item = nil; newType = p.type; prefill = p
         }
         self.prefill = prefill
-        // Önceden doldurulan kategori yalnızca gider türündeyse kullanılır.
+        receiptImage = prefill?.receiptImage ?? ReceiptImageStore.load(item?.receiptUri)
+        // Önceden doldurulan kategori yalnızca düzenleyicinin türündeyse kullanılır.
         let prefillCategoryId = prefill?.categoryId.flatMap { id in
-            TransactionCategory.fromId(id)?.defaultType == .EXPENSE ? id : nil
+            TransactionCategory.fromId(id)?.defaultType == newType ? id : nil
         }
         existing = item
         let now = Date()
@@ -101,7 +104,7 @@ struct TransactionEditorView: View {
     var body: some View {
         NavigationStack {
             Form {
-                if let receipt = prefill?.receiptImage {
+                if let receipt = receiptImage {
                     Section {
                         Image(uiImage: receipt)
                             .resizable()
@@ -111,7 +114,9 @@ struct TransactionEditorView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                             .accessibilityLabel(L("fis_fotografi_tam_ekran_2"))
                     } footer: {
-                        Label(L("ai_fisli"), systemImage: "sparkles")
+                        if existing?.isAiScanned ?? prefill?.isAiScanned ?? false {
+                            Label(L("ai_fisli"), systemImage: "sparkles")
+                        }
                     }
                 }
                 Section {
@@ -356,8 +361,11 @@ struct TransactionEditorView: View {
         } else {
             recurringId = existing?.recurringId
         }
+        let itemId = existing?.id ?? UUID().uuidString
+        // Yeni taranan fiş fotoğrafı cihazda saklanır; yoksa kayıtlı görsel korunur.
+        let receiptUri = prefill?.receiptImage.flatMap { ReceiptImageStore.save($0, id: itemId) } ?? existing?.receiptUri
         let item = TransactionItem(
-            id: existing?.id ?? UUID().uuidString,
+            id: itemId,
             title: resolvedTitle,
             amount: amount,
             type: type,
@@ -375,7 +383,7 @@ struct TransactionEditorView: View {
             subCategoryId: subCategoryId,
             currencyCode: currency.code,
             accountId: accountId,
-            receiptUri: existing?.receiptUri
+            receiptUri: receiptUri
         )
         store.upsert(item)
         // Sesle girilen harcamada ürün fiyatı da kaydedilir (yalnızca yeni, doldurulmuş kayıtta).

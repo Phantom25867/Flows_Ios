@@ -47,7 +47,7 @@ python3 tools/i18n/generate_ios.py
 
 Bu komut her dil için `GoFlows/Resources/<dil>.lproj/Localizable.strings` üretir ve eksik anahtar ya da
 belirteç uyuşmazlığında hata verir. Kodda `L("anahtar", arg...)` ve çoğullar için `LP("anahtar", sayı)`
-kullanılır. Uygulama dili iOS Ayarlar → GoFlows → Dil üzerinden seçilir.
+kullanılır. Uygulama dili Ayarlar → Bölgesel ayarlar → Uygulama Dili'nden seçilir (`LanguageState`).
 
 ## Veri
 

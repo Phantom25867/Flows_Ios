@@ -325,12 +325,14 @@ struct MainView: View {
         let title = parsed.title
             ?? store.subCategoryName(parsed.subCategoryId)
             ?? parsed.categoryId.flatMap { TransactionCategory.fromId($0)?.label }
-            ?? L("harcama")
+            ?? L(parsed.isIncome ? "gelir" : "harcama")
         var prefill = EditorPrefill(amount: parsed.amountText.flatMap(Double.init), title: title,
                                     categoryId: parsed.categoryId, subCategoryId: parsed.subCategoryId,
                                     currencyCode: parsed.currencyCode)
-        // "Migros, süt, 70 TL": harcama kaydedilince ürün fiyatı da kaydedilir (mevcut akış değişmez).
-        if let price = VoiceExpenseParser.parseVoicePriceItem(spokenText, languageCode: L10n.locale.identifier,
+        prefill.type = parsed.isIncome ? .INCOME : .EXPENSE
+        // "Migros, süt, 70 TL": harcama kaydedilince ürün fiyatı da kaydedilir (gelirde değil).
+        if !parsed.isIncome,
+           let price = VoiceExpenseParser.parseVoicePriceItem(spokenText, languageCode: L10n.locale.identifier,
                                                                mainCurrencyCode: store.mainCurrency.code) {
             prefill.onSaved = { recordVoicePrice(price) }
         }
@@ -407,7 +409,9 @@ struct EditorPrefill {
     var categoryId: String?
     var subCategoryId: String?
     var currencyCode: String?
-    /// Taranan fiş fotoğrafı: düzenleyicide gösterilir, Android'deki gibi kayda eklenmez.
+    /// Sesle gelir söylendiyse .INCOME; tarama ve sesli harcamada .EXPENSE.
+    var type: TransactionType = .EXPENSE
+    /// Taranan fiş fotoğrafı: düzenleyicide gösterilir, kaydedilince cihazda saklanır (`ReceiptImageStore`).
     var receiptImage: UIImage?
     var isAiScanned = false
     /// Yeni kayıt kaydedilince çağrılır (sesli harcamadan ürün fiyatı kaydı için); vazgeçilirse çağrılmaz.

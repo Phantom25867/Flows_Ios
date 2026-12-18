@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// Çeviri yardımcıları. Anahtarlar Android'deki string kaynaklarıyla aynıdır
 /// (tools/i18n/<dil>.tsv → <dil>.lproj/Localizable.strings).
@@ -6,9 +7,9 @@ import Foundation
 /// Android'deki `txt(R.string.x, args)` karşılığı `L("x", args...)`,
 /// `txtPlural(R.plurals.x, count, args)` karşılığı `LP("x", count, args...)`.
 enum L10n {
-    /// Uygulamanın o an kullandığı dil (Bundle'ın seçtiği yerelleştirme).
+    /// Uygulamanın o an kullandığı dil: uygulama içinde seçilen dil, yoksa Bundle'ın seçtiği yerelleştirme.
     static var languageCode: String {
-        Bundle.main.preferredLocalizations.first ?? "en"
+        LanguageState.shared.selected ?? Bundle.main.preferredLocalizations.first ?? "en"
     }
 
     /// Tarih ve yüzde biçimleri için arayüz dilinin yereli.
@@ -28,7 +29,7 @@ enum L10n {
     }
 
     static func string(_ key: String) -> String {
-        NSLocalizedString(key, tableName: nil, bundle: .main, value: key, comment: "")
+        NSLocalizedString(key, tableName: nil, bundle: LanguageState.shared.bundle, value: key, comment: "")
     }
 
     static func format(_ key: String, _ args: [String]) -> String {
@@ -63,6 +64,65 @@ enum L10n {
         // Android'de olduğu gibi argüman verilmezse sayı ilk argümandır.
         let finalArgs: [String] = args.isEmpty ? ["\(count)"] : args
         return format(resolvedKey, finalArgs)
+    }
+}
+
+/// Uygulama içinden seçilen dil (Android "Uygulama Dili"). Boşsa cihaz dili kullanılır.
+/// @Observable olduğu için `L()` okuyan görünümler dil değişince yeniden çizilir.
+@Observable
+final class LanguageState {
+    static let shared = LanguageState()
+
+    private static let key = "app_language"
+    /// Uygulamadaki yerelleştirmeler (Resources/<dil>.lproj).
+    static let supported = ["tr", "en", "de", "es", "fr", "it", "ja", "ko", "pl", "pt-BR"]
+
+    /// Seçili dil kodu; nil ise cihaz dili.
+    private(set) var selected: String?
+    /// Metinlerin okunduğu paket: seçili dilin .lproj klasörü ya da ana paket.
+    private(set) var bundle: Bundle = .main
+
+    private init() {
+        apply(UserDefaults.standard.string(forKey: Self.key))
+    }
+
+    /// nil ya da boş metin cihaz diline döner. Sistem metinleri (tarih seçici vb.) için AppleLanguages da
+    /// ayarlanır; bunlar uygulama yeniden açılınca seçili dile geçer.
+    func select(_ code: String?) {
+        let value = (code?.isEmpty ?? true) ? nil : code
+        let defaults = UserDefaults.standard
+        if let value {
+            defaults.set(value, forKey: Self.key)
+            defaults.set([value], forKey: "AppleLanguages")
+        } else {
+            defaults.removeObject(forKey: Self.key)
+            defaults.removeObject(forKey: "AppleLanguages")
+        }
+        apply(value)
+    }
+
+    private func apply(_ code: String?) {
+        guard let code, Self.supported.contains(code),
+              let path = Bundle.main.path(forResource: code, ofType: "lproj"),
+              let languageBundle = Bundle(path: path) else {
+            selected = nil
+            bundle = .main
+            return
+        }
+        selected = code
+        bundle = languageBundle
+    }
+
+    /// Dilin kendi dilindeki adı ("Türkçe", "Deutsch").
+    static func nativeName(_ code: String) -> String {
+        let locale = Locale(identifier: code)
+        return locale.localizedString(forIdentifier: code)?.capitalized(with: locale) ?? code
+    }
+
+    /// Cihaz dilinin arayüz dilindeki adı ("Cihaz dili (Türkçe)" satırı için).
+    static var deviceLanguageName: String {
+        let device = Locale.preferredLanguages.first ?? "en"
+        return L10n.locale.localizedString(forIdentifier: device)?.capitalized(with: L10n.locale) ?? device
     }
 }
 
