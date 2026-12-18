@@ -22,6 +22,8 @@ struct DashboardView: View {
     @State private var grabOffset: CGSize = .zero
     @State private var fingerLocation: CGPoint = .zero
     @State private var lastSwap: Date = .distantPast
+    /// Son uzun basmanın bittiği an; parmak kalkınca gelen dokunma kartı açmasın diye.
+    @State private var lastHoldEnd: Date = .distantPast
     @GestureState private var gestureActive = false
 
     var body: some View {
@@ -159,6 +161,8 @@ struct DashboardView: View {
             .animation(.spring(duration: 0.25), value: isSelected)
             .animation(.spring(duration: 0.2), value: isDragging)
             .onTapGesture {
+                // Uzun basıp bırakınca gelen dokunma yok sayılır (seçim kalsın, kart açılmasın).
+                guard draggingId == nil, Date().timeIntervalSince(lastHoldEnd) > 0.3 else { return }
                 // Android: seçim varken dokunmak kartı açmaz, seçimi kaldırır (bütçe kartı hariç).
                 if selectedId == nil || card.type == .budget {
                     clearSelection()
@@ -167,7 +171,10 @@ struct DashboardView: View {
                     clearSelection()
                 }
             }
-            .gesture(dragGesture(for: card))
+            // `.gesture` ScrollView içinde kaydırmayı yutuyordu (iOS 18+ hareketler UIKit tanıyıcısıdır).
+            // Eşzamanlı hareket kaydırmayı ScrollView'a bırakır: parmak 10 pt kayarsa uzun basma düşer ve
+            // liste kayar; yarım saniye kıpırdamadan basılı tutulursa `scrollDisabled` kaydırmayı kapatır.
+            .simultaneousGesture(dragGesture(for: card))
             .accessibilityAction(named: card.isExpanded ? L("kucult") : L("buyut")) { toggle(card, \.isExpanded) }
             .accessibilityAction(named: L("ios_hide_card")) { toggle(card, \.isVisible) }
     }
@@ -282,6 +289,7 @@ struct DashboardView: View {
     }
 
     private func finishDrag() {
+        lastHoldEnd = Date()
         withAnimation(.spring(duration: 0.25)) {
             draggingId = nil
             dropTargetId = nil
