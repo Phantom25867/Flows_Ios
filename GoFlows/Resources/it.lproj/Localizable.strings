@@ -44,6 +44,10 @@
 "ana_para_birimi_2" = "Valuta principale: %1$@ → %2$@";
 "ana_para_birimi_olarak" = "Valuta principale impostata su %1$@ (%2$@)";
 "ana_para_birimini_yapmak" = "Vuoi impostare %1$@ come valuta principale?";
+"android_label_credit_none" = "Prezzo condiviso, ma questa etichetta non ha dato scansioni.";
+"android_label_reading" = "Lettura dell'etichetta...";
+"android_label_retake" = "Scatta di nuovo";
+"android_market_prices_load_failed" = "Impossibile caricare i prezzi. Controlla la connessione e riprova.";
 "app_logo" = "Logo dell'app";
 "app_logo_large" = "Logo dell'app";
 "arama_kelimesini_veya_secili" = "Cancella la ricerca o i filtri per vedere tutte le voci.";
@@ -64,6 +68,10 @@
 "aylik_harcama_onerisi" = "Consiglio di spesa mensile";
 "aylik_limiti" = "Limite mensile %1$@";
 "aylik_tavan_tutar" = "Tetto mensile (%1$@)";
+"aylik_toplam_butce" = "Budget mensile totale";
+"aylik_toplam_butce_aciklama" = "Tutte le spese del periodo contano per questo limite. Lascia vuoto o inserisci 0 per rimuoverlo.";
+"aylik_toplam_butce_gunluk" = "Puoi spendere %1$@ al giorno fino alla fine del periodo";
+"aylik_toplam_butce_yok" = "Imposta un limite di spesa per tutto il periodo";
 "baglantiyi_kes" = "Scollega";
 "bakiyeleri_gizle" = "Nascondi saldi";
 "banka_karti" = "Bancomat";
@@ -93,6 +101,7 @@
 "bugun" = "Oggi";
 "bugun_2" = "oggi";
 "bugune_tekrarlandi" = "\"%1$@\" ripetuto per oggi";
+"bulut_esitleme_hatasi" = "La sincronizzazione cloud si è interrotta; per ora le modifiche sono solo su questo dispositivo. Riapri l'app.";
 "bulut_finans_panelinize_erismek" = "Inserisci i tuoi dati per accedere alla dashboard finanziaria nel cloud.";
 "butce" = "Budget";
 "butce_asimi" = "Budget superato";
@@ -111,6 +120,8 @@
 "cikis_yapmak_istiyor_musunuz" = "Vuoi davvero uscire?";
 "cloud_sync_error" = "Le ultime modifiche non sono state salvate nel cloud. Controlla la connessione e riapri l'app. Tocca per chiudere.";
 "cok_fazla_deneme_yapildi" = "Troppi tentativi. Riprova più tardi.";
+"cokme_raporlari" = "Invia report sugli arresti anomali";
+"cokme_raporlari_aciklama" = "Se l'app si arresta, vengono inviati dati tecnici; mai importi o movimenti";
 "csv_olarak_disa_aktar" = "Esporta come CSV";
 "csv_olusturulamadi" = "Impossibile creare il CSV.";
 "daha_az_gider_olustu" = "%1$@ hai speso %2$@ in meno.";
@@ -137,6 +148,12 @@
 "drive_geri_yukle" = "Ripristina da Drive";
 "drive_geri_yukle_aciklama" = "Scegli uno dei backup su Drive";
 "drive_isleniyor" = "In corso…";
+"drive_otomatik_aciklama#many" = "Una volta al giorno, in carica e con Wi-Fi. Vengono conservati gli ultimi %1$@ backup automatici.";
+"drive_otomatik_aciklama#one" = "Una volta al giorno, in carica e con Wi-Fi. Viene conservato l'ultimo %1$@ backup automatico.";
+"drive_otomatik_aciklama#other" = "Una volta al giorno, in carica e con Wi-Fi. Vengono conservati gli ultimi %1$@ backup automatici.";
+"drive_otomatik_etiket" = "Automatico";
+"drive_otomatik_izin_gerekli" = "L'ultimo backup automatico non è riuscito: Google ha di nuovo bisogno della tua autorizzazione. Tocca \"Backup su Drive\" per rinnovarla.";
+"drive_otomatik_yedek" = "Backup automatico";
 "drive_son_yedek" = "%1$@ • Ultimo backup: %2$@";
 "drive_yedek_bulunamadi" = "Ancora nessun backup su Drive";
 "drive_yedek_yok" = "%1$@ • Nessun backup su Drive";
@@ -147,6 +164,7 @@
 "duzenle" = "Modifica";
 "e_posta" = "Email";
 "e_posta_adresi" = "Indirizzo email";
+"e_posta_uygulamasi_yok" = "Nessuna app email trovata. Indirizzo: %1$@";
 "e_posta_veya_sifre" = "Email o password errati.";
 "ekle" = "Aggiungi";
 "elle_gir" = "Inserisci manualmente";
@@ -334,6 +352,9 @@
 "genislet" = "Espandi";
 "geri" = "Indietro";
 "geri_al" = "Annulla";
+"geri_bildirim_aciklama" = "Scrivici per un errore, un'idea o una domanda";
+"geri_bildirim_gonder" = "Invia feedback";
+"geri_bildirim_konu" = "Feedback su Flows";
 "geri_yukle" = "Ripristina";
 "gider" = "Uscita";
 "gider_2" = "Uscita (-)";
@@ -350,6 +371,9 @@
 "gizli" = "Nascosto";
 "gizlilik" = "Privacy";
 "gizlilik_aciklama" = "Nascondi importi e blocco app";
+"gizlilik_politikasi" = "Informativa sulla privacy";
+"gizlilik_politikasi_aciklama" = "Quali dati vengono conservati";
+"gonderim_saati" = "Orario del promemoria";
 "google_giris_basarisiz" = "Accesso con Google non riuscito. Riprova.";
 "google_giris_yapilandirilmadi" = "L'accesso con Google non è ancora configurato in questa versione.";
 "google_ile_giris" = "Accedi con Google";
@@ -377,6 +401,10 @@
 "guncellendi_kaynak" = "Aggiornato: %1$@ · Fonte: %2$@%3$@";
 "gunluk" = "Giornaliero";
 "gunluk_harcama_onerisi" = "Consiglio di spesa giornaliero";
+"gunluk_hatirlatici" = "Promemoria giornaliero";
+"gunluk_hatirlatici_aciklama" = "Ti avvisa all'orario scelto se oggi non hai registrato nulla";
+"gunluk_hatirlatici_metin" = "Oggi non hai ancora registrato nulla. Non dimenticare di aggiungere le tue spese!";
+"gunluk_hatirlatici_test" = "Prova il promemoria ora";
 "hafta" = "%1$@ / settimana";
 "haftalik" = "Settimanale";
 "haftalik_harcama_onerisi" = "Consiglio di spesa settimanale";
@@ -507,6 +535,7 @@
 "inv_updated" = "Ultimo aggiornamento: %1$@";
 "inv_value" = "Valore";
 "ios_add_hint" = "Usa il pulsante + in basso a destra per aggiungere un'entrata o una spesa.";
+"ios_drive_auto_desc" = "Una volta al giorno, quando apri l'app. Vengono conservati gli ultimi %1$@ backup automatici.";
 "ios_hide_card" = "Nascondi scheda";
 "ios_icon" = "Icona";
 "ios_label_reading" = "Lettura dell'etichetta…";
@@ -645,6 +674,7 @@
 "n_2_4_kategori_simgesini" = "2/4: Icona della categoria";
 "n_2_acik" = "%1$@/2 attivi";
 "n_3_4_alt_kategori" = "3/4: Nome della sottocategoria";
+"n_3_acik" = "%1$@/3 attivi";
 "n_3_gun" = "3 giorni";
 "n_4_4_alt_kategori" = "4/4: Icona della sottocategoria";
 "n_6_aylik_gelir_gider" = "Flusso entrate / uscite a 6 mesi";
@@ -683,6 +713,7 @@
 "ozel_alt_kategori_silme_notu" = "Le operazioni di questa sottocategoria restano nella categoria, senza sottocategoria.";
 "ozel_kategori_basili_tut" = "Tieni premuta una categoria personalizzata per rinominarla o eliminarla.";
 "ozel_kategori_silme_notu" = "Le operazioni di questa categoria verranno spostate in Altro.";
+"ozel_kategoriler_diger_icinde" = "Include le tue categorie personali: %1$@";
 "ozet_icgoruler" = "Punti chiave";
 "para_birimi_de_degissin" = "Cambiare anche la valuta?";
 "para_birimi_dil_ve" = "Valuta, lingua e paese";
@@ -762,6 +793,9 @@
 "tekrarla" = "Ripeti";
 "tekrarlama_ayarlari" = "Impostazioni di ripetizione";
 "tekrarlayan" = "Ricorrente";
+"tekrarlayan_otomatik_islendi" = "%1$@ pagamento/i ricorrente/i registrato/i automaticamente";
+"tekrarlayanlari_otomatik_isle" = "Registra automaticamente i pagamenti ricorrenti";
+"tekrarlayanlari_otomatik_isle_aciklama" = "Aggiunge la voce nel giorno previsto; eliminala se non è stata pagata";
 "tema" = "Tema";
 "tema_aciklama" = "Modalità chiara, scura e tema colori";
 "tema_ametist" = "Ametista";
@@ -781,6 +815,7 @@
 "temizle" = "Cancella";
 "toplam_gelir" = "Entrate totali";
 "toplam_gider" = "Uscite totali";
+"toplam_sinir" = "Limite totale (%1$@)";
 "toplu_sil" = "Elimina selezionate";
 "transfer" = "Trasferimento";
 "transfer_amount" = "Importo inviato";
@@ -844,6 +879,7 @@
 "yaklasan_sabit_odemeler" = "Pagamenti fissi in arrivo";
 "yarin" = "domani";
 "yedegi_eposta_ile_gonder" = "Invia a te stesso via email";
+"yedek_dosyadan_geri_yukle_uyari" = "I dati attuali saranno sostituiti dal backup del file selezionato.";
 "yedek_eposta_aciklama" = "Invia il file di backup come allegato";
 "yedek_eposta_konu" = "Backup di Flows";
 "yedek_eposta_metin" = "Il backup di Flows è in allegato. Per ripristinarlo apri Impostazioni > Account > Ripristina backup nell’app.";

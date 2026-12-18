@@ -31,6 +31,7 @@ struct MainView: View {
     @State private var pendingShare: PendingPriceShare?
     /// Kısa bilgi satırı (ör. sesli fiyat kaydedildi); birkaç saniye sonra kaybolur.
     @State private var toast: String?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         VStack(spacing: 0) {
@@ -117,6 +118,14 @@ struct MainView: View {
             try? await Task.sleep(nanoseconds: 2_500_000_000)
             guard !Task.isCancelled else { return }
             withAnimation { toast = nil }
+        }
+        // Tekrarlayan ödemeler günü gelince kendiliğinden işlenir (açılışta ve uygulamaya dönüldüğünde).
+        .task { runAutoRecord() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { runAutoRecord() }
+        }
+        .onChange(of: store.settings.autoRecordRecurring) { _, enabled in
+            if enabled { runAutoRecord() }
         }
         // Portföy kartı güncel kalsın diye fiyatlar açılışta (15 dk'dan eskiyse) yenilenir.
         .task(id: store.assets.map(\.id)) { await store.refreshPrices() }
@@ -218,7 +227,9 @@ struct MainView: View {
             LabelScanView(store: store)
         }
         .sheet(isPresented: $showSettings) {
-            SettingsView(store: store, onLogout: onLogout, auth: auth)
+            SettingsView(store: store, onLogout: onLogout, auth: auth,
+                         onOpenAccounts: { openFromSettings { showAccounts = true } },
+                         onOpenInvestments: { openFromSettings { showInvestments = true } })
         }
         // İlk açılışta ülke ve para birimi sorulur; bu cihazda ayarı olan ya da bulutta
         // ayar belgesi bulunan hesaplara gösterilmez.
@@ -231,7 +242,8 @@ struct MainView: View {
         NotificationInputs(transactions: store.transactions, limits: store.categoryLimits,
                            budgetAlerts: store.settings.budgetAlertsEnabled, reminders: store.settings.paymentRemindersEnabled,
                            horizon: store.settings.storyHorizonDays, startDay: store.settings.budgetStartDay,
-                           currency: store.mainCurrency.code)
+                           currency: store.mainCurrency.code,
+                           dailyReminder: store.settings.dailyReminderEnabled, dailyMinutes: store.settings.dailyReminderMinutes)
     }
 
     /// Fiş fotoğrafındaki toplamı okur ve düzenleyiciyi açar (Android: toplam + fotoğraf, tür gider).
@@ -348,6 +360,19 @@ struct MainView: View {
         .accessibilityHidden(!isSelected)
     }
 
+    private func runAutoRecord() {
+        let count = store.autoRecordRecurring()
+        if count > 0 { withAnimation { toast = L("tekrarlayan_otomatik_islendi", count) } }
+        // Drive otomatik yedeği (açıksa ve son yedek 20 saatten eskiyse); Android'de günlük arka plan işi.
+        Task { await DriveBackup.runAutoBackupIfDue(prefs: store.prefs, makeJson: store.makeBackup) }
+    }
+
+    /// Ayarlar kapanınca başka bir sayfa açar (iki sayfa aynı anda açılamaz).
+    private func openFromSettings(_ open: @escaping () -> Void) {
+        showSettings = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: open)
+    }
+
     private func closeAiHub() {
         withAnimation(.easeOut(duration: 0.2)) { showAiHub = false }
     }
@@ -403,4 +428,6 @@ private struct NotificationInputs: Equatable {
     let horizon: Int
     let startDay: Int
     let currency: String
+    let dailyReminder: Bool
+    let dailyMinutes: Int
 }

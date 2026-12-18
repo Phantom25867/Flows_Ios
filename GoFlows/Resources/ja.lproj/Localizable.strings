@@ -42,6 +42,10 @@
 "ana_para_birimi_2" = "基本通貨: %1$@ → %2$@";
 "ana_para_birimi_olarak" = "基本通貨を%1$@（%2$@）に設定しました";
 "ana_para_birimini_yapmak" = "%1$@を基本通貨にしますか？";
+"android_label_credit_none" = "価格を共有しましたが、この棚札では回数は付与されませんでした。";
+"android_label_reading" = "棚札を読み取り中...";
+"android_label_retake" = "撮り直す";
+"android_market_prices_load_failed" = "価格を読み込めませんでした。接続を確認してもう一度お試しください。";
 "app_logo" = "アプリのロゴ";
 "app_logo_large" = "アプリのロゴ";
 "arama_kelimesini_veya_secili" = "検索語やフィルタをクリアするとすべての記録が表示されます。";
@@ -60,6 +64,10 @@
 "aylik_harcama_onerisi" = "1か月の支出目安";
 "aylik_limiti" = "%1$@の月間上限";
 "aylik_tavan_tutar" = "月間上限額（%1$@）";
+"aylik_toplam_butce" = "月の合計予算";
+"aylik_toplam_butce_aciklama" = "期間内のすべての支出がこの上限に含まれます。削除するには空欄にするか0を入力してください。";
+"aylik_toplam_butce_gunluk" = "期間終了まで1日あたり%1$@使えます";
+"aylik_toplam_butce_yok" = "期間全体の支出上限を1つ設定します";
 "baglantiyi_kes" = "接続を解除";
 "bakiyeleri_gizle" = "残高を隠す";
 "banka_karti" = "デビットカード";
@@ -89,6 +97,7 @@
 "bugun" = "今日";
 "bugun_2" = "今日";
 "bugune_tekrarlandi" = "「%1$@」を今日の日付で繰り返しました";
+"bulut_esitleme_hatasi" = "クラウド同期が停止しました。変更は今のところこの端末にのみ保存されています。アプリを開き直してください。";
 "bulut_finans_panelinize_erismek" = "クラウドの家計ダッシュボードにアクセスするには、情報を入力してください。";
 "butce" = "予算";
 "butce_asimi" = "予算超過";
@@ -107,6 +116,8 @@
 "cikis_yapmak_istiyor_musunuz" = "本当にログアウトしますか？";
 "cloud_sync_error" = "最新の変更をクラウドに保存できませんでした。接続を確認してアプリを開き直してください。タップして閉じます。";
 "cok_fazla_deneme_yapildi" = "試行回数が多すぎます。しばらくしてからもう一度お試しください。";
+"cokme_raporlari" = "クラッシュレポートを送信";
+"cokme_raporlari_aciklama" = "クラッシュ時に技術情報のみ送信します。金額や記録は送信しません";
 "csv_olarak_disa_aktar" = "CSV でエクスポート";
 "csv_olusturulamadi" = "CSV を作成できませんでした。";
 "daha_az_gider_olustu" = "%1$@支出が%2$@減りました。";
@@ -131,6 +142,10 @@
 "drive_geri_yukle" = "ドライブから復元";
 "drive_geri_yukle_aciklama" = "ドライブのバックアップを選択";
 "drive_isleniyor" = "処理中…";
+"drive_otomatik_aciklama#other" = "1日1回、充電中かつWi-Fi接続時に実行します。最新%1$@件の自動バックアップを保持します。";
+"drive_otomatik_etiket" = "自動";
+"drive_otomatik_izin_gerekli" = "前回の自動バックアップに失敗しました。Googleの許可が再度必要です。「ドライブにバックアップ」をタップして更新してください。";
+"drive_otomatik_yedek" = "自動バックアップ";
 "drive_son_yedek" = "%1$@ • 最終バックアップ: %2$@";
 "drive_yedek_bulunamadi" = "ドライブにバックアップはまだありません";
 "drive_yedek_yok" = "%1$@ • ドライブのバックアップはまだありません";
@@ -141,6 +156,7 @@
 "duzenle" = "編集";
 "e_posta" = "メール";
 "e_posta_adresi" = "メールアドレス";
+"e_posta_uygulamasi_yok" = "メールアプリが見つかりません。アドレス: %1$@";
 "e_posta_veya_sifre" = "メールアドレスまたはパスワードが正しくありません。";
 "ekle" = "追加";
 "elle_gir" = "手入力";
@@ -328,6 +344,9 @@
 "genislet" = "展開";
 "geri" = "戻る";
 "geri_al" = "元に戻す";
+"geri_bildirim_aciklama" = "不具合・提案・質問をお送りください";
+"geri_bildirim_gonder" = "フィードバックを送信";
+"geri_bildirim_konu" = "Flows フィードバック";
 "geri_yukle" = "復元";
 "gider" = "支出";
 "gider_2" = "支出（-）";
@@ -344,6 +363,9 @@
 "gizli" = "非表示";
 "gizlilik" = "プライバシー";
 "gizlilik_aciklama" = "金額の非表示とアプリロック";
+"gizlilik_politikasi" = "プライバシーポリシー";
+"gizlilik_politikasi_aciklama" = "保存されるデータについて";
+"gonderim_saati" = "通知時刻";
 "google_giris_basarisiz" = "Google でログインできませんでした。もう一度お試しください。";
 "google_giris_yapilandirilmadi" = "このバージョンでは Google ログインがまだ設定されていません。";
 "google_ile_giris" = "Google でログイン";
@@ -363,6 +385,10 @@
 "guncellendi_kaynak" = "更新: %1$@ · 提供: %2$@%3$@";
 "gunluk" = "毎日";
 "gunluk_harcama_onerisi" = "1日の支出目安";
+"gunluk_hatirlatici" = "毎日のリマインダー";
+"gunluk_hatirlatici_aciklama" = "今日まだ記録していなければ、選んだ時刻にお知らせします";
+"gunluk_hatirlatici_metin" = "今日はまだ記録がありません。支出の記録を忘れずに！";
+"gunluk_hatirlatici_test" = "今すぐリマインダーをテスト";
 "hafta" = "%1$@ / 週";
 "haftalik" = "毎週";
 "haftalik_harcama_onerisi" = "1週間の支出目安";
@@ -491,6 +517,7 @@
 "inv_updated" = "最終更新: %1$@";
 "inv_value" = "評価額";
 "ios_add_hint" = "右下の＋ボタンで収入や支出を追加できます。";
+"ios_drive_auto_desc" = "1日1回、アプリを開いたときに。最新の自動バックアップを%1$@件保存します。";
 "ios_hide_card" = "カードを非表示";
 "ios_icon" = "アイコン";
 "ios_label_reading" = "値札を読み取り中…";
@@ -621,6 +648,7 @@
 "n_2_4_kategori_simgesini" = "2/4: カテゴリのアイコンを選択";
 "n_2_acik" = "%1$@/2 オン";
 "n_3_4_alt_kategori" = "3/4: サブカテゴリ名を入力";
+"n_3_acik" = "%1$@/3 オン";
 "n_3_gun" = "3日";
 "n_4_4_alt_kategori" = "4/4: サブカテゴリのアイコンを選択";
 "n_6_aylik_gelir_gider" = "6か月の収入 / 支出の推移";
@@ -657,6 +685,7 @@
 "ozel_alt_kategori_silme_notu" = "このサブカテゴリの記録はカテゴリに残り、サブカテゴリのみ解除されます。";
 "ozel_kategori_basili_tut" = "カスタムカテゴリを長押しすると、名前の変更や削除ができます。";
 "ozel_kategori_silme_notu" = "このカテゴリの記録は「その他」に移動されます。";
+"ozel_kategoriler_diger_icinde" = "自分で作ったカテゴリを含む: %1$@";
 "ozet_icgoruler" = "ポイント";
 "para_birimi_de_degissin" = "通貨も変更しますか？";
 "para_birimi_dil_ve" = "通貨・言語・国の設定";
@@ -732,6 +761,9 @@
 "tekrarla" = "繰り返す";
 "tekrarlama_ayarlari" = "繰り返しの設定";
 "tekrarlayan" = "繰り返し";
+"tekrarlayan_otomatik_islendi" = "定期支払いを%1$@件自動で記録しました";
+"tekrarlayanlari_otomatik_isle" = "定期支払いを自動で記録";
+"tekrarlayanlari_otomatik_isle_aciklama" = "支払日に記録を追加します。未払いなら削除できます";
 "tema" = "テーマ";
 "tema_aciklama" = "ライト・ダークモードとカラーテーマ";
 "tema_ametist" = "アメジスト";
@@ -751,6 +783,7 @@
 "temizle" = "クリア";
 "toplam_gelir" = "収入合計";
 "toplam_gider" = "支出合計";
+"toplam_sinir" = "合計上限 (%1$@)";
 "toplu_sil" = "まとめて削除";
 "transfer" = "振替";
 "transfer_amount" = "送金額";
@@ -812,6 +845,7 @@
 "yaklasan_sabit_odemeler" = "今後の固定支払い";
 "yarin" = "明日";
 "yedegi_eposta_ile_gonder" = "自分にメールで送る";
+"yedek_dosyadan_geri_yukle_uyari" = "現在のデータは選択したファイルのバックアップに置き換えられます。";
 "yedek_eposta_aciklama" = "バックアップファイルをメールに添付して送信";
 "yedek_eposta_konu" = "Flowsのバックアップ";
 "yedek_eposta_metin" = "Flowsのバックアップを添付しました。復元するにはアプリの「設定 > アカウント > バックアップから復元」を開いてください。";

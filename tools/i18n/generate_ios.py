@@ -5,8 +5,8 @@ GoFlows iOS çeviri üreticisi.
 tools/i18n/<dil>.tsv dosyalarından (Android ile ortak anahtar seti) her dil için
 GoFlows/Resources/<dil>.lproj/Localizable.strings üretir.
 
-- Android biçim belirteçleri iOS'a çevrilir: %1$s -> %1$@ (Swift String argümanları için).
-  %1$d ve %% olduğu gibi kalır.
+- Android biçim belirteçleri iOS'a çevrilir: %1$s ve %1$d -> %1$@; L() tüm argümanları metne çevirdiği için
+  %d'ye metin verilirse yanlış yazılırdı. %% olduğu gibi kalır.
 - Çoğul biçimler ("key#one", "key#other" ...) ayrı anahtar olarak yazılır; seçim
   Swift tarafında L10n.plural(...) içindeki dil kurallarıyla yapılır.
 - tr.tsv anahtar setini tanımlar; eksik/fazla anahtar veya belirteç uyuşmazlığında hata verir.
@@ -58,7 +58,7 @@ def placeholders(text):
 
 
 def to_ios(text):
-    text = PLACEHOLDER.sub(lambda m: f"%{m.group(1)}$" + ("@" if m.group(2) == "s" else m.group(2)), text)
+    text = PLACEHOLDER.sub(lambda m: f"%{m.group(1)}$" + ("@" if m.group(2) in "sd" else m.group(2)), text)
     return text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
 

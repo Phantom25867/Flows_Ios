@@ -649,6 +649,10 @@ drive_baglan	Google ドライブに接続
 drive_baglan_aciklama	バックアップを自分のドライブに保存
 drive_yedekle	ドライブにバックアップ
 drive_son_yedek	%1$s • 最終バックアップ: %2$s
+drive_otomatik_yedek	自動バックアップ
+drive_otomatik_aciklama#other	1日1回、充電中かつWi-Fi接続時に実行します。最新%1$d件の自動バックアップを保持します。
+drive_otomatik_izin_gerekli	前回の自動バックアップに失敗しました。Googleの許可が再度必要です。「ドライブにバックアップ」をタップして更新してください。
+drive_otomatik_etiket	自動
 drive_yedek_yok	%1$s • ドライブのバックアップはまだありません
 drive_geri_yukle	ドライブから復元
 drive_geri_yukle_aciklama	ドライブのバックアップを選択
@@ -662,6 +666,7 @@ drive_yedekler	ドライブのバックアップ
 drive_yedek_bulunamadi	ドライブにバックアップはまだありません
 yedek_geri_yuklensin_mi	このバックアップを復元しますか？
 yedek_geri_yukle_uyari	現在のデータは %1$s のバックアップに置き換えられます。
+yedek_dosyadan_geri_yukle_uyari	現在のデータは選択したファイルのバックアップに置き換えられます。
 geri_yukle	復元
 drive_baglanti_kesilsin_mi	Google ドライブの接続を解除しますか？
 drive_baglanti_kes_uyari	ドライブのバックアップは削除されません。いつでも再接続できます。
@@ -685,6 +690,7 @@ hesap_silme_sifre	確認のためのパスワード
 hesap_silme_google	確認のため、Google アカウントでもう一度ログインするよう求められます。
 kalici_olarak_sil	完全に削除
 hesap_silinemedi	アカウントを削除できませんでした。インターネット接続を確認して、もう一度お試しください。
+bulut_esitleme_hatasi	クラウド同期が停止しました。変更は今のところこの端末にのみ保存されています。アプリを開き直してください。
 hesap_silindi	アカウントを削除しました。
 google_giris_yapilandirilmadi	このバージョンでは Google ログインがまだ設定されていません。
 google_giris_basarisiz	Google でログインできませんでした。もう一度お試しください。
@@ -776,6 +782,29 @@ fam_export_first	先に書き出す
 fam_limits_owner_only	家族の上限を変更できるのは管理者だけです。
 fam_csv_added_by	追加した人
 fam_former_named	%1$s（元メンバー）
+aylik_toplam_butce	月の合計予算
+aylik_toplam_butce_yok	期間全体の支出上限を1つ設定します
+aylik_toplam_butce_gunluk	期間終了まで1日あたり%1$s使えます
+aylik_toplam_butce_aciklama	期間内のすべての支出がこの上限に含まれます。削除するには空欄にするか0を入力してください。
+toplam_sinir	合計上限 (%1$s)
+ozel_kategoriler_diger_icinde	自分で作ったカテゴリを含む: %1$s
+gizlilik_politikasi	プライバシーポリシー
+gizlilik_politikasi_aciklama	保存されるデータについて
+geri_bildirim_gonder	フィードバックを送信
+geri_bildirim_aciklama	不具合・提案・質問をお送りください
+geri_bildirim_konu	Flows フィードバック
+e_posta_uygulamasi_yok	メールアプリが見つかりません。アドレス: %1$s
+cokme_raporlari	クラッシュレポートを送信
+cokme_raporlari_aciklama	クラッシュ時に技術情報のみ送信します。金額や記録は送信しません
+tekrarlayanlari_otomatik_isle	定期支払いを自動で記録
+tekrarlayanlari_otomatik_isle_aciklama	支払日に記録を追加します。未払いなら削除できます
+tekrarlayan_otomatik_islendi	定期支払いを%1$d件自動で記録しました
+gunluk_hatirlatici	毎日のリマインダー
+gunluk_hatirlatici_aciklama	今日まだ記録していなければ、選んだ時刻にお知らせします
+gonderim_saati	通知時刻
+gunluk_hatirlatici_metin	今日はまだ記録がありません。支出の記録を忘れずに！
+gunluk_hatirlatici_test	今すぐリマインダーをテスト
+n_3_acik	%1$s/3 オン
 market_prices_title	スーパーの価格
 market_prices_empty	共有された価格はまだありません。棚札を撮影してレシート読み取り回数を獲得しましょう。
 market_prices_add_label	棚札を追加
@@ -809,6 +838,10 @@ share_prices_ask_title	価格を共有しますか？
 share_prices_ask_body	このレシートの商品価格を匿名で共有リストに追加できます。共有されるのは商品、価格、店舗、日付のみです。設定からいつでもオフにできます。
 share_prices_ask_yes	共有
 share_prices_ask_no	共有しない
+android_label_reading	棚札を読み取り中...
+android_label_credit_none	価格を共有しましたが、この棚札では回数は付与されませんでした。
+android_label_retake	撮り直す
+android_market_prices_load_failed	価格を読み込めませんでした。接続を確認してもう一度お試しください。
 products_title	商品
 products_search_hint	商品を検索（例：牛乳）
 products_empty	過去30日間にこの商品の価格は共有されていません。
@@ -824,3 +857,4 @@ ios_market_prices_card_desc	共有のスーパー価格とレシート読み取�
 ios_label_reading	値札を読み取り中…
 ios_market_prices_load_failed	価格を読み込めませんでした。接続を確認してもう一度お試しください。
 ios_label_take_photo	値札を撮影
+ios_drive_auto_desc	1日1回、アプリを開いたときに。最新の自動バックアップを%1$d件保存します。

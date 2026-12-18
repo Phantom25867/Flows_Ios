@@ -15,11 +15,16 @@ struct ReportsView: View {
     @State private var period = BudgetPeriod.current
     @State private var scope: Scope = .monthly
     @State private var breakdownType: TransactionType = .EXPENSE
-    @State private var highlighted: TransactionCategory?
+    @State private var highlighted: ReportCategory?
 
     var body: some View {
         let display = store.displayTransactions
-        let report = MonthReport(transactions: display, period: period)
+        let report = MonthReport(transactions: display, period: period) { item in
+            // Özel kategoriler raporda kendi adıyla görünür (Android `categoryDisplayOf`).
+            let shown = store.categoryDisplay(for: item)
+            let id = store.customCategory(item.categoryId) != nil ? item.categoryId : item.category.id
+            return ReportCategory(id: id, label: shown.label, symbol: shown.symbol, color: shown.color)
+        }
 
         ScrollView {
             VStack(spacing: 14) {
@@ -68,6 +73,28 @@ struct ReportsView: View {
     }
 }
 
+/// Raporda bir kategori satırı: yerleşik kategori ya da kullanıcının özel kategorisi.
+struct ReportCategory: Hashable {
+    let id: String
+    let label: String
+    let symbol: String
+    let color: Color
+
+    init(id: String, label: String, symbol: String, color: Color) {
+        self.id = id
+        self.label = label
+        self.symbol = symbol
+        self.color = color
+    }
+
+    init(_ category: TransactionCategory) {
+        self.init(id: category.id, label: category.label, symbol: category.symbol, color: category.color)
+    }
+
+    static func == (lhs: ReportCategory, rhs: ReportCategory) -> Bool { lhs.id == rhs.id }
+    func hash(into hasher: inout Hasher) { hasher.combine(id) }
+}
+
 /// Seçili dönemin rapor hesapları.
 struct MonthReport {
     struct TrendPoint: Identifiable {
@@ -85,13 +112,14 @@ struct MonthReport {
     let count: Int
     let prevExpense: Double
     let trend: [TrendPoint]
-    let expenseByCategory: [(TransactionCategory, Double)]
-    let incomeByCategory: [(TransactionCategory, Double)]
+    let expenseByCategory: [(ReportCategory, Double)]
+    let incomeByCategory: [(ReportCategory, Double)]
     let paymentBreakdown: [(PaymentMethod, Double)]
 
     var net: Double { income - expense }
 
-    init(transactions: [TransactionItem], period: YearMonth, nowMillis: Int64 = .nowMillis) {
+    init(transactions: [TransactionItem], period: YearMonth, nowMillis: Int64 = .nowMillis,
+         categoryOf: (TransactionItem) -> ReportCategory = { ReportCategory($0.category) }) {
         self.period = period
         isCurrent = BudgetPeriod.yearMonth(of: nowMillis) == period
         let month = transactions.filter { BudgetPeriod.yearMonth(of: $0.timestampMillis) == period }
@@ -124,8 +152,8 @@ struct MonthReport {
             )
         }
 
-        func breakdown(_ type: TransactionType) -> [(TransactionCategory, Double)] {
-            Dictionary(grouping: month.filter { $0.type == type }, by: \.category)
+        func breakdown(_ type: TransactionType) -> [(ReportCategory, Double)] {
+            Dictionary(grouping: month.filter { $0.type == type }, by: categoryOf)
                 .map { ($0.key, $0.value.reduce(0) { $0 + $1.amount }) }
                 .sorted { $0.1 > $1.1 }
         }
@@ -195,8 +223,8 @@ private struct SixMonthChart: View {
 
 private struct CategoryBreakdownCard: View {
     @Binding var type: TransactionType
-    let entries: [(TransactionCategory, Double)]
-    @Binding var highlighted: TransactionCategory?
+    let entries: [(ReportCategory, Double)]
+    @Binding var highlighted: ReportCategory?
 
     var body: some View {
         let total = entries.reduce(0) { $0 + $1.1 }

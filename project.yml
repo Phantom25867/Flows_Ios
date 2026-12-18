@@ -95,6 +95,10 @@ schemes:
       targets:
         GoFlows: all
         GoFlowsTests: [test]
+    # Kullanıcının Mac'inde (macOS 15, x86_64 simülatör) hata ayıklayıcı uygulamaya bağlanamıyor
+    # ("Not allowed to attach to process"); Cmd+R hata ayıklayıcısız çalışsın. Gerekirse true yapılır.
+    run:
+      debugEnabled: false
     test:
       targets: [GoFlowsTests]
       gatherCoverageData: true

@@ -115,6 +115,8 @@ struct TransactionEditorView: View {
                     }
                 }
                 Section {
+                    // Android'deki gibi tür seçici yalnızca var olan kaydı düzenlerken görünür; yenide başlık türü söyler.
+                    if existing != nil {
                     Picker("", selection: $type) {
                         Text(L("gider_2")).tag(TransactionType.EXPENSE)
                         Text(L("gelir_3")).tag(TransactionType.INCOME)
@@ -129,6 +131,7 @@ struct TransactionEditorView: View {
                             categoryId = (newType == .INCOME ? TransactionCategory.SALARY : .DINING).id
                             subCategoryId = nil
                         }
+                    }
                     }
 
                     HStack(spacing: 8) {
@@ -275,7 +278,7 @@ struct TransactionEditorView: View {
             }
             .scrollContentBackground(.hidden)
             .background(GFColor.surface.ignoresSafeArea())
-            .navigationTitle(existing == nil ? L("yeni_islem_ekle") : L("islemi_duzenle"))
+            .navigationTitle(existing != nil ? L("islemi_duzenle") : (type == .INCOME ? L("gelir_ekle") : L("gider_ekle")))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

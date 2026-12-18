@@ -8,6 +8,7 @@ enum NotificationScheduler {
     private static let budgetMarksKey = "notified_budget_alerts"
     private static let paymentMarksKey = "notified_payment_reminders"
     private static let paymentPrefix = "pay|"
+    private static let dailyPrefix = "daily|"
     /// Ödeme hatırlatıcısının gönderildiği saat.
     private static let reminderHour = 9
 
@@ -33,13 +34,41 @@ enum NotificationScheduler {
     /// Veri veya ayar değişince çağrılır.
     static func update(store: FinanceStore) async {
         let settings = store.settings
-        guard settings.budgetAlertsEnabled || settings.paymentRemindersEnabled else {
+        guard settings.budgetAlertsEnabled || settings.paymentRemindersEnabled || settings.dailyReminderEnabled else {
             await removePaymentRequests()
+            await removeDailyRequests()
             return
         }
         guard await ensureAuthorization() else { return }
         if settings.budgetAlertsEnabled { postBudgetAlerts(store: store) }
         await schedulePaymentReminders(store: store, enabled: settings.paymentRemindersEnabled)
+        await scheduleDailyReminders(store: store)
+    }
+
+    // MARK: Günlük hatırlatıcı
+
+    private static func removeDailyRequests() async {
+        let pending = await center.pendingNotificationRequests()
+        center.removePendingNotificationRequests(withIdentifiers: pending.map(\.identifier).filter { $0.hasPrefix(dailyPrefix) })
+    }
+
+    /// Önümüzdeki günler için seçili saatte hatırlatıcı kurar; bugün kayıt girildiyse bugünkü atlanır
+    /// (Android'de sunucu "bugün kayıt var mı" diye bakar; burada kayıt değişince takvim yenilenir).
+    private static func scheduleDailyReminders(store: FinanceStore) async {
+        await removeDailyRequests()
+        guard store.settings.dailyReminderEnabled else { return }
+        let calendar = Calendar.current
+        let now = Date()
+        let todayStart = calendar.startOfDay(for: now).millis
+        let hasRecordToday = store.transactions.contains { $0.timestampMillis >= todayStart && $0.timestampMillis <= now.millis }
+        let dates = DailyReminderSchedule.fireDates(now: now, minutes: store.settings.dailyReminderMinutes,
+                                                    hasRecordToday: hasRecordToday, calendar: calendar)
+        for date in dates {
+            let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            post(id: dailyPrefix + String(calendar.startOfDay(for: date).millis), title: L("gunluk_hatirlatici"),
+                 body: L("gunluk_hatirlatici_metin"), trigger: trigger)
+        }
     }
 
     // MARK: Bütçe uyarıları

@@ -9,6 +9,7 @@ struct BudgetView: View {
     @State private var period = BudgetPeriod.current
     @State private var editingCategory: TransactionCategory?
     @State private var showSavingsEditor = false
+    @State private var showMonthlyLimitEditor = false
     @State private var toast: String?
 
     var body: some View {
@@ -26,16 +27,32 @@ struct BudgetView: View {
 
                 BudgetCockpitCard(snapshot: snapshot, isCurrent: isCurrent)
 
+                MonthlyLimitCard(
+                    status: MonthlyLimitStatus(periodItems: monthItems, limit: store.monthlyLimit,
+                                               remainingDays: snapshot.remainingDays, isCurrent: isCurrent),
+                    onEdit: { showMonthlyLimitEditor = true }
+                )
+
                 limitsHeader(limits: limits, spent: spentByCategory)
 
                 ForEach(TransactionCategory.allCases.filter(\.canHaveLimit)) { category in
-                    CategoryBudgetCard(
-                        category: category,
-                        spent: spentByCategory[category] ?? 0,
-                        limit: limits[category],
-                        onTap: { editingCategory = category },
-                        onQuickAdd: { onQuickAdd(category) }
-                    )
+                    VStack(alignment: .leading, spacing: 6) {
+                        CategoryBudgetCard(
+                            category: category,
+                            spent: spentByCategory[category] ?? 0,
+                            limit: limits[category],
+                            onTap: { editingCategory = category },
+                            onQuickAdd: { onQuickAdd(category) }
+                        )
+                        // Özel kategorilerin harcaması "Diğer" limitine sayılır; hangi kategoriden ne kadar
+                        // geldiği burada adıyla gösterilir (Android a03e5ff).
+                        if category == .GENERAL, let summary = customCategorySummary(monthItems) {
+                            Text(summary)
+                                .font(.system(size: 12))
+                                .foregroundStyle(GFColor.textSecondary)
+                                .padding(.horizontal, 12)
+                        }
+                    }
                 }
 
                 RecurringObligationsCard(
@@ -76,10 +93,23 @@ struct BudgetView: View {
             )
             .presentationDetents([.medium])
         }
+        .sheet(isPresented: $showMonthlyLimitEditor) {
+            MonthlyLimitEditor(store: store).presentationDetents([.medium])
+        }
         .sheet(isPresented: $showSavingsEditor) {
             SavingsEditor(store: store).presentationDetents([.medium])
         }
         .overlay(alignment: .bottom) { ToastView(text: $toast) }
+    }
+
+    private func customCategorySummary(_ items: [TransactionItem]) -> String? {
+        let custom = items.filter { $0.type == .EXPENSE && store.customCategory($0.categoryId) != nil }
+        guard !custom.isEmpty else { return nil }
+        let sums = Dictionary(grouping: custom) { store.categoryDisplay(for: $0).label }
+            .map { ($0.key, $0.value.reduce(0) { $0 + $1.amount }) }
+            .sorted { $0.1 > $1.1 }
+        let text = sums.map { "\($0.0) \(Money.format($0.1, showDecimals: false))" }.joined(separator: " · ")
+        return L("ozel_kategoriler_diger_icinde", text)
     }
 
     private func limitsHeader(limits: [TransactionCategory: Double], spent: [TransactionCategory: Double]) -> some View {
@@ -538,6 +568,120 @@ private struct SavingsEditor: View {
                         dismiss()
                     }
                     .disabled(current == nil || target == nil)
+                }
+            }
+        }
+    }
+}
+
+/// Aylık toplam bütçe kartının değerleri (Android `monthlyLimitStatus`).
+struct MonthlyLimitStatus {
+    let spent: Double
+    let limit: Double
+    let remaining: Double
+    let ratio: Double
+    /// Yalnızca içinde bulunulan dönemde: kalan tutarın kalan günlere bölünmüşü.
+    let dailyAllowance: Double?
+
+    init(periodItems: [TransactionItem], limit: Double, remainingDays: Int, isCurrent: Bool) {
+        spent = periodItems.filter { $0.type == .EXPENSE }.reduce(0) { $0 + $1.amount }
+        self.limit = limit
+        remaining = limit - spent
+        ratio = limit > 0 ? spent / limit : 0
+        dailyAllowance = (isCurrent && limit > 0 && remaining > 0) ? remaining / Double(max(remainingDays, 1)) : nil
+    }
+}
+
+/// Dönemin tamamı için tek harcama sınırı (Android `MonthlyLimitCard`).
+private struct MonthlyLimitCard: View {
+    let status: MonthlyLimitStatus
+    let onEdit: () -> Void
+
+    var body: some View {
+        let hasLimit = status.limit > 0
+        let color: Color = !hasLimit ? GFColor.textSecondary
+            : status.ratio >= 1 ? GFColor.red
+            : status.ratio >= 0.8 ? GFColor.orange : GFColor.green
+        let subtitle = hasLimit ? "\(Money.format(status.spent)) / \(Money.format(status.limit))" : L("aylik_toplam_butce_yok")
+        let remainingText = status.remaining >= 0 ? L("kalan", Money.format(status.remaining))
+            : L("asim", Money.format(abs(status.remaining)))
+        Button(action: onEdit) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 10) {
+                    Image(systemName: "wallet.pass.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(GFColor.accent)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(L("aylik_toplam_butce")).font(.system(size: 14, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                        Text(subtitle).font(.system(size: 12)).foregroundStyle(GFColor.textSecondary)
+                    }
+                    Spacer(minLength: 6)
+                    if hasLimit {
+                        Text(remainingText).font(.system(size: 12, weight: .semibold)).foregroundStyle(color)
+                    } else {
+                        Image(systemName: "pencil").font(.system(size: 14)).foregroundStyle(GFColor.textSecondary)
+                            .accessibilityLabel(L("duzenle"))
+                    }
+                }
+                if hasLimit {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(GFColor.surface)
+                            Capsule().fill(color).frame(width: geo.size.width * min(max(status.ratio, 0), 1))
+                        }
+                    }
+                    .frame(height: 6)
+                    if let daily = status.dailyAllowance {
+                        Text(L("aylik_toplam_butce_gunluk", Money.format(daily)))
+                            .font(.system(size: 11)).foregroundStyle(GFColor.textSecondary)
+                    }
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(GFColor.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .stroke(hasLimit && status.ratio >= 1 ? GFColor.red.opacity(0.55) : GFColor.divider))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct MonthlyLimitEditor: View {
+    let store: FinanceStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var text: String
+
+    init(store: FinanceStore) {
+        self.store = store
+        _text = State(initialValue: store.monthlyLimit > 0 ? Money.inputText(store.monthlyLimit) : "")
+    }
+
+    var body: some View {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        let parsed: Double? = trimmed.isEmpty ? 0 : Money.parseInput(trimmed, allowZero: true)
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(L("toplam_sinir", MoneyPreferences.main.symbol), text: $text)
+                        .keyboardType(.decimalPad)
+                } header: {
+                    Text(L("toplam_sinir", MoneyPreferences.main.symbol))
+                } footer: {
+                    Text(L("aylik_toplam_butce_aciklama"))
+                }
+            }
+            .navigationTitle(L("aylik_toplam_butce"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(L("vazgec")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("kaydet")) {
+                        if let parsed { store.setMonthlyLimit(parsed) }
+                        dismiss()
+                    }
+                    .disabled(parsed == nil)
                 }
             }
         }

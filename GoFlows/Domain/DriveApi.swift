@@ -117,13 +117,28 @@ enum DriveApi {
         return Int64((date.timeIntervalSince1970 * 1000).rounded())
     }
 
-    /// Dil bağımsız, sıralanabilir dosya adı: Flows-2026-12-14_11-20.json
-    static func backupFileName(now: Date = Date(), timeZone: TimeZone = .current) -> String {
+    /// Otomatik yedeklerin dosya adı öneki; yalnızca bunlar budanır, elle alınan yedekler silinmez (Android ile aynı).
+    static let autoPrefix = "Flows-auto-"
+    private static let legacyAutoPrefix = "GoFlows-auto-"
+
+    static func isAutoBackup(_ name: String) -> Bool {
+        name.hasPrefix(autoPrefix) || name.hasPrefix(legacyAutoPrefix)
+    }
+
+    /// Saklanacak sayının dışında kalan otomatik yedekler (en yeniler tutulur). Elle alınan yedekler hiç listeye girmez.
+    static func autoBackupsToPrune(_ files: [DriveBackupFile], keep: Int) -> [DriveBackupFile] {
+        Array(files.filter { isAutoBackup($0.name) }
+            .sorted { $0.modifiedAtMillis > $1.modifiedAtMillis }
+            .dropFirst(max(keep, 0)))
+    }
+
+    /// Dil bağımsız, sıralanabilir dosya adı: Flows-2026-12-14_11-20.json; otomatik yedekte Flows-auto-….json
+    static func backupFileName(now: Date = Date(), timeZone: TimeZone = .current, automatic: Bool = false) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = timeZone
         formatter.dateFormat = "yyyy-MM-dd_HH-mm"
-        return "Flows-" + formatter.string(from: now) + ".json"
+        return (automatic ? autoPrefix : "Flows-") + formatter.string(from: now) + ".json"
     }
 
     /// URL sorgu değeri kodlama (boşluk %20).

@@ -679,6 +679,12 @@ drive_baglan	Connecter Google Drive
 drive_baglan_aciklama	Conservez vos sauvegardes dans votre Drive
 drive_yedekle	Sauvegarder sur Drive
 drive_son_yedek	%1$s • Dernière sauvegarde : %2$s
+drive_otomatik_yedek	Sauvegarde automatique
+drive_otomatik_aciklama#one	Une fois par jour, pendant la charge et en Wi-Fi. La dernière sauvegarde automatique (%1$d) est conservée.
+drive_otomatik_aciklama#other	Une fois par jour, pendant la charge et en Wi-Fi. Les %1$d dernières sauvegardes automatiques sont conservées.
+drive_otomatik_aciklama#many	Une fois par jour, pendant la charge et en Wi-Fi. Les %1$d dernières sauvegardes automatiques sont conservées.
+drive_otomatik_izin_gerekli	La dernière sauvegarde automatique a échoué : Google doit à nouveau obtenir votre autorisation. Appuyez sur « Sauvegarder sur Drive » pour la renouveler.
+drive_otomatik_etiket	Automatique
 drive_yedek_yok	%1$s • Aucune sauvegarde Drive
 drive_geri_yukle	Restaurer depuis Drive
 drive_geri_yukle_aciklama	Choisissez une de vos sauvegardes Drive
@@ -692,6 +698,7 @@ drive_yedekler	Sauvegardes Drive
 drive_yedek_bulunamadi	Aucune sauvegarde sur Drive
 yedek_geri_yuklensin_mi	Restaurer cette sauvegarde ?
 yedek_geri_yukle_uyari	Vos données actuelles seront remplacées par la sauvegarde du %1$s.
+yedek_dosyadan_geri_yukle_uyari	Vos données actuelles seront remplacées par la sauvegarde du fichier choisi.
 geri_yukle	Restaurer
 drive_baglanti_kesilsin_mi	Déconnecter Google Drive ?
 drive_baglanti_kes_uyari	Vos sauvegardes sur Drive sont conservées ; vous pouvez vous reconnecter à tout moment.
@@ -715,6 +722,7 @@ hesap_silme_sifre	Votre mot de passe pour confirmer
 hesap_silme_google	Pour confirmer, vous devrez vous reconnecter avec votre compte Google.
 kalici_olarak_sil	Supprimer définitivement
 hesap_silinemedi	Impossible de supprimer le compte. Vérifiez votre connexion Internet et réessayez.
+bulut_esitleme_hatasi	La synchronisation cloud s'est arrêtée ; vos modifications ne sont pour l'instant que sur cet appareil. Rouvrez l'appli.
 hesap_silindi	Votre compte a été supprimé.
 google_giris_yapilandirilmadi	La connexion avec Google n'est pas encore configurée dans cette version.
 google_giris_basarisiz	La connexion avec Google a échoué. Veuillez réessayer.
@@ -806,6 +814,29 @@ fam_export_first	Exporter d'abord
 fam_limits_owner_only	Seul l'administrateur peut modifier les limites familiales.
 fam_csv_added_by	Ajouté par
 fam_former_named	%1$s (ancien membre)
+aylik_toplam_butce	Budget mensuel total
+aylik_toplam_butce_yok	Fixe une limite de dépenses pour toute la période
+aylik_toplam_butce_gunluk	Tu peux dépenser %1$s par jour jusqu'à la fin de la période
+aylik_toplam_butce_aciklama	Toutes les dépenses de la période comptent pour cette limite. Laisse vide ou saisis 0 pour la supprimer.
+toplam_sinir	Limite totale (%1$s)
+ozel_kategoriler_diger_icinde	Dont vos catégories personnelles : %1$s
+gizlilik_politikasi	Politique de confidentialité
+gizlilik_politikasi_aciklama	Découvrez quelles données sont conservées
+geri_bildirim_gonder	Envoyer un avis
+geri_bildirim_aciklama	Écrivez-nous pour un bug, une idée ou une question
+geri_bildirim_konu	Avis sur Flows
+e_posta_uygulamasi_yok	Aucune application e-mail trouvée. Adresse : %1$s
+cokme_raporlari	Envoyer les rapports de plantage
+cokme_raporlari_aciklama	En cas de plantage, des détails techniques sont envoyés, sans montants ni opérations
+tekrarlayanlari_otomatik_isle	Enregistrer les paiements récurrents automatiquement
+tekrarlayanlari_otomatik_isle_aciklama	Ajoute l'opération le jour prévu ; supprime-la si elle n'a pas été payée
+tekrarlayan_otomatik_islendi	%1$d paiement(s) récurrent(s) enregistré(s) automatiquement
+gunluk_hatirlatici	Rappel quotidien
+gunluk_hatirlatici_aciklama	Rappel à l'heure choisie si rien n'a été saisi aujourd'hui
+gonderim_saati	Heure du rappel
+gunluk_hatirlatici_metin	Vous n'avez encore rien saisi aujourd'hui. N'oubliez pas d'ajouter vos dépenses !
+gunluk_hatirlatici_test	Tester le rappel maintenant
+n_3_acik	%1$s/3 activé(s)
 market_prices_title	Prix des supermarchés
 market_prices_empty	Aucun prix partagé pour l'instant. Photographie une étiquette de rayon pour gagner des scans de tickets.
 market_prices_add_label	Ajouter une étiquette
@@ -841,6 +872,10 @@ share_prices_ask_title	Partager les prix ?
 share_prices_ask_body	Nous pouvons ajouter anonymement les prix des produits de ce ticket à la liste commune. Seuls le produit, le prix, le magasin et la date sont partagés. Tu peux désactiver cela à tout moment dans les Réglages.
 share_prices_ask_yes	Partager
 share_prices_ask_no	Ne pas partager
+android_label_reading	Lecture de l'étiquette...
+android_label_credit_none	Prix partagé, mais aucun scan gagné pour cette étiquette.
+android_label_retake	Reprendre
+android_market_prices_load_failed	Impossible de charger les prix. Vérifie ta connexion et réessaie.
 products_title	Produits
 products_search_hint	Rechercher un produit, ex. lait
 products_empty	Aucun prix partagé pour ce produit au cours des 30 derniers jours.
@@ -856,3 +891,4 @@ ios_market_prices_card_desc	Prix communs des supermarchés et vos scans de ticke
 ios_label_reading	Lecture de l'étiquette…
 ios_market_prices_load_failed	Impossible de charger les prix. Vérifiez votre connexion et réessayez.
 ios_label_take_photo	Photographier l'étiquette
+ios_drive_auto_desc	Une fois par jour, à l'ouverture de l'app. Les %1$d dernières sauvegardes automatiques sont conservées.

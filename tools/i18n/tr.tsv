@@ -664,6 +664,11 @@ drive_baglan	Google Drive'a bağlan
 drive_baglan_aciklama	Yedeklerini kendi Drive hesabında sakla
 drive_yedekle	Drive'a yedekle
 drive_son_yedek	%1$s • Son yedek: %2$s
+drive_otomatik_yedek	Otomatik yedekle
+drive_otomatik_aciklama#one	Günde bir kez, şarjdayken ve Wi-Fi'deyken. Son %1$d otomatik yedek saklanır.
+drive_otomatik_aciklama#other	Günde bir kez, şarjdayken ve Wi-Fi'deyken. Son %1$d otomatik yedek saklanır.
+drive_otomatik_izin_gerekli	Son otomatik yedek alınamadı: Google izni gerekiyor. Yenilemek için "Drive'a yedekle"ye dokun.
+drive_otomatik_etiket	Otomatik
 drive_yedek_yok	%1$s • Henüz Drive yedeği yok
 drive_geri_yukle	Drive'dan geri yükle
 drive_geri_yukle_aciklama	Drive'daki yedeklerinden birini seç
@@ -677,6 +682,7 @@ drive_yedekler	Drive yedekleri
 drive_yedek_bulunamadi	Drive'da henüz yedek yok
 yedek_geri_yuklensin_mi	Yedek geri yüklensin mi?
 yedek_geri_yukle_uyari	Şu anki verilerin %1$s tarihli yedekle değiştirilecek.
+yedek_dosyadan_geri_yukle_uyari	Şu anki verilerin seçtiğin dosyadaki yedekle değiştirilecek.
 geri_yukle	Geri yükle
 drive_baglanti_kesilsin_mi	Drive bağlantısı kesilsin mi?
 drive_baglanti_kes_uyari	Drive'daki yedeklerin silinmez; istediğin zaman yeniden bağlanabilirsin.
@@ -700,6 +706,7 @@ hesap_silme_sifre	Onaylamak için şifren
 hesap_silme_google	Onaylamak için Google hesabınla yeniden giriş yapman istenecek.
 kalici_olarak_sil	Kalıcı olarak sil
 hesap_silinemedi	Hesap silinemedi. İnternet bağlantını kontrol edip tekrar dene.
+bulut_esitleme_hatasi	Bulut eşitlemesi durdu; değişiklikler şimdilik yalnızca bu cihazda. Uygulamayı yeniden açmayı dene.
 hesap_silindi	Hesabın silindi.
 google_giris_yapilandirilmadi	Google ile giriş bu sürümde henüz yapılandırılmadı.
 google_giris_basarisiz	Google ile giriş yapılamadı. Lütfen tekrar dene.
@@ -791,6 +798,29 @@ fam_export_first	Önce dışa aktar
 fam_limits_owner_only	Aile limitlerini yalnızca yönetici değiştirebilir.
 fam_csv_added_by	Ekleyen
 fam_former_named	%1$s (eski üye)
+aylik_toplam_butce	Aylık Toplam Bütçe
+aylik_toplam_butce_yok	Dönemin tamamı için tek bir harcama sınırı koy
+aylik_toplam_butce_gunluk	Dönem sonuna kadar günde %1$s harcayabilirsin
+aylik_toplam_butce_aciklama	Dönemdeki bütün harcamalar bu sınıra sayılır. Kaldırmak için boş bırak ya da 0 yaz.
+toplam_sinir	Toplam sınır (%1$s)
+ozel_kategoriler_diger_icinde	Bunun içinde kendi kategorilerin: %1$s
+gizlilik_politikasi	Gizlilik politikası
+gizlilik_politikasi_aciklama	Hangi verilerin tutulduğunu oku
+geri_bildirim_gonder	Geri bildirim gönder
+geri_bildirim_aciklama	Hata, öneri ya da soru için bize yaz
+geri_bildirim_konu	Flows geri bildirim
+e_posta_uygulamasi_yok	E-posta uygulaması bulunamadı. Adres: %1$s
+cokme_raporlari	Çökme raporlarını gönder
+cokme_raporlari_aciklama	Uygulama çökerse teknik bilgi gönderilir; tutar ve kayıt gönderilmez
+tekrarlayanlari_otomatik_isle	Tekrarlayanları kendiliğinden işle
+tekrarlayanlari_otomatik_isle_aciklama	Günü gelince kaydı ekler; ödenmediyse silebilirsin
+tekrarlayan_otomatik_islendi	%1$d tekrarlayan ödeme kendiliğinden işlendi
+gunluk_hatirlatici	Günlük hatırlatıcı
+gunluk_hatirlatici_aciklama	Gün içinde kayıt girilmediyse seçtiğin saatte hatırlat
+gonderim_saati	Gönderim saati
+gunluk_hatirlatici_metin	Bugün henüz kayıt girmedin. Harcamalarını eklemeyi unutma!
+gunluk_hatirlatici_test	Hatırlatıcıyı şimdi test et
+n_3_acik	%1$s/3 açık
 market_prices_title	Market fiyatları
 market_prices_empty	Henüz paylaşılan fiyat yok. Raf etiketi çek, fiş tarama hakkı kazan.
 market_prices_add_label	Etiket ekle
@@ -825,6 +855,10 @@ share_prices_ask_title	Fiyatları paylaşalım mı?
 share_prices_ask_body	Bu fişteki ürün fiyatlarını isimsiz olarak ortak listeye ekleyebiliriz. Yalnızca ürün, fiyat, market ve tarih paylaşılır. Ayarlar'dan istediğin zaman kapatabilirsin.
 share_prices_ask_yes	Paylaş
 share_prices_ask_no	Paylaşma
+android_label_reading	Etiket okunuyor...
+android_label_credit_none	Fiyat paylaşıldı ama bu etiket için hak verilmedi.
+android_label_retake	Tekrar çek
+android_market_prices_load_failed	Fiyatlar yüklenemedi. Bağlantını kontrol edip tekrar dene.
 products_title	Ürünler
 products_search_hint	Ürün ara, ör. süt
 products_empty	Son 30 günde bu ürün için paylaşılan fiyat yok.
@@ -840,3 +874,4 @@ ios_market_prices_card_desc	Ortak market fiyatları ve fiş tarama hakkın
 ios_label_reading	Etiket okunuyor…
 ios_market_prices_load_failed	Fiyatlar yüklenemedi. Bağlantını kontrol edip tekrar dene.
 ios_label_take_photo	Etiketi çek
+ios_drive_auto_desc	Günde bir kez, uygulamayı açtığında. Son %1$d otomatik yedek saklanır.

@@ -664,6 +664,11 @@ drive_baglan	Google Drive verbinden
 drive_baglan_aciklama	Bewahre deine Sicherungen in deinem Drive auf
 drive_yedekle	In Drive sichern
 drive_son_yedek	%1$s • Letzte Sicherung: %2$s
+drive_otomatik_yedek	Automatisch sichern
+drive_otomatik_aciklama#one	Einmal täglich beim Laden und im WLAN. Die letzte %1$d automatische Sicherung bleibt erhalten.
+drive_otomatik_aciklama#other	Einmal täglich beim Laden und im WLAN. Die letzten %1$d automatischen Sicherungen bleiben erhalten.
+drive_otomatik_izin_gerekli	Die letzte automatische Sicherung ist fehlgeschlagen: Google benötigt erneut deine Erlaubnis. Tippe auf „In Drive sichern“, um sie zu erneuern.
+drive_otomatik_etiket	Automatisch
 drive_yedek_yok	%1$s • Noch keine Drive-Sicherung
 drive_geri_yukle	Aus Drive wiederherstellen
 drive_geri_yukle_aciklama	Wähle eine deiner Drive-Sicherungen
@@ -677,6 +682,7 @@ drive_yedekler	Drive-Sicherungen
 drive_yedek_bulunamadi	Noch keine Sicherungen in Drive
 yedek_geri_yuklensin_mi	Diese Sicherung wiederherstellen?
 yedek_geri_yukle_uyari	Deine aktuellen Daten werden durch die Sicherung vom %1$s ersetzt.
+yedek_dosyadan_geri_yukle_uyari	Deine aktuellen Daten werden durch die Sicherung in der ausgewählten Datei ersetzt.
 geri_yukle	Wiederherstellen
 drive_baglanti_kesilsin_mi	Google Drive trennen?
 drive_baglanti_kes_uyari	Deine Sicherungen in Drive bleiben erhalten; du kannst dich jederzeit neu verbinden.
@@ -700,6 +706,7 @@ hesap_silme_sifre	Dein Passwort zur Bestätigung
 hesap_silme_google	Zur Bestätigung wirst du gebeten, dich erneut mit deinem Google-Konto anzumelden.
 kalici_olarak_sil	Endgültig löschen
 hesap_silinemedi	Das Konto konnte nicht gelöscht werden. Prüfe deine Internetverbindung und versuche es erneut.
+bulut_esitleme_hatasi	Die Cloud-Synchronisierung wurde angehalten; deine Änderungen sind vorerst nur auf diesem Gerät. Öffne die App erneut.
 hesap_silindi	Dein Konto wurde gelöscht.
 google_giris_yapilandirilmadi	Die Anmeldung mit Google ist in dieser Version noch nicht eingerichtet.
 google_giris_basarisiz	Anmeldung mit Google fehlgeschlagen. Bitte versuche es erneut.
@@ -791,6 +798,29 @@ fam_export_first	Zuerst exportieren
 fam_limits_owner_only	Nur der Admin kann die Familienlimits ändern.
 fam_csv_added_by	Hinzugefügt von
 fam_former_named	%1$s (ehemaliges Mitglied)
+aylik_toplam_butce	Monatliches Gesamtbudget
+aylik_toplam_butce_yok	Lege ein Ausgabenlimit für den ganzen Zeitraum fest
+aylik_toplam_butce_gunluk	Du kannst bis Periodenende %1$s pro Tag ausgeben
+aylik_toplam_butce_aciklama	Alle Ausgaben des Zeitraums zählen zu diesem Limit. Leer lassen oder 0 eingeben, um es zu entfernen.
+toplam_sinir	Gesamtlimit (%1$s)
+ozel_kategoriler_diger_icinde	Enthält deine eigenen Kategorien: %1$s
+gizlilik_politikasi	Datenschutzerklärung
+gizlilik_politikasi_aciklama	Welche Daten gespeichert werden
+geri_bildirim_gonder	Feedback senden
+geri_bildirim_aciklama	Schreib uns zu Fehlern, Ideen oder Fragen
+geri_bildirim_konu	Flows Feedback
+e_posta_uygulamasi_yok	Keine E-Mail-App gefunden. Adresse: %1$s
+cokme_raporlari	Absturzberichte senden
+cokme_raporlari_aciklama	Bei einem Absturz werden technische Daten gesendet, keine Beträge oder Einträge
+tekrarlayanlari_otomatik_isle	Wiederkehrende Zahlungen automatisch buchen
+tekrarlayanlari_otomatik_isle_aciklama	Fügt den Eintrag am Fälligkeitstag hinzu; lösche ihn, wenn nicht bezahlt
+tekrarlayan_otomatik_islendi	%1$d wiederkehrende Zahlung(en) automatisch gebucht
+gunluk_hatirlatici	Tägliche Erinnerung
+gunluk_hatirlatici_aciklama	Zur gewählten Zeit erinnern, wenn heute nichts erfasst wurde
+gonderim_saati	Erinnerungszeit
+gunluk_hatirlatici_metin	Du hast heute noch nichts erfasst. Vergiss nicht, deine Ausgaben einzutragen!
+gunluk_hatirlatici_test	Erinnerung jetzt testen
+n_3_acik	%1$s/3 an
 market_prices_title	Supermarktpreise
 market_prices_empty	Noch keine geteilten Preise. Fotografiere ein Regaletikett und verdiene Beleg-Scans.
 market_prices_add_label	Etikett hinzufügen
@@ -825,6 +855,10 @@ share_prices_ask_title	Preise teilen?
 share_prices_ask_body	Wir können die Produktpreise dieses Belegs anonym zur gemeinsamen Liste hinzufügen. Geteilt werden nur Produkt, Preis, Markt und Datum. Du kannst das jederzeit in den Einstellungen ausschalten.
 share_prices_ask_yes	Teilen
 share_prices_ask_no	Nicht teilen
+android_label_reading	Etikett wird gelesen...
+android_label_credit_none	Preis geteilt, aber für dieses Etikett gab es keinen Scan.
+android_label_retake	Erneut aufnehmen
+android_market_prices_load_failed	Preise konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.
 products_title	Produkte
 products_search_hint	Produkt suchen, z. B. Milch
 products_empty	In den letzten 30 Tagen wurden für dieses Produkt keine Preise geteilt.
@@ -840,3 +874,4 @@ ios_market_prices_card_desc	Gemeinsame Supermarktpreise und deine Beleg-Scans
 ios_label_reading	Etikett wird gelesen…
 ios_market_prices_load_failed	Preise konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.
 ios_label_take_photo	Etikett fotografieren
+ios_drive_auto_desc	Einmal täglich beim Öffnen der App. Die letzten %1$d automatischen Sicherungen werden behalten.

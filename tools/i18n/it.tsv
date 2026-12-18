@@ -679,6 +679,12 @@ drive_baglan	Collega Google Drive
 drive_baglan_aciklama	Conserva i backup nel tuo Drive
 drive_yedekle	Backup su Drive
 drive_son_yedek	%1$s • Ultimo backup: %2$s
+drive_otomatik_yedek	Backup automatico
+drive_otomatik_aciklama#one	Una volta al giorno, in carica e con Wi-Fi. Viene conservato l'ultimo %1$d backup automatico.
+drive_otomatik_aciklama#other	Una volta al giorno, in carica e con Wi-Fi. Vengono conservati gli ultimi %1$d backup automatici.
+drive_otomatik_aciklama#many	Una volta al giorno, in carica e con Wi-Fi. Vengono conservati gli ultimi %1$d backup automatici.
+drive_otomatik_izin_gerekli	L'ultimo backup automatico non è riuscito: Google ha di nuovo bisogno della tua autorizzazione. Tocca "Backup su Drive" per rinnovarla.
+drive_otomatik_etiket	Automatico
 drive_yedek_yok	%1$s • Nessun backup su Drive
 drive_geri_yukle	Ripristina da Drive
 drive_geri_yukle_aciklama	Scegli uno dei backup su Drive
@@ -692,6 +698,7 @@ drive_yedekler	Backup su Drive
 drive_yedek_bulunamadi	Ancora nessun backup su Drive
 yedek_geri_yuklensin_mi	Ripristinare questo backup?
 yedek_geri_yukle_uyari	I dati attuali saranno sostituiti dal backup del %1$s.
+yedek_dosyadan_geri_yukle_uyari	I dati attuali saranno sostituiti dal backup del file selezionato.
 geri_yukle	Ripristina
 drive_baglanti_kesilsin_mi	Scollegare Google Drive?
 drive_baglanti_kes_uyari	I backup su Drive restano; puoi ricollegarti quando vuoi.
@@ -715,6 +722,7 @@ hesap_silme_sifre	La tua password per confermare
 hesap_silme_google	Per confermare ti verrà chiesto di accedere di nuovo con il tuo account Google.
 kalici_olarak_sil	Elimina definitivamente
 hesap_silinemedi	Impossibile eliminare l'account. Controlla la connessione a Internet e riprova.
+bulut_esitleme_hatasi	La sincronizzazione cloud si è interrotta; per ora le modifiche sono solo su questo dispositivo. Riapri l'app.
 hesap_silindi	Il tuo account è stato eliminato.
 google_giris_yapilandirilmadi	L'accesso con Google non è ancora configurato in questa versione.
 google_giris_basarisiz	Accesso con Google non riuscito. Riprova.
@@ -806,6 +814,29 @@ fam_export_first	Esporta prima
 fam_limits_owner_only	Solo l'amministratore può modificare i limiti della famiglia.
 fam_csv_added_by	Aggiunto da
 fam_former_named	%1$s (ex membro)
+aylik_toplam_butce	Budget mensile totale
+aylik_toplam_butce_yok	Imposta un limite di spesa per tutto il periodo
+aylik_toplam_butce_gunluk	Puoi spendere %1$s al giorno fino alla fine del periodo
+aylik_toplam_butce_aciklama	Tutte le spese del periodo contano per questo limite. Lascia vuoto o inserisci 0 per rimuoverlo.
+toplam_sinir	Limite totale (%1$s)
+ozel_kategoriler_diger_icinde	Include le tue categorie personali: %1$s
+gizlilik_politikasi	Informativa sulla privacy
+gizlilik_politikasi_aciklama	Quali dati vengono conservati
+geri_bildirim_gonder	Invia feedback
+geri_bildirim_aciklama	Scrivici per un errore, un'idea o una domanda
+geri_bildirim_konu	Feedback su Flows
+e_posta_uygulamasi_yok	Nessuna app email trovata. Indirizzo: %1$s
+cokme_raporlari	Invia report sugli arresti anomali
+cokme_raporlari_aciklama	Se l'app si arresta, vengono inviati dati tecnici; mai importi o movimenti
+tekrarlayanlari_otomatik_isle	Registra automaticamente i pagamenti ricorrenti
+tekrarlayanlari_otomatik_isle_aciklama	Aggiunge la voce nel giorno previsto; eliminala se non è stata pagata
+tekrarlayan_otomatik_islendi	%1$d pagamento/i ricorrente/i registrato/i automaticamente
+gunluk_hatirlatici	Promemoria giornaliero
+gunluk_hatirlatici_aciklama	Ti avvisa all'orario scelto se oggi non hai registrato nulla
+gonderim_saati	Orario del promemoria
+gunluk_hatirlatici_metin	Oggi non hai ancora registrato nulla. Non dimenticare di aggiungere le tue spese!
+gunluk_hatirlatici_test	Prova il promemoria ora
+n_3_acik	%1$s/3 attivi
 market_prices_title	Prezzi del supermercato
 market_prices_empty	Nessun prezzo condiviso finora. Fotografa un'etichetta dello scaffale e guadagna scansioni di scontrini.
 market_prices_add_label	Aggiungi etichetta
@@ -841,6 +872,10 @@ share_prices_ask_title	Condividiamo i prezzi?
 share_prices_ask_body	Possiamo aggiungere in forma anonima i prezzi di questo scontrino all'elenco comune. Vengono condivisi solo prodotto, prezzo, negozio e data. Puoi disattivarlo quando vuoi nelle Impostazioni.
 share_prices_ask_yes	Condividi
 share_prices_ask_no	Non condividere
+android_label_reading	Lettura dell'etichetta...
+android_label_credit_none	Prezzo condiviso, ma questa etichetta non ha dato scansioni.
+android_label_retake	Scatta di nuovo
+android_market_prices_load_failed	Impossibile caricare i prezzi. Controlla la connessione e riprova.
 products_title	Prodotti
 products_search_hint	Cerca un prodotto, es. latte
 products_empty	Nessun prezzo condiviso per questo prodotto negli ultimi 30 giorni.
@@ -856,3 +891,4 @@ ios_market_prices_card_desc	Prezzi comuni del supermercato e le tue scansioni di
 ios_label_reading	Lettura dell'etichetta…
 ios_market_prices_load_failed	Impossibile caricare i prezzi. Controlla la connessione e riprova.
 ios_label_take_photo	Fotografa l'etichetta
+ios_drive_auto_desc	Una volta al giorno, quando apri l'app. Vengono conservati gli ultimi %1$d backup automatici.
