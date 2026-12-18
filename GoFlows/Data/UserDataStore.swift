@@ -48,6 +48,10 @@ struct AppSettings: Equatable {
     var city: String = ""
     /// Tekrarlayan ödemeler günü gelince kendiliğinden işlenir (Android `autoRecordRecurring`).
     var autoRecordRecurring: Bool = true
+    /// Gün içinde kayıt girilmediyse seçilen saatte hatırlat (Android `dailyReminderEnabled`).
+    var dailyReminderEnabled: Bool = true
+    /// Hatırlatıcı saati, gün içindeki dakika (19:00–23:30, 15 dk adım).
+    var dailyReminderMinutes: Int = DailyReminderSchedule.defaultMinutes
 
     private enum Keys {
         static let storyHorizonDays = "story_horizon_days"
@@ -60,6 +64,8 @@ struct AppSettings: Equatable {
         static let sharePrices = "share_prices_enabled"
         static let city = "price_city"
         static let autoRecordRecurring = "auto_record_recurring"
+        static let dailyReminder = "daily_reminder_enabled"
+        static let dailyReminderMinutes = "daily_reminder_minutes"
     }
 
     static func load(_ defaults: UserDefaults = .standard) -> AppSettings {
@@ -74,6 +80,10 @@ struct AppSettings: Equatable {
         s.sharePrices = defaults.bool(forKey: Keys.sharePrices)
         s.city = defaults.string(forKey: Keys.city) ?? ""
         if defaults.object(forKey: Keys.autoRecordRecurring) != nil { s.autoRecordRecurring = defaults.bool(forKey: Keys.autoRecordRecurring) }
+        if defaults.object(forKey: Keys.dailyReminder) != nil { s.dailyReminderEnabled = defaults.bool(forKey: Keys.dailyReminder) }
+        if defaults.object(forKey: Keys.dailyReminderMinutes) != nil {
+            s.dailyReminderMinutes = DailyReminderSchedule.normalize(defaults.integer(forKey: Keys.dailyReminderMinutes))
+        }
         return s
     }
 
@@ -88,6 +98,8 @@ struct AppSettings: Equatable {
         defaults.set(sharePrices, forKey: Keys.sharePrices)
         defaults.set(city, forKey: Keys.city)
         defaults.set(autoRecordRecurring, forKey: Keys.autoRecordRecurring)
+        defaults.set(dailyReminderEnabled, forKey: Keys.dailyReminder)
+        defaults.set(DailyReminderSchedule.normalize(dailyReminderMinutes), forKey: Keys.dailyReminderMinutes)
     }
 }
 

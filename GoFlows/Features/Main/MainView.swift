@@ -240,7 +240,8 @@ struct MainView: View {
         NotificationInputs(transactions: store.transactions, limits: store.categoryLimits,
                            budgetAlerts: store.settings.budgetAlertsEnabled, reminders: store.settings.paymentRemindersEnabled,
                            horizon: store.settings.storyHorizonDays, startDay: store.settings.budgetStartDay,
-                           currency: store.mainCurrency.code)
+                           currency: store.mainCurrency.code,
+                           dailyReminder: store.settings.dailyReminderEnabled, dailyMinutes: store.settings.dailyReminderMinutes)
     }
 
     /// Fiş fotoğrafındaki toplamı okur ve düzenleyiciyi açar (Android: toplam + fotoğraf, tür gider).
@@ -417,4 +418,6 @@ private struct NotificationInputs: Equatable {
     let horizon: Int
     let startDay: Int
     let currency: String
+    let dailyReminder: Bool
+    let dailyMinutes: Int
 }

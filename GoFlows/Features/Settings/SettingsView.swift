@@ -186,6 +186,19 @@ struct SettingsView: View {
                             Text(L("yaklasan_sabit_odemeler")).font(.caption).foregroundStyle(GFColor.textSecondary)
                         }
                     }
+                    Toggle(isOn: $store.settings.dailyReminderEnabled) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("gunluk_hatirlatici"))
+                            Text(L("gunluk_hatirlatici_aciklama")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                        }
+                    }
+                    if store.settings.dailyReminderEnabled {
+                        Picker(L("gonderim_saati"), selection: $store.settings.dailyReminderMinutes) {
+                            ForEach(DailyReminderSchedule.options, id: \.self) { minutes in
+                                Text(verbatim: DailyReminderSchedule.format(minutes)).tag(minutes)
+                            }
+                        }
+                    }
                 } header: {
                     Text(L("bildirimler"))
                 }
