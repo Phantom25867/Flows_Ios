@@ -874,3 +874,4 @@ ios_market_prices_card_desc	Ortak market fiyatları ve fiş tarama hakkın
 ios_label_reading	Etiket okunuyor…
 ios_market_prices_load_failed	Fiyatlar yüklenemedi. Bağlantını kontrol edip tekrar dene.
 ios_label_take_photo	Etiketi çek
+ios_drive_auto_desc	Günde bir kez, uygulamayı açtığında. Son %1$d otomatik yedek saklanır.

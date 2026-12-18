@@ -145,8 +145,8 @@
 "drive_geri_yukle" = "Restore from Drive";
 "drive_geri_yukle_aciklama" = "Choose one of your Drive backups";
 "drive_isleniyor" = "Working…";
-"drive_otomatik_aciklama#one" = "Once a day while charging and on Wi-Fi. The last %1$d automatic backup is kept.";
-"drive_otomatik_aciklama#other" = "Once a day while charging and on Wi-Fi. The last %1$d automatic backups are kept.";
+"drive_otomatik_aciklama#one" = "Once a day while charging and on Wi-Fi. The last %1$@ automatic backup is kept.";
+"drive_otomatik_aciklama#other" = "Once a day while charging and on Wi-Fi. The last %1$@ automatic backups are kept.";
 "drive_otomatik_etiket" = "Automatic";
 "drive_otomatik_izin_gerekli" = "The last automatic backup failed: Google needs your permission again. Tap \"Back up to Drive\" to renew it.";
 "drive_otomatik_yedek" = "Automatic backup";
@@ -526,6 +526,7 @@
 "inv_updated" = "Last updated: %1$@";
 "inv_value" = "Value";
 "ios_add_hint" = "Use the + button at the bottom right to add income or an expense.";
+"ios_drive_auto_desc" = "Once a day, when you open the app. The last %1$@ automatic backups are kept.";
 "ios_hide_card" = "Hide card";
 "ios_icon" = "Icon";
 "ios_label_reading" = "Reading label…";
@@ -776,7 +777,7 @@
 "tekrarla" = "Repeat";
 "tekrarlama_ayarlari" = "Repeat settings";
 "tekrarlayan" = "Recurring";
-"tekrarlayan_otomatik_islendi" = "%1$d recurring payment(s) recorded automatically";
+"tekrarlayan_otomatik_islendi" = "%1$@ recurring payment(s) recorded automatically";
 "tekrarlayanlari_otomatik_isle" = "Record recurring payments automatically";
 "tekrarlayanlari_otomatik_isle_aciklama" = "Adds the record on its day; delete it if it wasn't paid";
 "tema" = "Theme";

@@ -145,8 +145,8 @@
 "drive_geri_yukle" = "Aus Drive wiederherstellen";
 "drive_geri_yukle_aciklama" = "Wähle eine deiner Drive-Sicherungen";
 "drive_isleniyor" = "Läuft…";
-"drive_otomatik_aciklama#one" = "Einmal täglich beim Laden und im WLAN. Die letzte %1$d automatische Sicherung bleibt erhalten.";
-"drive_otomatik_aciklama#other" = "Einmal täglich beim Laden und im WLAN. Die letzten %1$d automatischen Sicherungen bleiben erhalten.";
+"drive_otomatik_aciklama#one" = "Einmal täglich beim Laden und im WLAN. Die letzte %1$@ automatische Sicherung bleibt erhalten.";
+"drive_otomatik_aciklama#other" = "Einmal täglich beim Laden und im WLAN. Die letzten %1$@ automatischen Sicherungen bleiben erhalten.";
 "drive_otomatik_etiket" = "Automatisch";
 "drive_otomatik_izin_gerekli" = "Die letzte automatische Sicherung ist fehlgeschlagen: Google benötigt erneut deine Erlaubnis. Tippe auf „In Drive sichern“, um sie zu erneuern.";
 "drive_otomatik_yedek" = "Automatisch sichern";
@@ -526,6 +526,7 @@
 "inv_updated" = "Zuletzt aktualisiert: %1$@";
 "inv_value" = "Wert";
 "ios_add_hint" = "Mit der +-Taste unten rechts kannst du Einnahmen oder Ausgaben hinzufügen.";
+"ios_drive_auto_desc" = "Einmal täglich beim Öffnen der App. Die letzten %1$@ automatischen Sicherungen werden behalten.";
 "ios_hide_card" = "Karte ausblenden";
 "ios_icon" = "Symbol";
 "ios_label_reading" = "Etikett wird gelesen…";
@@ -776,7 +777,7 @@
 "tekrarla" = "Wiederholen";
 "tekrarlama_ayarlari" = "Wiederholungseinstellungen";
 "tekrarlayan" = "Wiederkehrend";
-"tekrarlayan_otomatik_islendi" = "%1$d wiederkehrende Zahlung(en) automatisch gebucht";
+"tekrarlayan_otomatik_islendi" = "%1$@ wiederkehrende Zahlung(en) automatisch gebucht";
 "tekrarlayanlari_otomatik_isle" = "Wiederkehrende Zahlungen automatisch buchen";
 "tekrarlayanlari_otomatik_isle_aciklama" = "Fügt den Eintrag am Fälligkeitstag hinzu; lösche ihn, wenn nicht bezahlt";
 "tema" = "Design";

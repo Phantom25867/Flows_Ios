@@ -62,4 +62,19 @@ final class DriveApiTests: XCTestCase {
         let date = Date(timeIntervalSince1970: 1_797_240_600) // 2026-12-14 09:30 UTC
         XCTAssertEqual(DriveApi.backupFileName(now: date, timeZone: TimeZone(identifier: "UTC")!), "Flows-2026-12-14_09-30.json")
     }
+
+    func testOtomatikYedekDosyaAdi() {
+        let date = Date(timeIntervalSince1970: 1_797_240_600)
+        XCTAssertEqual(DriveApi.backupFileName(now: date, timeZone: TimeZone(identifier: "UTC")!, automatic: true),
+                       "Flows-auto-2026-12-14_09-30.json")
+    }
+
+    func testYalnizcaEskiOtomatikYedeklerBudanir() {
+        let files = (1...9).map { DriveBackupFile(id: "a\($0)", name: "Flows-auto-\($0).json", modifiedAtMillis: Int64($0), sizeBytes: 1) }
+            + [DriveBackupFile(id: "eski", name: "GoFlows-auto-x.json", modifiedAtMillis: 0, sizeBytes: 1),
+               DriveBackupFile(id: "elle", name: "Flows-2026.json", modifiedAtMillis: -5, sizeBytes: 1)]
+        let pruned = DriveApi.autoBackupsToPrune(files, keep: 7).map(\.id)
+        XCTAssertEqual(Set(pruned), ["a1", "a2", "eski"])
+        XCTAssertFalse(pruned.contains("elle"))
+    }
 }

@@ -148,9 +148,9 @@
 "drive_geri_yukle" = "Restaurar do Drive";
 "drive_geri_yukle_aciklama" = "Escolha um dos seus backups no Drive";
 "drive_isleniyor" = "Processando…";
-"drive_otomatik_aciklama#many" = "Uma vez por dia, carregando e no Wi-Fi. Os últimos %1$d backups automáticos são mantidos.";
-"drive_otomatik_aciklama#one" = "Uma vez por dia, carregando e no Wi-Fi. O último %1$d backup automático é mantido.";
-"drive_otomatik_aciklama#other" = "Uma vez por dia, carregando e no Wi-Fi. Os últimos %1$d backups automáticos são mantidos.";
+"drive_otomatik_aciklama#many" = "Uma vez por dia, carregando e no Wi-Fi. Os últimos %1$@ backups automáticos são mantidos.";
+"drive_otomatik_aciklama#one" = "Uma vez por dia, carregando e no Wi-Fi. O último %1$@ backup automático é mantido.";
+"drive_otomatik_aciklama#other" = "Uma vez por dia, carregando e no Wi-Fi. Os últimos %1$@ backups automáticos são mantidos.";
 "drive_otomatik_etiket" = "Automático";
 "drive_otomatik_izin_gerekli" = "O último backup automático falhou: o Google precisa da sua permissão de novo. Toque em \"Fazer backup no Drive\" para renová-la.";
 "drive_otomatik_yedek" = "Backup automático";
@@ -535,6 +535,7 @@
 "inv_updated" = "Última atualização: %1$@";
 "inv_value" = "Valor";
 "ios_add_hint" = "Use o botão + no canto inferior direito para adicionar uma receita ou despesa.";
+"ios_drive_auto_desc" = "Uma vez por dia, ao abrir o app. Os últimos %1$@ backups automáticos são mantidos.";
 "ios_hide_card" = "Ocultar cartão";
 "ios_icon" = "Ícone";
 "ios_label_reading" = "Lendo etiqueta…";
@@ -792,7 +793,7 @@
 "tekrarla" = "Repetir";
 "tekrarlama_ayarlari" = "Configurações de repetição";
 "tekrarlayan" = "Recorrente";
-"tekrarlayan_otomatik_islendi" = "%1$d pagamento(s) recorrente(s) registrado(s) automaticamente";
+"tekrarlayan_otomatik_islendi" = "%1$@ pagamento(s) recorrente(s) registrado(s) automaticamente";
 "tekrarlayanlari_otomatik_isle" = "Registrar pagamentos recorrentes automaticamente";
 "tekrarlayanlari_otomatik_isle_aciklama" = "Adiciona o registro no dia; apague se não foi pago";
 "tema" = "Tema";

@@ -857,3 +857,4 @@ ios_market_prices_card_desc	공유 마트 가격과 영수증 스캔 횟수
 ios_label_reading	가격표 읽는 중…
 ios_market_prices_load_failed	가격을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.
 ios_label_take_photo	가격표 촬영
+ios_drive_auto_desc	하루에 한 번, 앱을 열 때. 최근 자동 백업 %1$d개를 보관합니다.

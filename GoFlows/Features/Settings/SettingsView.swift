@@ -24,6 +24,7 @@ struct SettingsView: View {
     @State private var notificationsDenied = false
     @State private var mailFile: ShareFile?
     @State private var driveEmail: String?
+    @State private var driveAuto = false
     @State private var driveBusy = false
     @State private var driveFiles: [DriveBackupFile]?
     @State private var pendingDriveRestore: DriveBackupFile?
@@ -322,13 +323,17 @@ struct SettingsView: View {
                     Task {
                         await DriveBackup.disconnect(prefs: store.prefs)
                         driveEmail = nil
+                        driveAuto = false
                     }
                 }
                 Button(L("vazgec"), role: .cancel) {}
             } message: {
                 Text(L("drive_baglanti_kes_uyari"))
             }
-            .task { driveEmail = DriveBackup.connectedEmail(store.prefs) }
+            .task {
+                driveEmail = DriveBackup.connectedEmail(store.prefs)
+                driveAuto = DriveBackup.isAutoEnabled(store.prefs)
+            }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .data, .plainText]) { result in
                 importBackup(result)
             }
@@ -431,6 +436,20 @@ struct SettingsView: View {
                                         : last > 0 ? L("drive_son_yedek", email, formatDate(last)) : L("drive_yedek_yok", email),
                                     symbol: "externaldrive.badge.icloud")
             }
+            .disabled(driveBusy)
+            Toggle(isOn: Binding(get: { driveAuto }, set: { value in
+                driveAuto = value
+                DriveBackup.setAutoEnabled(store.prefs, value)
+            })) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("drive_otomatik_yedek")).foregroundStyle(GFColor.textPrimary)
+                    Text(driveAuto && DriveBackup.autoNeedsConsent(store.prefs)
+                         ? L("drive_otomatik_izin_gerekli") : L("ios_drive_auto_desc", DriveBackup.autoKeep))
+                        .font(.caption)
+                        .foregroundStyle(driveAuto && DriveBackup.autoNeedsConsent(store.prefs) ? GFColor.orange : GFColor.textSecondary)
+                }
+            }
+            .tint(GFColor.accent)
             .disabled(driveBusy)
             Button { listDriveBackups() } label: {
                 SettingsActionLabel(title: L("drive_geri_yukle"), subtitle: L("drive_geri_yukle_aciklama"), symbol: "arrow.down.doc")
@@ -640,7 +659,8 @@ private struct DriveBackupList: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(Date(millis: file.modifiedAtMillis).formatted(.dateTime.day().month().year().hour().minute().locale(L10n.locale)))
                             .foregroundStyle(GFColor.textPrimary)
-                        Text(file.name + " · " + ByteCountFormatter.string(fromByteCount: file.sizeBytes, countStyle: .file))
+                        Text(file.name + " · " + ByteCountFormatter.string(fromByteCount: file.sizeBytes, countStyle: .file)
+                             + (DriveApi.isAutoBackup(file.name) ? " • " + L("drive_otomatik_etiket") : ""))
                             .font(.caption).foregroundStyle(GFColor.textSecondary)
                     }
                 }

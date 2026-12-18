@@ -145,8 +145,8 @@
 "drive_geri_yukle" = "Drive'dan geri yükle";
 "drive_geri_yukle_aciklama" = "Drive'daki yedeklerinden birini seç";
 "drive_isleniyor" = "İşleniyor…";
-"drive_otomatik_aciklama#one" = "Günde bir kez, şarjdayken ve Wi-Fi'deyken. Son %1$d otomatik yedek saklanır.";
-"drive_otomatik_aciklama#other" = "Günde bir kez, şarjdayken ve Wi-Fi'deyken. Son %1$d otomatik yedek saklanır.";
+"drive_otomatik_aciklama#one" = "Günde bir kez, şarjdayken ve Wi-Fi'deyken. Son %1$@ otomatik yedek saklanır.";
+"drive_otomatik_aciklama#other" = "Günde bir kez, şarjdayken ve Wi-Fi'deyken. Son %1$@ otomatik yedek saklanır.";
 "drive_otomatik_etiket" = "Otomatik";
 "drive_otomatik_izin_gerekli" = "Son otomatik yedek alınamadı: Google izni gerekiyor. Yenilemek için \"Drive'a yedekle\"ye dokun.";
 "drive_otomatik_yedek" = "Otomatik yedekle";
@@ -526,6 +526,7 @@
 "inv_updated" = "Son güncelleme: %1$@";
 "inv_value" = "Değer";
 "ios_add_hint" = "Sağ alttaki + düğmesiyle gelir veya gider ekleyebilirsin.";
+"ios_drive_auto_desc" = "Günde bir kez, uygulamayı açtığında. Son %1$@ otomatik yedek saklanır.";
 "ios_hide_card" = "Kartı gizle";
 "ios_icon" = "Simge";
 "ios_label_reading" = "Etiket okunuyor…";
@@ -776,7 +777,7 @@
 "tekrarla" = "Tekrarla";
 "tekrarlama_ayarlari" = "Tekrarlama ayarları";
 "tekrarlayan" = "Tekrarlayan";
-"tekrarlayan_otomatik_islendi" = "%1$d tekrarlayan ödeme kendiliğinden işlendi";
+"tekrarlayan_otomatik_islendi" = "%1$@ tekrarlayan ödeme kendiliğinden işlendi";
 "tekrarlayanlari_otomatik_isle" = "Tekrarlayanları kendiliğinden işle";
 "tekrarlayanlari_otomatik_isle_aciklama" = "Günü gelince kaydı ekler; ödenmediyse silebilirsin";
 "tema" = "Tema";

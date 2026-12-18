@@ -891,3 +891,4 @@ ios_market_prices_card_desc	Preços comuns do mercado e suas leituras de cupom
 ios_label_reading	Lendo etiqueta…
 ios_market_prices_load_failed	Não foi possível carregar os preços. Verifique sua conexão e tente de novo.
 ios_label_take_photo	Fotografar etiqueta
+ios_drive_auto_desc	Uma vez por dia, ao abrir o app. Os últimos %1$d backups automáticos são mantidos.

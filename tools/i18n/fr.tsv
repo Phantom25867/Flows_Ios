@@ -891,3 +891,4 @@ ios_market_prices_card_desc	Prix communs des supermarchés et vos scans de ticke
 ios_label_reading	Lecture de l'étiquette…
 ios_market_prices_load_failed	Impossible de charger les prix. Vérifiez votre connexion et réessayez.
 ios_label_take_photo	Photographier l'étiquette
+ios_drive_auto_desc	Une fois par jour, à l'ouverture de l'app. Les %1$d dernières sauvegardes automatiques sont conservées.

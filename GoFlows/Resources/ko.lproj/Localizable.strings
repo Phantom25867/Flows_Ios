@@ -142,7 +142,7 @@
 "drive_geri_yukle" = "드라이브에서 복원";
 "drive_geri_yukle_aciklama" = "드라이브 백업 중 하나를 선택";
 "drive_isleniyor" = "처리 중…";
-"drive_otomatik_aciklama#other" = "하루에 한 번, 충전 중이고 Wi-Fi에 연결되어 있을 때 실행됩니다. 최근 자동 백업 %1$d개를 보관합니다.";
+"drive_otomatik_aciklama#other" = "하루에 한 번, 충전 중이고 Wi-Fi에 연결되어 있을 때 실행됩니다. 최근 자동 백업 %1$@개를 보관합니다.";
 "drive_otomatik_etiket" = "자동";
 "drive_otomatik_izin_gerekli" = "마지막 자동 백업에 실패했습니다. Google 권한이 다시 필요합니다. '드라이브에 백업'을 탭해 갱신하세요.";
 "drive_otomatik_yedek" = "자동 백업";
@@ -517,6 +517,7 @@
 "inv_updated" = "마지막 업데이트: %1$@";
 "inv_value" = "평가 금액";
 "ios_add_hint" = "오른쪽 아래 + 버튼으로 수입이나 지출을 추가할 수 있어요.";
+"ios_drive_auto_desc" = "하루에 한 번, 앱을 열 때. 최근 자동 백업 %1$@개를 보관합니다.";
 "ios_hide_card" = "카드 숨기기";
 "ios_icon" = "아이콘";
 "ios_label_reading" = "가격표 읽는 중…";
@@ -760,7 +761,7 @@
 "tekrarla" = "반복";
 "tekrarlama_ayarlari" = "반복 설정";
 "tekrarlayan" = "반복";
-"tekrarlayan_otomatik_islendi" = "정기 결제 %1$d건이 자동으로 기록되었습니다";
+"tekrarlayan_otomatik_islendi" = "정기 결제 %1$@건이 자동으로 기록되었습니다";
 "tekrarlayanlari_otomatik_isle" = "정기 결제 자동 기록";
 "tekrarlayanlari_otomatik_isle_aciklama" = "결제일에 기록을 추가합니다. 결제하지 않았다면 삭제하세요";
 "tema" = "테마";

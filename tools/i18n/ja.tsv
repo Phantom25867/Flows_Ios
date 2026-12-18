@@ -857,3 +857,4 @@ ios_market_prices_card_desc	共有のスーパー価格とレシート読み取�
 ios_label_reading	値札を読み取り中…
 ios_market_prices_load_failed	価格を読み込めませんでした。接続を確認してもう一度お試しください。
 ios_label_take_photo	値札を撮影
+ios_drive_auto_desc	1日1回、アプリを開いたときに。最新の自動バックアップを%1$d件保存します。

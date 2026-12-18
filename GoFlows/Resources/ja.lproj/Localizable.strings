@@ -142,7 +142,7 @@
 "drive_geri_yukle" = "ドライブから復元";
 "drive_geri_yukle_aciklama" = "ドライブのバックアップを選択";
 "drive_isleniyor" = "処理中…";
-"drive_otomatik_aciklama#other" = "1日1回、充電中かつWi-Fi接続時に実行します。最新%1$d件の自動バックアップを保持します。";
+"drive_otomatik_aciklama#other" = "1日1回、充電中かつWi-Fi接続時に実行します。最新%1$@件の自動バックアップを保持します。";
 "drive_otomatik_etiket" = "自動";
 "drive_otomatik_izin_gerekli" = "前回の自動バックアップに失敗しました。Googleの許可が再度必要です。「ドライブにバックアップ」をタップして更新してください。";
 "drive_otomatik_yedek" = "自動バックアップ";
@@ -517,6 +517,7 @@
 "inv_updated" = "最終更新: %1$@";
 "inv_value" = "評価額";
 "ios_add_hint" = "右下の＋ボタンで収入や支出を追加できます。";
+"ios_drive_auto_desc" = "1日1回、アプリを開いたときに。最新の自動バックアップを%1$@件保存します。";
 "ios_hide_card" = "カードを非表示";
 "ios_icon" = "アイコン";
 "ios_label_reading" = "値札を読み取り中…";
@@ -760,7 +761,7 @@
 "tekrarla" = "繰り返す";
 "tekrarlama_ayarlari" = "繰り返しの設定";
 "tekrarlayan" = "繰り返し";
-"tekrarlayan_otomatik_islendi" = "定期支払いを%1$d件自動で記録しました";
+"tekrarlayan_otomatik_islendi" = "定期支払いを%1$@件自動で記録しました";
 "tekrarlayanlari_otomatik_isle" = "定期支払いを自動で記録";
 "tekrarlayanlari_otomatik_isle_aciklama" = "支払日に記録を追加します。未払いなら削除できます";
 "tema" = "テーマ";

@@ -148,9 +148,9 @@
 "drive_geri_yukle" = "Restaurar desde Drive";
 "drive_geri_yukle_aciklama" = "Elige una de tus copias en Drive";
 "drive_isleniyor" = "Procesando…";
-"drive_otomatik_aciklama#many" = "Una vez al día, mientras se carga y con Wi-Fi. Se conservan las últimas %1$d copias automáticas.";
-"drive_otomatik_aciklama#one" = "Una vez al día, mientras se carga y con Wi-Fi. Se conserva la última %1$d copia automática.";
-"drive_otomatik_aciklama#other" = "Una vez al día, mientras se carga y con Wi-Fi. Se conservan las últimas %1$d copias automáticas.";
+"drive_otomatik_aciklama#many" = "Una vez al día, mientras se carga y con Wi-Fi. Se conservan las últimas %1$@ copias automáticas.";
+"drive_otomatik_aciklama#one" = "Una vez al día, mientras se carga y con Wi-Fi. Se conserva la última %1$@ copia automática.";
+"drive_otomatik_aciklama#other" = "Una vez al día, mientras se carga y con Wi-Fi. Se conservan las últimas %1$@ copias automáticas.";
 "drive_otomatik_etiket" = "Automática";
 "drive_otomatik_izin_gerekli" = "La última copia automática falló: Google necesita de nuevo tu permiso. Toca «Copia en Drive» para renovarlo.";
 "drive_otomatik_yedek" = "Copia automática";
@@ -535,6 +535,7 @@
 "inv_updated" = "Última actualización: %1$@";
 "inv_value" = "Valor";
 "ios_add_hint" = "Usa el botón + de abajo a la derecha para añadir un ingreso o un gasto.";
+"ios_drive_auto_desc" = "Una vez al día, al abrir la app. Se guardan las últimas %1$@ copias automáticas.";
 "ios_hide_card" = "Ocultar tarjeta";
 "ios_icon" = "Icono";
 "ios_label_reading" = "Leyendo etiqueta…";
@@ -792,7 +793,7 @@
 "tekrarla" = "Repetir";
 "tekrarlama_ayarlari" = "Ajustes de repetición";
 "tekrarlayan" = "Recurrente";
-"tekrarlayan_otomatik_islendi" = "%1$d pago(s) recurrente(s) registrado(s) automáticamente";
+"tekrarlayan_otomatik_islendi" = "%1$@ pago(s) recurrente(s) registrado(s) automáticamente";
 "tekrarlayanlari_otomatik_isle" = "Registrar pagos recurrentes automáticamente";
 "tekrarlayanlari_otomatik_isle_aciklama" = "Añade el registro en su día; bórralo si no se pagó";
 "tema" = "Tema";

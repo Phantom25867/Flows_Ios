@@ -874,3 +874,4 @@ ios_market_prices_card_desc	Shared grocery prices and your receipt scans
 ios_label_reading	Reading label…
 ios_market_prices_load_failed	Couldn't load prices. Check your connection and try again.
 ios_label_take_photo	Take photo of label
+ios_drive_auto_desc	Once a day, when you open the app. The last %1$d automatic backups are kept.

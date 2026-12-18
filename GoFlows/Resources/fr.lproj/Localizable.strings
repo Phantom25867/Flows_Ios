@@ -148,9 +148,9 @@
 "drive_geri_yukle" = "Restaurer depuis Drive";
 "drive_geri_yukle_aciklama" = "Choisissez une de vos sauvegardes Drive";
 "drive_isleniyor" = "En cours…";
-"drive_otomatik_aciklama#many" = "Une fois par jour, pendant la charge et en Wi-Fi. Les %1$d dernières sauvegardes automatiques sont conservées.";
-"drive_otomatik_aciklama#one" = "Une fois par jour, pendant la charge et en Wi-Fi. La dernière sauvegarde automatique (%1$d) est conservée.";
-"drive_otomatik_aciklama#other" = "Une fois par jour, pendant la charge et en Wi-Fi. Les %1$d dernières sauvegardes automatiques sont conservées.";
+"drive_otomatik_aciklama#many" = "Une fois par jour, pendant la charge et en Wi-Fi. Les %1$@ dernières sauvegardes automatiques sont conservées.";
+"drive_otomatik_aciklama#one" = "Une fois par jour, pendant la charge et en Wi-Fi. La dernière sauvegarde automatique (%1$@) est conservée.";
+"drive_otomatik_aciklama#other" = "Une fois par jour, pendant la charge et en Wi-Fi. Les %1$@ dernières sauvegardes automatiques sont conservées.";
 "drive_otomatik_etiket" = "Automatique";
 "drive_otomatik_izin_gerekli" = "La dernière sauvegarde automatique a échoué : Google doit à nouveau obtenir votre autorisation. Appuyez sur « Sauvegarder sur Drive » pour la renouveler.";
 "drive_otomatik_yedek" = "Sauvegarde automatique";
@@ -535,6 +535,7 @@
 "inv_updated" = "Dernière mise à jour : %1$@";
 "inv_value" = "Valeur";
 "ios_add_hint" = "Utilise le bouton + en bas à droite pour ajouter un revenu ou une dépense.";
+"ios_drive_auto_desc" = "Une fois par jour, à l'ouverture de l'app. Les %1$@ dernières sauvegardes automatiques sont conservées.";
 "ios_hide_card" = "Masquer la carte";
 "ios_icon" = "Icône";
 "ios_label_reading" = "Lecture de l'étiquette…";
@@ -792,7 +793,7 @@
 "tekrarla" = "Répéter";
 "tekrarlama_ayarlari" = "Paramètres de répétition";
 "tekrarlayan" = "Récurrent";
-"tekrarlayan_otomatik_islendi" = "%1$d paiement(s) récurrent(s) enregistré(s) automatiquement";
+"tekrarlayan_otomatik_islendi" = "%1$@ paiement(s) récurrent(s) enregistré(s) automatiquement";
 "tekrarlayanlari_otomatik_isle" = "Enregistrer les paiements récurrents automatiquement";
 "tekrarlayanlari_otomatik_isle_aciklama" = "Ajoute l'opération le jour prévu ; supprime-la si elle n'a pas été payée";
 "tema" = "Thème";

@@ -148,9 +148,9 @@
 "drive_geri_yukle" = "Ripristina da Drive";
 "drive_geri_yukle_aciklama" = "Scegli uno dei backup su Drive";
 "drive_isleniyor" = "In corso…";
-"drive_otomatik_aciklama#many" = "Una volta al giorno, in carica e con Wi-Fi. Vengono conservati gli ultimi %1$d backup automatici.";
-"drive_otomatik_aciklama#one" = "Una volta al giorno, in carica e con Wi-Fi. Viene conservato l'ultimo %1$d backup automatico.";
-"drive_otomatik_aciklama#other" = "Una volta al giorno, in carica e con Wi-Fi. Vengono conservati gli ultimi %1$d backup automatici.";
+"drive_otomatik_aciklama#many" = "Una volta al giorno, in carica e con Wi-Fi. Vengono conservati gli ultimi %1$@ backup automatici.";
+"drive_otomatik_aciklama#one" = "Una volta al giorno, in carica e con Wi-Fi. Viene conservato l'ultimo %1$@ backup automatico.";
+"drive_otomatik_aciklama#other" = "Una volta al giorno, in carica e con Wi-Fi. Vengono conservati gli ultimi %1$@ backup automatici.";
 "drive_otomatik_etiket" = "Automatico";
 "drive_otomatik_izin_gerekli" = "L'ultimo backup automatico non è riuscito: Google ha di nuovo bisogno della tua autorizzazione. Tocca \"Backup su Drive\" per rinnovarla.";
 "drive_otomatik_yedek" = "Backup automatico";
@@ -535,6 +535,7 @@
 "inv_updated" = "Ultimo aggiornamento: %1$@";
 "inv_value" = "Valore";
 "ios_add_hint" = "Usa il pulsante + in basso a destra per aggiungere un'entrata o una spesa.";
+"ios_drive_auto_desc" = "Una volta al giorno, quando apri l'app. Vengono conservati gli ultimi %1$@ backup automatici.";
 "ios_hide_card" = "Nascondi scheda";
 "ios_icon" = "Icona";
 "ios_label_reading" = "Lettura dell'etichetta…";
@@ -792,7 +793,7 @@
 "tekrarla" = "Ripeti";
 "tekrarlama_ayarlari" = "Impostazioni di ripetizione";
 "tekrarlayan" = "Ricorrente";
-"tekrarlayan_otomatik_islendi" = "%1$d pagamento/i ricorrente/i registrato/i automaticamente";
+"tekrarlayan_otomatik_islendi" = "%1$@ pagamento/i ricorrente/i registrato/i automaticamente";
 "tekrarlayanlari_otomatik_isle" = "Registra automaticamente i pagamenti ricorrenti";
 "tekrarlayanlari_otomatik_isle_aciklama" = "Aggiunge la voce nel giorno previsto; eliminala se non è stata pagata";
 "tema" = "Tema";

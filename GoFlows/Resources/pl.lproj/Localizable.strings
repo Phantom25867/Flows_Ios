@@ -151,10 +151,10 @@
 "drive_geri_yukle" = "Przywróć z Dysku";
 "drive_geri_yukle_aciklama" = "Wybierz jedną z kopii na Dysku";
 "drive_isleniyor" = "Trwa…";
-"drive_otomatik_aciklama#few" = "Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywane są %1$d ostatnie kopie automatyczne.";
-"drive_otomatik_aciklama#many" = "Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywanych jest %1$d ostatnich kopii automatycznych.";
-"drive_otomatik_aciklama#one" = "Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywana jest %1$d ostatnia kopia automatyczna.";
-"drive_otomatik_aciklama#other" = "Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywane jest %1$d ostatniej kopii automatycznej.";
+"drive_otomatik_aciklama#few" = "Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywane są %1$@ ostatnie kopie automatyczne.";
+"drive_otomatik_aciklama#many" = "Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywanych jest %1$@ ostatnich kopii automatycznych.";
+"drive_otomatik_aciklama#one" = "Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywana jest %1$@ ostatnia kopia automatyczna.";
+"drive_otomatik_aciklama#other" = "Raz dziennie podczas ładowania i przez Wi-Fi. Przechowywane jest %1$@ ostatniej kopii automatycznej.";
 "drive_otomatik_etiket" = "Automatyczna";
 "drive_otomatik_izin_gerekli" = "Ostatnia automatyczna kopia nie powiodła się: Google ponownie potrzebuje Twojej zgody. Stuknij „Kopia na Dysk”, aby ją odnowić.";
 "drive_otomatik_yedek" = "Automatyczna kopia";
@@ -544,6 +544,7 @@
 "inv_updated" = "Ostatnia aktualizacja: %1$@";
 "inv_value" = "Wartość";
 "ios_add_hint" = "Użyj przycisku + w prawym dolnym rogu, aby dodać przychód lub wydatek.";
+"ios_drive_auto_desc" = "Raz dziennie, po otwarciu aplikacji. Przechowywane są ostatnie %1$@ automatyczne kopie.";
 "ios_hide_card" = "Ukryj kartę";
 "ios_icon" = "Ikona";
 "ios_label_reading" = "Odczytywanie etykiety…";
@@ -808,7 +809,7 @@
 "tekrarla" = "Powtórz";
 "tekrarlama_ayarlari" = "Ustawienia powtarzania";
 "tekrarlayan" = "Cykliczna";
-"tekrarlayan_otomatik_islendi" = "Automatycznie zapisano płatności cykliczne: %1$d";
+"tekrarlayan_otomatik_islendi" = "Automatycznie zapisano płatności cykliczne: %1$@";
 "tekrarlayanlari_otomatik_isle" = "Automatycznie zapisuj płatności cykliczne";
 "tekrarlayanlari_otomatik_isle_aciklama" = "Dodaje wpis w dniu płatności; usuń go, jeśli nie zapłacono";
 "tema" = "Motyw";

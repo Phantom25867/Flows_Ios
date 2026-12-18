@@ -891,3 +891,4 @@ ios_market_prices_card_desc	Precios comunes del súper y tus escaneos de tickets
 ios_label_reading	Leyendo etiqueta…
 ios_market_prices_load_failed	No se pudieron cargar los precios. Revisa tu conexión e inténtalo de nuevo.
 ios_label_take_photo	Fotografiar etiqueta
+ios_drive_auto_desc	Una vez al día, al abrir la app. Se guardan las últimas %1$d copias automáticas.

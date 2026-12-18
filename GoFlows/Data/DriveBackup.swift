@@ -10,6 +10,40 @@ import UIKit
 enum DriveBackup {
     private static let emailKey = "drive_account_email"
     private static let lastBackupKey = "drive_last_backup_at"
+    private static let autoKey = "drive_auto_backup"
+    private static let autoNeedsConsentKey = "drive_auto_needs_consent"
+    /// Otomatik yedeklemede Drive'da tutulan en fazla otomatik yedek sayısı (Android `AUTO_KEEP`).
+    static let autoKeep = 7
+    /// Son yedek (elle alınan dahil) bundan yeniyse otomatik yedek atlanır.
+    private static let autoMinGapMillis: Int64 = 20 * 60 * 60 * 1000
+
+    static func isAutoEnabled(_ prefs: UserDefaults) -> Bool { prefs.bool(forKey: autoKey) }
+
+    static func setAutoEnabled(_ prefs: UserDefaults, _ enabled: Bool) {
+        prefs.set(enabled, forKey: autoKey)
+        prefs.removeObject(forKey: autoNeedsConsentKey)
+    }
+
+    /// Otomatik yedek, kullanıcının Google'a yeniden izin vermesini beklediği için alınamadı.
+    static func autoNeedsConsent(_ prefs: UserDefaults) -> Bool { prefs.bool(forKey: autoNeedsConsentKey) }
+
+    /// Uygulama açılınca çağrılır: otomatik yedek açık, Drive bağlı ve son yedek 20 saatten eskiyse sessizce
+    /// yedek alır (iOS'ta Android'deki gibi arka plan işi yerine). İzin gerekiyorsa Ayarlar'da uyarı çıkar.
+    static func runAutoBackupIfDue(prefs: UserDefaults, makeJson: () -> String) async {
+        guard isAutoEnabled(prefs), connectedEmail(prefs) != nil else { return }
+        let sinceLast = Int64.nowMillis - lastBackupAt(prefs)
+        if sinceLast >= 0 && sinceLast < autoMinGapMillis { return }
+        do {
+            _ = try await backup(prefs: prefs, json: makeJson(), automatic: true)
+        } catch let error as DriveApiError where error.code == 401 || error.code == 403 {
+            prefs.set(true, forKey: autoNeedsConsentKey)
+        } catch let error where isNetworkError(error) {
+            // Ağ yoksa bir sonraki açılışta yeniden denenir.
+        } catch {
+            // Oturum geri yüklenemedi (ör. izin geri alındı): ekran gösterilemediği için kullanıcı uyarılır.
+            prefs.set(true, forKey: autoNeedsConsentKey)
+        }
+    }
 
     static func connectedEmail(_ prefs: UserDefaults) -> String? {
         let email = prefs.string(forKey: emailKey)
@@ -36,6 +70,7 @@ enum DriveBackup {
         }
         let email = user.profile?.email ?? ""
         prefs.set(email, forKey: emailKey)
+        prefs.removeObject(forKey: autoNeedsConsentKey)
         return email
     }
 
@@ -52,17 +87,31 @@ enum DriveBackup {
         return refreshed.accessToken.tokenString
     }
 
-    static func backup(prefs: UserDefaults, json: String) async throws -> DriveBackupFile {
+    /// Yedeği yükler. Otomatik yedekte ardından en yeni `autoKeep` otomatik yedek dışındakiler silinir;
+    /// budama başarısız olsa da yedek alınmış sayılır (bir sonraki çalışmada yeniden denenir).
+    static func backup(prefs: UserDefaults, json: String, automatic: Bool = false) async throws -> DriveBackupFile {
         let token = try await token()
         let folder = try await ensureFolder(token)
-        let file = try await upload(token, folderId: folder, fileName: DriveApi.backupFileName(), content: json)
+        let file = try await upload(token, folderId: folder, fileName: DriveApi.backupFileName(automatic: automatic), content: json)
+        if automatic {
+            if let files = try? await listFiles(token, folder: folder) {
+                for old in DriveApi.autoBackupsToPrune(files, keep: autoKeep) {
+                    _ = try? await request(token, "DELETE", "\(DriveApi.api)/files/\(DriveApi.enc(old.id))")
+                }
+            }
+        }
         prefs.set(Double(Int64.nowMillis), forKey: lastBackupKey)
+        prefs.removeObject(forKey: autoNeedsConsentKey)
         return file
     }
 
     static func listBackups() async throws -> [DriveBackupFile] {
         let token = try await token()
         let folder = try await ensureFolder(token)
+        return try await listFiles(token, folder: folder)
+    }
+
+    private static func listFiles(_ token: String, folder: String) async throws -> [DriveBackupFile] {
         let query = "\(DriveApi.api)/files?spaces=drive&pageSize=50&orderBy=\(DriveApi.enc("modifiedTime desc"))"
             + "&fields=\(DriveApi.enc("files(id,name,modifiedTime,size)"))&q=\(DriveApi.enc(DriveApi.backupsQuery(folder)))"
         return DriveApi.parseBackupList(try await request(token, "GET", query))
@@ -78,6 +127,8 @@ enum DriveBackup {
         if configure() { try? await GIDSignIn.sharedInstance.disconnect() }
         prefs.removeObject(forKey: emailKey)
         prefs.removeObject(forKey: lastBackupKey)
+        prefs.removeObject(forKey: autoKey)
+        prefs.removeObject(forKey: autoNeedsConsentKey)
     }
 
     // MARK: - REST

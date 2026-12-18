@@ -361,6 +361,8 @@ struct MainView: View {
     private func runAutoRecord() {
         let count = store.autoRecordRecurring()
         if count > 0 { withAnimation { toast = L("tekrarlayan_otomatik_islendi", count) } }
+        // Drive otomatik yedeği (açıksa ve son yedek 20 saatten eskiyse); Android'de günlük arka plan işi.
+        Task { await DriveBackup.runAutoBackupIfDue(prefs: store.prefs, makeJson: store.makeBackup) }
     }
 
     private func closeAiHub() {
