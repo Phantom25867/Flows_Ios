@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Genel Bakış: harcama önerisi, özet kartlar ve son işlemler (Android `GenelBakisContent`).
 /// Kartların değerleri Bütçe ekranıyla aynı hesaptan (`BudgetMath.snapshot`) gelir.
@@ -10,7 +11,8 @@ struct DashboardView: View {
     var onOpenCard: (DashboardCardType) -> Void = { _ in }
     /// Raf etiketi ekleme isteği (Ürünler kartı artık arama ekranını açar; düğme arama ekranının araç çubuğundadır).
     var onAddLabel: () -> Void = {}
-    /// Kart düzenleme sayfası; üst çubuktaki simgeyle açılır (Android `GoFlowsTopBar`).
+    /// Kart düzenleme sayfası; üst çubuktaki simgeyle açılır (Android `GoFlowsTopBar`). Sıralama orada da
+    /// sürükleyerek yapılabilir.
     @Binding var showCardManager: Bool
 
     // Uzun basıp sürükleyerek sıralama (Android `GenelBakisContent`): seçili kartta kaldırma rozeti ve
@@ -22,7 +24,8 @@ struct DashboardView: View {
     @State private var grabOffset: CGSize = .zero
     @State private var fingerLocation: CGPoint = .zero
     @State private var lastSwap: Date = .distantPast
-    @GestureState private var gestureActive = false
+    /// Son uzun basmanın bittiği an; parmak kalkınca gelen dokunma kartı açmasın diye.
+    @State private var lastHoldEnd: Date = .distantPast
 
     var body: some View {
         let display = store.displayTransactions
@@ -59,10 +62,6 @@ struct DashboardView: View {
         .scrollDisabled(draggingId != nil)
         .background(GFColor.background.ignoresSafeArea())
         .sensoryFeedback(.impact(weight: .medium), trigger: draggingId) { _, new in new != nil }
-        .onChange(of: gestureActive) { _, active in
-            // Sürükleme sistemce kesilirse (onEnded gelmeyebilir) sürükleme durumu temizlenir; sıra korunur.
-            if !active && draggingId != nil { finishDrag() }
-        }
         .onChange(of: visible.map(\.id)) { _, ids in
             if let selectedId, !ids.contains(selectedId) { clearSelection() }
         }
@@ -80,44 +79,22 @@ struct DashboardView: View {
         }
     }
 
-    /// Geniş kart tek başına bir satır; dar kartlar ikişer ikişer dizilir.
-    private func rows(of cards: [DashboardCardItem]) -> [[DashboardCardItem]] {
-        var result: [[DashboardCardItem]] = []
-        var pending: DashboardCardItem?
-        for card in cards {
-            if card.isExpanded {
-                if let p = pending { result.append([p]); pending = nil }
-                result.append([card])
-            } else if let p = pending {
-                result.append([p, card])
-                pending = nil
-            } else {
-                pending = card
-            }
-        }
-        if let p = pending { result.append([p]) }
-        return result
-    }
-
-    @ViewBuilder
+    /// Kartlar tek bir ForEach'te durur (satır başına HStack yok): sürüklenen kart başka satıra geçince
+    /// kimliği değişmez, böylece süren uzun basma hareketi kesilmez. Diziliş `DashboardGridLayout`'ta.
     private func cardRows(_ cards: [DashboardCardItem], figures: DashboardFigures) -> some View {
-        VStack(spacing: 14) {
-            ForEach(rows(of: cards), id: \.first!.id) { row in
-                HStack(spacing: 12) {
-                    ForEach(row) { card($0, figures: figures) }
-                    if row.count == 1 && !row[0].isExpanded {
-                        Color.clear.frame(maxWidth: .infinity)
-                    }
-                }
-                // Seçili ya da sürüklenen kartın satırı, üstündeki satırların önünde çizilir.
-                .zIndex(row.contains { $0.id == draggingId || $0.id == selectedId } ? 2 : 0)
+        DashboardGridLayout {
+            ForEach(cards) { item in
+                card(item, figures: figures)
+                    .layoutValue(key: CardExpandedKey.self, value: item.isExpanded)
             }
         }
         .coordinateSpace(name: Self.space)
         .onPreferenceChange(CardFramesKey.self) { cardFrames = $0 }
     }
 
-    private static let space = "dashboardCards"
+    /// Kart çerçevelerinin ve parmak konumunun ortak koordinat alanı.
+    static let cardSpace = "dashboardCards"
+    private static var space: String { cardSpace }
 
     private func card(_ card: DashboardCardItem, figures: DashboardFigures) -> some View {
         let isSelected = selectedId == card.id
@@ -153,10 +130,13 @@ struct DashboardView: View {
             .scaleEffect(isDragging ? 1.03 : (isSelected ? 0.9 : 1))
             .shadow(color: .black.opacity(isDragging ? 0.3 : (isSelected ? 0.15 : 0)), radius: isDragging ? 16 : 8, y: 4)
             .offset(isDragging ? dragOffset(for: card) : .zero)
-            .zIndex(isDragging ? 10 : 0)
+            // Seçili ya da sürüklenen kart diğerlerinin önünde çizilir.
+            .zIndex(isDragging ? 10 : (isSelected ? 5 : 0))
             .animation(.spring(duration: 0.25), value: isSelected)
             .animation(.spring(duration: 0.2), value: isDragging)
             .onTapGesture {
+                // Uzun basıp bırakınca gelen dokunma yok sayılır (seçim kalsın, kart açılmasın).
+                guard draggingId == nil, Date().timeIntervalSince(lastHoldEnd) > 0.3 else { return }
                 // Android: seçim varken dokunmak kartı açmaz, seçimi kaldırır (bütçe kartı hariç).
                 if selectedId == nil || card.type == .budget {
                     clearSelection()
@@ -165,7 +145,16 @@ struct DashboardView: View {
                     clearSelection()
                 }
             }
-            .gesture(dragGesture(for: card))
+            .modifier(CardEditGesture(
+                onBegan: { startDrag(card, at: $0) },
+                onChanged: { location in
+                    guard draggingId == card.id else { return }
+                    fingerLocation = location
+                    dragMoved(card)
+                },
+                onEnded: { finishDrag() },
+                menu: { cardMenu(card) }
+            ))
             .accessibilityAction(named: card.isExpanded ? L("kucult") : L("buyut")) { toggle(card, \.isExpanded) }
             .accessibilityAction(named: L("ios_hide_card")) { toggle(card, \.isVisible) }
     }
@@ -211,30 +200,7 @@ struct DashboardView: View {
         .offset(y: -44)
     }
 
-    /// Uzun bas (0,35 sn) ve sürükle. Geniş kart yalnızca dikeyde hareket eder.
-    private func dragGesture(for card: DashboardCardItem) -> some Gesture {
-        LongPressGesture(minimumDuration: 0.35)
-            .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space)))
-            .updating($gestureActive) { _, state, _ in state = true }
-            .onChanged { value in
-                switch value {
-                case .first(true):
-                    // Uzun basma tamamlandı: kart seçilir, sürükleme başlar.
-                    if draggingId != card.id { startDrag(card, at: nil) }
-                case .second(true, let drag?):
-                    if draggingId != card.id { startDrag(card, at: drag.startLocation) }
-                    if grabOffset == .zero, let frame = cardFrames[card.id] {
-                        grabOffset = CGSize(width: drag.startLocation.x - frame.minX, height: drag.startLocation.y - frame.minY)
-                    }
-                    fingerLocation = drag.location
-                    dragMoved(card)
-                default:
-                    break
-                }
-            }
-            .onEnded { _ in finishDrag() }
-    }
-
+    /// Uzun basma tamamlandı (Android `onDragStart`): kart seçilir, sürükleme başlar.
     private func startDrag(_ card: DashboardCardItem, at location: CGPoint?) {
         selectedId = card.id
         draggingId = card.id
@@ -274,6 +240,7 @@ struct DashboardView: View {
     }
 
     private func finishDrag() {
+        lastHoldEnd = Date()
         withAnimation(.spring(duration: 0.25)) {
             draggingId = nil
             dropTargetId = nil
@@ -287,6 +254,27 @@ struct DashboardView: View {
         draggingId = nil
         dropTargetId = nil
         grabOffset = .zero
+    }
+
+    /// iOS 17 yedeği: kendi uzun basma hareketimiz yok, basılı tutunca sistem menüsü açılır.
+    @ViewBuilder
+    private func cardMenu(_ card: DashboardCardItem) -> some View {
+        Button {
+            toggle(card, \.isExpanded)
+        } label: {
+            Label(card.isExpanded ? L("kucult") : L("buyut"),
+                  systemImage: card.isExpanded ? "arrow.down.right.and.arrow.up.left" : "arrow.up.left.and.arrow.down.right")
+        }
+        Button {
+            showCardManager = true
+        } label: {
+            Label(L("kartlari_duzenle"), systemImage: "square.grid.2x2")
+        }
+        Button(role: .destructive) {
+            toggle(card, \.isVisible)
+        } label: {
+            Label(L("ios_hide_card"), systemImage: "eye.slash")
+        }
     }
 
     /// Market fiyatları kartı geniş hâlde üç ürün satırı gösterdiği için daha uzundur.
@@ -308,6 +296,119 @@ private struct CardFramesKey: PreferenceKey {
     static var defaultValue: [String: CGRect] = [:]
     static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) {
         value.merge(nextValue()) { $1 }
+    }
+}
+
+private struct CardExpandedKey: LayoutValueKey {
+    static let defaultValue = false
+}
+
+/// Genel Bakış kart ızgarası (Android `LazyVerticalGrid`, 2 sütun): geniş kart tek başına bir satır,
+/// dar kartlar ikişer ikişer; tek kalan dar kart solda durur.
+private struct DashboardGridLayout: Layout {
+    var horizontalSpacing: CGFloat = 12
+    var verticalSpacing: CGFloat = 14
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 360
+        return CGSize(width: width, height: frames(width: width, subviews: subviews).height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let result = frames(width: bounds.width, subviews: subviews)
+        for index in subviews.indices {
+            let frame = result.frames[index]
+            subviews[index].place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                                  proposal: ProposedViewSize(width: frame.width, height: frame.height))
+        }
+    }
+
+    private func frames(width: CGFloat, subviews: Subviews) -> (frames: [CGRect], height: CGFloat) {
+        let half = max(0, (width - horizontalSpacing) / 2)
+        var frames = Array(repeating: CGRect.zero, count: subviews.count)
+        var y: CGFloat = 0
+        var pending: Int?
+
+        func height(_ index: Int, _ w: CGFloat) -> CGFloat {
+            subviews[index].sizeThatFits(ProposedViewSize(width: w, height: nil)).height
+        }
+        func flushPending() {
+            guard let p = pending else { return }
+            let h = height(p, half)
+            frames[p] = CGRect(x: 0, y: y, width: half, height: h)
+            y += h + verticalSpacing
+            pending = nil
+        }
+
+        for index in subviews.indices {
+            if subviews[index][CardExpandedKey.self] {
+                flushPending()
+                let h = height(index, width)
+                frames[index] = CGRect(x: 0, y: y, width: width, height: h)
+                y += h + verticalSpacing
+            } else if let p = pending {
+                let h = max(height(p, half), height(index, half))
+                frames[p] = CGRect(x: 0, y: y, width: half, height: h)
+                frames[index] = CGRect(x: half + horizontalSpacing, y: y, width: half, height: h)
+                y += h + verticalSpacing
+                pending = nil
+            } else {
+                pending = index
+            }
+        }
+        flushPending()
+        return (frames, max(0, y - verticalSpacing))
+    }
+}
+
+/// Kartı uzun basıp sürükleme (Android `detectDragGesturesAfterLongPress`).
+///
+/// Android'de parmak basılı tutma süresi dolmadan dokunma eşiğini aşarsa hareket düşer ve liste kayar;
+/// süre dolunca kart seçilir ve sonraki hareketler kartı taşır. SwiftUI'nin kendi `LongPressGesture` /
+/// `DragGesture` hareketleri ScrollView içinde kartın üstündeki kaydırmayı yutuyordu. iOS 18'de aynı davranış
+/// UIKit'in `UILongPressGestureRecognizer`'ıyla kurulur: ScrollView'ın kaydırma tanıyıcısıyla doğal olarak
+/// yarışır, parmak 10 pt kayarsa düşer ve kaydırma kazanır. iOS 17'de yerine sistemin bağlam menüsü açılır.
+private struct CardEditGesture<Menu: View>: ViewModifier {
+    let onBegan: (CGPoint) -> Void
+    let onChanged: (CGPoint) -> Void
+    let onEnded: () -> Void
+    @ViewBuilder let menu: () -> Menu
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.gesture(HoldToDragRecognizer(onBegan: onBegan, onChanged: onChanged, onEnded: onEnded))
+        } else {
+            content.contextMenu { menu() }
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct HoldToDragRecognizer: UIGestureRecognizerRepresentable {
+    /// Android `longPressTimeout` (400 ms) ve dokunma eşiği (~8 dp) karşılığı.
+    static let holdDuration: TimeInterval = 0.4
+    static let allowableMovement: CGFloat = 10
+
+    let onBegan: (CGPoint) -> Void
+    let onChanged: (CGPoint) -> Void
+    let onEnded: () -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> UILongPressGestureRecognizer {
+        let recognizer = UILongPressGestureRecognizer()
+        recognizer.minimumPressDuration = Self.holdDuration
+        recognizer.allowableMovement = Self.allowableMovement
+        return recognizer
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: UILongPressGestureRecognizer, context: Context) {
+        let location = context.converter.location(in: .named(DashboardView.cardSpace))
+        switch recognizer.state {
+        case .began: onBegan(location)
+        case .changed: onChanged(location)
+        case .ended, .cancelled, .failed: onEnded()
+        default: break
+        }
     }
 }
 
