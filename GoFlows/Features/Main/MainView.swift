@@ -13,6 +13,8 @@ struct MainView: View {
     @State private var selectedTab: Tab = .overview
     @State private var editor: EditorRequest?
     @State private var showSettings = false
+    @State private var showCardManager = false
+    @State private var showAiHub = false
     @State private var showAccounts = false
     @State private var showInvestments = false
     @State private var showFamily = false
@@ -31,37 +33,49 @@ struct MainView: View {
     @State private var toast: String?
 
     var body: some View {
-        TabView(selection: $selectedTab) {
-            NavigationStack {
-                DashboardView(store: store, onSeeAll: { selectedTab = .transactions }, onEdit: { editor = .edit($0) },
-                              onOpenCard: openCard, onAddLabel: { showLabelScan = true })
-                    .toolbar { topBar(title: L("genel_bakis")) }
+        VStack(spacing: 0) {
+            GFTopBar(profileName: store.profileName, showCardEditIcon: selectedTab == .overview,
+                     onEditCards: { showCardManager = true }, onProfile: { showSettings = true })
+                .zIndex(1)
+            // Sekmeler üst üste tutulur ki geçişte kaydırma konumu ve durum korunsun (Android'deki gibi özel alt çubuk).
+            ZStack {
+                tabContent(.overview) {
+                    DashboardView(store: store, onSeeAll: { selectedTab = .transactions }, onEdit: { editor = .edit($0) },
+                                  onOpenCard: openCard, onAddLabel: { showLabelScan = true },
+                                  showCardManager: $showCardManager)
+                }
+                tabContent(.transactions) {
+                    TransactionsView(store: store, onEdit: { editor = .edit($0) })
+                }
+                tabContent(.budget) {
+                    BudgetView(store: store, onQuickAdd: { editor = .newExpense($0) })
+                }
+                tabContent(.reports) {
+                    ReportsView(store: store)
+                }
             }
-            .tabItem { Label(L("genel_bakis"), systemImage: "house.fill") }
-            .tag(Tab.overview)
-
-            NavigationStack {
-                TransactionsView(store: store, onEdit: { editor = .edit($0) })
-                    .toolbar { topBar(title: L("islemler")) }
-            }
-            .tabItem { Label(L("islemler"), systemImage: "list.bullet.rectangle.portrait.fill") }
-            .tag(Tab.transactions)
-
-            NavigationStack {
-                BudgetView(store: store, onQuickAdd: { editor = .newExpense($0) })
-                    .toolbar { topBar(title: L("butce")) }
-            }
-            .tabItem { Label(L("butce"), systemImage: "wallet.pass.fill") }
-            .tag(Tab.budget)
-
-            NavigationStack {
-                ReportsView(store: store)
-                    .toolbar { topBar(title: L("raporlar")) }
-            }
-            .tabItem { Label(L("raporlar"), systemImage: "chart.bar.xaxis") }
-            .tag(Tab.reports)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            GFBottomBar(selected: selectedTab, onSelect: { selectedTab = $0 },
+                        onAiTap: { withAnimation(.easeOut(duration: 0.25)) { showAiHub = true } },
+                        onAiLongPress: { editor = .new(.INCOME) })
+                .zIndex(1)
         }
-        .overlay(alignment: .bottomTrailing) { addButton }
+        .background(GFColor.background.ignoresSafeArea())
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+        // Yapay zeka düğmesinin hızlı işlem paneli (Android `AiInputHubOverlay`).
+        .overlay {
+            if showAiHub {
+                AiInputHubOverlay(
+                    onDismiss: closeAiHub,
+                    onReceiptScan: { closeAiHub(); startReceiptScan(camera: true) },
+                    onGallery: { closeAiHub(); startReceiptScan(camera: false) },
+                    onVoice: { closeAiHub(); showVoice = true },
+                    onExpense: { closeAiHub(); editor = .new(.EXPENSE) },
+                    onIncome: { closeAiHub(); editor = .new(.INCOME) }
+                )
+                .transition(.opacity)
+            }
+        }
         // Buluta yazılamayan değişiklik artık sessiz kalmaz; dokununca kapanır.
         .overlay(alignment: .top) {
             if store.cloudSyncError {
@@ -322,72 +336,20 @@ struct MainView: View {
         }
     }
 
-    @ToolbarContentBuilder
-    private func topBar(title: String) -> some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
-            HStack(spacing: 10) {
-                AppLogo(size: 30)
-                Text(title).font(.title3.bold()).foregroundStyle(GFColor.textPrimary)
-            }
+    /// Bir sekmenin içeriği: seçili değilse gizli kalır ama durumu korunur.
+    private func tabContent<Content: View>(_ tab: Tab, @ViewBuilder content: () -> Content) -> some View {
+        let isSelected = selectedTab == tab
+        let root = content()
+        return NavigationStack {
+            root.toolbar(.hidden, for: .navigationBar)
         }
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                showSettings = true
-            } label: {
-                Image(systemName: "gearshape.fill").foregroundStyle(GFColor.textMuted)
-            }
-            .accessibilityLabel(L("ayarlar"))
-        }
+        .opacity(isSelected ? 1 : 0)
+        .allowsHitTesting(isSelected)
+        .accessibilityHidden(!isSelected)
     }
 
-    /// Gider ve gelir ekleme düğmesi: dokununca gider, menüden gelir.
-    private var addButton: some View {
-        Menu {
-            Button {
-                editor = .new(.INCOME)
-            } label: {
-                Label(L("gelir_3"), systemImage: "arrow.down.circle")
-            }
-            Button {
-                editor = .new(.EXPENSE)
-            } label: {
-                Label(L("gider_2"), systemImage: "arrow.up.circle")
-            }
-            Button {
-                showVoice = true
-            } label: {
-                Label(L("sesle_yaz"), systemImage: "mic.fill")
-            }
-            Button {
-                startReceiptScan(camera: true)
-            } label: {
-                Label(L("fis_tara"), systemImage: "doc.text.viewfinder")
-            }
-            Button {
-                startReceiptScan(camera: false)
-            } label: {
-                Label(L("galeriden_sec"), systemImage: "photo.on.rectangle")
-            }
-            if store.activeAccounts.count >= 2 {
-                Button {
-                    editor = .newTransfer
-                } label: {
-                    Label(L("transfer"), systemImage: "arrow.left.arrow.right")
-                }
-            }
-        } label: {
-            Image(systemName: "plus")
-                .font(.system(size: 24, weight: .bold))
-                .foregroundStyle(GFColor.onAccent)
-                .frame(width: 58, height: 58)
-                .background(GFColor.accent, in: Circle())
-                .shadow(color: GFColor.accent.opacity(0.4), radius: 10, y: 4)
-        } primaryAction: {
-            editor = .new(.EXPENSE)
-        }
-        .accessibilityLabel(L("yeni_islem_ekle"))
-        .padding(.trailing, 20)
-        .padding(.bottom, 64)
+    private func closeAiHub() {
+        withAnimation(.easeOut(duration: 0.2)) { showAiHub = false }
     }
 }
 

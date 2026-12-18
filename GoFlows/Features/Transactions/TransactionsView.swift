@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// İşlemler: dönem gezgini, aylık özet, arama, filtreler ve güne göre gruplu liste
 /// (Android `IslemlerContent`).
@@ -38,6 +39,7 @@ struct TransactionsView: View {
             Section {
                 MonthNavigator(period: $period)
                 SummaryCard(items: monthItems)
+                searchBar
                 filters
             }
             .listRowBackground(Color.clear)
@@ -68,6 +70,15 @@ struct TransactionsView: View {
                                     onEdit(store.original(of: item))
                                 }
                             }
+                            // Android'deki gibi uzun basınca toplu seçim başlar.
+                            .onLongPressGesture {
+                                guard !editMode.isEditing else { return }
+                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                                withAnimation {
+                                    editMode = .active
+                                    selection = [item.id]
+                                }
+                            }
                             .swipeActions(edge: .trailing) {
                                 Button(role: .destructive) {
                                     pendingDelete = [item.id]
@@ -91,32 +102,46 @@ struct TransactionsView: View {
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(GFColor.background.ignoresSafeArea())
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .automatic), prompt: L("aciklama_kategori_veya_not"))
         .environment(\.editMode, $editMode)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button(editMode.isEditing ? L("secimi_iptal_et") : L("toplu_sil")) {
-                    withAnimation {
-                        editMode = editMode.isEditing ? .inactive : .active
-                        selection.removeAll()
-                    }
-                }
-                .font(.footnote.weight(.semibold))
-            }
+        .onChange(of: selection) { _, newValue in
+            if newValue.isEmpty && editMode.isEditing { withAnimation { editMode = .inactive } }
         }
-        .safeAreaInset(edge: .bottom) {
+        // Seçim çubuğu (Android `SelectionActionBar`): kapat, seçili sayı, toplu sil.
+        .safeAreaInset(edge: .top) {
             if editMode.isEditing && !selection.isEmpty {
-                HStack {
-                    Text(LP("islem_secildi", selection.count)).font(.subheadline.weight(.semibold))
+                HStack(spacing: 6) {
+                    Button {
+                        withAnimation {
+                            selection.removeAll()
+                            editMode = .inactive
+                        }
+                    } label: {
+                        Image(systemName: "xmark").font(.body.weight(.semibold))
+                            .foregroundStyle(GFColor.textPrimary)
+                            .frame(width: 40, height: 40)
+                    }
+                    .accessibilityLabel(L("secimi_iptal_et"))
+                    Text(LP("islem_secildi", selection.count))
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(GFColor.textPrimary)
                     Spacer()
-                    Button(role: .destructive) {
+                    Button {
                         pendingDelete = selection
                     } label: {
-                        Label(L("sil"), systemImage: "trash").font(.subheadline.weight(.bold))
+                        Label(L("toplu_sil"), systemImage: "trash")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(GFColor.red)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(GFColor.red.opacity(0.2), in: RoundedRectangle(cornerRadius: 12))
                     }
                 }
-                .padding()
-                .background(.ultraThinMaterial)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(GFColor.cardActive, in: RoundedRectangle(cornerRadius: 16))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(GFColor.accent.opacity(0.45)))
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
             }
         }
         .confirmationDialog(
@@ -139,20 +164,12 @@ struct TransactionsView: View {
     private var filters: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                Menu {
-                    Button(L("tum_kategoriler")) { categoryFilter = nil }
-                    Section(L("giderler")) {
-                        ForEach(TransactionCategory.selectable(for: .EXPENSE)) { category in
-                            Button { categoryFilter = category } label: { Label(category.label, systemImage: category.symbol) }
-                        }
+                if let categoryFilter {
+                    Button {
+                        self.categoryFilter = nil
+                    } label: {
+                        chip(categoryFilter.label, selected: true, icon: "xmark")
                     }
-                    Section(L("gelirler")) {
-                        ForEach(TransactionCategory.selectable(for: .INCOME)) { category in
-                            Button { categoryFilter = category } label: { Label(category.label, systemImage: category.symbol) }
-                        }
-                    }
-                } label: {
-                    chip(categoryFilter?.label ?? L("kategori_filtresi"), selected: categoryFilter != nil, icon: "line.3.horizontal.decrease")
                 }
                 ForEach(QuickFilter.allCases, id: \.self) { option in
                     Button {
@@ -162,6 +179,57 @@ struct TransactionsView: View {
                     }
                 }
             }
+        }
+    }
+
+    /// Arama kutusu ve yanında kategori filtresi düğmesi (Android `TransactionSearchBar`).
+    private var searchBar: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(GFColor.textSecondary)
+                TextField(L("aciklama_kategori_veya_not"), text: $query)
+                    .font(.system(size: 14))
+                    .foregroundStyle(GFColor.textPrimary)
+                    .tint(GFColor.accent)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                if !query.isEmpty {
+                    Button {
+                        query = ""
+                    } label: {
+                        Image(systemName: "xmark").foregroundStyle(GFColor.textSecondary)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L("temizle"))
+                }
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 52)
+            .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(GFColor.divider))
+
+            Menu {
+                Button(L("tum_kategoriler")) { categoryFilter = nil }
+                Section(L("giderler")) {
+                    ForEach(TransactionCategory.selectable(for: .EXPENSE)) { category in
+                        Button { categoryFilter = category } label: { Label(category.label, systemImage: category.symbol) }
+                    }
+                }
+                Section(L("gelirler")) {
+                    ForEach(TransactionCategory.selectable(for: .INCOME)) { category in
+                        Button { categoryFilter = category } label: { Label(category.label, systemImage: category.symbol) }
+                    }
+                }
+            } label: {
+                let active = categoryFilter != nil
+                Image(systemName: "slider.horizontal.3")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(active ? GFColor.accent : GFColor.textPrimary)
+                    .frame(width: 52, height: 52)
+                    .background(active ? GFColor.cardActive : GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(active ? GFColor.accent : GFColor.divider))
+            }
+            .accessibilityLabel(L("kategori_filtresi"))
         }
     }
 
