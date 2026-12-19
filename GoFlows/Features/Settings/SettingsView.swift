@@ -1,4 +1,5 @@
 import MessageUI
+import PhotosUI
 import StoreKit
 import SwiftUI
 import UIKit
@@ -46,6 +47,11 @@ struct SettingsView: View {
     @State private var pendingDriveRestore: DriveBackupFile?
     @State private var confirmDriveDisconnect = false
     @State private var editingCity = false
+    // Profil fotoğrafı: kaynak seçimi (galeri / kamera), galeri seçicisi ve kamera.
+    @State private var showPhotoSource = false
+    @State private var showPhotoLibrary = false
+    @State private var showPhotoCamera = false
+    @State private var profilePhotoItem: PhotosPickerItem?
     @AppStorage("goflows_last_backup_at") private var lastBackupAt: Double = 0
 
     var body: some View {
@@ -53,11 +59,45 @@ struct SettingsView: View {
             Form {
                 Section {
                     HStack(spacing: 14) {
-                        Text(initials)
-                            .font(.title3.bold())
-                            .foregroundStyle(GFColor.onAccent)
-                            .frame(width: 52, height: 52)
-                            .background(GFColor.accent, in: Circle())
+                        // Android'deki gibi: avatara dokununca galeri / kamera seçeneği açılır.
+                        Button { showPhotoSource = true } label: {
+                            ZStack(alignment: .bottomTrailing) {
+                                if let photo = store.profilePhoto {
+                                    ProfileAvatar(name: store.profileName, photo: photo, size: 52)
+                                } else {
+                                    Text(initials)
+                                        .font(.title3.bold())
+                                        .foregroundStyle(GFColor.onAccent)
+                                        .frame(width: 52, height: 52)
+                                        .background(GFColor.accent, in: Circle())
+                                }
+                                Image(systemName: "camera.fill")
+                                    .font(.system(size: 10))
+                                    .foregroundStyle(GFColor.accent)
+                                    .frame(width: 20, height: 20)
+                                    .background(GFColor.surface, in: Circle())
+                                    .overlay(Circle().stroke(GFColor.divider, lineWidth: 1))
+                                    .offset(x: 2, y: 2)
+                            }
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(L("profil_resmini_degistir"))
+                        .confirmationDialog(L("profil_resmi"), isPresented: $showPhotoSource, titleVisibility: .visible) {
+                            Button(L("galeriden_sec")) { showPhotoLibrary = true }
+                            Button(L("kamerayla_cek")) {
+                                if CameraPhotoPicker.isSupported {
+                                    showPhotoCamera = true
+                                } else {
+                                    toast = L("kamera_kullanilamiyor")
+                                }
+                            }
+                            if store.profilePhoto != nil {
+                                Button(L("ios_profil_resmini_kaldir"), role: .destructive) {
+                                    store.setProfilePhoto(nil)
+                                }
+                            }
+                            Button(L("kapat"), role: .cancel) {}
+                        }
                         VStack(alignment: .leading, spacing: 2) {
                             TextField(L("ad_soyad"), text: $store.profileName)
                                 .font(.headline)
@@ -365,6 +405,26 @@ struct SettingsView: View {
             .sheet(item: $shareFile) { file in
                 ActivityView(items: [file.url]).ignoresSafeArea()
             }
+            .photosPicker(isPresented: $showPhotoLibrary, selection: $profilePhotoItem, matching: .images)
+            .onChange(of: profilePhotoItem) { _, item in
+                guard let item else { return }
+                profilePhotoItem = nil
+                Task {
+                    let data = try? await item.loadTransferable(type: Data.self)
+                    if let data, let picked = UIImage(data: data) {
+                        applyProfilePhoto(picked)
+                    } else {
+                        toast = L("secilen_fotograf_okunamadi")
+                    }
+                }
+            }
+            .fullScreenCover(isPresented: $showPhotoCamera) {
+                CameraPhotoPicker(onPick: { image in
+                    showPhotoCamera = false
+                    applyProfilePhoto(image)
+                }, onCancel: { showPhotoCamera = false })
+                .ignoresSafeArea()
+            }
             .sheet(item: $mailFile) { file in
                 MailComposeView(recipient: store.profileEmail, subject: L("yedek_eposta_konu"),
                                 body: L("yedek_eposta_metin"), attachment: file.url)
@@ -644,6 +704,10 @@ struct SettingsView: View {
         UIApplication.shared.open(url) { opened in
             if !opened { toast = L("e_posta_uygulamasi_yok", Self.supportEmail) }
         }
+    }
+
+    private func applyProfilePhoto(_ image: UIImage) {
+        toast = store.setProfilePhoto(image) ? L("profil_resmi_guncellendi") : L("secilen_fotograf_okunamadi")
     }
 
     private var initials: String {

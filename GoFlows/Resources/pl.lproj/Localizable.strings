@@ -553,10 +553,11 @@
 "ios_lock_unavailable" = "Na tym urządzeniu nie skonfigurowano Face ID, Touch ID ani kodu.";
 "ios_market_prices_card_desc" = "Wspólne ceny w sklepach i twoje skany paragonów";
 "ios_market_prices_load_failed" = "Nie udało się wczytać cen. Sprawdź połączenie i spróbuj ponownie.";
+"ios_profil_resmini_kaldir" = "Usuń zdjęcie profilowe";
 "ios_rate_hint" = "Podziel się opinią w App Store";
 "ios_repeat_day" = "Dzień powtórzenia";
 "ios_subcategory_optional" = "Podkategoria (opcjonalnie)";
-"ios_usage_camera" = "Aparat służy do skanowania paragonów.";
+"ios_usage_camera" = "Aparat służy do skanowania paragonów i robienia zdjęcia profilowego.";
 "ios_usage_faceid" = "Flows używa Face ID do odblokowania Twoich danych finansowych.";
 "ios_usage_microphone" = "Mikrofon służy do dodawania wydatków głosem.";
 "ios_usage_speech" = "Wypowiedziany wydatek jest zamieniany na tekst, aby rozpoznać kwotę i kategorię.";

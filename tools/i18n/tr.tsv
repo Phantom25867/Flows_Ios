@@ -695,7 +695,7 @@ ios_subcategory_optional	Alt kategori (isteğe bağlı)
 ios_usage_faceid	Flows, finans verilerinin kilidini açmak için Face ID kullanır.
 ios_usage_microphone	Harcamalarını sesle ekleyebilmen için mikrofon kullanılır.
 ios_usage_speech	Söylediğin harcama metne çevrilerek tutar ve kategori bulunur.
-ios_usage_camera	Fişlerini taramak için kamera kullanılır.
+ios_usage_camera	Fişlerini taramak ve profil fotoğrafı çekmek için kamera kullanılır.
 ios_lock_hint	Uygulama her açıldığında Face ID, Touch ID veya cihaz parolası istenir.
 ios_lock_unavailable	Bu cihazda Face ID, Touch ID veya parola ayarlı değil.
 ios_rate_hint	App Store'da görüşünü paylaş
@@ -875,3 +875,4 @@ ios_label_reading	Etiket okunuyor…
 ios_market_prices_load_failed	Fiyatlar yüklenemedi. Bağlantını kontrol edip tekrar dene.
 ios_label_take_photo	Etiketi çek
 ios_drive_auto_desc	Günde bir kez, uygulamayı açtığında. Son %1$d otomatik yedek saklanır.
+ios_profil_resmini_kaldir	Profil resmini kaldır

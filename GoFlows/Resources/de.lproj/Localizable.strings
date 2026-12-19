@@ -535,10 +535,11 @@
 "ios_lock_unavailable" = "Auf diesem Gerät ist weder Face ID, Touch ID noch ein Code eingerichtet.";
 "ios_market_prices_card_desc" = "Gemeinsame Supermarktpreise und deine Beleg-Scans";
 "ios_market_prices_load_failed" = "Preise konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.";
+"ios_profil_resmini_kaldir" = "Profilbild entfernen";
 "ios_rate_hint" = "Teile deine Meinung im App Store";
 "ios_repeat_day" = "Wiederholungstag";
 "ios_subcategory_optional" = "Unterkategorie (optional)";
-"ios_usage_camera" = "Die Kamera wird zum Scannen deiner Belege verwendet.";
+"ios_usage_camera" = "Die Kamera wird zum Scannen deiner Belege und für dein Profilbild verwendet.";
 "ios_usage_faceid" = "Flows verwendet Face ID, um deine Finanzdaten zu entsperren.";
 "ios_usage_microphone" = "Das Mikrofon wird verwendet, damit du Ausgaben per Sprache hinzufügen kannst.";
 "ios_usage_speech" = "Deine gesprochene Ausgabe wird in Text umgewandelt, um Betrag und Kategorie zu erkennen.";

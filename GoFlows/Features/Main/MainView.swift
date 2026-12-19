@@ -35,7 +35,7 @@ struct MainView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            GFTopBar(profileName: store.profileName, showCardEditIcon: selectedTab == .overview,
+            GFTopBar(profileName: store.profileName, profilePhoto: store.profilePhoto, showCardEditIcon: selectedTab == .overview,
                      onEditCards: { showCardManager = true }, onProfile: { showSettings = true })
                 .zIndex(1)
             // Sekmeler üst üste tutulur ki geçişte kaydırma konumu ve durum korunsun (Android'deki gibi özel alt çubuk).

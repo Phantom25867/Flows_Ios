@@ -526,10 +526,11 @@
 "ios_lock_unavailable" = "このデバイスには Face ID、Touch ID またはパスコードが設定されていません。";
 "ios_market_prices_card_desc" = "共有のスーパー価格とレシート読み取り回数";
 "ios_market_prices_load_failed" = "価格を読み込めませんでした。接続を確認してもう一度お試しください。";
+"ios_profil_resmini_kaldir" = "プロフィール写真を削除";
 "ios_rate_hint" = "App Storeで感想を共有";
 "ios_repeat_day" = "繰り返し日";
 "ios_subcategory_optional" = "サブカテゴリ（任意）";
-"ios_usage_camera" = "レシートをスキャンするためにカメラを使用します。";
+"ios_usage_camera" = "レシートのスキャンとプロフィール写真の撮影にカメラを使用します。";
 "ios_usage_faceid" = "Flows は Face ID を使って家計データのロックを解除します。";
 "ios_usage_microphone" = "音声で支出を追加するためにマイクを使用します。";
 "ios_usage_speech" = "話した支出をテキストに変換し、金額とカテゴリを見つけます。";

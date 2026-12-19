@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import Observation
 import SwiftData
+import UIKit
 
 /// Bir kullanıcının tüm finans verisini tutan ve kaydeden tek kaynak.
 /// Android'de `GoFlowsMainScreen` içindeki Compose durumu + `TransactionViewModel` karşılığıdır.
@@ -45,6 +46,8 @@ final class FinanceStore {
 
     var profileEmail: String { didSet { prefs.set(profileEmail, forKey: "profile_email") } }
     var profileName: String { didSet { prefs.set(profileName, forKey: "profile_name") } }
+    /// Profil fotoğrafı (yalnızca cihazda, Android `profile_photo_path` gibi); yoksa baş harfler gösterilir.
+    private(set) var profilePhoto: UIImage?
     /// Ana para birimi ayar metni ("₺ Türk Lirası (TRY)" biçimi, Android ile uyumlu).
     private(set) var currencySetting: String
     private(set) var countrySetting: String
@@ -89,6 +92,7 @@ final class FinanceStore {
         let deviceCountry = AppCountry.deviceDefault()
         profileEmail = prefs.string(forKey: "profile_email") ?? ""
         profileName = prefs.string(forKey: "profile_name") ?? ""
+        profilePhoto = ProfilePhotoStore.load(userId: userId)
         // Değer, aşağıda varsayılanlar kaydedilmeden önce okunur; mevcut kullanıcılara soru gelmez.
         needsRegionSetup = prefs.bool(forKey: Self.regionSetupPendingKey)
             || (prefs.string(forKey: "currency") == nil && prefs.string(forKey: "profile_country") == nil)
@@ -1207,8 +1211,23 @@ extension FinanceStore {
     // MARK: Hesap silme
 
     /// Bu kullanıcının yerel verisini (SwiftData dosyası ve UserDefaults alanı) siler.
+    /// Yeni profil fotoğrafını kaydeder (nil fotoğrafı kaldırır). Başarılıysa true.
+    @discardableResult
+    func setProfilePhoto(_ image: UIImage?) -> Bool {
+        guard let image else {
+            ProfilePhotoStore.delete(userId: userId)
+            profilePhoto = nil
+            return true
+        }
+        guard let saved = ProfilePhotoStore.save(image, userId: userId) else { return false }
+        profilePhoto = saved
+        return true
+    }
+
     func deleteLocalData() {
         stopCloudSync()
+        ProfilePhotoStore.delete(userId: userId)
+        profilePhoto = nil
         marketPrices.clearLocal()
         try? context.delete(model: TransactionRecord.self)
         try? context.delete(model: AssetTradeRecord.self)
