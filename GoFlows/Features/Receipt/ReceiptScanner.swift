@@ -1,5 +1,7 @@
 import SwiftUI
 import UIKit
+import CoreImage
+import CoreImage.CIFilterBuiltins
 import Vision
 import VisionKit
 
@@ -10,26 +12,54 @@ enum ReceiptRecognizer {
         let result: ReceiptScanResult?
     }
 
-    /// Tanıma için en uzun kenar (Android `OCR_LONG_SIDE`).
+    /// Saklanan fiş fotoğrafının en uzun kenarı (Android `OCR_LONG_SIDE`).
     private static let longSide: CGFloat = 1800
+    /// Metin tanıma için en uzun kenar: uzun fişlerde küçük rakamlar okunabilsin diye saklanandan büyük tutulur.
+    private static let recognitionLongSide: CGFloat = 4096
+
+    /// Fişte sık geçen sözcükler: dil düzeltmesi açık geçişte bunlar sözlük dışı sayılıp bozulmasın.
+    private static let receiptWords = ["TOPLAM", "TOPKDV", "TOP", "KDV", "ARA TOPLAM", "GENEL TOPLAM", "NAKİT", "NAKIT",
+                                       "KREDİ KARTI", "PARA ÜSTÜ", "ÖDENECEK", "İNDİRİM", "FİŞ", "TARİH", "SAAT",
+                                       "MATRAH", "ADET", "TOTAL", "SUBTOTAL", "VAT", "TAX", "SUMME", "MWST"]
 
     static func analyze(_ image: UIImage, country: AppCountry, currencyCode: String) async -> Outcome {
-        let prepared = downscaled(image)
+        let stored = downscaled(image, longSide: longSide)
+        let source = downscaled(image, longSide: recognitionLongSide)
         let script = ReceiptScript.choose(L10n.locale.language.languageCode?.identifier, country.locale.region?.identifier, currencyCode)
-        let lines = await recognizeLines(prepared, script: script, country: country)
-        guard !lines.isEmpty else { return Outcome(image: prepared, result: nil) }
-        let result = ReceiptTextAnalyzer(locale: country.locale).analyze(lines: lines)
-        return Outcome(image: prepared, result: result)
+        let analyzer = ReceiptTextAnalyzer(locale: country.locale)
+
+        // 1. geçiş: özgün fotoğraf, dil düzeltmesi kapalı (rakamlar olduğu gibi okunur).
+        let plainLines = await recognizeLines(source, script: script, country: country, languageCorrection: false)
+        let plain = plainLines.isEmpty ? nil : analyzer.analyze(lines: plainLines)
+        if let plain, plain.validationStatus == .exactMatch { return Outcome(image: stored, result: plain) }
+
+        // 2. geçiş: gri tonlu, kontrastı artırılmış fotoğraf (soluk termal kâğıt), fiş sözcükleriyle dil düzeltmesi.
+        // İki okumadan kalemlerle daha iyi doğrulanan seçilir.
+        guard let enhancedImage = await Task.detached(priority: .userInitiated, operation: { enhanced(source) }).value else { return Outcome(image: stored, result: plain) }
+        let enhancedLines = await recognizeLines(enhancedImage, script: script, country: country, languageCorrection: true)
+        let second = enhancedLines.isEmpty ? nil : analyzer.analyze(lines: enhancedLines)
+        return Outcome(image: stored, result: rank(second) > rank(plain) ? second : plain)
+    }
+
+    /// Okumanın güvenilirliği: kalemlerle tam uyuşan toplam > kısmi uyuşan > yalnızca toplam > hiçbir şey.
+    private static func rank(_ result: ReceiptScanResult?) -> Int {
+        guard let result, result.totalAmount != nil else { return 0 }
+        switch result.validationStatus {
+        case .exactMatch: return 3
+        case .totalFoundPartialItems: return 2
+        case .needsReview: return 1
+        }
     }
 
     /// Görüntüdeki koordinatlı metin satırları (raf etiketi okuması da bu altyapıyı kullanır).
     static func lines(in image: UIImage, country: AppCountry, currencyCode: String) async -> [OcrLine] {
-        let prepared = downscaled(image)
+        let prepared = downscaled(image, longSide: recognitionLongSide)
         let script = ReceiptScript.choose(L10n.locale.language.languageCode?.identifier, country.locale.region?.identifier, currencyCode)
-        return await recognizeLines(prepared, script: script, country: country)
+        return await recognizeLines(prepared, script: script, country: country, languageCorrection: false)
     }
 
-    private static func recognizeLines(_ image: UIImage, script: ReceiptScript, country: AppCountry) async -> [OcrLine] {
+    private static func recognizeLines(_ image: UIImage, script: ReceiptScript, country: AppCountry,
+                                       languageCorrection: Bool) async -> [OcrLine] {
         guard let cgImage = image.cgImage else { return [] }
         let width = CGFloat(cgImage.width)
         let height = CGFloat(cgImage.height)
@@ -39,8 +69,11 @@ enum ReceiptRecognizer {
             DispatchQueue.global(qos: .userInitiated).async {
                 let request = VNRecognizeTextRequest()
                 request.recognitionLevel = .accurate
-                request.usesLanguageCorrection = false
+                request.usesLanguageCorrection = languageCorrection
+                if languageCorrection { request.customWords = receiptWords }
                 request.automaticallyDetectsLanguage = true
+                // Fişin en küçük yazısı (birim fiyat, KDV oranı) da okunsun.
+                request.minimumTextHeight = 0
                 let supported = (try? request.supportedRecognitionLanguages()) ?? []
                 request.recognitionLanguages = recognitionLanguages(script, country: country, supported: supported)
 
@@ -53,20 +86,39 @@ enum ReceiptRecognizer {
                 }
                 // Yönlendirme uygulanmış görüntüde boyutlar yer değiştirebilir.
                 let rotated = [.left, .right, .leftMirrored, .rightMirrored].contains(orientation)
-                let w = rotated ? height : width
-                let h = rotated ? width : height
-                let lines = (request.results ?? []).compactMap { observation -> OcrLine? in
+                let w = Double(rotated ? height : width)
+                let h = Double(rotated ? width : height)
+                // Vision köşeleri 0...1 ve sol alttan başlar; Android gibi sol üst kökenli piksele çevrilir.
+                func point(_ p: CGPoint) -> OcrQuad.Point { OcrQuad.Point(x: Double(p.x) * w, y: (1 - Double(p.y)) * h) }
+                let quads = (request.results ?? []).compactMap { observation -> OcrQuad? in
                     guard let text = observation.topCandidates(1).first?.string, !text.isEmpty else { return nil }
-                    // Vision kutusu 0...1 ve sol alttan başlar; Android gibi sol üst kökenli piksele çevrilir.
-                    let box = observation.boundingBox
-                    return OcrLine(text: text,
-                                   left: Int(box.minX * w), top: Int((1 - box.maxY) * h),
-                                   right: Int(box.maxX * w), bottom: Int((1 - box.minY) * h))
+                    return OcrQuad(text: text, topLeft: point(observation.topLeft), topRight: point(observation.topRight),
+                                   bottomRight: point(observation.bottomRight), bottomLeft: point(observation.bottomLeft))
                 }
-                continuation.resume(returning: lines)
+                // Eğik fotoğrafta sağdaki tutarlar komşu satıra kaymasın diye satırlar düzleştirilir.
+                continuation.resume(returning: OcrDeskew.lines(quads))
             }
         }
     }
+
+    /// Gri ton + kontrast + keskinleştirme: soluk ya da gölgeli termal fişte rakamlar belirginleşir.
+    private static func enhanced(_ image: UIImage) -> UIImage? {
+        guard let cgImage = image.cgImage else { return nil }
+        let input = CIImage(cgImage: cgImage)
+        let controls = CIFilter.colorControls()
+        controls.inputImage = input
+        controls.saturation = 0
+        controls.contrast = 1.4
+        controls.brightness = 0.03
+        let sharpen = CIFilter.sharpenLuminance()
+        sharpen.inputImage = controls.outputImage
+        sharpen.sharpness = 0.5
+        guard let output = sharpen.outputImage,
+              let rendered = ciContext.createCGImage(output, from: input.extent) else { return nil }
+        return UIImage(cgImage: rendered, scale: 1, orientation: image.imageOrientation)
+    }
+
+    private static let ciContext = CIContext()
 
     private static func preferredLanguages(_ script: ReceiptScript, country: AppCountry) -> [String] {
         switch script {
@@ -98,7 +150,7 @@ enum ReceiptRecognizer {
         return result
     }
 
-    private static func downscaled(_ image: UIImage) -> UIImage {
+    private static func downscaled(_ image: UIImage, longSide: CGFloat) -> UIImage {
         let size = image.size
         let scale = min(1, longSide / max(size.width, size.height))
         guard scale < 1 else { return image }
@@ -152,9 +204,27 @@ struct DocumentCameraView: UIViewControllerRepresentable {
         }
 
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFinishWith scan: VNDocumentCameraScan) {
-            // Uzun fişler birden çok sayfa olabilir; ilk sayfa kullanılır (Android tek fotoğraf çeker).
+            // Uzun fiş birden çok sayfada çekildiyse sayfalar alt alta birleştirilir (toplam son sayfada olabilir).
             guard scan.pageCount > 0 else { onCancel(); return }
-            onScan(scan.imageOfPage(at: 0))
+            onScan(Self.stitched((0..<scan.pageCount).map { scan.imageOfPage(at: $0) }))
+        }
+
+        /// Sayfaları ilk sayfanın genişliğine ölçekleyip üst üste koyar (en çok 4 sayfa).
+        static func stitched(_ pages: [UIImage]) -> UIImage {
+            let pages = Array(pages.prefix(4))
+            guard pages.count > 1, let first = pages.first else { return pages[0] }
+            let width = first.size.width
+            let heights = pages.map { $0.size.height * width / max($0.size.width, 1) }
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = first.scale
+            let size = CGSize(width: width, height: heights.reduce(0, +))
+            return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+                var y: CGFloat = 0
+                for (page, height) in zip(pages, heights) {
+                    page.draw(in: CGRect(x: 0, y: y, width: width, height: height))
+                    y += height
+                }
+            }
         }
 
         func documentCameraViewControllerDidCancel(_ controller: VNDocumentCameraViewController) { onCancel() }

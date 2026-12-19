@@ -258,7 +258,7 @@ struct MainView: View {
             let outcome = await ReceiptRecognizer.analyze(image, country: store.country, currencyCode: store.mainCurrency.code)
             analyzingReceipt = false
             if outcome.result == nil { receiptError = L("fis_uzerindeki_metin_okunamadi") }
-            let prefill = EditorPrefill(amount: outcome.result?.totalAmount, receiptImage: outcome.image, isAiScanned: true)
+            let prefill = EditorPrefill.receipt(outcome.result, image: outcome.image)
             if let result = outcome.result {
                 store.marketPrices.spendScan()
                 // Fiş kalemleri (paylaşılsın ya da paylaşılmasın) telefonda 30 gün tutulur.
@@ -418,8 +418,25 @@ struct EditorPrefill {
     /// Taranan fiş fotoğrafı: düzenleyicide gösterilir, kaydedilince cihazda saklanır (`ReceiptImageStore`).
     var receiptImage: UIImage?
     var isAiScanned = false
+    /// Fişte açıkça yazan ödeme yöntemi; nil ise düzenleyicinin varsayılanı.
+    var paymentMethod: PaymentMethod? = nil
     /// Yeni kayıt kaydedilince çağrılır (sesli harcamadan ürün fiyatı kaydı için); vazgeçilirse çağrılmaz.
     var onSaved: (() -> Void)? = nil
+}
+
+extension EditorPrefill {
+    /// Fişten düzenleyiciye yalnızca fişte gerçekten okunanlar taşınır (Android `receiptCaptureOf`):
+    /// toplam, mağaza adı, uygulamanın desteklediği para birimi, kategori ve ödeme yöntemi.
+    static func receipt(_ result: ReceiptScanResult?, image: UIImage) -> EditorPrefill {
+        var prefill = EditorPrefill(amount: result?.totalAmount, receiptImage: image, isAiScanned: true)
+        guard let result else { return prefill }
+        let merchant = result.merchantName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if result.merchantDetected && !merchant.isEmpty { prefill.title = merchant }
+        if result.currencyDetected && AppCurrency.fromCode(result.currencyCode) != nil { prefill.currencyCode = result.currencyCode }
+        if result.suggestedCategory != .GENERAL { prefill.categoryId = result.suggestedCategory.id }
+        if result.paymentMethodDetected { prefill.paymentMethod = result.paymentMethod }
+        return prefill
+    }
 }
 
 /// Paylaşım sorusu cevaplanınca paylaşılacak fiyatlar ve (fişte) sonra açılacak düzenleyici.

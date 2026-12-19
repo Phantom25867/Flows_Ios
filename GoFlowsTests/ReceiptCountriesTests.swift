@@ -805,6 +805,7 @@ final class ReceiptCountriesTests: XCTestCase {
         XCTAssertEqual(ReceiptScript.choose("tr", "AZ", "AZN"), .latin)
     }
 
+    #if canImport(UIKit)
     func test_Vision_dilleri_ulke_dilini_one_alir() {
         let supported = ["en-US", "fr-FR", "it-IT", "de-DE", "es-ES", "pt-BR", "zh-Hans", "zh-Hant", "ja-JP", "ko-KR", "no-NO", "sv-SE"]
         XCTAssertEqual(ReceiptRecognizer.recognitionLanguages(.latin, country: .PORTUGAL, supported: supported).first, "pt-BR")
@@ -813,4 +814,5 @@ final class ReceiptCountriesTests: XCTestCase {
         // Yunanca Vision'da yok: listeden düşer, Latin dilleriyle okunur.
         XCTAssertFalse(ReceiptRecognizer.recognitionLanguages(.latin, country: .GREECE, supported: supported).contains { $0.hasPrefix("el") })
     }
+    #endif
 }
