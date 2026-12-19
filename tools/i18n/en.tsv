@@ -695,7 +695,7 @@ ios_subcategory_optional	Subcategory (optional)
 ios_usage_faceid	Flows uses Face ID to unlock your financial data.
 ios_usage_microphone	The microphone is used so you can add expenses by voice.
 ios_usage_speech	Your spoken expense is turned into text to find the amount and category.
-ios_usage_camera	The camera is used to scan your receipts.
+ios_usage_camera	The camera is used to scan your receipts and take a profile photo.
 ios_lock_hint	Face ID, Touch ID or your device passcode is required each time the app opens.
 ios_lock_unavailable	Face ID, Touch ID or a passcode is not set up on this device.
 ios_rate_hint	Share your thoughts on the App Store
@@ -875,3 +875,4 @@ ios_label_reading	Reading label…
 ios_market_prices_load_failed	Couldn't load prices. Check your connection and try again.
 ios_label_take_photo	Take photo of label
 ios_drive_auto_desc	Once a day, when you open the app. The last %1$d automatic backups are kept.
+ios_profil_resmini_kaldir	Remove profile photo

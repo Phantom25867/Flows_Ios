@@ -526,10 +526,11 @@
 "ios_lock_unavailable" = "이 기기에 Face ID, Touch ID 또는 암호가 설정되어 있지 않습니다.";
 "ios_market_prices_card_desc" = "공유 마트 가격과 영수증 스캔 횟수";
 "ios_market_prices_load_failed" = "가격을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.";
+"ios_profil_resmini_kaldir" = "프로필 사진 삭제";
 "ios_rate_hint" = "App Store에서 의견을 남겨 주세요";
 "ios_repeat_day" = "반복 요일/일";
 "ios_subcategory_optional" = "하위 카테고리 (선택)";
-"ios_usage_camera" = "영수증을 스캔하기 위해 카메라를 사용합니다.";
+"ios_usage_camera" = "영수증 스캔과 프로필 사진 촬영에 카메라를 사용합니다.";
 "ios_usage_faceid" = "Flows는 Face ID로 금융 데이터의 잠금을 해제합니다.";
 "ios_usage_microphone" = "음성으로 지출을 추가할 수 있도록 마이크를 사용합니다.";
 "ios_usage_speech" = "말한 지출을 텍스트로 변환해 금액과 카테고리를 찾습니다.";

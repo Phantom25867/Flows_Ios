@@ -544,10 +544,11 @@
 "ios_lock_unavailable" = "Face ID, Touch ID ou un code n’est pas configuré sur cet appareil.";
 "ios_market_prices_card_desc" = "Prix communs des supermarchés et vos scans de tickets";
 "ios_market_prices_load_failed" = "Impossible de charger les prix. Vérifiez votre connexion et réessayez.";
+"ios_profil_resmini_kaldir" = "Supprimer la photo de profil";
 "ios_rate_hint" = "Donne ton avis sur l'App Store";
 "ios_repeat_day" = "Jour de répétition";
 "ios_subcategory_optional" = "Sous-catégorie (facultatif)";
-"ios_usage_camera" = "L’appareil photo sert à scanner tes tickets.";
+"ios_usage_camera" = "L’appareil photo sert à scanner tes tickets et à prendre ta photo de profil.";
 "ios_usage_faceid" = "Flows utilise Face ID pour déverrouiller tes données financières.";
 "ios_usage_microphone" = "Le micro est utilisé pour ajouter des dépenses à la voix.";
 "ios_usage_speech" = "Ta dépense dictée est convertie en texte pour trouver le montant et la catégorie.";

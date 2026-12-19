@@ -9,6 +9,7 @@ import UIKit
 /// Logo + uygulama adı solda; Genel Bakış'ta kart düzenleme simgesi ve ayarları açan profil resmi sağda.
 struct GFTopBar: View {
     let profileName: String
+    var profilePhoto: UIImage? = nil
     let showCardEditIcon: Bool
     let onEditCards: () -> Void
     let onProfile: () -> Void
@@ -37,7 +38,7 @@ struct GFTopBar: View {
                     .accessibilityLabel(L("kartlari_duzenle"))
                 }
                 Button(action: onProfile) {
-                    ProfileAvatar(name: profileName, size: 38)
+                    ProfileAvatar(name: profileName, photo: profilePhoto, size: 38)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("ayarlar"))
@@ -53,10 +54,12 @@ struct GFTopBar: View {
     }
 }
 
-/// Ad baş harfleriyle yuvarlak profil resmi (Android `ProfileAvatarImage`, fotoğrafsız hali).
+/// Yuvarlak profil resmi (Android `ProfileAvatarImage`): fotoğraf varsa o, yoksa ad baş harfleri.
 struct ProfileAvatar: View {
     let name: String
+    var photo: UIImage? = nil
     var size: CGFloat = 38
+    var background: Color = GFColor.cardActive
 
     static func initials(of name: String) -> String {
         let letters = name.split(separator: " ").prefix(2).compactMap(\.first).map(String.init).joined()
@@ -64,11 +67,20 @@ struct ProfileAvatar: View {
     }
 
     var body: some View {
-        Text(Self.initials(of: name))
-            .font(.system(size: size * 0.34, weight: .bold))
-            .foregroundStyle(GFColor.textPrimary)
-            .frame(width: size, height: size)
-            .background(GFColor.cardActive, in: Circle())
+        if let photo {
+            Image(uiImage: photo)
+                .resizable()
+                .scaledToFill()
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+                .accessibilityLabel(L("profil_resmi"))
+        } else {
+            Text(Self.initials(of: name))
+                .font(.system(size: size * 0.34, weight: .bold))
+                .foregroundStyle(GFColor.textPrimary)
+                .frame(width: size, height: size)
+                .background(background, in: Circle())
+        }
     }
 }
 

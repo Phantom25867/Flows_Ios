@@ -4,4 +4,4 @@
 "NSFaceIDUsageDescription" = "Flows は Face ID を使って家計データのロックを解除します。";
 "NSMicrophoneUsageDescription" = "音声で支出を追加するためにマイクを使用します。";
 "NSSpeechRecognitionUsageDescription" = "話した支出をテキストに変換し、金額とカテゴリを見つけます。";
-"NSCameraUsageDescription" = "レシートをスキャンするためにカメラを使用します。";
+"NSCameraUsageDescription" = "レシートのスキャンとプロフィール写真の撮影にカメラを使用します。";
