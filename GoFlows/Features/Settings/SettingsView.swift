@@ -57,6 +57,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                Group {
                 Section {
                     HStack(spacing: 14) {
                         // Android'deki gibi: avatara dokununca galeri / kamera seçeneği açılır.
@@ -401,6 +402,9 @@ struct SettingsView: View {
                 } header: {
                     SettingsGroupHeader(title: L("hakkinda"), isOpen: $aboutOpen)
                 }
+                }
+                // Satır zemini sistemden değil temadan gelir: açık temada beyaz kart üstünde koyu yazı okunur.
+                .listRowBackground(GFColor.card)
             }
             .scrollContentBackground(.hidden)
             .background(GFColor.surface.ignoresSafeArea())
