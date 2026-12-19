@@ -792,9 +792,9 @@ fam_also_add_hint	Eine Kopie dieses Eintrags wird auch zum Familienbudget hinzug
 fam_only_owner_edits	Nur die Person, die diesen Eintrag hinzugefügt hat, oder der Admin kann ihn ändern.
 fam_period_start	Beginn des Familienzeitraums
 fam_period_start_hint	Familienübersicht und Limits richten sich für alle nach diesem Tag. Nur der Admin kann ihn ändern.
-fam_export	Familieneinträge exportieren
-fam_export_hint	Familieneinträge sind nicht in Backups enthalten. Du kannst jederzeit eine eigene Kopie als CSV herunterladen.
-fam_export_first	Zuerst exportieren
+fam_export	Familieneinträge teilen
+fam_export_hint	Familieneinträge sind nicht in Backups enthalten. Du kannst deine eigene Kopie als CSV auf dem Telefon speichern oder an Google Drive oder eine andere App senden.
+fam_export_first	Zuerst auf dem Telefon speichern
 fam_limits_owner_only	Nur der Admin kann die Familienlimits ändern.
 fam_csv_added_by	Hinzugefügt von
 fam_former_named	%1$s (ehemaliges Mitglied)
@@ -876,3 +876,21 @@ ios_market_prices_load_failed	Preise konnten nicht geladen werden. Prüfe deine 
 ios_label_take_photo	Etikett fotografieren
 ios_drive_auto_desc	Einmal täglich beim Öffnen der App. Die letzten %1$d automatischen Sicherungen werden behalten.
 ios_profil_resmini_kaldir	Profilbild entfernen
+ios_fam_save_device	Auf Telefon speichern
+ios_fam_share_drive	Google Drive
+ios_fam_share_apps	Andere Apps
+ios_fam_share_confirm_title	Familieneinträge außerhalb von Flows teilen?
+ios_fam_share_confirm_msg	Die Familieneinträge (Datum, Art, Titel, Kategorie, Betrag, Währung, Notiz und Name des Mitglieds, das den Eintrag hinzugefügt hat) werden als CSV-Datei aus Flows exportiert.
+ios_fam_share_target_label	Ziel: %1$s
+ios_fam_share_target_drive_account	Google Drive, Ordner Flows im Konto %1$s
+ios_fam_share_target_drive_new	Google Drive, Ordner Flows (du wählst zuerst dein Google-Konto)
+ios_fam_share_target_apps	Die App, die du im Teilen-Menü wählst (Nachrichten, Mail, WhatsApp usw.)
+ios_fam_share_confirm_question	Die Datei wird dort außerhalb von Flows gespeichert und enthält Angaben zu deinen Familienmitgliedern. Möchtest du fortfahren?
+ios_fam_share_continue	Teilen
+ios_fam_share_off_title	Teilen außerhalb von Flows ist aus
+ios_fam_share_off_msg	Um Familieneinträge an Google Drive oder eine andere App zu senden, aktiviere "Teilen von Familieneinträgen erlauben" unter Einstellungen → Budget und Datenschutz → Datenschutz. Zum Speichern auf dem Telefon ist keine Erlaubnis nötig.
+ios_fam_share_off_note	Teilen außerhalb von Flows ist unter Einstellungen → Datenschutz aus. Speichern auf dem Telefon geht immer.
+ios_fam_share_setting	Teilen von Familieneinträgen erlauben
+ios_fam_share_setting_desc	Wenn aktiv, kannst du Familieneinträge an Google Drive oder andere Apps senden; du wirst jedes Mal um Bestätigung gebeten. Für das Speichern auf dem Telefon nicht nötig.
+ios_fam_drive_saved	CSV im Ordner Flows in Google Drive gespeichert.
+ios_fam_device_saved	CSV-Datei gespeichert.

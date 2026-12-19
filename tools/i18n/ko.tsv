@@ -776,9 +776,9 @@ fam_also_add_hint	이 기록의 사본이 가족 예산에도 추가됩니다.
 fam_only_owner_edits	이 기록은 추가한 사람이나 관리자만 변경할 수 있습니다.
 fam_period_start	가족 기간 시작일
 fam_period_start_hint	가족 요약과 한도는 모두 이 날을 기준으로 계산됩니다. 관리자만 변경할 수 있습니다.
-fam_export	가족 기록 내보내기
-fam_export_hint	가족 기록은 백업에 포함되지 않습니다. 언제든 내 사본을 CSV로 내려받을 수 있습니다.
-fam_export_first	먼저 내보내기
+fam_export	가족 기록 공유
+fam_export_hint	가족 기록은 백업에 포함되지 않습니다. 내 사본을 CSV로 휴대폰에 저장하거나 Google 드라이브 또는 다른 앱으로 보낼 수 있습니다.
+fam_export_first	먼저 휴대폰에 저장
 fam_limits_owner_only	가족 한도는 관리자만 변경할 수 있습니다.
 fam_csv_added_by	추가한 사람
 fam_former_named	%1$s(이전 구성원)
@@ -859,3 +859,21 @@ ios_market_prices_load_failed	가격을 불러오지 못했습니다. 연결을 
 ios_label_take_photo	가격표 촬영
 ios_drive_auto_desc	하루에 한 번, 앱을 열 때. 최근 자동 백업 %1$d개를 보관합니다.
 ios_profil_resmini_kaldir	프로필 사진 삭제
+ios_fam_save_device	휴대폰에 저장
+ios_fam_share_drive	Google 드라이브
+ios_fam_share_apps	다른 앱
+ios_fam_share_confirm_title	가족 기록을 Flows 밖으로 공유할까요?
+ios_fam_share_confirm_msg	가족 기록(날짜, 유형, 제목, 카테고리, 금액, 통화, 메모, 기록을 추가한 구성원 이름)이 CSV 파일로 Flows 밖으로 내보내집니다.
+ios_fam_share_target_label	보낼 곳: %1$s
+ios_fam_share_target_drive_account	Google 드라이브, %1$s 계정의 Flows 폴더
+ios_fam_share_target_drive_new	Google 드라이브, Flows 폴더(먼저 Google 계정을 선택합니다)
+ios_fam_share_target_apps	공유 시트에서 선택할 앱(메시지, 메일, WhatsApp 등)
+ios_fam_share_confirm_question	파일은 Flows 밖에 저장되며 가족 구성원의 정보가 포함됩니다. 계속할까요?
+ios_fam_share_continue	공유
+ios_fam_share_off_title	Flows 밖으로 공유가 꺼져 있습니다
+ios_fam_share_off_msg	가족 기록을 Google 드라이브나 다른 앱으로 보내려면 설정 → 예산 및 개인정보 → 개인정보에서 "가족 기록 공유 허용"을 켜세요. 휴대폰에 저장할 때는 허용이 필요 없습니다.
+ios_fam_share_off_note	Flows 밖으로 공유는 설정 → 개인정보에서 꺼져 있습니다. 휴대폰 저장은 항상 가능합니다.
+ios_fam_share_setting	가족 기록 공유 허용
+ios_fam_share_setting_desc	켜면 가족 기록을 Google 드라이브나 다른 앱으로 보낼 수 있으며, 매번 확인을 요청합니다. 휴대폰에 저장할 때는 필요 없습니다.
+ios_fam_drive_saved	CSV를 Google 드라이브의 Flows 폴더에 저장했습니다.
+ios_fam_device_saved	CSV 파일을 저장했습니다.

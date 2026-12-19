@@ -40,6 +40,9 @@ final class FamilyRepository {
     private static let inviteAttempts = 5
     private static let serverTimeoutNanos: UInt64 = 20_000_000_000
     private static let invitesKey = "family_invite_codes"
+    /// Ayarlar → Gizlilik: aile kayıtlarının CSV'sini Drive'a ya da başka uygulamalara göndermeye izin
+    /// (cihaza özel, varsayılan kapalı). Telefona kaydetmek bu izne bağlı değildir.
+    nonisolated static let externalShareKey = "family_external_share_allowed"
 
     // MARK: Durum
 

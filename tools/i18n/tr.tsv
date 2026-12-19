@@ -792,9 +792,9 @@ fam_also_add_hint	Kaydın bir kopyası aile bütçesine de eklenir.
 fam_only_owner_edits	Bu kaydı yalnızca ekleyen kişi ya da yönetici değiştirebilir.
 fam_period_start	Ailenin dönem başlangıcı
 fam_period_start_hint	Aile özeti ve limitleri herkes için bu güne göre hesaplanır. Yalnızca yönetici değiştirebilir.
-fam_export	Aile kayıtlarını dışa aktar
-fam_export_hint	Aile kayıtları yedeğe girmez. İstediğin zaman kendi kopyanı CSV olarak indirebilirsin.
-fam_export_first	Önce dışa aktar
+fam_export	Aile kayıtlarını paylaş
+fam_export_hint	Aile kayıtları yedeğe girmez. Kendi kopyanı CSV olarak telefonuna kaydedebilir, Google Drive'a ya da başka bir uygulamaya gönderebilirsin.
+fam_export_first	Önce telefona kaydet
 fam_limits_owner_only	Aile limitlerini yalnızca yönetici değiştirebilir.
 fam_csv_added_by	Ekleyen
 fam_former_named	%1$s (eski üye)
@@ -876,3 +876,21 @@ ios_market_prices_load_failed	Fiyatlar yüklenemedi. Bağlantını kontrol edip 
 ios_label_take_photo	Etiketi çek
 ios_drive_auto_desc	Günde bir kez, uygulamayı açtığında. Son %1$d otomatik yedek saklanır.
 ios_profil_resmini_kaldir	Profil resmini kaldır
+ios_fam_save_device	Telefona kaydet
+ios_fam_share_drive	Google Drive
+ios_fam_share_apps	Diğer uygulamalar
+ios_fam_share_confirm_title	Aile kayıtları dışarıya paylaşılsın mı?
+ios_fam_share_confirm_msg	Aile kayıtları (tarih, tür, başlık, kategori, tutar, para birimi, not ve kaydı ekleyen üyenin adı) CSV dosyası olarak Flows'un dışına aktarılacak.
+ios_fam_share_target_label	Gönderileceği yer: %1$s
+ios_fam_share_target_drive_account	Google Drive, %1$s hesabındaki Flows klasörü
+ios_fam_share_target_drive_new	Google Drive, Flows klasörü (önce Google hesabını seçeceksin)
+ios_fam_share_target_apps	Paylaşım sayfasında seçeceğin uygulama (Mesajlar, Mail, WhatsApp vb.)
+ios_fam_share_confirm_question	Dosya orada Flows dışında saklanır ve aile üyelerinin bilgilerini içerir. Devam etmek istiyor musun?
+ios_fam_share_continue	Paylaş
+ios_fam_share_off_title	Dışarıya paylaşma kapalı
+ios_fam_share_off_msg	Aile kayıtlarını Google Drive'a ya da başka bir uygulamaya göndermek için Ayarlar → Bütçe ve Gizlilik → Gizlilik bölümünde "Aile kayıtlarını dışa paylaşmaya izin ver" seçeneğini aç. Telefona kaydetmek için izin gerekmez.
+ios_fam_share_off_note	Dışarıya paylaşma Ayarlar → Gizlilik bölümünde kapalı. Telefona kaydetmek her zaman açık.
+ios_fam_share_setting	Aile kayıtlarını dışa paylaşmaya izin ver
+ios_fam_share_setting_desc	Açıksa aile kayıtlarını Google Drive'a ya da başka uygulamalara gönderebilirsin; her seferinde ayrıca onay sorulur. Telefona kaydetmek için gerekmez.
+ios_fam_drive_saved	CSV, Google Drive'daki Flows klasörüne kaydedildi.
+ios_fam_device_saved	CSV dosyası kaydedildi.

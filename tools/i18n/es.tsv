@@ -808,9 +808,9 @@ fam_also_add_hint	También se añade una copia de este registro al presupuesto f
 fam_only_owner_edits	Solo quien añadió este registro o el administrador puede cambiarlo.
 fam_period_start	Inicio del periodo familiar
 fam_period_start_hint	El resumen y los límites de la familia usan este día para todos. Solo el administrador puede cambiarlo.
-fam_export	Exportar registros familiares
-fam_export_hint	Los registros familiares no se incluyen en las copias de seguridad. Puedes descargar tu propia copia en CSV cuando quieras.
-fam_export_first	Exportar primero
+fam_export	Compartir registros familiares
+fam_export_hint	Los registros familiares no se incluyen en las copias de seguridad. Puedes guardar tu copia en CSV en el teléfono o enviarla a Google Drive u otra app.
+fam_export_first	Guardar primero en el teléfono
 fam_limits_owner_only	Solo el administrador puede cambiar los límites familiares.
 fam_csv_added_by	Añadido por
 fam_former_named	%1$s (antiguo miembro)
@@ -893,3 +893,21 @@ ios_market_prices_load_failed	No se pudieron cargar los precios. Revisa tu conex
 ios_label_take_photo	Fotografiar etiqueta
 ios_drive_auto_desc	Una vez al día, al abrir la app. Se guardan las últimas %1$d copias automáticas.
 ios_profil_resmini_kaldir	Quitar foto de perfil
+ios_fam_save_device	Guardar en el teléfono
+ios_fam_share_drive	Google Drive
+ios_fam_share_apps	Otras apps
+ios_fam_share_confirm_title	¿Compartir los registros familiares fuera de Flows?
+ios_fam_share_confirm_msg	Los registros familiares (fecha, tipo, título, categoría, importe, moneda, nota y nombre del miembro que los añadió) se exportarán fuera de Flows como archivo CSV.
+ios_fam_share_target_label	Destino: %1$s
+ios_fam_share_target_drive_account	Google Drive, carpeta Flows de la cuenta %1$s
+ios_fam_share_target_drive_new	Google Drive, carpeta Flows (primero elegirás tu cuenta de Google)
+ios_fam_share_target_apps	La app que elijas en la hoja para compartir (Mensajes, Mail, WhatsApp, etc.)
+ios_fam_share_confirm_question	El archivo se guardará allí fuera de Flows y contiene datos de los miembros de tu familia. ¿Quieres continuar?
+ios_fam_share_continue	Compartir
+ios_fam_share_off_title	Compartir fuera de Flows está desactivado
+ios_fam_share_off_msg	Para enviar los registros familiares a Google Drive u otra app, activa "Permitir compartir registros familiares" en Ajustes → Presupuesto y privacidad → Privacidad. Guardar en el teléfono no requiere permiso.
+ios_fam_share_off_note	Compartir fuera de Flows está desactivado en Ajustes → Privacidad. Guardar en el teléfono siempre funciona.
+ios_fam_share_setting	Permitir compartir registros familiares
+ios_fam_share_setting_desc	Si está activado, puedes enviar los registros familiares a Google Drive u otras apps; se pedirá confirmación cada vez. No es necesario para guardar en el teléfono.
+ios_fam_drive_saved	CSV guardado en la carpeta Flows de Google Drive.
+ios_fam_device_saved	Archivo CSV guardado.

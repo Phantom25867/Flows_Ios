@@ -776,9 +776,9 @@ fam_also_add_hint	この記録のコピーが家族の予算にも追加され�
 fam_only_owner_edits	この記録を変更できるのは、追加した人か管理者だけです。
 fam_period_start	家族の期間の開始日
 fam_period_start_hint	家族のまとめと上限は全員この日を基準に計算されます。変更できるのは管理者だけです。
-fam_export	家族の記録を書き出す
-fam_export_hint	家族の記録はバックアップに含まれません。いつでも自分用のコピーをCSVでダウンロードできます。
-fam_export_first	先に書き出す
+fam_export	家族の記録を共有
+fam_export_hint	家族の記録はバックアップに含まれません。自分用のコピーをCSVとしてスマートフォンに保存したり、Google ドライブや他のアプリに送信したりできます。
+fam_export_first	先にスマートフォンに保存
 fam_limits_owner_only	家族の上限を変更できるのは管理者だけです。
 fam_csv_added_by	追加した人
 fam_former_named	%1$s（元メンバー）
@@ -859,3 +859,21 @@ ios_market_prices_load_failed	価格を読み込めませんでした。接続�
 ios_label_take_photo	値札を撮影
 ios_drive_auto_desc	1日1回、アプリを開いたときに。最新の自動バックアップを%1$d件保存します。
 ios_profil_resmini_kaldir	プロフィール写真を削除
+ios_fam_save_device	スマートフォンに保存
+ios_fam_share_drive	Google ドライブ
+ios_fam_share_apps	他のアプリ
+ios_fam_share_confirm_title	家族の記録を Flows の外に共有しますか？
+ios_fam_share_confirm_msg	家族の記録（日付、種類、タイトル、カテゴリ、金額、通貨、メモ、記録を追加したメンバーの名前）が CSV ファイルとして Flows の外に書き出されます。
+ios_fam_share_target_label	送信先: %1$s
+ios_fam_share_target_drive_account	Google ドライブ（%1$s アカウントの Flows フォルダ）
+ios_fam_share_target_drive_new	Google ドライブの Flows フォルダ（最初に Google アカウントを選びます）
+ios_fam_share_target_apps	共有シートで選ぶアプリ（メッセージ、メール、WhatsApp など）
+ios_fam_share_confirm_question	ファイルは Flows の外に保存され、家族メンバーの情報を含みます。続けますか？
+ios_fam_share_continue	共有
+ios_fam_share_off_title	Flows の外への共有はオフです
+ios_fam_share_off_msg	家族の記録を Google ドライブや他のアプリに送るには、設定 → 予算とプライバシー → プライバシーで「家族の記録の共有を許可」をオンにしてください。スマートフォンへの保存には許可は不要です。
+ios_fam_share_off_note	Flows の外への共有は設定 → プライバシーでオフになっています。スマートフォンへの保存はいつでもできます。
+ios_fam_share_setting	家族の記録の共有を許可
+ios_fam_share_setting_desc	オンにすると家族の記録を Google ドライブや他のアプリに送れます。毎回確認があります。スマートフォンへの保存には不要です。
+ios_fam_drive_saved	CSV を Google ドライブの Flows フォルダに保存しました。
+ios_fam_device_saved	CSV ファイルを保存しました。

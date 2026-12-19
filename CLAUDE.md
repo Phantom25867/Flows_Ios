@@ -44,7 +44,9 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
   Kaydı yalnızca ekleyen ya da yönetici düzenler/siler (kurallar da böyle). Ailenin ortak dönem başlangıcı
   `households/{hid}.periodStartDay` (1–28, yoksa üyenin kendi günü). Kişisel formdaki "Aileye de ekle" yeni kimlikli kopya yazar.
   Ayrılan/çıkarılan üyenin adı aynı yazımda `formerNames.<uid>` olarak saklanır (en çok 50; hesap silinirken saklanmaz).
-  Aile limitlerini yalnızca yönetici yazar. Aile kayıtları yedeğe girmez; Üyeler sekmesinden CSV olarak dışa aktarılır (`FamilyModels.csv`, web ile aynı biçim).
+  Aile limitlerini yalnızca yönetici yazar. Aile kayıtları yedeğe girmez; Üyeler sekmesindeki "Aile kayıtlarını paylaş" kartından CSV olarak alınır (`FamilyModels.csv`, web ile aynı biçim).
+  Telefona kaydetme onaysızdır; Google Drive (`DriveBackup.uploadCsv`, `text/csv`, yedek listesinde görünmez) ve paylaşım sayfası
+  Ayarlar → Gizlilik'teki izin (`FamilyRepository.externalShareKey`, cihaza özel, varsayılan kapalı) ve her seferinde onay ister.
 - Ortak market fiyatları: `Domain/MarketPrices.swift` (ürün/zincir anahtarı, `ScanCredits.FREE_MONTHLY_SCANS`; saf, test edilir),
   `Domain/ShelfLabelParser.swift`, `Data/MarketPriceRepository.swift` (`prices`, `priceIndex`, `priceClaims`, `labelKeys`,
   `scanCredits`; yazım sırası Flows_Web kurallarına uyar), `Features/MarketPrices/`. Fiş taraması öncesi hak kontrolü

@@ -105,6 +105,18 @@ enum DriveBackup {
         return file
     }
 
+    /// Aile kayıtlarının CSV'sini Drive'daki Flows klasörüne yükler (yedek değildir: `text/csv` olduğu için
+    /// yedek listesinde görünmez). Drive bağlı değilse önce Google hesap seçimi ve izin ekranı açılır.
+    /// Dışarıya paylaşım izni ve kullanıcı onayı çağıran tarafta (aile ekranı) alınır.
+    static func uploadCsv(prefs: UserDefaults, hint: String?, fileName: String, content: String) async throws -> DriveBackupFile {
+        if connectedEmail(prefs) == nil {
+            _ = try await connect(prefs: prefs, hint: hint)
+        }
+        let token = try await token()
+        let folder = try await ensureFolder(token)
+        return try await upload(token, folderId: folder, fileName: fileName, content: content, mime: "text/csv")
+    }
+
     static func listBackups() async throws -> [DriveBackupFile] {
         let token = try await token()
         let folder = try await ensureFolder(token)
@@ -156,11 +168,12 @@ enum DriveBackup {
             token, "GET", "\(DriveApi.api)/files?spaces=drive&fields=\(DriveApi.enc("files(id)"))&q=\(DriveApi.enc(DriveApi.folderQuery(name)))"))
     }
 
-    private static func upload(_ token: String, folderId: String, fileName: String, content: String) async throws -> DriveBackupFile {
+    private static func upload(_ token: String, folderId: String, fileName: String, content: String,
+                               mime: String = "application/json") async throws -> DriveBackupFile {
         let boundary = "goflows-\(UUID().uuidString)"
         let body = DriveApi.multipartBody(boundary: boundary,
-                                          metadataJson: DriveApi.fileMetadata(name: fileName, parentId: folderId, mime: "application/json"),
-                                          content: content, contentMime: "application/json; charset=UTF-8")
+                                          metadataJson: DriveApi.fileMetadata(name: fileName, parentId: folderId, mime: mime),
+                                          content: content, contentMime: "\(mime); charset=UTF-8")
         let response = try await request(token, "POST", "\(DriveApi.upload)?uploadType=multipart&fields=\(DriveApi.enc("id,name,modifiedTime,size"))",
                                          body: body, contentType: "multipart/related; boundary=\(boundary)")
         guard let file = DriveApi.parseBackupList("{\"files\":[\(response)]}").first else {

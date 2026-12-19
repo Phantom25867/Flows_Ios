@@ -808,9 +808,9 @@ fam_also_add_hint	Une copie de cette opération est aussi ajoutée au budget fam
 fam_only_owner_edits	Seule la personne qui a ajouté cette opération ou l'administrateur peut la modifier.
 fam_period_start	Début de période de la famille
 fam_period_start_hint	Le résumé et les limites de la famille utilisent ce jour pour tout le monde. Seul l'administrateur peut le modifier.
-fam_export	Exporter les opérations familiales
-fam_export_hint	Les opérations familiales ne sont pas incluses dans les sauvegardes. Tu peux télécharger ta propre copie en CSV à tout moment.
-fam_export_first	Exporter d'abord
+fam_export	Partager les opérations familiales
+fam_export_hint	Les opérations familiales ne sont pas incluses dans les sauvegardes. Tu peux enregistrer ta copie en CSV sur ton téléphone, ou l'envoyer vers Google Drive ou une autre app.
+fam_export_first	Enregistrer d'abord sur le téléphone
 fam_limits_owner_only	Seul l'administrateur peut modifier les limites familiales.
 fam_csv_added_by	Ajouté par
 fam_former_named	%1$s (ancien membre)
@@ -893,3 +893,21 @@ ios_market_prices_load_failed	Impossible de charger les prix. Vérifiez votre co
 ios_label_take_photo	Photographier l'étiquette
 ios_drive_auto_desc	Une fois par jour, à l'ouverture de l'app. Les %1$d dernières sauvegardes automatiques sont conservées.
 ios_profil_resmini_kaldir	Supprimer la photo de profil
+ios_fam_save_device	Enregistrer sur le téléphone
+ios_fam_share_drive	Google Drive
+ios_fam_share_apps	Autres apps
+ios_fam_share_confirm_title	Partager les opérations familiales hors de Flows ?
+ios_fam_share_confirm_msg	Les opérations familiales (date, type, titre, catégorie, montant, devise, note et nom du membre qui les a ajoutées) seront exportées hors de Flows dans un fichier CSV.
+ios_fam_share_target_label	Destination : %1$s
+ios_fam_share_target_drive_account	Google Drive, dossier Flows du compte %1$s
+ios_fam_share_target_drive_new	Google Drive, dossier Flows (tu choisiras d'abord ton compte Google)
+ios_fam_share_target_apps	L'app que tu choisiras dans la feuille de partage (Messages, Mail, WhatsApp, etc.)
+ios_fam_share_confirm_question	Le fichier y sera stocké hors de Flows et contient des informations sur les membres de ta famille. Veux-tu continuer ?
+ios_fam_share_continue	Partager
+ios_fam_share_off_title	Partage hors de Flows désactivé
+ios_fam_share_off_msg	Pour envoyer les opérations familiales vers Google Drive ou une autre app, active "Autoriser le partage des opérations familiales" dans Réglages → Budget et confidentialité → Confidentialité. L'enregistrement sur le téléphone ne nécessite pas d'autorisation.
+ios_fam_share_off_note	Le partage hors de Flows est désactivé dans Réglages → Confidentialité. L'enregistrement sur le téléphone fonctionne toujours.
+ios_fam_share_setting	Autoriser le partage des opérations familiales
+ios_fam_share_setting_desc	Si activé, tu peux envoyer les opérations familiales vers Google Drive ou d'autres apps ; une confirmation est demandée à chaque fois. Inutile pour enregistrer sur le téléphone.
+ios_fam_drive_saved	CSV enregistré dans le dossier Flows de Google Drive.
+ios_fam_device_saved	Fichier CSV enregistré.

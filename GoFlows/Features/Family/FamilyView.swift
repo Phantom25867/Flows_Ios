@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 // AİLE BÜTÇESİ
 // Kişisel bütçeden ayrı, üyelerin birlikte gördüğü ortak alan (Android `FamilyScreen`). Veri modeli:
@@ -164,7 +165,8 @@ struct FamilyView: View {
                     FamilyLimitsTab(repository: repository, currency: currency, rates: store.rates.rates)
                 case .members:
                     FamilyMembersTab(repository: repository, household: household, currency: currency, busy: busy,
-                                     myPhoto: store.profilePhoto, run: run)
+                                     myPhoto: store.profilePhoto, prefs: store.prefs,
+                                     profileEmail: store.profileEmail, run: run)
                 }
             } else if repository.loading {
                 VStack(spacing: 12) {
@@ -824,7 +826,16 @@ private struct FamilyMembersTab: View {
     let busy: Bool
     /// Ayarlar'da seçilen profil fotoğrafı; yalnızca kullanıcının kendi satırında gösterilir.
     let myPhoto: UIImage?
+    /// Kullanıcının tercihleri: dışarıya paylaşım izni ve bağlı Drive hesabı buradan okunur.
+    let prefs: UserDefaults
+    let profileEmail: String
     let run: (@escaping @MainActor () async throws -> Void) -> Void
+
+    /// Dışarıya paylaşım hedefi; onay penceresinde kullanıcıya gösterilir.
+    private enum ShareTarget: Identifiable {
+        case drive, apps
+        var id: Self { self }
+    }
 
     private enum Confirm: Identifiable {
         case makeAdmin(String), remove(String), leave, delete
@@ -846,6 +857,13 @@ private struct FamilyMembersTab: View {
     /// Dışa aktarılan CSV dosyası (paylaşım sayfasıyla açılır).
     @State private var exportFile: ShareFile?
     @State private var exportFailed = false
+    /// Telefona kaydetme (Dosyalar uygulaması): onay istenmez.
+    @State private var savingDocument: CsvDocument?
+    /// Onay bekleyen dışarıya paylaşım.
+    @State private var pendingShare: ShareTarget?
+    @State private var shareBlocked = false
+    @State private var driveBusy = false
+    @State private var exportInfo: String?
 
     private var myUid: String { repository.uid }
     private var iAmOwner: Bool { household.isOwner(myUid) }
@@ -864,6 +882,31 @@ private struct FamilyMembersTab: View {
         }
         .sheet(item: $exportFile) { file in
             ActivityView(items: [file.url]).ignoresSafeArea()
+        }
+        .fileExporter(isPresented: Binding(get: { savingDocument != nil }, set: { if !$0 { savingDocument = nil } }),
+                      document: savingDocument, contentType: .commaSeparatedText,
+                      defaultFilename: FamilyModels.csvFileName()) { result in
+            switch result {
+            case .success: exportFailed = false; exportInfo = L("ios_fam_device_saved")
+            case .failure(let error):
+                // Kullanıcı vazgeçtiyse sessiz kalınır.
+                if (error as NSError).code != NSUserCancelledError { exportFailed = true }
+            }
+            savingDocument = nil
+        }
+        // Dışarıya paylaşım onayı: ne gönderileceği ve nereye gideceği açıkça yazılır.
+        .alert(L("ios_fam_share_confirm_title"), isPresented: Binding(get: { pendingShare != nil }, set: { if !$0 { pendingShare = nil } }),
+               presenting: pendingShare) { target in
+            Button(L("ios_fam_share_continue")) { share(to: target) }
+            Button(L("vazgec"), role: .cancel) {}
+        } message: { target in
+            Text(L("ios_fam_share_confirm_msg") + "\n\n" + L("ios_fam_share_target_label", targetDescription(target))
+                 + "\n\n" + L("ios_fam_share_confirm_question"))
+        }
+        .alert(L("ios_fam_share_off_title"), isPresented: $shareBlocked) {
+            Button(L("tamam"), role: .cancel) {}
+        } message: {
+            Text(L("ios_fam_share_off_msg"))
         }
         .alert(L("fam_rename"), isPresented: $renaming) {
             TextField(L("fam_name_label"), text: $newName)
@@ -1048,33 +1091,46 @@ private struct FamilyMembersTab: View {
         }
     }
 
-    /// Aile kayıtlarını CSV olarak dışa aktarma: her üye kendi kopyasını alabilir (kayıt yoksa kapalı).
+    /// Aile kayıtlarını paylaşma: her üye kendi kopyasını telefona kaydedebilir (onaysız) ya da Ayarlar → Gizlilik'teki
+    /// izin açıksa ve her seferinde onaylarsa Google Drive'a / başka bir uygulamaya gönderebilir.
     private var exportCard: some View {
-        let empty = repository.transactions.isEmpty
-        return GFCard {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    FamilySectionTitle(text: L("fam_export"))
-                    Spacer(minLength: 8)
-                    Button { exportCsv() } label: {
-                        Label {
-                            Text(verbatim: "CSV")
-                        } icon: {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(GFColor.accent)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(empty)
-                    .opacity(empty ? 0.5 : 1)
-                }
+        GFCard {
+            VStack(alignment: .leading, spacing: 10) {
+                FamilySectionTitle(text: L("fam_export"))
                 Text(L("fam_export_hint")).font(.footnote).foregroundStyle(GFColor.textSecondary)
+                exportButton(L("ios_fam_save_device"), symbol: "square.and.arrow.down") { saveToDevice() }
+                HStack(spacing: 10) {
+                    exportButton(L("ios_fam_share_drive"), symbol: "externaldrive.badge.icloud", busy: driveBusy) { requestShare(.drive) }
+                    exportButton(L("ios_fam_share_apps"), symbol: "square.and.arrow.up") { requestShare(.apps) }
+                }
+                if !externalShareAllowed {
+                    Label(L("ios_fam_share_off_note"), systemImage: "lock")
+                        .font(.caption).foregroundStyle(GFColor.textSecondary)
+                }
                 if exportFailed {
                     Text(L("csv_olusturulamadi")).font(.footnote).foregroundStyle(GFColor.red)
+                } else if let exportInfo {
+                    Text(exportInfo).font(.footnote).foregroundStyle(GFColor.textSecondary)
                 }
             }
         }
+    }
+
+    private func exportButton(_ title: String, symbol: String, busy: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                if busy { ProgressView().controlSize(.small).tint(GFColor.accent) } else { Image(systemName: symbol) }
+                Text(title).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .foregroundStyle(GFColor.accent)
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(GFColor.accent, lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(driveBusy)
     }
 
     private var dangerCard: some View {
@@ -1128,13 +1184,60 @@ private struct FamilyMembersTab: View {
         }
     }
 
-    /// Aile kayıtlarını CSV dosyasına yazar (Excel için UTF-8 BOM) ve paylaşım sayfasını açar.
-    private func exportCsv() {
-        guard !repository.transactions.isEmpty else { return }
-        let content = "\u{FEFF}" + FamilyModels.csv(household: household, transactions: repository.transactions)
+    private var externalShareAllowed: Bool { prefs.bool(forKey: FamilyRepository.externalShareKey) }
+
+    /// CSV içeriği (Excel için UTF-8 BOM). Kayıt yoksa yalnızca başlık satırı yazılır.
+    private func csvContent() -> String {
+        "\u{FEFF}" + FamilyModels.csv(household: household, transactions: repository.transactions)
+    }
+
+    /// Telefona (Dosyalar) kaydetme: dosya cihazda kaldığı için onay istenmez.
+    private func saveToDevice() {
+        exportInfo = nil
+        exportFailed = false
+        savingDocument = CsvDocument(text: csvContent())
+    }
+
+    /// Dışarıya paylaşım: izin kapalıysa yalnızca nasıl açılacağı anlatılır, açıksa önce onay sorulur.
+    private func requestShare(_ target: ShareTarget) {
+        exportInfo = nil
+        guard externalShareAllowed else {
+            shareBlocked = true
+            return
+        }
+        pendingShare = target
+    }
+
+    private func targetDescription(_ target: ShareTarget) -> String {
+        switch target {
+        case .drive:
+            if let email = DriveBackup.connectedEmail(prefs) { return L("ios_fam_share_target_drive_account", email) }
+            return L("ios_fam_share_target_drive_new")
+        case .apps:
+            return L("ios_fam_share_target_apps")
+        }
+    }
+
+    /// Yalnızca onay penceresinden çağrılır; izin bu arada kapatıldıysa yine paylaşılmaz.
+    private func share(to target: ShareTarget) {
+        guard externalShareAllowed else { shareBlocked = true; return }
+        switch target {
+        case .apps:
+            // Pencere kapanınca paylaşım sayfası açılır (aynı anda iki sunum olmasın diye kısa bekleme).
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 450_000_000)
+                shareWithApps()
+            }
+        case .drive:
+            uploadToDrive()
+        }
+    }
+
+    /// CSV'yi geçici dosyaya yazıp paylaşım sayfasını açar.
+    private func shareWithApps() {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(FamilyModels.csvFileName())
         do {
-            try content.write(to: url, atomically: true, encoding: .utf8)
+            try csvContent().write(to: url, atomically: true, encoding: .utf8)
             exportFailed = false
             exportFile = ShareFile(url: url)
         } catch {
@@ -1142,11 +1245,29 @@ private struct FamilyMembersTab: View {
         }
     }
 
-    /// Onay penceresinden: pencere kapanınca paylaşım sayfası açılır (aynı anda iki sunum olmasın diye kısa bekleme).
+    private func uploadToDrive() {
+        let content = csvContent()
+        let hint = profileEmail.isEmpty ? nil : profileEmail
+        driveBusy = true
+        exportFailed = false
+        Task { @MainActor in
+            defer { driveBusy = false }
+            do {
+                _ = try await DriveBackup.uploadCsv(prefs: prefs, hint: hint, fileName: FamilyModels.csvFileName(), content: content)
+                exportInfo = L("ios_fam_drive_saved")
+            } catch let error where DriveBackup.isCancelled(error) {
+                // Kullanıcı Google penceresini kapattı.
+            } catch {
+                exportInfo = DriveBackup.isNetworkError(error) ? L("drive_ag_hatasi") : L("drive_baglanti_hatasi")
+            }
+        }
+    }
+
+    /// Ayrılma/silme onayından: kendi kopyasını telefona kaydetmeyi açar (pencere kapandıktan sonra).
     private func exportAfterAlert() {
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 450_000_000)
-            exportCsv()
+            saveToDevice()
         }
     }
 
@@ -1157,5 +1278,21 @@ private struct FamilyMembersTab: View {
         case .leave: run { try await repository.leave() }
         case .delete: run { try await repository.deleteHousehold() }
         }
+    }
+}
+
+/// Telefona kaydedilecek aile CSV'si (`fileExporter` için).
+private struct CsvDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.commaSeparatedText] }
+    let text: String
+
+    init(text: String) { self.text = text }
+
+    init(configuration: ReadConfiguration) throws {
+        text = configuration.file.regularFileContents.map { String(decoding: $0, as: UTF8.self) } ?? ""
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: Data(text.utf8))
     }
 }

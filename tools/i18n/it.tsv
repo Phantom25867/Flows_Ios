@@ -808,9 +808,9 @@ fam_also_add_hint	Una copia di questa voce viene aggiunta anche al budget famili
 fam_only_owner_edits	Solo chi ha aggiunto questa voce o l'amministratore può modificarla.
 fam_period_start	Inizio del periodo familiare
 fam_period_start_hint	Il riepilogo e i limiti della famiglia usano questo giorno per tutti. Solo l'amministratore può cambiarlo.
-fam_export	Esporta i movimenti di famiglia
-fam_export_hint	I movimenti di famiglia non sono inclusi nei backup. Puoi scaricare la tua copia in CSV quando vuoi.
-fam_export_first	Esporta prima
+fam_export	Condividi i movimenti di famiglia
+fam_export_hint	I movimenti di famiglia non sono inclusi nei backup. Puoi salvare la tua copia in CSV sul telefono o inviarla a Google Drive o a un'altra app.
+fam_export_first	Salva prima sul telefono
 fam_limits_owner_only	Solo l'amministratore può modificare i limiti della famiglia.
 fam_csv_added_by	Aggiunto da
 fam_former_named	%1$s (ex membro)
@@ -893,3 +893,21 @@ ios_market_prices_load_failed	Impossibile caricare i prezzi. Controlla la connes
 ios_label_take_photo	Fotografa l'etichetta
 ios_drive_auto_desc	Una volta al giorno, quando apri l'app. Vengono conservati gli ultimi %1$d backup automatici.
 ios_profil_resmini_kaldir	Rimuovi foto profilo
+ios_fam_save_device	Salva sul telefono
+ios_fam_share_drive	Google Drive
+ios_fam_share_apps	Altre app
+ios_fam_share_confirm_title	Condividere i movimenti di famiglia fuori da Flows?
+ios_fam_share_confirm_msg	I movimenti di famiglia (data, tipo, titolo, categoria, importo, valuta, nota e nome del membro che li ha aggiunti) verranno esportati fuori da Flows come file CSV.
+ios_fam_share_target_label	Destinazione: %1$s
+ios_fam_share_target_drive_account	Google Drive, cartella Flows dell'account %1$s
+ios_fam_share_target_drive_new	Google Drive, cartella Flows (prima sceglierai il tuo account Google)
+ios_fam_share_target_apps	L'app che sceglierai nel foglio di condivisione (Messaggi, Mail, WhatsApp ecc.)
+ios_fam_share_confirm_question	Il file verrà conservato lì fuori da Flows e contiene dati dei membri della tua famiglia. Vuoi continuare?
+ios_fam_share_continue	Condividi
+ios_fam_share_off_title	Condivisione fuori da Flows disattivata
+ios_fam_share_off_msg	Per inviare i movimenti di famiglia a Google Drive o a un'altra app, attiva "Consenti la condivisione dei movimenti di famiglia" in Impostazioni → Budget e privacy → Privacy. Per salvare sul telefono non serve alcun permesso.
+ios_fam_share_off_note	La condivisione fuori da Flows è disattivata in Impostazioni → Privacy. Il salvataggio sul telefono funziona sempre.
+ios_fam_share_setting	Consenti la condivisione dei movimenti di famiglia
+ios_fam_share_setting_desc	Se attivo, puoi inviare i movimenti di famiglia a Google Drive o ad altre app; ti verrà chiesta conferma ogni volta. Non serve per salvare sul telefono.
+ios_fam_drive_saved	CSV salvato nella cartella Flows di Google Drive.
+ios_fam_device_saved	File CSV salvato.

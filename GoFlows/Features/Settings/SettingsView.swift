@@ -22,6 +22,8 @@ struct SettingsView: View {
     @State private var confirmLogout = false
     @State private var showDeleteAccount = false
     @State private var showFamily = false
+    /// Aile kayıtlarını Drive'a / başka uygulamalara paylaşma izni (cihaza özel tercih).
+    @State private var familyShareAllowed = false
     @State private var toast: String?
     @State private var shareFile: ShareFile?
     @State private var importing = false
@@ -299,6 +301,18 @@ struct SettingsView: View {
                                 .font(.caption).foregroundStyle(GFColor.textSecondary)
                         }
                     }
+                    // Aile kayıtlarının CSV'sini dışarıya (Drive / diğer uygulamalar) paylaşma izni; telefona kaydetmek
+                    // buna bağlı değildir. Açıkken de her paylaşımda ayrıca onay sorulur.
+                    Toggle(isOn: Binding(get: { familyShareAllowed }, set: { value in
+                        familyShareAllowed = value
+                        store.prefs.set(value, forKey: FamilyRepository.externalShareKey)
+                    })) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("ios_fam_share_setting"))
+                            Text(L("ios_fam_share_setting_desc"))
+                                .font(.caption).foregroundStyle(GFColor.textSecondary)
+                        }
+                    }
                     // Ürün aramasında ve paylaşılan fiyatlarda kullanılan şehir (settings/preferences.city).
                     Button { editingCity = true } label: {
                         HStack {
@@ -478,6 +492,7 @@ struct SettingsView: View {
             .task {
                 driveEmail = DriveBackup.connectedEmail(store.prefs)
                 driveAuto = DriveBackup.isAutoEnabled(store.prefs)
+                familyShareAllowed = store.prefs.bool(forKey: FamilyRepository.externalShareKey)
             }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .data, .plainText]) { result in
                 importBackup(result)
