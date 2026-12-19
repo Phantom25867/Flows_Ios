@@ -24,6 +24,9 @@ struct DashboardView: View {
     @State private var grabOffset: CGSize = .zero
     @State private var fingerLocation: CGPoint = .zero
     @State private var lastSwap: Date = .distantPast
+    /// Son yer değiştirilen kart: parmak onun yuvasından çıkana kadar onunla yeniden yer değiştirilmez.
+    @State private var lastSwappedId: String?
+    @State private var gridWidth: CGFloat = 0
     /// Son uzun basmanın bittiği an; parmak kalkınca gelen dokunma kartı açmasın diye.
     @State private var lastHoldEnd: Date = .distantPast
 
@@ -91,6 +94,7 @@ struct DashboardView: View {
         }
         .coordinateSpace(name: Self.space)
         .onPreferenceChange(CardFramesKey.self) { cardFrames = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { gridWidth = $0 }
     }
 
     /// Kart çerçevelerinin ve parmak konumunun ortak koordinat alanı.
@@ -227,7 +231,18 @@ struct DashboardView: View {
 
     private func dragMoved(_ card: DashboardCardItem) {
         let visible = store.dashboardCards.filter(\.isVisible)
-        let hit = visible.first { $0.id != card.id && cardFrames[$0.id]?.contains(fingerLocation) == true }
+        // İsabet, kartların ekranda animasyonla kayan çerçevelerine değil, sıranın hedef yuvalarına bakar
+        // (Android `slotOf`: LazyGrid'in yerleşim yuvası). Eskiden yer değiştiren kart eski yuvasına kayarken
+        // parmağın altından geçiyor, bu kez onunla geri yer değiştiriliyordu; kartlar ileri geri titriyordu.
+        let slots = Self.slots(of: visible, width: gridWidth)
+        let slotOf: (DashboardCardItem) -> CGRect? = { item in
+            visible.firstIndex(where: { $0.id == item.id }).map { slots[$0] } ?? cardFrames[item.id]
+        }
+        if let last = lastSwappedId, let lastCard = visible.first(where: { $0.id == last }),
+           slotOf(lastCard)?.contains(fingerLocation) != true {
+            lastSwappedId = nil
+        }
+        let hit = visible.first { $0.id != card.id && $0.id != lastSwappedId && slotOf($0)?.contains(fingerLocation) == true }
         dropTargetId = hit?.id
         guard let hit, Date().timeIntervalSince(lastSwap) > 0.16,
               let from = visible.firstIndex(where: { $0.id == card.id }),
@@ -236,6 +251,7 @@ struct DashboardView: View {
         let updated = DashboardCardOrder.fillGaps(moved, isExpanded: { $0.isExpanded })
         guard updated.map(\.id) != visible.map(\.id) else { return }
         lastSwap = Date()
+        lastSwappedId = hit.id
         dropTargetId = nil
         // Android `setVisibleCardsOrder`: görünenler yeni sırada, gizliler sonda.
         withAnimation(.spring(duration: 0.3)) {
@@ -250,6 +266,7 @@ struct DashboardView: View {
             dropTargetId = nil
             grabOffset = .zero
         }
+        lastSwappedId = nil
     }
 
     private func clearSelection() {
@@ -279,6 +296,14 @@ struct DashboardView: View {
         } label: {
             Label(L("ios_hide_card"), systemImage: "eye.slash")
         }
+    }
+
+    /// Kartların verilen sıradaki hedef yuvaları (ızgara yerleşimiyle aynı hesap; genişlik yoksa boş).
+    private static func slots(of cards: [DashboardCardItem], width: CGFloat) -> [CGRect] {
+        guard width > 0 else { return [] }
+        return DashboardGridLayout.frames(width: width, count: cards.count,
+                                          isExpanded: { cards[$0].isExpanded },
+                                          height: { index, _ in height(of: cards[index]) }).frames
     }
 
     /// Market fiyatları kartı geniş hâlde üç ürün satırı gösterdiği için daha uzundur.
@@ -338,14 +363,21 @@ private struct DashboardGridLayout: Layout {
     }
 
     private func frames(width: CGFloat, subviews: Subviews) -> (frames: [CGRect], height: CGFloat) {
+        Self.frames(width: width, count: subviews.count, horizontalSpacing: horizontalSpacing,
+                    verticalSpacing: verticalSpacing,
+                    isExpanded: { subviews[$0][CardExpandedKey.self] },
+                    height: { subviews[$0].sizeThatFits(ProposedViewSize(width: $1, height: nil)).height })
+    }
+
+    /// Yuvaların hesabı; sürükleme isabeti de aynı hesabı kullanır.
+    static func frames(width: CGFloat, count: Int, horizontalSpacing: CGFloat = 12, verticalSpacing: CGFloat = 14,
+                       isExpanded: (Int) -> Bool,
+                       height: (Int, CGFloat) -> CGFloat) -> (frames: [CGRect], height: CGFloat) {
         let half = max(0, (width - horizontalSpacing) / 2)
-        var frames = Array(repeating: CGRect.zero, count: subviews.count)
+        var frames = Array(repeating: CGRect.zero, count: count)
         var y: CGFloat = 0
         var pending: Int?
 
-        func height(_ index: Int, _ w: CGFloat) -> CGFloat {
-            subviews[index].sizeThatFits(ProposedViewSize(width: w, height: nil)).height
-        }
         func flushPending() {
             guard let p = pending else { return }
             let h = height(p, half)
@@ -354,8 +386,8 @@ private struct DashboardGridLayout: Layout {
             pending = nil
         }
 
-        for index in subviews.indices {
-            if subviews[index][CardExpandedKey.self] {
+        for index in 0..<count {
+            if isExpanded(index) {
                 flushPending()
                 let h = height(index, width)
                 frames[index] = CGRect(x: 0, y: y, width: width, height: h)
