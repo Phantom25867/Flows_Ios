@@ -4,4 +4,4 @@
 "NSFaceIDUsageDescription" = "Flows usa Face ID para desbloquear tus datos financieros.";
 "NSMicrophoneUsageDescription" = "El micrófono se usa para que puedas añadir gastos por voz.";
 "NSSpeechRecognitionUsageDescription" = "Tu gasto dictado se convierte en texto para encontrar el importe y la categoría.";
-"NSCameraUsageDescription" = "La cámara se usa para escanear tus recibos.";
+"NSCameraUsageDescription" = "La cámara se usa para escanear tus recibos y hacer tu foto de perfil.";

@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import Observation
 import SwiftData
+import UIKit
 
 /// Bir kullanıcının tüm finans verisini tutan ve kaydeden tek kaynak.
 /// Android'de `GoFlowsMainScreen` içindeki Compose durumu + `TransactionViewModel` karşılığıdır.
@@ -45,6 +46,8 @@ final class FinanceStore {
 
     var profileEmail: String { didSet { prefs.set(profileEmail, forKey: "profile_email") } }
     var profileName: String { didSet { prefs.set(profileName, forKey: "profile_name") } }
+    /// Profil fotoğrafı (Android `profile_photo_path`); yalnızca bu cihazda saklanır, buluta gitmez.
+    private(set) var profilePhoto: UIImage?
     /// Ana para birimi ayar metni ("₺ Türk Lirası (TRY)" biçimi, Android ile uyumlu).
     private(set) var currencySetting: String
     private(set) var countrySetting: String
@@ -57,6 +60,7 @@ final class FinanceStore {
     var regionSetupCountry: AppCountry? { AppCountry.fromStorage(prefs.string(forKey: Self.regionSetupCountryKey)) }
     var regionSetupCurrency: AppCurrency? { AppCurrency.fromCode(prefs.string(forKey: Self.regionSetupCurrencyKey)) }
 
+    static let profilePhotoKey = "profile_photo_file"
     static let regionSetupPendingKey = "region_setup_pending"
     static let regionSetupCountryKey = "region_setup_country"
     static let regionSetupCurrencyKey = "region_setup_currency"
@@ -89,6 +93,7 @@ final class FinanceStore {
         let deviceCountry = AppCountry.deviceDefault()
         profileEmail = prefs.string(forKey: "profile_email") ?? ""
         profileName = prefs.string(forKey: "profile_name") ?? ""
+        profilePhoto = ProfilePhotoStore.load(prefs.string(forKey: Self.profilePhotoKey))
         // Değer, aşağıda varsayılanlar kaydedilmeden önce okunur; mevcut kullanıcılara soru gelmez.
         needsRegionSetup = prefs.bool(forKey: Self.regionSetupPendingKey)
             || (prefs.string(forKey: "currency") == nil && prefs.string(forKey: "profile_country") == nil)
@@ -112,6 +117,15 @@ final class FinanceStore {
         seedCategoriesIfNeeded()
         ensureDefaultAccount()
         reload()
+    }
+
+    /// Galeriden seçilen ya da kamerayla çekilen fotoğrafı profil resmi yapar; kaydedilemezse false döner.
+    @discardableResult
+    func setProfilePhoto(_ image: UIImage) -> Bool {
+        guard let name = ProfilePhotoStore.save(image, userId: userId) else { return false }
+        prefs.set(name, forKey: Self.profilePhotoKey)
+        profilePhoto = ProfilePhotoStore.load(name)
+        return profilePhoto != nil
     }
 
     var mainCurrency: AppCurrency { AppCurrency.fromSetting(currencySetting) }
@@ -1217,6 +1231,8 @@ extension FinanceStore {
         try? context.delete(model: SubCategoryRecord.self)
         try? context.delete(model: CategoryRecord.self)
         try? context.save()
+        ProfilePhotoStore.deleteAll(userId: userId)
+        profilePhoto = nil
         UserDataStore.deleteUserDefaults(for: userId)
     }
 }

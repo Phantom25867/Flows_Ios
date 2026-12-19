@@ -28,7 +28,7 @@ enum UserDataStore {
     }
 
     /// Kullanıcı kimliğinden dosya adı için güvenli bir parça üretir.
-    private static func sanitize(_ userId: String) -> String {
+    static func sanitize(_ userId: String) -> String {
         String(userId.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) ? Character($0) : "_" })
     }
 }

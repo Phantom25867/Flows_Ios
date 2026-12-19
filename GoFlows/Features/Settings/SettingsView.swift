@@ -53,11 +53,7 @@ struct SettingsView: View {
             Form {
                 Section {
                     HStack(spacing: 14) {
-                        Text(initials)
-                            .font(.title3.bold())
-                            .foregroundStyle(GFColor.onAccent)
-                            .frame(width: 52, height: 52)
-                            .background(GFColor.accent, in: Circle())
+                        ProfilePhotoButton(store: store) { toast = $0 }
                         VStack(alignment: .leading, spacing: 2) {
                             TextField(L("ad_soyad"), text: $store.profileName)
                                 .font(.headline)
@@ -644,12 +640,6 @@ struct SettingsView: View {
         UIApplication.shared.open(url) { opened in
             if !opened { toast = L("e_posta_uygulamasi_yok", Self.supportEmail) }
         }
-    }
-
-    private var initials: String {
-        let parts = store.profileName.split(separator: " ").prefix(2)
-        let letters = parts.compactMap(\.first).map(String.init).joined()
-        return letters.isEmpty ? "?" : letters.uppercased()
     }
 
     /// "" cihaz dilidir; diğerleri `LanguageState.supported` kodları.

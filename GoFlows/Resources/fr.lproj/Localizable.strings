@@ -547,7 +547,7 @@
 "ios_rate_hint" = "Donne ton avis sur l'App Store";
 "ios_repeat_day" = "Jour de répétition";
 "ios_subcategory_optional" = "Sous-catégorie (facultatif)";
-"ios_usage_camera" = "L’appareil photo sert à scanner tes tickets.";
+"ios_usage_camera" = "L’appareil photo sert à scanner tes tickets et à prendre ta photo de profil.";
 "ios_usage_faceid" = "Flows utilise Face ID pour déverrouiller tes données financières.";
 "ios_usage_microphone" = "Le micro est utilisé pour ajouter des dépenses à la voix.";
 "ios_usage_speech" = "Ta dépense dictée est convertie en texte pour trouver le montant et la catégorie.";

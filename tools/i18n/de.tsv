@@ -695,7 +695,7 @@ ios_subcategory_optional	Unterkategorie (optional)
 ios_usage_faceid	Flows verwendet Face ID, um deine Finanzdaten zu entsperren.
 ios_usage_microphone	Das Mikrofon wird verwendet, damit du Ausgaben per Sprache hinzufügen kannst.
 ios_usage_speech	Deine gesprochene Ausgabe wird in Text umgewandelt, um Betrag und Kategorie zu erkennen.
-ios_usage_camera	Die Kamera wird zum Scannen deiner Belege verwendet.
+ios_usage_camera	Die Kamera wird zum Scannen deiner Belege und für dein Profilfoto verwendet.
 ios_lock_hint	Bei jedem Öffnen der App werden Face ID, Touch ID oder der Gerätecode verlangt.
 ios_lock_unavailable	Auf diesem Gerät ist weder Face ID, Touch ID noch ein Code eingerichtet.
 ios_rate_hint	Teile deine Meinung im App Store

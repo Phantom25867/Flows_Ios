@@ -556,7 +556,7 @@
 "ios_rate_hint" = "Podziel się opinią w App Store";
 "ios_repeat_day" = "Dzień powtórzenia";
 "ios_subcategory_optional" = "Podkategoria (opcjonalnie)";
-"ios_usage_camera" = "Aparat służy do skanowania paragonów.";
+"ios_usage_camera" = "Aparat służy do skanowania paragonów i robienia zdjęcia profilowego.";
 "ios_usage_faceid" = "Flows używa Face ID do odblokowania Twoich danych finansowych.";
 "ios_usage_microphone" = "Mikrofon służy do dodawania wydatków głosem.";
 "ios_usage_speech" = "Wypowiedziany wydatek jest zamieniany na tekst, aby rozpoznać kwotę i kategorię.";

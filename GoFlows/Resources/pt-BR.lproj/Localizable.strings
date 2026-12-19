@@ -547,7 +547,7 @@
 "ios_rate_hint" = "Compartilhe sua opinião na App Store";
 "ios_repeat_day" = "Dia da repetição";
 "ios_subcategory_optional" = "Subcategoria (opcional)";
-"ios_usage_camera" = "A câmera é usada para escanear seus recibos.";
+"ios_usage_camera" = "A câmera é usada para escanear seus recibos e tirar sua foto de perfil.";
 "ios_usage_faceid" = "O Flows usa o Face ID para desbloquear seus dados financeiros.";
 "ios_usage_microphone" = "O microfone é usado para você adicionar despesas por voz.";
 "ios_usage_speech" = "Sua despesa falada é convertida em texto para encontrar o valor e a categoria.";

@@ -538,7 +538,7 @@
 "ios_rate_hint" = "Share your thoughts on the App Store";
 "ios_repeat_day" = "Repeat day";
 "ios_subcategory_optional" = "Subcategory (optional)";
-"ios_usage_camera" = "The camera is used to scan your receipts.";
+"ios_usage_camera" = "The camera is used to scan your receipts and take your profile photo.";
 "ios_usage_faceid" = "Flows uses Face ID to unlock your financial data.";
 "ios_usage_microphone" = "The microphone is used so you can add expenses by voice.";
 "ios_usage_speech" = "Your spoken expense is turned into text to find the amount and category.";

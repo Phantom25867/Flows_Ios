@@ -711,7 +711,7 @@ ios_subcategory_optional	Sottocategoria (facoltativa)
 ios_usage_faceid	Flows usa Face ID per sbloccare i tuoi dati finanziari.
 ios_usage_microphone	Il microfono serve per aggiungere spese con la voce.
 ios_usage_speech	La spesa detta a voce viene trascritta per trovare importo e categoria.
-ios_usage_camera	La fotocamera serve per scansionare gli scontrini.
+ios_usage_camera	La fotocamera serve per scansionare gli scontrini e scattare la tua foto profilo.
 ios_lock_hint	Face ID, Touch ID o il codice del dispositivo vengono richiesti a ogni apertura.
 ios_lock_unavailable	Su questo dispositivo non sono configurati Face ID, Touch ID o codice.
 ios_rate_hint	Condividi la tua opinione sull'App Store

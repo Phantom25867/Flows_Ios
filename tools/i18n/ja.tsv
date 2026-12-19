@@ -679,7 +679,7 @@ ios_subcategory_optional	サブカテゴリ（任意）
 ios_usage_faceid	Flows は Face ID を使って家計データのロックを解除します。
 ios_usage_microphone	音声で支出を追加するためにマイクを使用します。
 ios_usage_speech	話した支出をテキストに変換し、金額とカテゴリを見つけます。
-ios_usage_camera	レシートをスキャンするためにカメラを使用します。
+ios_usage_camera	レシートのスキャンとプロフィール写真の撮影にカメラを使用します。
 ios_lock_hint	アプリを開くたびに Face ID、Touch ID またはパスコードが必要です。
 ios_lock_unavailable	このデバイスには Face ID、Touch ID またはパスコードが設定されていません。
 ios_rate_hint	App Storeで感想を共有

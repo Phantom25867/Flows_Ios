@@ -538,7 +538,7 @@
 "ios_rate_hint" = "App Store'da görüşünü paylaş";
 "ios_repeat_day" = "Tekrar günü";
 "ios_subcategory_optional" = "Alt kategori (isteğe bağlı)";
-"ios_usage_camera" = "Fişlerini taramak için kamera kullanılır.";
+"ios_usage_camera" = "Fişlerini taramak ve profil fotoğrafını çekmek için kamera kullanılır.";
 "ios_usage_faceid" = "Flows, finans verilerinin kilidini açmak için Face ID kullanır.";
 "ios_usage_microphone" = "Harcamalarını sesle ekleyebilmen için mikrofon kullanılır.";
 "ios_usage_speech" = "Söylediğin harcama metne çevrilerek tutar ve kategori bulunur.";
