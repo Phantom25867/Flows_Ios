@@ -1,5 +1,6 @@
 import Observation
 import SwiftUI
+import UIKit
 
 /// Görünüm modu: sistemi izle, her zaman açık ya da her zaman koyu (Android `ThemeMode`).
 enum ThemeMode: String, CaseIterable, Identifiable {
@@ -198,9 +199,27 @@ final class ThemeState {
         }
     }
 
+    @MainActor
     func setMode(_ value: ThemeMode) {
         mode = value
         UserDefaults.standard.set(value.rawValue, forKey: Self.modeKey)
+        applyToWindows()
+    }
+
+    /// Modu pencerelere doğrudan uygular. `preferredColorScheme` açık bir sayfada (Ayarlar) mod değişince o sayfayı
+    /// güncellemiyor ve "Sistem"e dönüşte eski zorlamayı bırakmıyor; bu yüzden sistem satır/kart zeminleri
+    /// koyu kalıp temanın koyu yazısıyla çakışıyordu. Pencere ayarı açık sayfalara da anında yansır.
+    @MainActor
+    func applyToWindows() {
+        let style: UIUserInterfaceStyle
+        switch mode {
+        case .SYSTEM: style = .unspecified
+        case .LIGHT: style = .light
+        case .DARK: style = .dark
+        }
+        for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+            for window in scene.windows { window.overrideUserInterfaceStyle = style }
+        }
     }
 
     func setTheme(_ value: AppTheme) {

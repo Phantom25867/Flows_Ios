@@ -33,6 +33,8 @@ private struct ThemedRoot: View {
             .onChange(of: colorScheme, initial: true) { _, scheme in
                 theme.systemDark = scheme == .dark
             }
+            // Pencere düzeyinde de uygula ki açık sayfalar (sheet) da aynı modu kullansın.
+            .onAppear { theme.applyToWindows() }
             // Google Drive bağlantısı: Google oturum penceresinden dönüş.
             .onOpenURL { GIDSignIn.sharedInstance.handle($0) }
     }
