@@ -18,6 +18,9 @@ final class FinanceStore {
     let prices = PriceRepository.shared
     /// Firestore eşitlemesi (MainView açıkken çalışır; bkz. `startCloudSync`).
     @ObservationIgnored private(set) var cloud: CloudSync?
+    /// Kopya varlık kimliği → asıl varlık kimliği (bkz. `AssetDedup`); bu oturumda görülenler.
+    /// Stored property olduğu için extension'da değil sınıf gövdesinde durur (`applyCloudAssets` kullanır).
+    @ObservationIgnored private var assetAliases: [String: String] = [:]
     /// Aile bütçesi (ortak alan); eşitlemeyle birlikte başlar ve durur (bkz. `startCloudSync`).
     private(set) var family: FamilyRepository?
     /// Ortak market fiyatları ve fiş tarama hakkı (Firestore'a yalnızca kullanılınca bağlanır).
@@ -1060,9 +1063,6 @@ extension FinanceStore {
         save()
         return []
     }
-
-    /// Kopya varlık kimliği → asıl varlık kimliği (bkz. `AssetDedup`); bu oturumda görülenler.
-    @ObservationIgnored private var assetAliases: [String: String] = [:]
 
     /// Buluttan gelen varlıklar. Aynı kaynak + sembol + birimde iki kimlik varsa (iki cihaz aynı varlığı
     /// ayrı ayrı eklediyse) bütün cihazlar aynı asılı seçer (`AssetDedup`): kopya buluttan geliyorsa
