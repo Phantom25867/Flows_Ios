@@ -911,3 +911,32 @@ ios_fam_share_setting	Permitir compartir registros familiares
 ios_fam_share_setting_desc	Si está activado, puedes enviar los registros familiares a Google Drive u otras apps; se pedirá confirmación cada vez. No es necesario para guardar en el teléfono.
 ios_fam_drive_saved	CSV guardado en la carpeta Flows de Google Drive.
 ios_fam_device_saved	Archivo CSV guardado.
+ios_product_cigarettes	Cigarrillos
+ios_product_juice	Zumo
+ios_product_water	Agua
+ios_product_soft_drink	Refresco
+ios_product_beer	Cerveza
+ios_product_wine	Vino
+ios_product_coffee	Café
+ios_product_tea	Té
+ios_product_chocolate	Chocolate
+ios_product_snacks	Aperitivos
+ios_product_butter	Mantequilla
+ios_product_cheese	Queso
+ios_product_yogurt	Yogur
+ios_product_milk	Leche
+ios_product_eggs	Huevos
+ios_product_bread	Pan
+ios_product_chicken	Pollo
+ios_product_meat	Carne
+ios_product_vegetables	Verduras
+ios_product_fruit	Fruta
+ios_product_rice	Arroz
+ios_product_pasta	Pasta
+ios_product_sugar	Azúcar
+ios_product_oil	Aceite
+ios_product_detergent	Producto de limpieza
+ios_product_toilet_paper	Papel higiénico
+ios_product_diapers	Pañales
+ios_product_bag	Bolsa
+ios_product_fuel	Combustible

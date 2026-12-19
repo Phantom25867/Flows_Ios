@@ -877,3 +877,32 @@ ios_fam_share_setting	家族の記録の共有を許可
 ios_fam_share_setting_desc	オンにすると家族の記録を Google ドライブや他のアプリに送れます。毎回確認があります。スマートフォンへの保存には不要です。
 ios_fam_drive_saved	CSV を Google ドライブの Flows フォルダに保存しました。
 ios_fam_device_saved	CSV ファイルを保存しました。
+ios_product_cigarettes	タバコ
+ios_product_juice	ジュース
+ios_product_water	水
+ios_product_soft_drink	ソフトドリンク
+ios_product_beer	ビール
+ios_product_wine	ワイン
+ios_product_coffee	コーヒー
+ios_product_tea	お茶
+ios_product_chocolate	チョコレート
+ios_product_snacks	お菓子
+ios_product_butter	バター
+ios_product_cheese	チーズ
+ios_product_yogurt	ヨーグルト
+ios_product_milk	牛乳
+ios_product_eggs	卵
+ios_product_bread	パン
+ios_product_chicken	鶏肉
+ios_product_meat	肉
+ios_product_vegetables	野菜
+ios_product_fruit	果物
+ios_product_rice	米
+ios_product_pasta	パスタ
+ios_product_sugar	砂糖
+ios_product_oil	油
+ios_product_detergent	洗剤
+ios_product_toilet_paper	紙製品
+ios_product_diapers	おむつ
+ios_product_bag	レジ袋
+ios_product_fuel	燃料

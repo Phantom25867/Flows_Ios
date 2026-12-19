@@ -894,3 +894,32 @@ ios_fam_share_setting	Allow sharing family records
 ios_fam_share_setting_desc	When on, you can send family records to Google Drive or other apps; you'll be asked to confirm each time. Not needed for saving to your phone.
 ios_fam_drive_saved	CSV saved to the Flows folder in Google Drive.
 ios_fam_device_saved	CSV file saved.
+ios_product_cigarettes	Cigarettes
+ios_product_juice	Juice
+ios_product_water	Water
+ios_product_soft_drink	Soft drink
+ios_product_beer	Beer
+ios_product_wine	Wine
+ios_product_coffee	Coffee
+ios_product_tea	Tea
+ios_product_chocolate	Chocolate
+ios_product_snacks	Snacks
+ios_product_butter	Butter
+ios_product_cheese	Cheese
+ios_product_yogurt	Yogurt
+ios_product_milk	Milk
+ios_product_eggs	Eggs
+ios_product_bread	Bread
+ios_product_chicken	Chicken
+ios_product_meat	Meat
+ios_product_vegetables	Vegetables
+ios_product_fruit	Fruit
+ios_product_rice	Rice
+ios_product_pasta	Pasta
+ios_product_sugar	Sugar
+ios_product_oil	Oil
+ios_product_detergent	Cleaning product
+ios_product_toilet_paper	Paper goods
+ios_product_diapers	Diapers
+ios_product_bag	Bag
+ios_product_fuel	Fuel

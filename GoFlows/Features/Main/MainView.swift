@@ -420,6 +420,8 @@ struct EditorPrefill {
     var isAiScanned = false
     /// Fişte açıkça yazan ödeme yöntemi; nil ise düzenleyicinin varsayılanı.
     var paymentMethod: PaymentMethod? = nil
+    /// Fişte alınan ürünler ("Süt, Ekmek, Sigara"); açıklama alanına yazılır.
+    var note: String? = nil
     /// Yeni kayıt kaydedilince çağrılır (sesli harcamadan ürün fiyatı kaydı için); vazgeçilirse çağrılmaz.
     var onSaved: (() -> Void)? = nil
 }
@@ -435,6 +437,8 @@ extension EditorPrefill {
         if result.currencyDetected && AppCurrency.fromCode(result.currencyCode) != nil { prefill.currencyCode = result.currencyCode }
         if result.suggestedCategory != .GENERAL { prefill.categoryId = result.suggestedCategory.id }
         if result.paymentMethodDetected { prefill.paymentMethod = result.paymentMethod }
+        let products = ReceiptProducts.summary(result.items) { L("ios_product_\($0)") }
+        if !products.isEmpty { prefill.note = products }
         return prefill
     }
 }

@@ -1233,9 +1233,58 @@ private func detectKnownMerchantEntry(_ text: String) -> KnownMerchant? {
     let normalized = normalizeForMatch(text)
     // "www.a101.com.tr" gibi adreslerde nokta/eğik çizgi kelime sınırı sayılır.
     let spaced = normalized.replacingOccurrences(of: ".", with: " ").replacingOccurrences(of: "/", with: " ")
-    return knownMerchants.first { entry in
+    if let exact = knownMerchants.first(where: { entry in
         entry.tokens.contains { containsToken(normalized, $0) || containsToken(spaced, $0) }
+    }) {
+        return exact
     }
+    // OCR harf karıştırırsa ("BIN BIRLESIK MROAZALAR") uzun adlar harf benzerliğiyle eşleşir.
+    let words = normalizeKeyword(spaced).split(whereSeparator: { !$0.isLetter && !$0.isNumber }).map(String.init)
+    guard !words.isEmpty else { return nil }
+    return knownMerchants.first { entry in
+        entry.tokens.contains { fuzzyContains(words, normalizeKeyword($0)) }
+    }
+}
+
+/// Fuzzy eşleşme için en kısa ad (harf); kısa adlar ("BİM", "ŞOK") başka kelimelerle karışmasın diye yalnızca tam eşleşir.
+private let fuzzyMinimumLength = 7
+
+/// Satırdaki ardışık kelimelerden biri adla en çok her 6 harfte 1 harf farkla uyuşuyor mu?
+private func fuzzyContains(_ words: [String], _ token: String) -> Bool {
+    let tokenWords = token.split(separator: " ")
+    let target = Array(tokenWords.joined())
+    guard target.count >= fuzzyMinimumLength, !tokenWords.isEmpty else { return false }
+    let allowed = max(1, target.count / 6)
+    // OCR boşluğu yutabilir ya da ekleyebilir: bir kelime az/çok pencereler de denenir.
+    for size in max(1, tokenWords.count - 1)...(tokenWords.count + 1) where size <= words.count {
+        for start in 0...(words.count - size) {
+            // Rakama dönüşmüş harfler ("MACR0CENTER") fark sayılmaz.
+            let candidate = Array(String(words[start..<(start + size)].joined().map { lookalikeLetters[$0] ?? $0 }))
+            if abs(candidate.count - target.count) > allowed { continue }
+            if editDistance(candidate, target, limit: allowed) <= allowed { return true }
+        }
+    }
+    return false
+}
+
+private let lookalikeLetters: [Character: Character] = ["0": "O", "1": "I", "5": "S", "8": "B", "4": "A", "6": "G"]
+
+/// Levenshtein uzaklığı; `limit` aşılınca erken biter.
+private func editDistance(_ a: [Character], _ b: [Character], limit: Int) -> Int {
+    if a.isEmpty { return b.count }
+    if b.isEmpty { return a.count }
+    var previous = Array(0...b.count)
+    for i in 1...a.count {
+        var current = [i] + Array(repeating: 0, count: b.count)
+        var rowMin = i
+        for j in 1...b.count {
+            current[j] = min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1))
+            rowMin = min(rowMin, current[j])
+        }
+        if rowMin > limit { return rowMin }
+        previous = current
+    }
+    return previous[b.count]
 }
 
 private func detectKnownMerchant(_ text: String) -> String? { detectKnownMerchantEntry(text)?.name }
@@ -1476,5 +1525,135 @@ enum OcrDeskew {
                     left: Int((left - originX).rounded()), top: Int((top - originY).rounded()),
                     right: Int((right - originX).rounded()), bottom: Int((bottom - originY).rounded()))
         }
+    }
+}
+
+// MARK: - Ürün türleri
+
+/// Fiş kalemlerinden alınan ürünlerin türü ("SÜT 1 LT TAM YAĞLI" → süt, "MARLBORO TOUCH" → sigara).
+/// Anahtar sözcükler 10 dilde ve yaygın markalarla aranır; görünen ad uygulama dilinde
+/// `ios_product_<tür>` çevirisinden gelir. Sıra önemlidir: "MEYVE SUYU" sudan, "TEREYAĞ" sütten önce bakılır.
+enum ReceiptProducts {
+    private static let kinds: [(kind: String, keywords: [Keyword])] = [
+        ("cigarettes", keywords([
+            "SİGARA", "TÜTÜN", "CIGARETTE", "CIGARETTES", "CIGS", "TOBACCO", "ZIGARETTEN", "ZIGARETTE", "TABAK",
+            "CIGARRILLOS", "TABACO", "TABAC", "SIGARETTE", "TABACCO", "PAPIEROSY", "TYTOŃ", "CIGARRO", "CIGARROS",
+            "MARLBORO", "PARLIAMENT", "CAMEL", "WINSTON", "CHESTERFIELD", "LUCKY STRIKE", "ROTHMANS", "MURATTI",
+            "PALL MALL", "DAVIDOFF", "VICEROY", "GAULOISES", "MEVIUS", "IQOS", "HEETS", "TEREA",
+            "タバコ", "たばこ", "煙草", "담배",
+        ])),
+        ("juice", keywords([
+            "MEYVE SUYU", "PORTAKAL SUYU", "VİŞNE SUYU", "ŞALGAM", "NEKTAR", "JUICE", "SAFT", "APFELSAFT", "ORANGENSAFT", "MULTIVITAMINSAFT", "FRUCHTSAFT", "ZUMO", "JUGO", "JUS",
+            "SUCCO", "SUCO", "NECTAR", "ジュース", "주스",
+        ])),
+        ("water", keywords([
+            "SU", "MADEN SUYU", "MEMBA SUYU", "WATER", "WASSER", "MINERALWASSER", "AGUA", "EAU", "ACQUA", "WODA",
+            "ÁGUA", "AQUA", "ミネラルウォーター", "天然水", "생수",
+        ])),
+        ("soft_drink", keywords([
+            "KOLA", "COLA", "GAZOZ", "MEŞRUBAT", "ICE TEA", "LİMONATA", "FANTA", "SPRITE", "PEPSI", "SCHWEPPES",
+            "LIMONADE", "REFRESCO", "BIBITA", "NAPÓJ", "REFRIGERANTE", "GUARANÁ", "ENERJİ İÇECEĞİ", "RED BULL",
+            "コーラ", "콜라", "사이다",
+        ])),
+        ("beer", keywords(["BİRA", "BEER", "BIER", "CERVEZA", "BIÈRE", "BIRRA", "PIWO", "CERVEJA", "EFES", "TUBORG", "ビール", "맥주"])),
+        ("wine", keywords(["ŞARAP", "WINE", "WEIN", "VINO", "VIN", "WINO", "VINHO", "ワイン", "와인"])),
+        ("coffee", keywords([
+            "KAHVE", "NESCAFE", "COFFEE", "KAFFEE", "CAFFÈ", "CAFÉ MOÍDO", "KAWA", "ESPRESSO", "コーヒー", "커피",
+        ])),
+        ("tea", keywords(["ÇAY", "TEA", "TEE", "HERBATA", "CHÁ", "お茶", "緑茶", "紅茶", "녹차"])),
+        ("chocolate", keywords([
+            "ÇİKOLATA", "GOFRET", "CHOCOLATE", "SCHOKOLADE", "CHOCOLAT", "CIOCCOLATO", "CZEKOLADA", "NUTELLA",
+            "チョコ", "초콜릿",
+        ])),
+        ("snacks", keywords([
+            "CİPS", "KRAKER", "BİSKÜVİ", "CHIPS", "CRISPS", "COOKIES", "BISCUITS", "KEKSE", "PATATAS FRITAS",
+            "PATATINE", "BISCOTTI", "CHIPSY", "CIASTKA", "BOLACHA", "BISCOITO", "ポテトチップス", "スナック", "과자",
+        ])),
+        ("butter", keywords(["TEREYAĞ", "TEREYAĞI", "MARGARİN", "BUTTER", "MANTEQUILLA", "BEURRE", "BURRO", "MASŁO", "MANTEIGA", "バター", "버터"])),
+        ("cheese", keywords([
+            "PEYNİR", "KAŞAR", "LOR", "CHEESE", "KÄSE", "QUESO", "FROMAGE", "FORMAGGIO", "MOZZARELLA", "SER",
+            "QUEIJO", "チーズ", "치즈",
+        ])),
+        ("yogurt", keywords(["YOĞURT", "AYRAN", "KEFİR", "YOGURT", "YOGHURT", "JOGHURT", "YOGUR", "YAOURT", "JOGURT", "IOGURTE", "ヨーグルト", "요거트", "요구르트"])),
+        ("milk", keywords([
+            "SÜT", "MILK", "MILCH", "VOLLMILCH", "H-MILCH", "FRISCHMILCH", "LECHE", "LAIT", "LATTE INTERO", "LATTE PS", "MLEKO", "LEITE",
+            "牛乳", "ミルク", "우유",
+        ])),
+        ("eggs", keywords(["YUMURTA", "EGG", "EGGS", "EIER", "HUEVOS", "OEUFS", "ŒUFS", "UOVA", "JAJA", "OVOS", "卵", "계란", "달걀"])),
+        ("bread", keywords([
+            "EKMEK", "SİMİT", "LAVAŞ", "BREAD", "BROT", "BRÖTCHEN", "VOLLKORNBROT", "TOASTBROT", "MISCHBROT", "PAN", "BAGUETTE", "PAIN", "PANE", "CHLEB",
+            "BUŁKA", "PÃO", "パン", "식빵", "빵",
+        ])),
+        ("chicken", keywords(["TAVUK", "PİLİÇ", "CHICKEN", "HÄHNCHEN", "HUHN", "POLLO", "POULET", "KURCZAK", "FRANGO", "鶏", "닭"])),
+        ("meat", keywords([
+            "KIYMA", "KUŞBAŞI", "DANA", "KUZU", "BİFTEK", "SUCUK", "SALAM", "SOSİS", "MEAT", "BEEF", "PORK",
+            "STEAK", "MINCE", "FLEISCH", "HACKFLEISCH", "WURST", "CARNE", "TERNERA", "VIANDE", "BOEUF", "BŒUF",
+            "MIĘSO", "WOŁOWINA", "KIEŁBASA", "肉", "牛肉", "豚肉", "고기", "소고기", "돼지고기",
+        ])),
+        ("vegetables", keywords([
+            "SEBZE", "DOMATES", "PATATES", "SOĞAN", "SALATALIK", "BİBER", "HAVUÇ", "MARUL", "VEGETABLES", "TOMATO",
+            "TOMATOES", "POTATO", "POTATOES", "ONION", "ONIONS", "CUCUMBER", "CARROT", "CARROTS", "LETTUCE", "GEMÜSE",
+            "TOMATEN", "KARTOFFELN", "ZWIEBELN", "GURKE", "VERDURAS", "TOMATE", "TOMATES", "PATATAS", "CEBOLLA",
+            "LÉGUMES", "POMMES DE TERRE", "OIGNONS", "CAROTTES", "VERDURA", "POMODORI", "PATATE", "CIPOLLE",
+            "WARZYWA", "POMIDORY", "ZIEMNIAKI", "CEBULA", "LEGUMES", "BATATA", "CEBOLA", "野菜", "トマト",
+            "じゃがいも", "玉ねぎ", "채소", "토마토", "감자", "양파",
+        ])),
+        ("fruit", keywords([
+            "MEYVE", "ELMA", "MUZ", "PORTAKAL", "MANDALİNA", "ÜZÜM", "ÇİLEK", "LİMON", "FRUIT", "APPLE", "APPLES",
+            "BANANA", "BANANAS", "ORANGES", "GRAPES", "STRAWBERRIES", "OBST", "APFEL", "ÄPFEL", "BANANEN",
+            "FRUTA", "FRUTAS", "MANZANA", "MANZANAS", "PLÁTANO", "NARANJAS", "FRUITS", "POMME", "POMMES", "BANANE",
+            "FRUTTA", "MELE", "OWOCE", "JABŁKA", "BANANY", "MAÇÃ", "MAÇÃS", "果物", "りんご", "バナナ", "과일", "사과", "바나나",
+        ])),
+        ("rice", keywords(["PİRİNÇ", "BULGUR", "RICE", "REIS", "ARROZ", "RIZ", "RISO", "RYŻ", "米", "쌀"])),
+        ("pasta", keywords([
+            "MAKARNA", "ERİŞTE", "SPAGHETTI", "SPAGETTI", "PENNE", "FUSILLI", "NOODLES", "NUDELN", "FIDEOS", "PÂTES",
+            "MAKARON", "MACARRÃO", "MIOJO", "パスタ", "うどん", "라면", "국수",
+        ])),
+        ("sugar", keywords(["ŞEKER", "SUGAR", "ZUCKER", "AZÚCAR", "SUCRE", "ZUCCHERO", "CUKIER", "AÇÚCAR", "砂糖", "설탕"])),
+        ("oil", keywords([
+            "ZEYTİNYAĞI", "ZEYTİNYAĞ", "AYÇİÇEK YAĞI", "SIVI YAĞ", "OLIVE OIL", "COOKING OIL", "SUNFLOWER OIL",
+            "SPEISEÖL", "OLIVENÖL", "SONNENBLUMENÖL", "ACEITE", "HUILE", "OLIO", "OLEJ", "AZEITE", "ÓLEO",
+            "サラダ油", "식용유",
+        ])),
+        ("detergent", keywords([
+            "DETERJAN", "ÇAMAŞIR SUYU", "BULAŞIK", "SABUN", "ŞAMPUAN", "DETERGENT", "SOAP", "SHAMPOO",
+            "WASCHMITTEL", "SPÜLMITTEL", "SEIFE", "DETERGENTE", "JABÓN", "LESSIVE", "SAVON", "DETERSIVO", "SAPONE",
+            "PROSZEK DO PRANIA", "MYDŁO", "SABÃO", "洗剤", "세제",
+        ])),
+        ("toilet_paper", keywords([
+            "TUVALET KAĞIDI", "KAĞIT HAVLU", "PEÇETE", "TOILET PAPER", "PAPER TOWEL", "TOILETTENPAPIER",
+            "PAPEL HIGIÉNICO", "PAPIER TOILETTE", "CARTA IGIENICA", "PAPIER TOALETOWY", "PAPEL HIGIÊNICO",
+            "トイレットペーパー", "화장지", "휴지",
+        ])),
+        ("diapers", keywords(["BEBEK BEZİ", "DIAPERS", "NAPPIES", "WINDELN", "PAÑALES", "COUCHES", "PANNOLINI", "PIELUCHY", "FRALDAS", "おむつ", "기저귀"])),
+        ("bag", keywords(["POŞET", "POSETI", "TORBA", "BAG", "CARRIER BAG", "TÜTE", "TRAGETASCHE", "BOLSA", "SAC", "SACCHETTO", "REKLAMÓWKA", "SACOLA", "レジ袋", "봉투"])),
+        ("fuel", keywords([
+            "BENZİN", "MOTORİN", "DİZEL", "LPG", "OTOGAZ", "KURŞUNSUZ", "GASOLINE", "PETROL", "DIESEL", "UNLEADED",
+            "BENZIN", "SUPER E10", "GASOLINA", "GASÓLEO", "ESSENCE", "GAZOLE", "SANS PLOMB", "BENZINA", "GASOLIO",
+            "PALIWO", "ETANOL", "ガソリン", "軽油", "휘발유", "경유",
+        ])),
+    ]
+
+    /// Tüm türler (her biri için `ios_product_<tür>` çevirisi bulunur).
+    static var allKinds: [String] { kinds.map(\.kind) }
+
+    /// Ürün adının türü; tanınmazsa nil.
+    static func kind(of name: String) -> String? {
+        kinds.first { containsAnyKeyword(name, $0.keywords) }?.kind
+    }
+
+    /// Alınan ürünlerin kısa listesi ("Süt, Ekmek, Sigara"): tanınan ürün türün adıyla, tanınmayan okunduğu
+    /// gibi (düzgün büyük/küçük harfle) yazılır; aynı adlar bir kez geçer, `limit`'ten fazlası "+N" olur.
+    static func summary(_ items: [ReceiptItem], limit: Int = 8, displayName: (String) -> String) -> String {
+        var names: [String] = []
+        var seen = Set<String>()
+        for item in items where item.amount > 0 {
+            let name = kind(of: item.name).map(displayName) ?? cleanMerchantName(item.name)
+            let key = normalizeKeyword(name)
+            guard !name.isEmpty, seen.insert(key).inserted else { continue }
+            names.append(name)
+        }
+        guard names.count > limit else { return names.joined(separator: ", ") }
+        return names.prefix(limit).joined(separator: ", ") + " +\(names.count - limit)"
     }
 }

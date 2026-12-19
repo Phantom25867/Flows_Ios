@@ -928,3 +928,32 @@ ios_fam_share_setting	Zezwalaj na udostępnianie wpisów rodziny
 ios_fam_share_setting_desc	Gdy włączone, możesz wysyłać wpisy rodziny do Google Drive lub innych aplikacji; za każdym razem pojawi się prośba o potwierdzenie. Niepotrzebne do zapisu w telefonie.
 ios_fam_drive_saved	CSV zapisano w folderze Flows na Google Drive.
 ios_fam_device_saved	Plik CSV zapisany.
+ios_product_cigarettes	Papierosy
+ios_product_juice	Sok
+ios_product_water	Woda
+ios_product_soft_drink	Napój gazowany
+ios_product_beer	Piwo
+ios_product_wine	Wino
+ios_product_coffee	Kawa
+ios_product_tea	Herbata
+ios_product_chocolate	Czekolada
+ios_product_snacks	Przekąski
+ios_product_butter	Masło
+ios_product_cheese	Ser
+ios_product_yogurt	Jogurt
+ios_product_milk	Mleko
+ios_product_eggs	Jajka
+ios_product_bread	Chleb
+ios_product_chicken	Kurczak
+ios_product_meat	Mięso
+ios_product_vegetables	Warzywa
+ios_product_fruit	Owoce
+ios_product_rice	Ryż
+ios_product_pasta	Makaron
+ios_product_sugar	Cukier
+ios_product_oil	Olej
+ios_product_detergent	Środek czystości
+ios_product_toilet_paper	Papier toaletowy
+ios_product_diapers	Pieluchy
+ios_product_bag	Torba
+ios_product_fuel	Paliwo

@@ -911,3 +911,32 @@ ios_fam_share_setting	Consenti la condivisione dei movimenti di famiglia
 ios_fam_share_setting_desc	Se attivo, puoi inviare i movimenti di famiglia a Google Drive o ad altre app; ti verrà chiesta conferma ogni volta. Non serve per salvare sul telefono.
 ios_fam_drive_saved	CSV salvato nella cartella Flows di Google Drive.
 ios_fam_device_saved	File CSV salvato.
+ios_product_cigarettes	Sigarette
+ios_product_juice	Succo
+ios_product_water	Acqua
+ios_product_soft_drink	Bibita
+ios_product_beer	Birra
+ios_product_wine	Vino
+ios_product_coffee	Caffè
+ios_product_tea	Tè
+ios_product_chocolate	Cioccolato
+ios_product_snacks	Snack
+ios_product_butter	Burro
+ios_product_cheese	Formaggio
+ios_product_yogurt	Yogurt
+ios_product_milk	Latte
+ios_product_eggs	Uova
+ios_product_bread	Pane
+ios_product_chicken	Pollo
+ios_product_meat	Carne
+ios_product_vegetables	Verdura
+ios_product_fruit	Frutta
+ios_product_rice	Riso
+ios_product_pasta	Pasta
+ios_product_sugar	Zucchero
+ios_product_oil	Olio
+ios_product_detergent	Detersivo
+ios_product_toilet_paper	Carta igienica
+ios_product_diapers	Pannolini
+ios_product_bag	Sacchetto
+ios_product_fuel	Carburante

@@ -911,3 +911,32 @@ ios_fam_share_setting	Autoriser le partage des opérations familiales
 ios_fam_share_setting_desc	Si activé, tu peux envoyer les opérations familiales vers Google Drive ou d'autres apps ; une confirmation est demandée à chaque fois. Inutile pour enregistrer sur le téléphone.
 ios_fam_drive_saved	CSV enregistré dans le dossier Flows de Google Drive.
 ios_fam_device_saved	Fichier CSV enregistré.
+ios_product_cigarettes	Cigarettes
+ios_product_juice	Jus de fruits
+ios_product_water	Eau
+ios_product_soft_drink	Boisson gazeuse
+ios_product_beer	Bière
+ios_product_wine	Vin
+ios_product_coffee	Café
+ios_product_tea	Thé
+ios_product_chocolate	Chocolat
+ios_product_snacks	Snacks
+ios_product_butter	Beurre
+ios_product_cheese	Fromage
+ios_product_yogurt	Yaourt
+ios_product_milk	Lait
+ios_product_eggs	Œufs
+ios_product_bread	Pain
+ios_product_chicken	Poulet
+ios_product_meat	Viande
+ios_product_vegetables	Légumes
+ios_product_fruit	Fruits
+ios_product_rice	Riz
+ios_product_pasta	Pâtes
+ios_product_sugar	Sucre
+ios_product_oil	Huile
+ios_product_detergent	Produit d'entretien
+ios_product_toilet_paper	Papier toilette
+ios_product_diapers	Couches
+ios_product_bag	Sac
+ios_product_fuel	Carburant

@@ -131,3 +131,104 @@ TOPLAM
         XCTAssertFalse(analyzer.analyze("SÜT *10,00\nTOPLAM *10,00").paymentMethodDetected)
     }
 }
+
+/// OCR'nin harf karıştırdığı mağaza adları bilinen zincirlerle benzerlikten eşleşir.
+final class ReceiptMerchantFuzzyTests: XCTestCase {
+    private let analyzer = ReceiptTextAnalyzer(locale: Locale(identifier: "tr_TR"))
+
+    func test_harfleri_karismis_BIM_basligi_BIM_olarak_taninir() {
+        let result = analyzer.analyze("""
+Bin Birlesik Mroazalar A.S.
+ABDURRAHMANGAZİ MAH. EBUZER CAD. NO:10
+SÜT 1 LT %01 *120,00
+EKMEK %01 *99,00
+TOPKDV *36,50
+TOPLAM *219,00
+""")
+        XCTAssertEqual("BİM Market", result.merchantName)
+        XCTAssertEqual("bim", result.chainId)
+        XCTAssertEqual(result.totalAmount ?? -1, 219.0, accuracy: 0.001)
+    }
+
+    func test_bosluk_yutulmus_ve_harf_degismis_MIGROS_JET() {
+        XCTAssertEqual("Migros", analyzer.analyze("MIGR0SJET\nSÜT *10,00\nTOPLAM *10,00").merchantName)
+        XCTAssertEqual("Macrocenter", analyzer.analyze("MACR0CENTFR\nSÜT *10,00\nTOPLAM *10,00").merchantName)
+    }
+
+    func test_kisa_adlar_ve_benzemeyen_satirlar_zincir_sayilmaz() {
+        // "BIN" (BİM'e 1 harf) ve "SOKAK" gibi kısa/benzer sözcükler zincir yapılmaz.
+        XCTAssertNil(analyzer.analyze("BIN KAHVE EVI\nLATTE *80,00\nTOPLAM *80,00").chainId)
+        XCTAssertNil(analyzer.analyze("BIRLIK MAGAZACILIK\nSÜT *10,00\nTOPLAM *10,00").chainId)
+    }
+}
+
+/// Fiş kalemlerinden alınan ürünlerin türü ve kısa listesi (10 dil).
+final class ReceiptProductsTests: XCTestCase {
+    private let turkish: [String: String] = [
+        "milk": "Süt", "water": "Su", "cigarettes": "Sigara", "bread": "Ekmek", "eggs": "Yumurta", "juice": "Meyve suyu",
+        "butter": "Tereyağı", "cheese": "Peynir", "beer": "Bira", "fruit": "Meyve", "vegetables": "Sebze", "bag": "Poşet",
+    ]
+
+    func test_turkce_fisteki_urunler_turleriyle_listelenir() {
+        let result = ReceiptTextAnalyzer(locale: Locale(identifier: "tr_TR")).analyze("""
+BİM BİRLEŞİK MAĞAZALAR A.Ş.
+SÜT 1 LT TAM YAĞLI %01 *32,50
+ERİKLİ SU 5 LT %01 *25,00
+MARLBORO TOUCH BLUE %20 *95,00
+EKMEK %01 *10,00
+MEYVE SUYU 1 LT %01 *40,00
+ALISVERIS POSETI %20 *0,25
+TOPKDV *16,30
+TOPLAM *202,75
+""")
+        XCTAssertEqual(result.totalAmount ?? -1, 202.75, accuracy: 0.001)
+        let summary = ReceiptProducts.summary(result.items) { self.turkish[$0] ?? $0 }
+        XCTAssertEqual("Süt, Su, Sigara, Ekmek, Meyve suyu, Poşet", summary)
+    }
+
+    func test_her_dilde_urun_turu_taninir() {
+        let cases: [(String, String)] = [
+            ("WHOLE MILK 2L", "milk"), ("VOLLMILCH 1,5%", "milk"), ("LECHE ENTERA", "milk"), ("LAIT DEMI-ECREME", "milk"),
+            ("LATTE INTERO 1L", "milk"), ("MLEKO 3,2%", "milk"), ("LEITE INTEGRAL", "milk"), ("牛乳 1000ML", "milk"), ("서울우유", "milk"),
+            ("SPRING WATER 6PK", "water"), ("MINERALWASSER", "water"), ("AGUA MINERAL", "water"), ("EAU MINERALE", "water"),
+            ("ACQUA NATURALE", "water"), ("WODA MINERALNA", "water"), ("ÁGUA SEM GÁS", "water"), ("天然水 2L", "water"),
+            ("ZIGARETTEN", "cigarettes"), ("CAMEL BLUE", "cigarettes"), ("タバコ", "cigarettes"), ("담배", "cigarettes"),
+            ("PAPIEROSY", "cigarettes"), ("SIGARETTE", "cigarettes"),
+            ("ORANGE JUICE", "juice"), ("APFELSAFT", "juice"), ("ZUMO NARANJA", "juice"), ("PORTAKAL SUYU", "juice"),
+            ("BROT", "bread"), ("BAGUETTE", "bread"), ("CHLEB", "bread"), ("パン", "bread"),
+            ("EIER 10ER", "eggs"), ("HUEVOS L", "eggs"), ("UOVA FRESCHE", "eggs"),
+            ("TEREYAĞI 250 GR", "butter"), ("BEYAZ PEYNİR", "cheese"), ("KÄSE GOUDA", "cheese"),
+            ("BENZİN", "fuel"), ("DIESEL", "fuel"), ("KIYMA 500 GR", "meat"), ("TAVUK BAGET", "chicken"),
+        ]
+        for (name, kind) in cases {
+            XCTAssertEqual(ReceiptProducts.kind(of: name), kind, name)
+        }
+        for name in ["KALEM", "USB KABLO", "DEFTER"] {
+            XCTAssertNil(ReceiptProducts.kind(of: name), name)
+        }
+    }
+
+    func test_tanimayan_urun_okundugu_gibi_ve_tekrarsiz_yazilir() {
+        let items = [
+            ReceiptItem(name: "SÜT 1 LT", amount: 30), ReceiptItem(name: "SÜT 500 ML", amount: 20),
+            ReceiptItem(name: "USB KABLO", amount: 100),
+        ]
+        XCTAssertEqual("Süt, Usb Kablo", ReceiptProducts.summary(items) { self.turkish[$0] ?? $0 })
+        let many = (1...10).map { ReceiptItem(name: "URUN \($0) A", amount: 1) }
+        XCTAssertTrue(ReceiptProducts.summary(many) { $0 }.hasSuffix(" +2"))
+    }
+
+    func test_her_urun_turunun_10_dilde_cevirisi_var() throws {
+        let root = URL(fileURLWithPath: #filePath).resolvingSymlinksInPath().deletingLastPathComponent().deletingLastPathComponent()
+        guard FileManager.default.fileExists(atPath: root.appendingPathComponent("tools/i18n/tr.tsv").path) else {
+            throw XCTSkip("Kaynak klasörü bu ortamda yok")
+        }
+        for language in ["tr", "en", "de", "es", "fr", "it", "ja", "ko", "pl", "pt"] {
+            let tsv = try String(contentsOf: root.appendingPathComponent("tools/i18n/\(language).tsv"), encoding: .utf8)
+            let keys = Set(tsv.split(separator: "\n").compactMap { $0.split(separator: "\t").first.map(String.init) })
+            for kind in ReceiptProducts.allKinds {
+                XCTAssertTrue(keys.contains("ios_product_\(kind)"), "\(language): \(kind)")
+            }
+        }
+    }
+}

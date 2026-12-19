@@ -894,3 +894,32 @@ ios_fam_share_setting	Aile kayıtlarını dışa paylaşmaya izin ver
 ios_fam_share_setting_desc	Açıksa aile kayıtlarını Google Drive'a ya da başka uygulamalara gönderebilirsin; her seferinde ayrıca onay sorulur. Telefona kaydetmek için gerekmez.
 ios_fam_drive_saved	CSV, Google Drive'daki Flows klasörüne kaydedildi.
 ios_fam_device_saved	CSV dosyası kaydedildi.
+ios_product_cigarettes	Sigara
+ios_product_juice	Meyve suyu
+ios_product_water	Su
+ios_product_soft_drink	Gazlı içecek
+ios_product_beer	Bira
+ios_product_wine	Şarap
+ios_product_coffee	Kahve
+ios_product_tea	Çay
+ios_product_chocolate	Çikolata
+ios_product_snacks	Atıştırmalık
+ios_product_butter	Tereyağı
+ios_product_cheese	Peynir
+ios_product_yogurt	Yoğurt
+ios_product_milk	Süt
+ios_product_eggs	Yumurta
+ios_product_bread	Ekmek
+ios_product_chicken	Tavuk
+ios_product_meat	Et
+ios_product_vegetables	Sebze
+ios_product_fruit	Meyve
+ios_product_rice	Pirinç
+ios_product_pasta	Makarna
+ios_product_sugar	Şeker
+ios_product_oil	Yağ
+ios_product_detergent	Temizlik ürünü
+ios_product_toilet_paper	Kâğıt ürünü
+ios_product_diapers	Bebek bezi
+ios_product_bag	Poşet
+ios_product_fuel	Yakıt

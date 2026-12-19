@@ -71,7 +71,7 @@ struct TransactionEditorView: View {
         _frequency = State(initialValue: item?.recurringFrequency ?? .MONTHLY)
         _dayOfWeek = State(initialValue: item?.recurringDayOfWeek ?? calendar.component(.weekday, from: now))
         _dayOfMonth = State(initialValue: item?.recurringDayOfMonth ?? calendar.component(.day, from: now))
-        _note = State(initialValue: item?.note ?? "")
+        _note = State(initialValue: item?.note ?? prefill?.note ?? "")
     }
 
     /// Bütçe ve raporlarda kullanılan kategori: özel kategoride türüne uygun "Diğer".

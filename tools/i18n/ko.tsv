@@ -877,3 +877,32 @@ ios_fam_share_setting	가족 기록 공유 허용
 ios_fam_share_setting_desc	켜면 가족 기록을 Google 드라이브나 다른 앱으로 보낼 수 있으며, 매번 확인을 요청합니다. 휴대폰에 저장할 때는 필요 없습니다.
 ios_fam_drive_saved	CSV를 Google 드라이브의 Flows 폴더에 저장했습니다.
 ios_fam_device_saved	CSV 파일을 저장했습니다.
+ios_product_cigarettes	담배
+ios_product_juice	주스
+ios_product_water	물
+ios_product_soft_drink	탄산음료
+ios_product_beer	맥주
+ios_product_wine	와인
+ios_product_coffee	커피
+ios_product_tea	차
+ios_product_chocolate	초콜릿
+ios_product_snacks	과자
+ios_product_butter	버터
+ios_product_cheese	치즈
+ios_product_yogurt	요거트
+ios_product_milk	우유
+ios_product_eggs	계란
+ios_product_bread	빵
+ios_product_chicken	닭고기
+ios_product_meat	고기
+ios_product_vegetables	채소
+ios_product_fruit	과일
+ios_product_rice	쌀
+ios_product_pasta	면
+ios_product_sugar	설탕
+ios_product_oil	식용유
+ios_product_detergent	세제
+ios_product_toilet_paper	화장지
+ios_product_diapers	기저귀
+ios_product_bag	봉투
+ios_product_fuel	연료
