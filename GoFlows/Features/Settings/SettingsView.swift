@@ -13,6 +13,7 @@ struct SettingsView: View {
     var auth: AuthManager? = nil
     /// Hesaplar ve Yatırımlar, Genel Bakış kartı gizlense de buradan açılabilir (Android e0d2bad).
     var onOpenAccounts: (() -> Void)? = nil
+    /// Verilirse Yatırımlar satırı görünür; ekran Ayarlar'ın üstünde hemen açılır (Ayarlar'ın kapanması beklenmez).
     var onOpenInvestments: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
@@ -22,6 +23,7 @@ struct SettingsView: View {
     @State private var confirmLogout = false
     @State private var showDeleteAccount = false
     @State private var showFamily = false
+    @State private var showInvestments = false
     /// Aile kayıtlarını Drive'a / başka uygulamalara paylaşma izni (cihaza özel tercih).
     @State private var familyShareAllowed = false
     @State private var toast: String?
@@ -40,7 +42,6 @@ struct SettingsView: View {
     @State private var themeOpen = false
     @State private var regionalOpen = false
     @State private var notificationsOpen = false
-    @State private var budgetSettingsOpen = false
     @State private var privacyOpen = false
     @State private var backupOpen = false
     @State private var sessionOpen = false
@@ -241,8 +242,8 @@ struct SettingsView: View {
                                 SettingsActionLabel(title: L("acc_title"), subtitle: L("acc_card_desc"), symbol: "wallet.pass")
                             }
                         }
-                        if let onOpenInvestments {
-                            Button(action: onOpenInvestments) {
+                        if onOpenInvestments != nil {
+                            Button { showInvestments = true } label: {
                                 SettingsActionLabel(title: L("inv_title"), subtitle: L("inv_card_desc"), symbol: "chart.line.uptrend.xyaxis")
                             }
                         }
@@ -253,12 +254,12 @@ struct SettingsView: View {
                         }
                     }
                 } header: {
-                    SettingsGroupHeader(title: L("butce_ve_gizlilik"), isOpen: $budgetOpen)
+                    SettingsGroupHeader(title: L("butce"), isOpen: $budgetOpen)
                 }
 
                 if budgetOpen {
+                // Bütçe ayarları ayrı kart yerine doğrudan Bütçe grubunda.
                 Section {
-                    DisclosureGroup(isExpanded: $budgetSettingsOpen) {
                     Picker(L("butce_donem_baslangici"), selection: $store.settings.budgetStartDay) {
                         ForEach(1...28, id: \.self) { Text(L("gun", $0)).tag($0) }
                     }
@@ -276,10 +277,6 @@ struct SettingsView: View {
                     .tint(GFColor.accent)
                     Text(L("her_ayin_gunu_yeni", store.settings.budgetStartDay))
                         .font(.caption).foregroundStyle(GFColor.textSecondary)
-                    } label: {
-                        SettingsCardLabel(title: L("butce_ayarlari"), subtitle: L("butce_donemi_ve_yaklasan"), symbol: "calendar",
-                                          summary: budgetSettingsOpen ? nil : L("gun", store.settings.budgetStartDay))
-                    }
                 }
 
                 Section {
@@ -392,15 +389,6 @@ struct SettingsView: View {
                     HStack {
                         SettingsActionLabel(title: L("surum"), subtitle: appVersion, symbol: "info.circle")
                     }
-                    DisclosureGroup {
-                        ForEach(DataSource.all) { source in
-                            Link(destination: source.url) {
-                                SettingsActionLabel(title: source.name, subtitle: L(source.descriptionKey), symbol: source.symbol)
-                            }
-                        }
-                    } label: {
-                        SettingsActionLabel(title: L("veri_kaynaklari"), subtitle: L("veri_kaynaklari_aciklama"), symbol: "server.rack")
-                    }
                     Button {
                         requestReview()
                     } label: {
@@ -512,6 +500,9 @@ struct SettingsView: View {
                 Button(L("vazgec"), role: .cancel) {}
             } message: {
                 Text(L("silme_islemini_onayliyor_musunuz"))
+            }
+            .sheet(isPresented: $showInvestments) {
+                InvestmentsView(store: store)
             }
             .sheet(isPresented: $showFamily) {
                 FamilyView(store: store)
@@ -772,23 +763,6 @@ struct SettingsView: View {
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return "Flows \(version) (\(build))"
     }
-}
-
-/// Fiyat ve kur kaynakları (Android `DataSource`).
-private struct DataSource: Identifiable {
-    let name: String
-    let descriptionKey: String
-    let url: URL
-    let symbol: String
-    var id: String { name }
-
-    static let all = [
-        DataSource(name: "ExchangeRate-API", descriptionKey: "kaynak_doviz", url: URL(string: "https://www.exchangerate-api.com")!, symbol: "dollarsign.arrow.circlepath"),
-        DataSource(name: "Altınkaynak", descriptionKey: "kaynak_altin_tr", url: URL(string: "https://www.altinkaynak.com")!, symbol: "seal"),
-        DataSource(name: "Gold API", descriptionKey: "kaynak_metal", url: URL(string: "https://gold-api.com")!, symbol: "seal"),
-        DataSource(name: "CoinGecko", descriptionKey: "kaynak_kripto", url: URL(string: "https://www.coingecko.com")!, symbol: "bitcoinsign.circle"),
-        DataSource(name: "Yahoo Finance", descriptionKey: "kaynak_hisse", url: URL(string: "https://finance.yahoo.com")!, symbol: "chart.line.uptrend.xyaxis"),
-    ]
 }
 
 /// Renk teması seçimi: her tema, etkin moddaki renkleriyle küçük bir önizleme olarak gösterilir.
