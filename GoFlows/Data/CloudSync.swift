@@ -18,6 +18,9 @@ final class CloudSync {
     static let trades = "assetTrades"
     static let budget = "budget"
     static let settings = "settings"
+    /// Bütün cihazlarda silinen otomatik tekrar kayıtları. Kuralları henüz yayınlanmamış olabilir; bu yüzden
+    /// okuma/yazma hataları eşitleme hatası sayılmaz.
+    static let autoDismissals = "autoRecordDismissals"
     /// Hesap silinirken temizlenen bütün alt koleksiyonlar.
     static let allCollections = [transactions, categories, subcategories, budget, contributions, settings, accounts, assets, trades]
 
@@ -42,6 +45,7 @@ final class CloudSync {
     private var settingsMirror: DocMirror<CloudSettings>?
     /// Ayar belgesinin ilk sunucu yanıtı görüldü mü (yerel yazımdan önceki hâli gösterir).
     private var settingsServerSeen = false
+    private var dismissalsServerSeen = false
 
     init(uid: String, store: FinanceStore) {
         self.uid = uid
@@ -59,7 +63,8 @@ final class CloudSync {
         guard listeners.isEmpty, let store else { return }
 
         transactionMirror = mirror(Self.transactions, read: { store.cloudTransactions() },
-                                   apply: { store.applyCloudTransactions($0, deletes: $1) })
+                                   apply: { store.applyCloudTransactions($0, deletes: $1) },
+                                   onApplied: { fromCache in if !fromCache { store.autoRecordTransactionsReady = true } })
         categoryMirror = mirror(Self.categories, read: { store.cloudCategories() }, apply: { [weak self] in
             let skipped = store.applyCloudCategories($0, deletes: $1)
             self?.subCategoryMirror?.retry()
@@ -85,16 +90,22 @@ final class CloudSync {
             readLocal: { store.cloudBudget() },
             isEmpty: \.isEmpty,
             applyLocal: { [weak self] value in self?.applying { store.applyCloudBudget(value) } },
-            push: { [weak self] value in self?.write(self?.budgetDoc, value.toMap(), merge: false) },
-            onFirstSyncDone: { [weak self] in self?.markSynced(Self.budget) }
+            push: { [weak self] previous, value in self?.pushBudget(previous: previous, value) },
+            onFirstSyncDone: { [weak self] in self?.markSynced(Self.budget) },
+            // Henüz yazılmamış yerel düzenleme gelen bulut değeriyle ezilmez; alan bazında birleştirilir.
+            merge: { CloudBudget.merged(previous: $0, remote: $1, local: $2) }
         )
         settingsMirror = DocMirror(
             alreadySynced: isSynced(Self.settings),
             readLocal: { store.cloudSettings() },
             isEmpty: { _ in false },
             applyLocal: { [weak self] value in self?.applying { store.applyCloudSettings(value) } },
-            push: { [weak self] value in self?.write(self?.settingsDoc, value.toMap(), merge: true) },
-            onFirstSyncDone: { [weak self] in self?.markSynced(Self.settings) }
+            push: { [weak self] previous, value in
+                let data = previous.map { value.patch(from: $0) } ?? value.toMap()
+                if !data.isEmpty { self?.write(self?.settingsDoc, data, merge: true) }
+            },
+            onFirstSyncDone: { [weak self] in self?.markSynced(Self.settings) },
+            merge: { CloudSettings.merged(previous: $0, remote: $1, local: $2) }
         )
 
         // Önce bağımlı olunan koleksiyonlar (kategori → alt kategori, varlık → alım/satım).
@@ -116,6 +127,7 @@ final class CloudSync {
             }
             self.settingsMirror?.onRemote(data.map { CloudSettings.from($0, fallback: store.cloudSettings()) }, fromCache: fromCache)
         }
+        listenDismissals()
     }
 
     func stop() {
@@ -131,6 +143,7 @@ final class CloudSync {
         budgetMirror = nil
         settingsMirror = nil
         settingsServerSeen = false
+        dismissalsServerSeen = false
     }
 
     /// Yerel veri değişti (SwiftData kaydı ya da UserDefaults alanları); farklar buluta yazılır.
@@ -156,7 +169,8 @@ final class CloudSync {
     }
 
     private func mirror<T: CloudDocument>(_ collection: String, read: @escaping () -> [T],
-                                          apply: @escaping ([T], [String]) -> Set<String>) -> CollectionMirror<T> {
+                                          apply: @escaping ([T], [String]) -> Set<String>,
+                                          onApplied: @escaping (Bool) -> Void = { _ in }) -> CollectionMirror<T> {
         CollectionMirror<T>(
             alreadySynced: isSynced(collection),
             onFirstSyncDone: { [weak self] in self?.markSynced(collection) },
@@ -164,7 +178,8 @@ final class CloudSync {
             applyLocal: { [weak self] upserts, deletes in
                 self?.applying { apply(upserts, deletes) } ?? []
             },
-            push: { [weak self] upserts, deletes in self?.push(collection, upserts: upserts, deletes: deletes) }
+            push: { [weak self] upserts, deletes in self?.push(collection, upserts: upserts, deletes: deletes) },
+            onApplied: onApplied
         )
     }
 
@@ -228,6 +243,97 @@ final class CloudSync {
         }
     }
 
+    /// Bütçe: bilinen bulut değeri varsa yalnızca değişen alanlar `updateData` ile yazılır (Android
+    /// `pushBudget`); böylece çevrimdışı yapılan değişiklik başka cihazda değişen limitleri ezmez.
+    /// İlk yazımda ya da belge bulutta yoksa tam belge yazılır.
+    private func pushBudget(previous: CloudBudget?, _ value: CloudBudget) {
+        guard let previous, let patch = value.patch(from: previous) else {
+            write(budgetDoc, value.toMap(), merge: false)
+            return
+        }
+        guard !patch.isEmpty else { return }
+        var data = withMeta(patch)
+        for (field, item) in data where item is CloudFieldDelete { data[field] = FieldValue.delete() }
+        budgetDoc.updateData(data) { [weak self] error in
+            guard let error else { return }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                if (error as NSError).domain == FirestoreErrorDomain && FirestoreErrorCode.Code(rawValue: (error as NSError).code) == .notFound {
+                    self.write(self.budgetDoc, value.toMap(), merge: false)
+                } else {
+                    print("CloudSync: bütçe yazılamadı: \(error)")
+                    self.reportFailure()
+                }
+            }
+        }
+    }
+
+    // MARK: Silinen otomatik tekrar kayıtları
+
+    private func listenDismissals() {
+        let registration = col(Self.autoDismissals).addSnapshotListener(includeMetadataChanges: true) { [weak self] snapshot, error in
+            MainActor.assumeIsolated {
+                guard let self, let store = self.store else { return }
+                if let error {
+                    // Kurallar henüz yayınlanmamış olabilir: otomatik kayıt yerel listeyle çalışır.
+                    print("CloudSync: silinen otomatik kayıtlar okunamadı: \(error)")
+                    store.cloudDismissedAutoRecords = store.cloudDismissedAutoRecords ?? []
+                    return
+                }
+                guard let snapshot else { return }
+                let fromCache = snapshot.metadata.isFromCache
+                if fromCache && store.cloudDismissedAutoRecords == nil { return }
+                let ids = Set(snapshot.documents.map(\.documentID).filter(CloudModels.isDismissalId))
+                let firstServer = !fromCache && !self.dismissalsServerSeen
+                if !fromCache { self.dismissalsServerSeen = true }
+                store.cloudDismissedAutoRecords = ids
+                guard firstServer else { return }
+                // Bu sürümden önce yalnızca bu cihazda hatırlanan silmeler bir kez buluta taşınır;
+                // saklama süresi dolanlar temizlenir.
+                let today = Self.todayStamp()
+                let local = Array(store.localDismissedAutoRecords)
+                let staleLocal = Set(CloudModels.staleDismissals(local, todayStamp: today))
+                let upload = local.filter { !ids.contains($0) && !staleLocal.contains($0) }
+                if !upload.isEmpty { self.pushAutoRecordDismissals(upload) }
+                let stale = CloudModels.staleDismissals(Array(ids), todayStamp: today)
+                if !stale.isEmpty { self.deleteDismissals(stale) }
+            }
+        }
+        listeners.append(registration)
+    }
+
+    /// Silinen otomatik kayıtları buluta yazar; hata yalnızca konsola yazılır.
+    func pushAutoRecordDismissals(_ ids: [String]) {
+        let valid = Array(Set(ids.filter(CloudModels.isDismissalId))).sorted()
+        stride(from: 0, to: valid.count, by: Self.batchLimit).forEach { start in
+            let batch = db.batch()
+            for id in valid[start..<min(start + Self.batchLimit, valid.count)] {
+                batch.setData(withMeta(CloudModels.dismissalMap(id)), forDocument: col(Self.autoDismissals).document(id))
+            }
+            batch.commit { error in
+                if let error { print("CloudSync: silinen otomatik kayıt yazılamadı: \(error)") }
+            }
+        }
+    }
+
+    private func deleteDismissals(_ ids: [String]) {
+        stride(from: 0, to: ids.count, by: Self.batchLimit).forEach { start in
+            let batch = db.batch()
+            for id in ids[start..<min(start + Self.batchLimit, ids.count)] {
+                batch.deleteDocument(col(Self.autoDismissals).document(id))
+            }
+            batch.commit { error in
+                if let error { print("CloudSync: eski silme kayıtları temizlenemedi: \(error)") }
+            }
+        }
+    }
+
+    /// Bugünün gün damgası (yyyyMMdd), otomatik kayıt kimlikleriyle aynı biçimde (yerel saat).
+    private static func todayStamp() -> Int {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        return (c.year ?? 0) * 10000 + (c.month ?? 0) * 100 + (c.day ?? 0)
+    }
+
     /// Reddedilen yazım veya kopan dinleyici kullanıcıya gösterilir (Firestore geri çağrıları ana kuyrukta gelir).
     private func reportFailure() {
         store?.cloudSyncError = true
@@ -264,13 +370,23 @@ final class CloudSync {
         // Ortak fiyatlar: önce sahiplenilen prices raporları, sonra priceClaims, labelKeys, scanCredits.
         try await MarketPriceRepository.deleteUserData(uid: uid)
         for name in allCollections {
-            let docs = try await userDoc.collection(name).getDocuments(source: .server).documents
-            for start in stride(from: 0, to: docs.count, by: batchLimit) {
-                let batch = db.batch()
-                for doc in docs[start..<min(start + batchLimit, docs.count)] { batch.deleteDocument(doc.reference) }
-                try await batch.commit()
-            }
+            try await deleteCollection(userDoc.collection(name), db: db)
+        }
+        // Kuralları henüz yayınlanmamış olabilecek yeni koleksiyon: hata hesap silmeyi durdurmaz.
+        do {
+            try await deleteCollection(userDoc.collection(autoDismissals), db: db)
+        } catch {
+            print("CloudSync: silinen otomatik kayıtlar silinemedi: \(error)")
         }
         try await userDoc.delete()
+    }
+
+    private static func deleteCollection(_ ref: CollectionReference, db: Firestore) async throws {
+        let docs = try await ref.getDocuments(source: .server).documents
+        for start in stride(from: 0, to: docs.count, by: batchLimit) {
+            let batch = db.batch()
+            for doc in docs[start..<min(start + batchLimit, docs.count)] { batch.deleteDocument(doc.reference) }
+            try await batch.commit()
+        }
     }
 }

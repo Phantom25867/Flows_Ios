@@ -167,7 +167,7 @@ final class CloudSyncTests: XCTestCase {
         var local = CloudBudget(categoryLimits: [:], savingsTarget: 0, savingsCurrent: 0)
         var pushed: [CloudBudget] = []
         let mirror = DocMirror<CloudBudget>(alreadySynced: false, readLocal: { local }, isEmpty: \.isEmpty,
-                                            applyLocal: { local = $0 }, push: { pushed.append($0) }, onFirstSyncDone: {})
+                                            applyLocal: { local = $0 }, push: { _, value in pushed.append(value) }, onFirstSyncDone: {})
         mirror.onRemote(nil, fromCache: true)
         mirror.onRemote(CloudBudget(categoryLimits: ["exp_dining": 500], savingsTarget: 1000, savingsCurrent: 0), fromCache: false)
         XCTAssertEqual(local.categoryLimits["exp_dining"], 500)
@@ -182,5 +182,116 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(CloudBudget.from(withLimit).monthlyLimit, 25000)
         let without = CloudBudget(categoryLimits: [:], savingsTarget: 0, savingsCurrent: 0).toMap()
         XCTAssertNil(without["monthlyLimit"])
+    }
+
+    // MARK: Cihazlar arası eşitleme düzeltmeleri (Android `SyncFixesTest` karşılığı)
+
+    private let base = CloudBudget(categoryLimits: ["exp_dining": 500, "exp_transport": 300],
+                                   savingsTarget: 1000, savingsCurrent: 100, monthlyLimit: 5000)
+
+    func testButceYamasiYalnizcaDegisenLimitiYazar() {
+        var next = base
+        next.categoryLimits["exp_dining"] = 650
+        let patch = next.patch(from: base)!
+        XCTAssertEqual(Set(patch.keys), ["categoryLimits.exp_dining", "updatedBy"])
+        XCTAssertEqual(patch["categoryLimits.exp_dining"] as? Double, 650)
+    }
+
+    func testKaldirilanLimitVeSifirlananAylikSinirSilinir() {
+        var next = base
+        next.categoryLimits = ["exp_dining": 500, "exp_health": 200]
+        next.monthlyLimit = 0
+        let patch = next.patch(from: base)!
+        XCTAssertTrue(patch["categoryLimits.exp_transport"] is CloudFieldDelete)
+        XCTAssertTrue(patch["monthlyLimit"] is CloudFieldDelete)
+        XCTAssertEqual(patch["categoryLimits.exp_health"] as? Double, 200)
+        XCTAssertNil(patch["savingsTarget"])
+        XCTAssertTrue(base.patch(from: base)!.isEmpty)
+        var odd = base
+        odd.categoryLimits["a.b"] = 10
+        XCTAssertNil(odd.patch(from: base))
+    }
+
+    func testCevrimdisiButceDegisikligiBaskaCihazinkiniEzmez() {
+        var local = base
+        local.categoryLimits["exp_dining"] = 700
+        var remote = base
+        remote.categoryLimits["exp_transport"] = 450
+        remote.savingsTarget = 2000
+        let merged = CloudBudget.merged(previous: base, remote: remote, local: local)
+        XCTAssertEqual(merged.categoryLimits, ["exp_dining": 700, "exp_transport": 450])
+        XCTAssertEqual(merged.savingsTarget, 2000)
+        XCTAssertEqual(Set(merged.patch(from: remote)!.keys), ["categoryLimits.exp_dining", "updatedBy"])
+    }
+
+    func testBelgeEsitlemeBekleyenYerelDuzenlemeyiBirlestirir() {
+        var local = base
+        var pushed: [(CloudBudget?, CloudBudget)] = []
+        let mirror = DocMirror<CloudBudget>(alreadySynced: true, readLocal: { local }, isEmpty: \.isEmpty,
+                                            applyLocal: { local = $0 }, push: { pushed.append(($0, $1)) },
+                                            onFirstSyncDone: {},
+                                            merge: { CloudBudget.merged(previous: $0, remote: $1, local: $2) })
+        mirror.onLocal()
+        local.categoryLimits["exp_dining"] = 700
+        var remote = base
+        remote.savingsTarget = 2000
+        mirror.onRemote(remote, fromCache: false)
+        XCTAssertEqual(local.categoryLimits["exp_dining"], 700)
+        XCTAssertEqual(local.savingsTarget, 2000)
+        XCTAssertEqual(pushed.count, 1)
+        XCTAssertEqual(pushed[0].0, remote)
+        mirror.onLocal()
+        XCTAssertEqual(pushed.count, 1)
+    }
+
+    func testAyarYamasiVeBirlestirmesi() {
+        let s = CloudSettings(mainCurrency: "TRY", country: "tr-TR", budgetStartDay: 1, storyHorizonDays: 7,
+                              budgetAlertsEnabled: true, paymentRemindersEnabled: true)
+        XCTAssertTrue(s.patch(from: s).isEmpty)
+        var changed = s
+        changed.budgetStartDay = 15
+        XCTAssertEqual(Set(changed.patch(from: s).keys), ["budgetStartDay", "updatedBy"])
+        var remote = s
+        remote.storyHorizonDays = 14
+        var local = s
+        local.budgetAlertsEnabled = false
+        let merged = CloudSettings.merged(previous: s, remote: remote, local: local)
+        XCTAssertEqual(merged.storyHorizonDays, 14)
+        XCTAssertFalse(merged.budgetAlertsEnabled)
+    }
+
+    func testYalnizcaYereldeDegisenKayitBulutunEskiHaliyleEzilmez() {
+        let previous = ["a": Doc(id: "a", value: 1)]
+        let remote = ["a": Doc(id: "a", value: 1)]
+        let local = ["a": Doc(id: "a", value: 2)]
+        let changes = MirrorDiff.remoteChanged(previous: previous, remote: remote, local: local) { $0.value == $1.value }
+        XCTAssertTrue(changes.upserts.isEmpty)
+    }
+
+    func testUygulanamayanKayitIcinOncekiHaliBilinir() {
+        let known = MirrorDiff.knownAfterApply(
+            remote: ["t1": 2, "t3": 9], skipped: ["t1", "t3", "kopya"],
+            previous: ["t1": 1], localBefore: ["t1": 1, "kopya": 5])
+        XCTAssertEqual(known, ["t1": 1, "kopya": 5])
+    }
+
+    private struct A { let id: String; let symbol: String; let createdAt: Int64 }
+
+    private func aliases(_ list: [A]) -> [String: String] {
+        AssetDedup.aliases(list, id: \.id, key: { AssetDedup.Key(source: "COINGECKO", symbol: $0.symbol, currencyCode: "TRY") },
+                           createdAt: \.createdAt)
+    }
+
+    func testKopyaVarliktaEnEskiAsilOlur() {
+        XCTAssertEqual(aliases([A(id: "b", symbol: "btc", createdAt: 200), A(id: "a", symbol: "btc", createdAt: 100)]), ["b": "a"])
+        XCTAssertEqual(aliases([A(id: "z", symbol: "btc", createdAt: 100), A(id: "m", symbol: "btc", createdAt: 100)]), ["z": "m"])
+        XCTAssertTrue(aliases([A(id: "a", symbol: "btc", createdAt: 1), A(id: "b", symbol: "eth", createdAt: 2)]).isEmpty)
+    }
+
+    func testSilmeKaydiKimligiVeEskiKayitlar() {
+        XCTAssertTrue(CloudModels.isDismissalId("auto_rent_20261201"))
+        XCTAssertFalse(CloudModels.isDismissalId("rent_20261201"))
+        XCTAssertEqual(CloudModels.staleDismissals(["auto_x_20260901", "auto_x_20261015", "auto_bozuk"], todayStamp: 20261219),
+                       ["auto_x_20260901"])
     }
 }

@@ -127,6 +127,10 @@ struct MainView: View {
         .onChange(of: store.settings.autoRecordRecurring) { _, enabled in
             if enabled { runAutoRecord() }
         }
+        // Bulut verisi (işlemler ve silinen otomatik kayıtlar) gelince bir kez daha bakılır.
+        .onChange(of: store.autoRecordReady) { _, ready in
+            if ready { runAutoRecord() }
+        }
         // Portföy kartı güncel kalsın diye fiyatlar açılışta (15 dk'dan eskiyse) yenilenir.
         .task(id: store.assets.map(\.id)) { await store.refreshPrices() }
         // Bildirimler: işlemler, limitler veya bildirim ayarları değişince yeniden kurulur.

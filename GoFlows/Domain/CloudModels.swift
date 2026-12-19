@@ -452,6 +452,57 @@ struct CloudBudget: Equatable {
         return map
     }
 
+    private var writtenLimits: [String: Double] {
+        categoryLimits.filter { $0.value.isFinite && $0.value > 0 }.mapValues(CloudModels.money)
+    }
+
+    private var writtenMonthlyLimit: Double? {
+        monthlyLimit.isFinite && monthlyLimit > 0 ? CloudModels.money(monthlyLimit) : nil
+    }
+
+    /// [previous] (bilinen bulut değeri) → bu değer arasında değişen alanlar, Firestore `updateData` için
+    /// alan yolu → değer biçiminde (Android `budgetPatch`). Limitler tek tek yazılır
+    /// (`categoryLimits.exp_dining`); kaldırılan limit ve sıfırlanan aylık sınır `CloudFieldDelete`
+    /// olur. Böylece çevrimdışı yapılan bir değişiklik başka cihazda değişen alanları ezmez.
+    /// Değişiklik yoksa boş sözlük; güvenle yazılamayan bir anahtar varsa nil (tam belge yazılmalı).
+    func patch(from previous: CloudBudget) -> [String: Any]? {
+        let before = previous.writtenLimits
+        let after = writtenLimits
+        var patch: [String: Any] = [:]
+        for key in Set(before.keys).union(after.keys).sorted() where after[key] != before[key] {
+            guard CloudModels.isFieldKey(key) else { return nil }
+            if let value = after[key] { patch["categoryLimits.\(key)"] = value } else { patch["categoryLimits.\(key)"] = CloudFieldDelete.marker }
+        }
+        if CloudModels.money(savingsTarget) != CloudModels.money(previous.savingsTarget) {
+            patch["savingsTarget"] = CloudModels.money(savingsTarget)
+        }
+        if CloudModels.money(savingsCurrent) != CloudModels.money(previous.savingsCurrent) {
+            patch["savingsCurrent"] = CloudModels.money(savingsCurrent)
+        }
+        if writtenMonthlyLimit != previous.writtenMonthlyLimit {
+            if let value = writtenMonthlyLimit { patch["monthlyLimit"] = value } else { patch["monthlyLimit"] = CloudFieldDelete.marker }
+        }
+        if !patch.isEmpty { patch["updatedBy"] = CloudModels.source }
+        return patch
+    }
+
+    /// Üç yönlü birleştirme: yalnızca yerelde ([local]) değişen alanlar (limit başına) korunur,
+    /// gerisi buluttan ([remote]) alınır (Android `mergeBudget`).
+    static func merged(previous: CloudBudget, remote: CloudBudget, local: CloudBudget) -> CloudBudget {
+        func pick<V: Equatable>(_ p: V, _ r: V, _ l: V) -> V { l != p ? l : r }
+        var limits: [String: Double] = [:]
+        let keys = Set(previous.categoryLimits.keys).union(remote.categoryLimits.keys).union(local.categoryLimits.keys)
+        for key in keys {
+            if let value = pick(previous.categoryLimits[key], remote.categoryLimits[key], local.categoryLimits[key]) {
+                limits[key] = value
+            }
+        }
+        return CloudBudget(categoryLimits: limits,
+                           savingsTarget: pick(previous.savingsTarget, remote.savingsTarget, local.savingsTarget),
+                           savingsCurrent: pick(previous.savingsCurrent, remote.savingsCurrent, local.savingsCurrent),
+                           monthlyLimit: pick(previous.monthlyLimit, remote.monthlyLimit, local.monthlyLimit))
+    }
+
     static func from(_ d: [String: Any]) -> CloudBudget {
         var limits: [String: Double] = [:]
         for (key, value) in (d["categoryLimits"] as? [String: Any]) ?? [:] {
@@ -497,6 +548,38 @@ struct CloudSettings: Equatable {
         return map
     }
 
+    /// [previous] → bu değer arasında değişen ayarlar (merge ile yazılır; Android `settingsPatch`).
+    /// Değişiklik yoksa boş sözlük. Bir cihazın ayar değişikliği başka cihazda değişen ayarları ezmez.
+    func patch(from previous: CloudSettings) -> [String: Any] {
+        let full = toMap()
+        var patch: [String: Any] = [:]
+        if CloudModels.currency(mainCurrency) != CloudModels.currency(previous.mainCurrency) { patch["mainCurrency"] = full["mainCurrency"] }
+        if String(country.prefix(8)) != String(previous.country.prefix(8)) { patch["country"] = full["country"] }
+        if budgetStartDay != previous.budgetStartDay { patch["budgetStartDay"] = full["budgetStartDay"] }
+        if storyHorizonDays != previous.storyHorizonDays { patch["storyHorizonDays"] = full["storyHorizonDays"] }
+        if budgetAlertsEnabled != previous.budgetAlertsEnabled { patch["budgetAlertsEnabled"] = budgetAlertsEnabled }
+        if paymentRemindersEnabled != previous.paymentRemindersEnabled { patch["paymentRemindersEnabled"] = paymentRemindersEnabled }
+        if sharePrices != previous.sharePrices { patch["sharePrices"] = sharePrices }
+        if Self.cleanCity(city) != Self.cleanCity(previous.city) { patch["city"] = full["city"] }
+        if !patch.isEmpty { patch["updatedBy"] = CloudModels.source }
+        return patch
+    }
+
+    /// Üç yönlü ayar birleştirmesi: yalnızca yerelde değişen ayarlar korunur (Android `mergeSettings`).
+    static func merged(previous: CloudSettings, remote: CloudSettings, local: CloudSettings) -> CloudSettings {
+        func pick<V: Equatable>(_ p: V, _ r: V, _ l: V) -> V { l != p ? l : r }
+        return CloudSettings(
+            mainCurrency: pick(previous.mainCurrency, remote.mainCurrency, local.mainCurrency),
+            country: pick(previous.country, remote.country, local.country),
+            budgetStartDay: pick(previous.budgetStartDay, remote.budgetStartDay, local.budgetStartDay),
+            storyHorizonDays: pick(previous.storyHorizonDays, remote.storyHorizonDays, local.storyHorizonDays),
+            budgetAlertsEnabled: pick(previous.budgetAlertsEnabled, remote.budgetAlertsEnabled, local.budgetAlertsEnabled),
+            paymentRemindersEnabled: pick(previous.paymentRemindersEnabled, remote.paymentRemindersEnabled, local.paymentRemindersEnabled),
+            sharePrices: pick(previous.sharePrices, remote.sharePrices, local.sharePrices),
+            city: pick(previous.city, remote.city, local.city)
+        )
+    }
+
     /// Şehir metni: kırpılmış, en çok 40 karakter; boşsa nil.
     static func cleanCity(_ value: String?) -> String? {
         guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
@@ -517,5 +600,38 @@ struct CloudSettings: Equatable {
             // Alan hiç yoksa (eski istemci) yerel değer kalır; null ise şehir boştur.
             city: d.keys.contains("city") ? cleanCity(d["city"] as? String) : fallback.city
         )
+    }
+}
+
+/// Yamada alanın silineceğini belirtir; `CloudSync` bunu `FieldValue.delete()` yapar.
+enum CloudFieldDelete { case marker }
+
+extension CloudModels {
+    /// Belge alan yolunda güvenle kullanılabilen anahtar (yerleşik kimlik ya da UUID).
+    static func isFieldKey(_ key: String) -> Bool {
+        !key.isEmpty && key.count <= 128 && key.range(of: "^[A-Za-z0-9_-]+$", options: .regularExpression) != nil
+    }
+
+    // MARK: Silinen otomatik tekrar kayıtları (`autoRecordDismissals/{id}`)
+
+    /// Bütün cihazlarda silinen otomatik kayıt kimliği (`auto_<plan>_<yyyyMMdd>`); kurallarla aynı sınır.
+    static func isDismissalId(_ id: String) -> Bool {
+        id.hasPrefix(RecurringAutoRecord.idPrefix) && id.count <= 300 && !id.contains("/")
+    }
+
+    static func dismissalMap(_ id: String) -> [String: Any] { ["id": id, "updatedBy": source] }
+
+    /// Saklama süresi dolmuş kimlikler: sondaki gün damgası [keepDays] günden eskiyse (Android `staleDismissals`).
+    static func staleDismissals(_ ids: [String], todayStamp: Int, keepDays: Int = 70) -> [String] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let today = DateComponents(year: todayStamp / 10000, month: (todayStamp / 100) % 100, day: todayStamp % 100)
+        guard let date = calendar.date(from: today), let limitDate = calendar.date(byAdding: .day, value: -keepDays, to: date) else { return [] }
+        let c = calendar.dateComponents([.year, .month, .day], from: limitDate)
+        let limit = (c.year ?? 0) * 10000 + (c.month ?? 0) * 100 + (c.day ?? 0)
+        return ids.filter { id in
+            guard let stamp = id.split(separator: "_").last.flatMap({ Int($0) }) else { return false }
+            return stamp < limit
+        }
     }
 }

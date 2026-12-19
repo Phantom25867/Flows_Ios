@@ -24,6 +24,13 @@ final class FinanceStore {
     /// Buluta bir değişiklik yazılamadı veya bulut dinlenemedi; ana ekranda kapatılabilir uyarı gösterilir.
     /// Önceden hata yalnızca konsola yazılıyordu ve kullanıcı eşitlemenin durduğunu fark etmiyordu.
     var cloudSyncError = false
+    /// Bu oturumda işlemlerin sunucu görüntüsü yerele uygulandı (otomatik tekrar kaydı bunu bekler).
+    var autoRecordTransactionsReady = false
+    /// Bütün cihazlarda silinen otomatik kayıtlar (`autoRecordDismissals`); nil = henüz okunmadı.
+    var cloudDismissedAutoRecords: Set<String>?
+    /// Otomatik tekrar kaydı bulut verisi gelmeden çalışmaz: yoksa başka cihazda silinmiş bir kayıt,
+    /// bu cihazın eski verisinden yeniden üretilip buluta geri yazılırdı.
+    var autoRecordReady: Bool { autoRecordTransactionsReady && cloudDismissedAutoRecords != nil }
 
     // MARK: Durum
 
@@ -322,11 +329,16 @@ final class FinanceStore {
         if !autoIds.isEmpty {
             let merged = RecurringAutoRecord.mergeDismissed(dismissedAutoRecords, adding: Array(autoIds))
             prefs.set(Array(merged), forKey: Self.dismissedAutoRecordsKey)
+            // Diğer cihazlar da bilsin: yoksa onlar aynı günü yeniden üretip buluta geri yazar.
+            cloud?.pushAutoRecordDismissals(Array(autoIds))
         }
         save()
     }
 
     private static let dismissedAutoRecordsKey = "dismissed_auto_records"
+
+    /// Yalnızca bu cihazda hatırlanan silinmiş otomatik kayıtlar (bulut listesinden önceki sürümler dahil).
+    var localDismissedAutoRecords: Set<String> { dismissedAutoRecords }
 
     private var dismissedAutoRecords: Set<String> {
         Set(prefs.stringArray(forKey: Self.dismissedAutoRecordsKey) ?? [])
@@ -336,10 +348,11 @@ final class FinanceStore {
     /// eklenen kayıt sayısını döndürür. Ayar kapalıysa hiçbir şey yapmaz.
     @discardableResult
     func autoRecordRecurring() -> Int {
-        guard settings.autoRecordRecurring else { return 0 }
+        guard settings.autoRecordRecurring, autoRecordReady else { return 0 }
         let existing = Set(transactions.map(\.id))
+        let dismissed = dismissedAutoRecords.union(cloudDismissedAutoRecords ?? [])
         let pending = RecurringAutoRecord.pendingOccurrences(all: transactions, nowMillis: .nowMillis,
-                                                             dismissedIds: dismissedAutoRecords)
+                                                             dismissedIds: dismissed)
             .filter { !existing.contains($0.id) }
         guard !pending.isEmpty else { return 0 }
         for item in pending {
@@ -866,6 +879,8 @@ extension FinanceStore {
         family?.stop()
         marketPrices.stop()
         cloudSyncError = false
+        autoRecordTransactionsReady = false
+        cloudDismissedAutoRecords = nil
     }
 
     /// Aile ekranında üyenin görünen adı (profil adı, yoksa e-postanın @ öncesi).
@@ -1042,15 +1057,40 @@ extension FinanceStore {
         return []
     }
 
+    /// Kopya varlık kimliği → asıl varlık kimliği (bkz. `AssetDedup`); bu oturumda görülenler.
+    @ObservationIgnored private var assetAliases: [String: String] = [:]
+
+    /// Buluttan gelen varlıklar. Aynı kaynak + sembol + birimde iki kimlik varsa (iki cihaz aynı varlığı
+    /// ayrı ayrı eklediyse) bütün cihazlar aynı asılı seçer (`AssetDedup`): kopya buluttan geliyorsa
+    /// atlanır ve alım/satımları asıla taşınır; kopya bu cihazdaysa asıl onun yerine geçer, kopyanın
+    /// alım/satımları taşınır (ayna ardından kopyayı buluttan siler, taşınan işlemleri yazar).
+    /// Buluttan silinen bir varlığın yerinde aynı anahtarlı başka varlık varsa işlemleri silinmez, ona
+    /// taşınır: silinen bir kopyadır. Böylece kopya yüzünden hiçbir cihazda alım/satım silinmez.
     func applyCloudAssets(_ upserts: [CloudAsset], deletes: [String]) -> Set<String> {
         let all = (try? context.fetch(FetchDescriptor<AssetRecord>())) ?? []
-        let byId = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let allTrades = (try? context.fetch(FetchDescriptor<AssetTradeRecord>())) ?? []
+        func key(_ source: String, _ symbol: String, _ currency: String) -> AssetDedup.Key {
+            AssetDedup.Key(source: source, symbol: symbol, currencyCode: currency)
+        }
+        struct Candidate { let id: String; let key: AssetDedup.Key; let createdAt: Int64 }
+        var candidates: [String: Candidate] = [:]
+        for a in all { candidates[a.id] = Candidate(id: a.id, key: key(a.source, a.symbol, a.currencyCode), createdAt: a.createdAt) }
+        for d in upserts { candidates[d.id] = Candidate(id: d.id, key: key(d.source, d.symbol, d.currencyCode), createdAt: d.createdAt) }
+        let aliases = AssetDedup.aliases(Array(candidates.values), id: \.id, key: \.key, createdAt: \.createdAt)
+        assetAliases.merge(aliases) { _, new in new }
+
+        var byId = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var skipped = Set<String>()
         for doc in upserts {
-            // Aynı kaynak + sembol + birimde başka kimlikli varlık varsa (Android'deki tekil kısıt) atlanır.
-            if all.contains(where: { $0.id != doc.id && $0.source == doc.source && $0.symbol == doc.symbol && $0.currencyCode == doc.currencyCode }) {
+            if aliases[doc.id] != nil {
                 skipped.insert(doc.id)
                 continue
+            }
+            // Bu cihazdaki kopya: işlemleri asıla taşınır, kopya silinir.
+            for dup in byId.values where dup.id != doc.id && key(dup.source, dup.symbol, dup.currencyCode) == key(doc.source, doc.symbol, doc.currencyCode) {
+                for trade in allTrades where trade.assetId == dup.id { trade.assetId = doc.id }
+                byId[dup.id] = nil
+                context.delete(dup)
             }
             if let existing = byId[doc.id] {
                 existing.kind = doc.kind
@@ -1062,17 +1102,22 @@ extension FinanceStore {
                 existing.sortOrder = doc.sortOrder
                 existing.createdAt = doc.createdAt
             } else {
-                context.insert(AssetRecord(id: doc.id, kind: doc.kind, source: doc.source, symbol: doc.symbol, name: doc.name,
-                                           unit: doc.unit, currencyCode: doc.currencyCode, sortOrder: doc.sortOrder, createdAt: doc.createdAt))
+                let record = AssetRecord(id: doc.id, kind: doc.kind, source: doc.source, symbol: doc.symbol, name: doc.name,
+                                         unit: doc.unit, currencyCode: doc.currencyCode, sortOrder: doc.sortOrder, createdAt: doc.createdAt)
+                context.insert(record)
+                byId[doc.id] = record
             }
         }
-        if !deletes.isEmpty {
-            let allTrades = (try? context.fetch(FetchDescriptor<AssetTradeRecord>())) ?? []
-            for id in deletes {
-                guard let record = byId[id] else { continue }
+        for id in deletes {
+            guard let record = byId[id] else { continue }
+            let recordKey = key(record.source, record.symbol, record.currencyCode)
+            if let survivor = byId.values.first(where: { $0.id != id && key($0.source, $0.symbol, $0.currencyCode) == recordKey }) {
+                for trade in allTrades where trade.assetId == id { trade.assetId = survivor.id }
+            } else {
                 for trade in allTrades where trade.assetId == id { context.delete(trade) }
-                context.delete(record)
             }
+            byId[id] = nil
+            context.delete(record)
         }
         save()
         return skipped
@@ -1083,7 +1128,13 @@ extension FinanceStore {
         let byId = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let assetIds = Set(((try? context.fetch(FetchDescriptor<AssetRecord>())) ?? []).map(\.id))
         var skipped = Set<String>()
-        for doc in upserts {
+        for incoming in upserts {
+            var doc = incoming
+            // Kopya varlığa bağlı alım/satım asıl varlığa taşınır; yerel hali buluttakinden farklı kaldığı
+            // için ayna onu buluta da asıl varlık kimliğiyle yazar.
+            if !assetIds.contains(doc.assetId), let canonical = assetAliases[doc.assetId], assetIds.contains(canonical) {
+                doc.assetId = canonical
+            }
             // Varlığı henüz gelmemişse sonra yeniden denenir.
             guard assetIds.contains(doc.assetId) else { skipped.insert(doc.id); continue }
             if let existing = byId[doc.id] {
