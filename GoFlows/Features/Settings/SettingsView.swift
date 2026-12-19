@@ -103,6 +103,17 @@ struct SettingsView: View {
                                 .font(.headline)
                             Text(store.profileEmail).font(.caption).foregroundStyle(GFColor.textSecondary)
                         }
+                        Spacer(minLength: 8)
+                        // Çıkış, profil kartının sağında kırmızı simge olarak durur (onay uyarısı aynı).
+                        Button { confirmLogout = true } label: {
+                            Image(systemName: "rectangle.portrait.and.arrow.right")
+                                .font(.title3)
+                                .foregroundStyle(.red)
+                                .frame(width: 36, height: 36)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(L("hesaptan_cikis_yap"))
                     }
                 }
 
@@ -346,7 +357,6 @@ struct SettingsView: View {
                 Section {
                     DisclosureGroup(isExpanded: $sessionOpen) {
                     Button(L("tum_verileri_sifirla"), role: .destructive) { confirmReset = true }
-                    Button(L("hesaptan_cikis_yap"), role: .destructive) { confirmLogout = true }
                     if auth?.isFirebaseConfigured == true {
                         Button(role: .destructive) { showDeleteAccount = true } label: {
                             VStack(alignment: .leading, spacing: 2) {
