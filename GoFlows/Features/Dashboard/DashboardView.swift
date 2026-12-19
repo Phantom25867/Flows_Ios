@@ -86,6 +86,7 @@ struct DashboardView: View {
             ForEach(cards) { item in
                 card(item, figures: figures)
                     .layoutValue(key: CardExpandedKey.self, value: item.isExpanded)
+                    .layoutValue(key: CardDragOriginKey.self, value: dragOrigin(for: item))
             }
         }
         .coordinateSpace(name: Self.space)
@@ -129,7 +130,6 @@ struct DashboardView: View {
             }
             .scaleEffect(isDragging ? 1.03 : (isSelected ? 0.9 : 1))
             .shadow(color: .black.opacity(isDragging ? 0.3 : (isSelected ? 0.15 : 0)), radius: isDragging ? 16 : 8, y: 4)
-            .offset(isDragging ? dragOffset(for: card) : .zero)
             // Seçili ya da sürüklenen kart diğerlerinin önünde çizilir.
             .zIndex(isDragging ? 10 : (isSelected ? 5 : 0))
             .animation(.spring(duration: 0.25), value: isSelected)
@@ -213,12 +213,16 @@ struct DashboardView: View {
         }
     }
 
-    /// Sürüklenen kart, parmağın altında kalacak şekilde kendi (değişen) yuvasına göre kaydırılır.
-    private func dragOffset(for card: DashboardCardItem) -> CGSize {
-        guard grabOffset != .zero, let frame = cardFrames[card.id] else { return .zero }
-        let x = fingerLocation.x - grabOffset.width - frame.minX
-        let y = fingerLocation.y - grabOffset.height - frame.minY
-        return CGSize(width: card.isExpanded ? 0 : x, height: y)
+    /// Sürüklenen kartın sol üst köşesi: parmağın altında kalır, yuvasından bağımsızdır.
+    ///
+    /// Eskiden kart kendi yuvasına göre `.offset` ile kaydırılıyordu. Yer değiştirmede yuva yaylı
+    /// animasyonla kayarken ofset bir sonraki karede (GeometryReader gecikmesiyle) ve animasyonsuz
+    /// düzeltiliyordu; kart önce yeni yuva kadar sıçrıyor, sonra geri geliyordu (yukarı-aşağı titreme).
+    /// Artık kartı doğrudan ızgara yerleşimi parmağın altına koyar; yer değiştirmede konumu hiç değişmez.
+    /// Android'de de sürüklenen kartta `animateItem` kapalıdır.
+    private func dragOrigin(for card: DashboardCardItem) -> CGPoint? {
+        guard draggingId == card.id, grabOffset != .zero else { return nil }
+        return CGPoint(x: fingerLocation.x - grabOffset.width, y: fingerLocation.y - grabOffset.height)
     }
 
     private func dragMoved(_ card: DashboardCardItem) {
@@ -303,6 +307,11 @@ private struct CardExpandedKey: LayoutValueKey {
     static let defaultValue = false
 }
 
+/// Sürüklenen kartın ızgaradaki sol üst köşesi; nil ise kart kendi yuvasında durur.
+private struct CardDragOriginKey: LayoutValueKey {
+    static let defaultValue: CGPoint? = nil
+}
+
 /// Genel Bakış kart ızgarası (Android `LazyVerticalGrid`, 2 sütun): geniş kart tek başına bir satır,
 /// dar kartlar ikişer ikişer; tek kalan dar kart solda durur.
 private struct DashboardGridLayout: Layout {
@@ -318,7 +327,12 @@ private struct DashboardGridLayout: Layout {
         let result = frames(width: bounds.width, subviews: subviews)
         for index in subviews.indices {
             let frame = result.frames[index]
-            subviews[index].place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+            // Sürüklenen kart yuvasını boş bırakır ve parmağın altına yerleşir (geniş kart yalnızca dikeyde).
+            var origin = frame.origin
+            if let drag = subviews[index][CardDragOriginKey.self] {
+                origin = CGPoint(x: subviews[index][CardExpandedKey.self] ? frame.minX : drag.x, y: drag.y)
+            }
+            subviews[index].place(at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
                                   proposal: ProposedViewSize(width: frame.width, height: frame.height))
         }
     }
