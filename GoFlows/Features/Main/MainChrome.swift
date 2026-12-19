@@ -220,6 +220,8 @@ struct AiWavePlusButton: View {
 
     /// Android'deki gibi uzun basma süresi normalin iki katı.
     private static let holdDuration: Double = 0.8
+    /// Halka basıştan bu kadar sonra dolmaya başlar; kısa dokunuşta hiç görünmez.
+    private static let fillDelay: Double = 0.3
     static let gradient: [Color] = ["#3B82F6", "#22C55E", "#FACC15", "#EF4444", "#8B5CF6", "#3B82F6"].map { Color(hex: $0) }
     static let accentColor = Color(hex: "#9CC3FF")
     private static let glyphColor = Color(hex: "#F4F7FF")
@@ -230,7 +232,10 @@ struct AiWavePlusButton: View {
             let now = timeline.date
             let t = now.timeIntervalSinceReferenceDate
             let isPressed = pressStart != nil
-            let hold = pressStart.map { min(1, now.timeIntervalSince($0) / Self.holdDuration) } ?? 0
+            // İlk 0,3 sn halka boş kalır, sonra tetik anına (0,8 sn) kadar dolar.
+            let hold = pressStart.map {
+                min(1, max(0, (now.timeIntervalSince($0) - Self.fillDelay) / (Self.holdDuration - Self.fillDelay)))
+            } ?? 0
             let green = (isPressed && hold >= 0.999) ? 1.0 : 0.0
             let red = redAmount(now)
             let tintTarget = green >= red ? GFColor.green : GFColor.red
