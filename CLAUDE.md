@@ -30,6 +30,12 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
   eşitlemesinde (`cloud_synced_<koleksiyon>`) sunucu görüntüsü beklenir, bulut kazanır ve yalnızca yereldekiler
   yüklenir; sonrasında bulut silmeleri yerele yansır. `Data/CloudSync.swift` Firestore'a bağlar; `FinanceStore`
   her `save()` ve ayar değişikliğinde `cloud?.localChanged()` çağırır.
+- Eşitleme düzeltmeleri (Aralık 2026, Android ile aynı): bütçe ve ayarlar alan bazında yazılır (`CloudBudget.patch`,
+  `CloudSettings.patch`; bütçe `updateData`), bekleyen yerel düzenleme gelen bulut değeriyle alan bazında birleşir
+  (`merged`). Silinen otomatik tekrar kayıtları `autoRecordDismissals` koleksiyonunda da tutulur; otomatik kayıt
+  işlemlerin sunucu görüntüsü ve bu liste gelmeden çalışmaz (`FinanceStore.autoRecordReady`). Aynı varlığın iki
+  kimliğinde en eski asıl olur (`AssetDedup`), kopyanın alım/satımları asıla taşınır; uygulanamayan kayıt bilinen
+  sayılmaz (`MirrorDiff.knownAfterApply`).
 - Hesap silme (Ayarlar → Oturum ve veriler → Hesabı sil): yeniden doğrulama (şifre ya da Google), eşitlemeyi
   durdurma, aileden çıkma (`FamilyRepository.leaveAllForAccountDeletion`), `CloudSync.deleteAllUserData`, Firebase kullanıcısını silme, `FinanceStore.deleteLocalData`.
 - Aile bütçesi: `Domain/FamilyModels.swift` (saf, test edilir), `Data/FamilyRepository.swift` (`households`,
