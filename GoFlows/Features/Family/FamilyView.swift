@@ -164,7 +164,7 @@ struct FamilyView: View {
                     FamilyLimitsTab(repository: repository, currency: currency, rates: store.rates.rates)
                 case .members:
                     FamilyMembersTab(repository: repository, household: household, currency: currency, busy: busy,
-                                     run: run)
+                                     myPhoto: store.profilePhoto, run: run)
                 }
             } else if repository.loading {
                 VStack(spacing: 12) {
@@ -822,6 +822,8 @@ private struct FamilyMembersTab: View {
     let household: FamilyModels.Household
     let currency: AppCurrency
     let busy: Bool
+    /// Ayarlar'da seçilen profil fotoğrafı; yalnızca kullanıcının kendi satırında gösterilir.
+    let myPhoto: UIImage?
     let run: (@escaping @MainActor () async throws -> Void) -> Void
 
     private enum Confirm: Identifiable {
@@ -918,11 +920,20 @@ private struct FamilyMembersTab: View {
     private func memberRow(_ uid: String) -> some View {
         let name = repository.memberDisplayName(uid)
         return HStack(spacing: 10) {
-            Text(String(name.prefix(1)).uppercased())
-                .font(.subheadline.bold())
-                .foregroundStyle(GFColor.onAccent)
-                .frame(width: 34, height: 34)
-                .background(FamilyColors.accent, in: Circle())
+            if uid == myUid, let myPhoto {
+                // Kendi satırında baş harf yerine profil fotoğrafı.
+                Image(uiImage: myPhoto)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 34, height: 34)
+                    .clipShape(Circle())
+            } else {
+                Text(String(name.prefix(1)).uppercased())
+                    .font(.subheadline.bold())
+                    .foregroundStyle(GFColor.onAccent)
+                    .frame(width: 34, height: 34)
+                    .background(FamilyColors.accent, in: Circle())
+            }
             Text(uid == myUid ? L("fam_you_suffix", name) : name)
                 .font(.subheadline)
                 .foregroundStyle(GFColor.textPrimary)
