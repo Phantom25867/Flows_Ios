@@ -8,6 +8,14 @@ enum GFColor {
     static var isLight: Bool { p.isLight }
     static var background: Color { p.background }
     static var surface: Color { p.surface }
+    /// Pencerenin açık/koyu durumuna göre UIKit'in kendisinin çözdüğü zemin rengi. Gezinme çubuğu gibi
+    /// UIKit'in önbelleğe aldığı yerlerde mod değişince de doğru renge geçer.
+    static var surfaceAdaptive: Color {
+        let theme = ThemeState.shared.theme
+        return Color(uiColor: UIColor { traits in
+            UIColor(theme.palette(dark: traits.userInterfaceStyle == .dark).surface)
+        })
+    }
     static var card: Color { p.card }
     static var cardActive: Color { p.cardActive }
     static var divider: Color { p.divider }

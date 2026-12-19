@@ -411,10 +411,10 @@ struct SettingsView: View {
             .cityEditor(isPresented: $editingCity, store: store)
             .navigationTitle(L("ayarlar"))
             .navigationBarTitleDisplayMode(.inline)
-            // Başlık alanı temanın zemin rengini alır: koyu temada koyu, açık temada açık; yazısı da moda uyar.
-            .toolbarBackground(GFColor.surface, for: .navigationBar)
+            // Başlık alanı temanın zemin rengini alır: koyu temada koyu, açık temada açık. Renk pencerenin moduna göre
+            // UIKit tarafından çözülür; `toolbarColorScheme` mod değişiminde eski değerde takılı kaldığı için kullanılmaz.
+            .toolbarBackground(GFColor.surfaceAdaptive, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            .toolbarColorScheme(GFColor.isLight ? .light : .dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L("kapat")) { dismiss() }
