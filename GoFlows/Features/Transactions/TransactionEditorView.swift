@@ -64,7 +64,7 @@ struct TransactionEditorView: View {
         _categoryId = State(initialValue: item?.categoryId ?? prefillCategoryId
             ?? (presetCategory ?? (newType == .INCOME ? .SALARY : .DINING)).id)
         _subCategoryId = State(initialValue: item?.subCategoryId ?? (prefillCategoryId != nil ? prefill?.subCategoryId : nil))
-        _paymentMethod = State(initialValue: item?.paymentMethod ?? .CREDIT_CARD)
+        _paymentMethod = State(initialValue: item?.paymentMethod ?? prefill?.paymentMethod ?? .CREDIT_CARD)
         _accountId = State(initialValue: item?.accountId ?? AccountBalances.defaultAccountId)
         _date = State(initialValue: item?.date ?? now)
         _isRecurring = State(initialValue: item?.isRecurring ?? false)

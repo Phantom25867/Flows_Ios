@@ -78,6 +78,12 @@ struct ReceiptScanResult {
     var rawText = ""
     /// Bilinen market zincirinin kimliği ("bim", "a101"…); ortak fiyat listesinde kullanılır. Bilinmiyorsa nil.
     var chainId: String? = nil
+    /// false: fişte para birimi bulunamadı, [currencyCode] bölgenin para birimidir.
+    var currencyDetected = true
+    /// false: mağaza adı okunamadı, [merchantName] kategori adıdır.
+    var merchantDetected = true
+    /// false: ödeme yöntemi fişte yazmıyor, [paymentMethod] varsayılandır.
+    var paymentMethodDetected = true
 
     var title: String { merchantName }
     var amount: Double? { totalAmount }
@@ -859,11 +865,19 @@ private func groupIntoRows(_ lines: [OcrLine]) -> [OcrRow] {
     let sorted = stableSorted(lines) { $0.centerY != $1.centerY ? $0.centerY < $1.centerY : $0.left < $1.left }
     var groups: [[OcrLine]] = []
     for line in sorted {
-        if let index = groups.firstIndex(where: { group in
+        // Tolerans içindeki gruplardan dikeyde en yakını seçilir: sık basılmış fişte bir tutar üstteki satıra kaymaz.
+        var bestIndex: Int?
+        var bestDistance = Float.greatestFiniteMagnitude
+        for (index, group) in groups.enumerated() {
             let reference = group[0]
             let tolerance = max(6, Float(max(reference.height, line.height)) * 0.6)
-            return abs(reference.centerY - line.centerY) <= tolerance
-        }) {
+            let distance = abs(reference.centerY - line.centerY)
+            if distance <= tolerance && distance < bestDistance {
+                bestIndex = index
+                bestDistance = distance
+            }
+        }
+        if let index = bestIndex {
             groups[index].append(line)
         } else {
             groups.append([line])
@@ -901,7 +915,44 @@ private struct TotalCandidate {
     let score: Float
 }
 
-private func findTotalCandidate(_ rows: [OcrRow], _ currency: CurrencyInfo) -> TotalCandidate? {
+/// Toplamın tutarlılık denetimi için fişten okunan diğer bilgiler.
+private struct TotalEvidence {
+    let items: [ReceiptItem]
+    let tax: Double
+    let discount: Double
+    /// Kart / nakit satırlarındaki tutarlar (para üstü hariç).
+    let payments: [Double]
+
+    var itemsSum: Double { items.reduce(0) { $0 + $1.amount } }
+
+    /// Kalemler toplamıyla (KDV ve indirim dahil ya da hariç) uyuşuyor mu?
+    func matchesItems(_ amount: Double) -> Bool {
+        guard !items.isEmpty else { return false }
+        let sum = itemsSum
+        return [sum, sum + tax, sum - discount, sum - discount + tax].contains { amountsMatch($0, amount) }
+    }
+
+    /// KDV tutarına eşit ya da ondan küçük bir tutar fiş toplamı olamaz ("TOPKDV *36,50" kayması).
+    /// (En pahalı kalemle karşılaştırılmaz: OCR fazladan fiyat benzeri satır okuyabilir.)
+    func isImplausible(_ amount: Double) -> Bool {
+        guard tax > 0, !matchesItems(amount) else { return false }
+        return amountsMatch(amount, tax) || amount < tax
+    }
+}
+
+private let changeKeywords = keywords([
+    "PARA ÜSTÜ", "PARA USTU", "CHANGE", "RÜCKGELD", "RUCKGELD", "RENDU", "TROCO", "RESZTA", "RESTO", "CAMBIO",
+    "WISSELGELD", "VÄXEL", "VEKSEL", "BYTTEPENGE", "VAIHTORAHA", "VRÁCENO", "VISSZAJÁRÓ", "REST", "ΡΕΣΤΑ",
+    "QALIQ", "找零", "找贖", "お釣り", "거스름돈",
+])
+
+private func paymentAmounts(_ rows: [OcrRow], _ currency: CurrencyInfo) -> [Double] {
+    rows.filter { isPaymentRow($0.text) && !containsAnyKeyword($0.text, changeKeywords) && !isHeaderRow($0.text) }
+        .compactMap { lastTokenValue($0, currency) }
+        .filter { $0 > 0 }
+}
+
+private func findTotalCandidate(_ rows: [OcrRow], _ currency: CurrencyInfo, _ evidence: TotalEvidence) -> TotalCandidate? {
     guard !rows.isEmpty else { return nil }
     let pageTop = rows.map(\.top).min()!
     let pageBottom = rows.map(\.bottom).max()!
@@ -917,11 +968,25 @@ private func findTotalCandidate(_ rows: [OcrRow], _ currency: CurrencyInfo) -> T
         guard let token else { continue }
         let positionScore = min(max((row.centerY - Float(pageTop)) / pageHeight, 0), 1) * 100
         let heightScore = min(max(Float(row.height) / maxHeight, 0), 1) * 30
-        let amountScore = Float(min(abs(token.signedValue), 1_000_000) / 1_000_000 * 2)
-        let score = positionScore + heightScore + totalKeywordScore(row.text) + amountScore
-        if best == nil || score > best!.score { best = TotalCandidate(amount: abs(token.signedValue), score: score) }
+        let amount = abs(token.signedValue)
+        let amountScore = Float(min(amount, 1_000_000) / 1_000_000 * 2)
+        // Kalemler ya da kart/nakit tutarıyla uyuşan aday öne geçer; KDV'ye eşit ya da kalemden küçük olan geri düşer.
+        var evidenceScore: Float = 0
+        if evidence.matchesItems(amount) { evidenceScore += 40 }
+        if evidence.payments.contains(where: { amountsMatch($0, amount) }) { evidenceScore += 25 }
+        if evidence.isImplausible(amount) { evidenceScore -= 200 }
+        let score = positionScore + heightScore + totalKeywordScore(row.text) + amountScore + evidenceScore
+        if best == nil || score > best!.score { best = TotalCandidate(amount: amount, score: score) }
     }
-    return best
+    guard let found = best, evidence.isImplausible(found.amount) else { return best }
+    // Toplam satırı yalnızca olanaksız bir tutar verdiyse: kalemlerle uyuşan kart/nakit tutarı, yoksa kalemler toplamı.
+    if let payment = evidence.payments.last(where: { evidence.matchesItems($0) && !evidence.isImplausible($0) }) {
+        return TotalCandidate(amount: payment, score: found.score)
+    }
+    if let payment = evidence.payments.max(), !evidence.isImplausible(payment) {
+        return TotalCandidate(amount: payment, score: found.score)
+    }
+    return evidence.items.isEmpty ? best : nil
 }
 
 private func lastTokenValue(_ row: OcrRow, _ currency: CurrencyInfo) -> Double? {
@@ -1260,14 +1325,16 @@ private let debitWords = keywords([
     "MAESTRO", "BANKKÁRTYA", "KARTA DEBETOWA", "TARJETA DE DÉBITO",
 ])
 
-private func detectPaymentMethod(_ text: String) -> PaymentMethod {
+/// Fişte nakit ya da banka kartı açıkça yazıyorsa onu, yazmıyorsa nil döner (Android `detectPaymentMethodOrNull`).
+private func detectPaymentMethodOrNull(_ text: String) -> PaymentMethod? {
     let normalized = normalizeForMatch(text)
     func any(_ words: [String]) -> Bool { words.contains { normalized.contains(normalizeForMatch($0)) } }
     if any(["CASH", "NAKİT", "NAKIT", "EFEKTIV", "ESPECIES", "EFECTIVO", "CONTANT", "PEŞİN", "PESIN", "DINHEIRO", "GOTÓWKA", "GOTOWKA"]) { return .CASH }
     if containsAnyKeyword(text, cashWords) { return .CASH }
     if any(["DEBIT", "DÉBITO", "BANKA KARTI", "BANK CARD", "EC-KARTE", "CARTE BANCAIRE", "GIROCARD", "DEBETOWA", "BANCOMAT"]) { return .DEBIT_CARD }
     if containsAnyKeyword(text, debitWords) { return .DEBIT_CARD }
-    return .CREDIT_CARD
+    if any(["KREDİ KARTI", "KREDI KARTI", "CREDIT CARD", "KREDİ KART", "KREDI KART"]) { return .CREDIT_CARD }
+    return nil
 }
 
 // MARK: - Ayrıştırıcı
@@ -1300,10 +1367,12 @@ struct ReceiptTextAnalyzer {
         let fullText = rows.map(\.text).joined(separator: "\n")
         let currency = CurrencyDetector.detect(fullText, locale: locale)
 
-        let totalCandidate = findTotalCandidate(rows, currency)
         let extraction = extractItems(rows, currency)
         let taxAmount = extractTaxAmount(rows, currency)
         let discountAmount = roundMoney(extractDiscountAmount(rows, currency) + extraction.negativeDiscount, currency.fractionDigits)
+        let evidence = TotalEvidence(items: extraction.items, tax: taxAmount, discount: discountAmount,
+                                     payments: paymentAmounts(rows, currency))
+        let totalCandidate = findTotalCandidate(rows, currency, evidence)
         let resolution = resolveTotal(totalCandidate?.amount, extraction.items, tax: taxAmount, discount: discountAmount, currency)
 
         let category = detectReceiptCategory(fullText + "\n" + rawText)
@@ -1319,13 +1388,16 @@ struct ReceiptTextAnalyzer {
             discountAmount: discountAmount,
             validationStatus: resolution.validationStatus,
             suggestedCategory: category,
-            paymentMethod: detectPaymentMethod(fullText),
+            paymentMethod: detectPaymentMethodOrNull(fullText) ?? .CREDIT_CARD,
             rawText: rawText,
             chainId: knownMerchants.first { $0.name == merchantName }?.chainId
                 .flatMap { id -> String? in
                     // Başka para birimli fişte (İsviçre Migros'u) Türkiye zincir kimliği verilmez.
                     turkishChainIds.contains(id) && currency.detected && currency.code != "TRY" ? nil : id
-                }
+                },
+            currencyDetected: currency.detected,
+            merchantDetected: merchantName != category.label,
+            paymentMethodDetected: detectPaymentMethodOrNull(fullText) != nil
         )
     }
 }
