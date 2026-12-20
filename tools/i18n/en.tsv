@@ -30,7 +30,7 @@ bildirim_izni_kapali	Notification permission is off
 uyarilarin_telefonuna_gelmesi	Allow alerts to reach your phone
 izin_ver	Allow
 butce_siniri_uyarilari	Budget Limit Alerts
-kategori_limitinin_80_ine	Get notified at 80% of a category limit and when it's exceeded
+kategori_limitinin_80_ine	Get notified at 80% of a category limit or the monthly total budget, and when it's exceeded
 odeme_hatirlaticilari	Payment Reminders
 sabit_odemeler_vadesinden_gun#one	Recurring payments are reminded %1$s day before they're due
 sabit_odemeler_vadesinden_gun#other	Recurring payments are reminded %1$s days before they're due
@@ -40,7 +40,7 @@ gun	Day %1$s
 butce_donem_baslangici	Budget Period Start
 aylik_butce_dongusunun_basladigi	The day your monthly budget cycle starts
 yaklasan_odemeler	Upcoming Payments
-odemeler_karti_ve_hatirlaticilar	How far ahead the Payments card and reminders look
+odemeler_karti_ve_hatirlaticilar	How far ahead the home card and reminders look
 gizlilik	Privacy
 gizli	Hidden
 gorunur	Visible
@@ -59,7 +59,7 @@ csv_olusturulamadi	Couldn't create the CSV.
 hesap	Account
 verileri_sifirla_veya_oturumu	Reset data or sign out
 tum_verileri_sifirla	Reset All Data
-tum_islemleri_limitleri_ve	Clear all transactions, limits and savings
+tum_islemleri_limitleri_ve	Clear all transactions, accounts, investments, limits and savings
 hesaptan_cikis_yap	Sign Out
 oturumu_kapat_ve_giris	Sign out and return to the sign-in screen
 cikis_yapmak_istiyor_musunuz	Are you sure you want to sign out?
@@ -80,7 +80,7 @@ en_yakin_7_gunu	Show the next 7 days
 tum_ay	Whole Month
 tum_yaklasan_odemeleri_goster	Show all upcoming payments
 verileri_sifirla	Reset Data?
-tum_islemler_birikimler_ve	All transactions, savings and category limits will be deleted. This can't be undone.
+tum_islemler_birikimler_ve	All transactions, accounts, investments, savings and limits will be deleted. This can't be undone.
 devam_et	Continue
 son_onay	Final Confirmation
 silme_islemini_onayliyor_musunuz	Do you confirm the deletion?
@@ -109,15 +109,15 @@ genislet	Expand
 butce	Budget
 aylik_gelir_gider_ve	Monthly income, expenses and remaining budget
 birikim	Savings
-hedeflenen_birikim_ve_kumbara	Savings goal and piggy bank status
-odemeler	Payments
-yaklasan_faturalar_ve_sabit	Upcoming bills and recurring payments
-kartlarim	My Cards
+hedeflenen_birikim_ve_kumbara	Amount saved and progress toward your goal
+odemeler	Upcoming Payments
+yaklasan_faturalar_ve_sabit	Recurring payments coming up soon
+kartlarim	Credit Card Spending
 bu_ay_kredi_kartiyla	Credit card spending this month
 kategori_limitleri	Category Limits
 market_yakit_ve_fatura	Spending limits for groceries, fuel and bills
-finansal_hedefler	Financial Goals
-kisa_ve_uzun_vadeli	Short- and long-term savings goals
+finansal_hedefler	Savings Goal
+kisa_ve_uzun_vadeli	How close you are to your savings goal
 kredi_karti	Credit Card
 banka_karti	Debit Card
 nakit	Cash
@@ -126,7 +126,7 @@ tumu	All
 gelirler	Income
 giderler	Expenses
 ai_fisli	AI Receipts
-sabit_tekrarlayan	Fixed / Recurring
+sabit_tekrarlayan	Recurring
 aylik_gorunum	Monthly View
 son_6_ay_trend	6-Month Trend
 bugun	Today
@@ -224,7 +224,7 @@ bu_ayki_mevcut_harcama	Spent so far this month: %1$s
 aylik_tavan_tutar	Monthly Cap (%1$s)
 limiti_kaldir	Remove Limit
 limiti_kaydet	Save Limit
-sabit_planli_odemeler	Fixed & Planned Payments
+sabit_planli_odemeler	Recurring Payments
 ilk_tekrarlayan_islemi_ekledigin	Your planned payments will appear here once you add your first recurring transaction.
 her_gun	Every day
 her	Every %1$s
@@ -232,7 +232,7 @@ ayin_gunu	Day %1$s of the month
 odeme	Paid: %1$s / %2$s
 tamamlandi	Completed
 odeme_ekle	Add Payment
-kumbara_birikim_hedefi	Piggy Bank & Savings Goal
+kumbara_birikim_hedefi	Savings Goal
 hedef_belirlenmedi	%1$s · No goal set
 birikim_hedefini_duzenle	Edit savings goal
 hedef_tamam	Goal reached
@@ -246,15 +246,15 @@ toplu_sil	Delete Selected
 aciklama_kategori_veya_not	Search description, category or note...
 temizle	Clear
 kategori_filtresi	Category Filter
-tekrarla	Repeat
+tekrarla	Add Again
 sil	Delete
 ai_fatura_ile_eklendi	Added with AI Receipt
-sabit_islem	Recurring Transaction
+sabit_islem	Recurring
 not_mevcut	Has Note
 filtreye_uygun_islem_bulunamadi	No transactions match the filter
 bu_donemde_henuz_islem	No transactions in this period yet
 arama_kelimesini_veya_secili	Clear the search or the selected filters to see all records.
-genel_bakis_ekranindaki_gelir	Add records with the Income (+) or Expense (-) buttons on the Overview screen.
+genel_bakis_ekranindaki_gelir	Add a record with the + button in the middle of the bottom bar.
 filtreleri_temizle	Clear Filters
 kategoriye_gore_filtrele	Filter by Category
 tum_kategoriler	All Categories
@@ -701,7 +701,7 @@ ios_lock_unavailable	Face ID, Touch ID or a passcode is not set up on this devic
 ios_rate_hint	Share your thoughts on the App Store
 hesabi_sil	Delete account
 hesabi_sil_aciklama	Permanently deletes your account and all your cloud data
-hesabi_sil_uyari	Your account and all your cloud data (transactions, categories, budget, accounts, investments, settings) will be permanently deleted. Data on this device is deleted too. Your Google Drive backups are not deleted. This cannot be undone.
+hesabi_sil_uyari	Your account and all your cloud data (transactions, categories, budget, accounts, investments, settings, grocery prices you shared) will be permanently deleted. Data on this device is deleted too. Your Google Drive backups are not deleted. This cannot be undone.
 hesap_silme_sifre	Your password to confirm
 hesap_silme_google	You will be asked to sign in with your Google account again to confirm.
 kalici_olarak_sil	Delete permanently

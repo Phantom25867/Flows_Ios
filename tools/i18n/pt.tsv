@@ -30,7 +30,7 @@ bildirim_izni_kapali	As notificações estão desativadas
 uyarilarin_telefonuna_gelmesi	Permita que os alertas cheguem ao seu celular
 izin_ver	Permitir
 butce_siniri_uyarilari	Alertas de limite de orçamento
-kategori_limitinin_80_ine	Receba um aviso ao atingir 80% de um limite de categoria e ao ultrapassá-lo
+kategori_limitinin_80_ine	Receba um aviso ao atingir 80% de um limite de categoria ou do orçamento mensal total, e ao ultrapassá-lo
 odeme_hatirlaticilari	Lembretes de pagamento
 sabit_odemeler_vadesinden_gun#one	Pagamentos fixos são lembrados %1$s dia antes do vencimento
 sabit_odemeler_vadesinden_gun#other	Pagamentos fixos são lembrados %1$s dias antes do vencimento
@@ -41,7 +41,7 @@ gun	Dia %1$s
 butce_donem_baslangici	Início do período
 aylik_butce_dongusunun_basladigi	Dia em que começa seu ciclo de orçamento mensal
 yaklasan_odemeler	Próximos pagamentos
-odemeler_karti_ve_hatirlaticilar	Com quantos dias de antecedência o cartão Pagamentos e os lembretes olham
+odemeler_karti_ve_hatirlaticilar	Com quanta antecedência o cartão inicial e os lembretes olham
 gizlilik	Privacidade
 gizli	Oculto
 gorunur	Visível
@@ -61,7 +61,7 @@ csv_olusturulamadi	Não foi possível criar o CSV.
 hesap	Conta
 verileri_sifirla_veya_oturumu	Redefinir dados ou sair
 tum_verileri_sifirla	Redefinir todos os dados
-tum_islemleri_limitleri_ve	Apague todas as transações, limites e economias
+tum_islemleri_limitleri_ve	Apagar todas as transações, contas, investimentos, limites e economias
 hesaptan_cikis_yap	Sair da conta
 oturumu_kapat_ve_giris	Sair e voltar para a tela de login
 cikis_yapmak_istiyor_musunuz	Tem certeza de que deseja sair?
@@ -82,7 +82,7 @@ en_yakin_7_gunu	Mostrar os próximos 7 dias
 tum_ay	Mês inteiro
 tum_yaklasan_odemeleri_goster	Mostrar todos os próximos pagamentos
 verileri_sifirla	Redefinir dados?
-tum_islemler_birikimler_ve	Todas as transações, economias e limites de categoria serão apagados. Essa ação não pode ser desfeita.
+tum_islemler_birikimler_ve	Todas as transações, contas, investimentos, economias e limites serão apagados. Não é possível desfazer.
 devam_et	Continuar
 son_onay	Confirmação final
 silme_islemini_onayliyor_musunuz	Você confirma a exclusão?
@@ -112,15 +112,15 @@ genislet	Expandir
 butce	Orçamento
 aylik_gelir_gider_ve	Resumo mensal de receitas, despesas e orçamento restante
 birikim	Economias
-hedeflenen_birikim_ve_kumbara	Meta de economia e cofrinho
-odemeler	Pagamentos
-yaklasan_faturalar_ve_sabit	Próximas contas e pagamentos fixos
-kartlarim	Meus cartões
+hedeflenen_birikim_ve_kumbara	Valor economizado e progresso até a meta
+odemeler	Próximos pagamentos
+yaklasan_faturalar_ve_sabit	Pagamentos recorrentes que vencem em breve
+kartlarim	Gastos no cartão de crédito
 bu_ay_kredi_kartiyla	Gastos no cartão de crédito este mês
 kategori_limitleri	Limites por categoria
 market_yakit_ve_fatura	Limites de gastos com mercado, combustível e contas
-finansal_hedefler	Metas financeiras
-kisa_ve_uzun_vadeli	Metas de economia de curto e longo prazo
+finansal_hedefler	Meta de economia
+kisa_ve_uzun_vadeli	Quanto falta para sua meta de economia
 kredi_karti	Cartão de crédito
 banka_karti	Cartão de débito
 nakit	Dinheiro
@@ -129,7 +129,7 @@ tumu	Tudo
 gelirler	Receitas
 giderler	Despesas
 ai_fisli	Notas com IA
-sabit_tekrarlayan	Fixo / Recorrente
+sabit_tekrarlayan	Recorrente
 aylik_gorunum	Visão mensal
 son_6_ay_trend	Tendência de 6 meses
 bugun	Hoje
@@ -229,7 +229,7 @@ bu_ayki_mevcut_harcama	Gasto até agora neste mês: %1$s
 aylik_tavan_tutar	Teto mensal (%1$s)
 limiti_kaldir	Remover limite
 limiti_kaydet	Salvar limite
-sabit_planli_odemeler	Pagamentos fixos e previstos
+sabit_planli_odemeler	Pagamentos recorrentes
 ilk_tekrarlayan_islemi_ekledigin	Seus pagamentos previstos aparecerão aqui quando você adicionar a primeira transação recorrente.
 her_gun	Todos os dias
 her	Semanal · %1$s
@@ -237,7 +237,7 @@ ayin_gunu	Dia %1$s de cada mês
 odeme	Pago: %1$s / %2$s
 tamamlandi	Concluído
 odeme_ekle	Adicionar pagamento
-kumbara_birikim_hedefi	Cofrinho e meta de economia
+kumbara_birikim_hedefi	Meta de economia
 hedef_belirlenmedi	%1$s · Nenhuma meta definida
 birikim_hedefini_duzenle	Editar meta de economia
 hedef_tamam	Meta atingida
@@ -252,15 +252,15 @@ toplu_sil	Excluir seleção
 aciklama_kategori_veya_not	Buscar descrição, categoria ou nota...
 temizle	Limpar
 kategori_filtresi	Filtro de categoria
-tekrarla	Repetir
+tekrarla	Adicionar de novo
 sil	Excluir
 ai_fatura_ile_eklendi	Adicionado com nota fiscal via IA
-sabit_islem	Transação recorrente
+sabit_islem	Recorrente
 not_mevcut	Com nota
 filtreye_uygun_islem_bulunamadi	Nenhuma transação corresponde ao filtro
 bu_donemde_henuz_islem	Ainda não há transações neste período
 arama_kelimesini_veya_secili	Limpe a busca ou os filtros para ver todos os registros.
-genel_bakis_ekranindaki_gelir	Adicione registros com os botões Receita (+) ou Despesa (-) na Visão geral.
+genel_bakis_ekranindaki_gelir	Adicione um registro com o botão + no meio da barra inferior.
 filtreleri_temizle	Limpar filtros
 kategoriye_gore_filtrele	Filtrar por categoria
 tum_kategoriler	Todas as categorias
@@ -717,7 +717,7 @@ ios_lock_unavailable	Este aparelho não tem Face ID, Touch ID ou código configu
 ios_rate_hint	Compartilhe sua opinião na App Store
 hesabi_sil	Excluir conta
 hesabi_sil_aciklama	Exclui permanentemente sua conta e todos os seus dados na nuvem
-hesabi_sil_uyari	Sua conta e todos os seus dados na nuvem (transações, categorias, orçamento, contas, investimentos, configurações) serão excluídos permanentemente. Os dados deste aparelho também serão excluídos. Seus backups no Google Drive não são excluídos. Esta ação não pode ser desfeita.
+hesabi_sil_uyari	Sua conta e todos os seus dados na nuvem (transações, categorias, orçamento, contas, investimentos, configurações, preços de mercado que você compartilhou) serão excluídos permanentemente. Os dados deste aparelho também serão excluídos. Seus backups no Google Drive não são excluídos. Esta ação não pode ser desfeita.
 hesap_silme_sifre	Sua senha para confirmar
 hesap_silme_google	Para confirmar, você precisará entrar novamente com sua conta Google.
 kalici_olarak_sil	Excluir permanentemente

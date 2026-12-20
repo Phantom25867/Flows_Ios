@@ -30,7 +30,7 @@ bildirim_izni_kapali	Le notifiche sono disattivate
 uyarilarin_telefonuna_gelmesi	Consenti agli avvisi di arrivare sul telefono
 izin_ver	Consenti
 butce_siniri_uyarilari	Avvisi limite di budget
-kategori_limitinin_80_ine	Ricevi un avviso all'80% di un limite di categoria e quando viene superato
+kategori_limitinin_80_ine	Ricevi un avviso all'80% di un limite di categoria o del budget mensile totale, e quando viene superato
 odeme_hatirlaticilari	Promemoria di pagamento
 sabit_odemeler_vadesinden_gun#one	I pagamenti fissi vengono ricordati %1$s giorno prima della scadenza
 sabit_odemeler_vadesinden_gun#other	I pagamenti fissi vengono ricordati %1$s giorni prima della scadenza
@@ -41,7 +41,7 @@ gun	Giorno %1$s
 butce_donem_baslangici	Inizio del periodo di budget
 aylik_butce_dongusunun_basladigi	Il giorno in cui inizia il ciclo di budget mensile
 yaklasan_odemeler	Pagamenti in arrivo
-odemeler_karti_ve_hatirlaticilar	Quanti giorni in anticipo guardano la scheda Pagamenti e i promemoria
+odemeler_karti_ve_hatirlaticilar	Quanto in anticipo guardano la scheda iniziale e i promemoria
 gizlilik	Privacy
 gizli	Nascosto
 gorunur	Visibile
@@ -61,7 +61,7 @@ csv_olusturulamadi	Impossibile creare il CSV.
 hesap	Account
 verileri_sifirla_veya_oturumu	Reimposta i dati o esci
 tum_verileri_sifirla	Reimposta tutti i dati
-tum_islemleri_limitleri_ve	Cancella tutte le transazioni, i limiti e i risparmi
+tum_islemleri_limitleri_ve	Cancella tutti i movimenti, conti, investimenti, limiti e risparmi
 hesaptan_cikis_yap	Esci dall'account
 oturumu_kapat_ve_giris	Esci e torna alla schermata di accesso
 cikis_yapmak_istiyor_musunuz	Vuoi davvero uscire?
@@ -82,7 +82,7 @@ en_yakin_7_gunu	Mostra i prossimi 7 giorni
 tum_ay	Tutto il mese
 tum_yaklasan_odemeleri_goster	Mostra tutti i pagamenti in arrivo
 verileri_sifirla	Reimpostare i dati?
-tum_islemler_birikimler_ve	Tutte le transazioni, i risparmi e i limiti di categoria verranno eliminati. Questa azione è irreversibile.
+tum_islemler_birikimler_ve	Tutti i movimenti, conti, investimenti, risparmi e limiti verranno eliminati. L'operazione non è reversibile.
 devam_et	Continua
 son_onay	Conferma finale
 silme_islemini_onayliyor_musunuz	Confermi l'eliminazione?
@@ -112,15 +112,15 @@ genislet	Espandi
 butce	Budget
 aylik_gelir_gider_ve	Riepilogo mensile di entrate, uscite e budget residuo
 birikim	Risparmi
-hedeflenen_birikim_ve_kumbara	Obiettivo di risparmio e salvadanaio
-odemeler	Pagamenti
-yaklasan_faturalar_ve_sabit	Bollette in arrivo e pagamenti fissi
-kartlarim	Le mie carte
+hedeflenen_birikim_ve_kumbara	Importo risparmiato e avanzamento verso l'obiettivo
+odemeler	Pagamenti in arrivo
+yaklasan_faturalar_ve_sabit	Pagamenti ricorrenti in scadenza
+kartlarim	Spese con carta di credito
 bu_ay_kredi_kartiyla	Spese con carta di credito questo mese
 kategori_limitleri	Limiti per categoria
 market_yakit_ve_fatura	Limiti di spesa per spesa alimentare, carburante e bollette
-finansal_hedefler	Obiettivi finanziari
-kisa_ve_uzun_vadeli	Obiettivi di risparmio a breve e lungo termine
+finansal_hedefler	Obiettivo di risparmio
+kisa_ve_uzun_vadeli	Quanto manca al tuo obiettivo di risparmio
 kredi_karti	Carta di credito
 banka_karti	Bancomat
 nakit	Contanti
@@ -129,7 +129,7 @@ tumu	Tutto
 gelirler	Entrate
 giderler	Uscite
 ai_fisli	Scontrini IA
-sabit_tekrarlayan	Fisso / Ricorrente
+sabit_tekrarlayan	Ricorrente
 aylik_gorunum	Vista mensile
 son_6_ay_trend	Andamento 6 mesi
 bugun	Oggi
@@ -229,7 +229,7 @@ bu_ayki_mevcut_harcama	Speso finora questo mese: %1$s
 aylik_tavan_tutar	Tetto mensile (%1$s)
 limiti_kaldir	Rimuovi limite
 limiti_kaydet	Salva limite
-sabit_planli_odemeler	Pagamenti fissi e programmati
+sabit_planli_odemeler	Pagamenti ricorrenti
 ilk_tekrarlayan_islemi_ekledigin	I pagamenti programmati appariranno qui dopo aver aggiunto la prima transazione ricorrente.
 her_gun	Ogni giorno
 her	Ogni %1$s
@@ -237,7 +237,7 @@ ayin_gunu	Il giorno %1$s del mese
 odeme	Pagato: %1$s / %2$s
 tamamlandi	Completato
 odeme_ekle	Aggiungi pagamento
-kumbara_birikim_hedefi	Salvadanaio e obiettivo di risparmio
+kumbara_birikim_hedefi	Obiettivo di risparmio
 hedef_belirlenmedi	%1$s · Nessun obiettivo impostato
 birikim_hedefini_duzenle	Modifica obiettivo di risparmio
 hedef_tamam	Obiettivo raggiunto
@@ -252,15 +252,15 @@ toplu_sil	Elimina selezionate
 aciklama_kategori_veya_not	Cerca descrizione, categoria o nota...
 temizle	Cancella
 kategori_filtresi	Filtro categoria
-tekrarla	Ripeti
+tekrarla	Aggiungi di nuovo
 sil	Elimina
 ai_fatura_ile_eklendi	Aggiunto con scontrino IA
-sabit_islem	Transazione ricorrente
+sabit_islem	Ricorrente
 not_mevcut	Con nota
 filtreye_uygun_islem_bulunamadi	Nessuna transazione corrisponde al filtro
 bu_donemde_henuz_islem	Ancora nessuna transazione in questo periodo
 arama_kelimesini_veya_secili	Cancella la ricerca o i filtri per vedere tutte le voci.
-genel_bakis_ekranindaki_gelir	Aggiungi voci con i pulsanti Entrata (+) o Uscita (-) nella Panoramica.
+genel_bakis_ekranindaki_gelir	Aggiungi un movimento con il pulsante + al centro della barra in basso.
 filtreleri_temizle	Cancella filtri
 kategoriye_gore_filtrele	Filtra per categoria
 tum_kategoriler	Tutte le categorie
@@ -717,7 +717,7 @@ ios_lock_unavailable	Su questo dispositivo non sono configurati Face ID, Touch I
 ios_rate_hint	Condividi la tua opinione sull'App Store
 hesabi_sil	Elimina account
 hesabi_sil_aciklama	Elimina definitivamente il tuo account e tutti i tuoi dati nel cloud
-hesabi_sil_uyari	Il tuo account e tutti i tuoi dati nel cloud (transazioni, categorie, budget, conti, investimenti, impostazioni) verranno eliminati definitivamente. Verranno eliminati anche i dati su questo dispositivo. I backup su Google Drive non vengono eliminati. L'operazione non può essere annullata.
+hesabi_sil_uyari	Il tuo account e tutti i tuoi dati nel cloud (transazioni, categorie, budget, conti, investimenti, impostazioni, prezzi del supermercato condivisi) verranno eliminati definitivamente. Verranno eliminati anche i dati su questo dispositivo. I backup su Google Drive non vengono eliminati. L'operazione non può essere annullata.
 hesap_silme_sifre	La tua password per confermare
 hesap_silme_google	Per confermare ti verrà chiesto di accedere di nuovo con il tuo account Google.
 kalici_olarak_sil	Elimina definitivamente

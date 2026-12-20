@@ -30,7 +30,7 @@ bildirim_izni_kapali	Las notificaciones están desactivadas
 uyarilarin_telefonuna_gelmesi	Permite que los avisos lleguen a tu teléfono
 izin_ver	Permitir
 butce_siniri_uyarilari	Avisos de límite de presupuesto
-kategori_limitinin_80_ine	Recibe un aviso al llegar al 80% de un límite de categoría y al superarlo
+kategori_limitinin_80_ine	Recibe un aviso al llegar al 80 % de un límite de categoría o del presupuesto mensual total, y al superarlo
 odeme_hatirlaticilari	Recordatorios de pago
 sabit_odemeler_vadesinden_gun#one	Los pagos fijos se recuerdan %1$s día antes del vencimiento
 sabit_odemeler_vadesinden_gun#other	Los pagos fijos se recuerdan %1$s días antes del vencimiento
@@ -41,7 +41,7 @@ gun	Día %1$s
 butce_donem_baslangici	Inicio del periodo
 aylik_butce_dongusunun_basladigi	Día en que empieza tu ciclo de presupuesto mensual
 yaklasan_odemeler	Próximos pagos
-odemeler_karti_ve_hatirlaticilar	Con cuánta antelación miran la tarjeta Pagos y los recordatorios
+odemeler_karti_ve_hatirlaticilar	Con cuánta antelación miran la tarjeta de inicio y los recordatorios
 gizlilik	Privacidad
 gizli	Oculto
 gorunur	Visible
@@ -61,7 +61,7 @@ csv_olusturulamadi	No se pudo crear el CSV.
 hesap	Cuenta
 verileri_sifirla_veya_oturumu	Restablecer datos o cerrar sesión
 tum_verileri_sifirla	Restablecer todos los datos
-tum_islemleri_limitleri_ve	Borra todos los movimientos, límites y ahorros
+tum_islemleri_limitleri_ve	Borrar todos los movimientos, cuentas, inversiones, límites y ahorros
 hesaptan_cikis_yap	Cerrar sesión
 oturumu_kapat_ve_giris	Cierra sesión y vuelve a la pantalla de inicio
 cikis_yapmak_istiyor_musunuz	¿Seguro que quieres cerrar sesión?
@@ -82,7 +82,7 @@ en_yakin_7_gunu	Mostrar los próximos 7 días
 tum_ay	Todo el mes
 tum_yaklasan_odemeleri_goster	Mostrar todos los próximos pagos
 verileri_sifirla	¿Restablecer datos?
-tum_islemler_birikimler_ve	Se eliminarán todos los movimientos, ahorros y límites de categoría. Esta acción no se puede deshacer.
+tum_islemler_birikimler_ve	Se borrarán todos los movimientos, cuentas, inversiones, ahorros y límites. No se puede deshacer.
 devam_et	Continuar
 son_onay	Confirmación final
 silme_islemini_onayliyor_musunuz	¿Confirmas la eliminación?
@@ -112,15 +112,15 @@ genislet	Expandir
 butce	Presupuesto
 aylik_gelir_gider_ve	Resumen mensual de ingresos, gastos y presupuesto restante
 birikim	Ahorro
-hedeflenen_birikim_ve_kumbara	Meta de ahorro y hucha
-odemeler	Pagos
-yaklasan_faturalar_ve_sabit	Próximas facturas y pagos fijos
-kartlarim	Mis tarjetas
+hedeflenen_birikim_ve_kumbara	Lo ahorrado y el avance hacia tu meta
+odemeler	Próximos pagos
+yaklasan_faturalar_ve_sabit	Pagos recurrentes que vencen pronto
+kartlarim	Gasto con tarjeta de crédito
 bu_ay_kredi_kartiyla	Gastos con tarjeta de crédito este mes
 kategori_limitleri	Límites por categoría
 market_yakit_ve_fatura	Límites de gasto en compras, combustible y facturas
-finansal_hedefler	Metas financieras
-kisa_ve_uzun_vadeli	Metas de ahorro a corto y largo plazo
+finansal_hedefler	Meta de ahorro
+kisa_ve_uzun_vadeli	Cuánto te falta para tu meta de ahorro
 kredi_karti	Tarjeta de crédito
 banka_karti	Tarjeta de débito
 nakit	Efectivo
@@ -129,7 +129,7 @@ tumu	Todo
 gelirler	Ingresos
 giderler	Gastos
 ai_fisli	Tickets con IA
-sabit_tekrarlayan	Fijo / Recurrente
+sabit_tekrarlayan	Recurrente
 aylik_gorunum	Vista mensual
 son_6_ay_trend	Tendencia de 6 meses
 bugun	Hoy
@@ -229,7 +229,7 @@ bu_ayki_mevcut_harcama	Gastado este mes: %1$s
 aylik_tavan_tutar	Tope mensual (%1$s)
 limiti_kaldir	Quitar límite
 limiti_kaydet	Guardar límite
-sabit_planli_odemeler	Pagos fijos y previstos
+sabit_planli_odemeler	Pagos recurrentes
 ilk_tekrarlayan_islemi_ekledigin	Tus pagos previstos aparecerán aquí cuando añadas tu primer movimiento recurrente.
 her_gun	Cada día
 her	Cada %1$s
@@ -237,7 +237,7 @@ ayin_gunu	El día %1$s de cada mes
 odeme	Pagado: %1$s / %2$s
 tamamlandi	Completado
 odeme_ekle	Añadir pago
-kumbara_birikim_hedefi	Hucha y meta de ahorro
+kumbara_birikim_hedefi	Meta de ahorro
 hedef_belirlenmedi	%1$s · Sin meta definida
 birikim_hedefini_duzenle	Editar meta de ahorro
 hedef_tamam	Meta alcanzada
@@ -252,15 +252,15 @@ toplu_sil	Eliminar selección
 aciklama_kategori_veya_not	Buscar descripción, categoría o nota...
 temizle	Borrar
 kategori_filtresi	Filtro de categoría
-tekrarla	Repetir
+tekrarla	Añadir de nuevo
 sil	Eliminar
 ai_fatura_ile_eklendi	Añadido con ticket IA
-sabit_islem	Movimiento recurrente
+sabit_islem	Recurrente
 not_mevcut	Con nota
 filtreye_uygun_islem_bulunamadi	Ningún movimiento coincide con el filtro
 bu_donemde_henuz_islem	Aún no hay movimientos en este periodo
 arama_kelimesini_veya_secili	Borra la búsqueda o los filtros para ver todos los registros.
-genel_bakis_ekranindaki_gelir	Añade registros con los botones Ingreso (+) o Gasto (-) de la pantalla Resumen.
+genel_bakis_ekranindaki_gelir	Añade un registro con el botón + en el centro de la barra inferior.
 filtreleri_temizle	Borrar filtros
 kategoriye_gore_filtrele	Filtrar por categoría
 tum_kategoriler	Todas las categorías
@@ -717,7 +717,7 @@ ios_lock_unavailable	Este dispositivo no tiene configurado Face ID, Touch ID ni 
 ios_rate_hint	Comparte tu opinión en la App Store
 hesabi_sil	Eliminar cuenta
 hesabi_sil_aciklama	Elimina de forma permanente tu cuenta y todos tus datos en la nube
-hesabi_sil_uyari	Tu cuenta y todos tus datos en la nube (movimientos, categorías, presupuesto, cuentas, inversiones, ajustes) se eliminarán de forma permanente. También se eliminarán los datos de este dispositivo. Tus copias de seguridad de Google Drive no se eliminan. Esta acción no se puede deshacer.
+hesabi_sil_uyari	Tu cuenta y todos tus datos en la nube (movimientos, categorías, presupuesto, cuentas, inversiones, ajustes, precios del súper que compartiste) se eliminarán de forma permanente. También se eliminarán los datos de este dispositivo. Tus copias de seguridad de Google Drive no se eliminan. Esta acción no se puede deshacer.
 hesap_silme_sifre	Tu contraseña para confirmar
 hesap_silme_google	Para confirmar, se te pedirá que vuelvas a iniciar sesión con tu cuenta de Google.
 kalici_olarak_sil	Eliminar definitivamente

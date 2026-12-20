@@ -103,4 +103,20 @@ final class BudgetAlertsTests: XCTestCase {
         XCTAssertEqual(result.alerts.map(\.threshold), [100])
         XCTAssertTrue(result.marks.contains("HOUSING|2026-11|80"))
     }
+
+    func testAylikToplamButceEsikleri() {
+        BudgetPeriod.startDay = 1
+        let first = BudgetAlerts.evaluate(transactions: [expense(500, .DINING), expense(350, .HOUSING)], limits: [:],
+                                          period: period, notified: [], monthlyLimit: 1000)
+        XCTAssertEqual(first.alerts.map(\.mark), ["TOTAL|2026-11|80"])
+        XCTAssertNil(first.alerts.first?.category)
+        XCTAssertEqual(first.alerts.first?.spent, 850)
+
+        let second = BudgetAlerts.evaluate(transactions: [expense(700, .DINING), expense(400, .HOUSING)], limits: [:],
+                                           period: period, notified: first.marks, monthlyLimit: 1000)
+        XCTAssertEqual(second.alerts.map(\.threshold), [100])
+
+        let none = BudgetAlerts.evaluate(transactions: [expense(900, .DINING)], limits: [:], period: period, notified: [])
+        XCTAssertTrue(none.alerts.isEmpty)
+    }
 }

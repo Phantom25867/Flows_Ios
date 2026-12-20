@@ -30,17 +30,17 @@ bildirim_izni_kapali	Bildirim izni kapalı
 uyarilarin_telefonuna_gelmesi	Uyarıların telefonuna gelmesi için izin ver
 izin_ver	İzin ver
 butce_siniri_uyarilari	Bütçe Sınırı Uyarıları
-kategori_limitinin_80_ine	Kategori limitinin %80'ine ulaşınca ve aşılınca bildirim al
+kategori_limitinin_80_ine	Kategori limitinin ya da aylık toplam bütçenin %80'ine ulaşınca ve aşılınca bildirim al
 odeme_hatirlaticilari	Ödeme Hatırlatıcıları
-sabit_odemeler_vadesinden_gun#one	Sabit ödemeler vadesinden %1$s gün önce hatırlatılır
-sabit_odemeler_vadesinden_gun#other	Sabit ödemeler vadesinden %1$s gün önce hatırlatılır
+sabit_odemeler_vadesinden_gun#one	Tekrarlayan ödemeler vadesinden %1$s gün önce hatırlatılır
+sabit_odemeler_vadesinden_gun#other	Tekrarlayan ödemeler vadesinden %1$s gün önce hatırlatılır
 butce_ayarlari	Bütçe Ayarları
 butce_donemi_ve_yaklasan	Bütçe dönemi ve yaklaşan ödemeler
 gun	%1$s. gün
 butce_donem_baslangici	Bütçe Dönem Başlangıcı
 aylik_butce_dongusunun_basladigi	Aylık bütçe döngüsünün başladığı gün
 yaklasan_odemeler	Yaklaşan Ödemeler
-odemeler_karti_ve_hatirlaticilar	Ödemeler kartı ve hatırlatıcılar kaç gün önceden
+odemeler_karti_ve_hatirlaticilar	Ana sayfadaki kart ve hatırlatıcılar kaç gün önceden göstersin
 gizlilik	Gizlilik
 gizli	Gizli
 gorunur	Görünür
@@ -59,7 +59,7 @@ csv_olusturulamadi	CSV oluşturulamadı.
 hesap	Hesap
 verileri_sifirla_veya_oturumu	Verileri sıfırla veya oturumu kapat
 tum_verileri_sifirla	Tüm Verileri Sıfırla
-tum_islemleri_limitleri_ve	Tüm işlemleri, limitleri ve birikimleri temizle
+tum_islemleri_limitleri_ve	Tüm işlemleri, hesapları, yatırımları, limitleri ve birikimleri temizle
 hesaptan_cikis_yap	Hesaptan Çıkış Yap
 oturumu_kapat_ve_giris	Oturumu kapat ve giriş ekranına dön
 cikis_yapmak_istiyor_musunuz	Hesabından çıkış yapmak istediğine emin misin?
@@ -80,7 +80,7 @@ en_yakin_7_gunu	En yakın 7 günü göster
 tum_ay	Tüm Ay
 tum_yaklasan_odemeleri_goster	Tüm yaklaşan ödemeleri göster
 verileri_sifirla	Verileri Sıfırla?
-tum_islemler_birikimler_ve	Tüm işlemler, birikimler ve kategori limitleri silinecek. Bu adımın geri dönüşü yok.
+tum_islemler_birikimler_ve	Tüm işlemler, hesaplar, yatırımlar, birikimler ve limitler silinecek. Bu adımın geri dönüşü yok.
 devam_et	Devam Et
 son_onay	Son Onay
 silme_islemini_onayliyor_musunuz	Silme işlemini onaylıyor musunuz?
@@ -109,15 +109,15 @@ genislet	Genişlet
 butce	Bütçe
 aylik_gelir_gider_ve	Aylık gelir, gider ve kalan bütçe özeti
 birikim	Birikim
-hedeflenen_birikim_ve_kumbara	Hedeflenen birikim ve kumbara durumu
-odemeler	Ödemeler
-yaklasan_faturalar_ve_sabit	Yaklaşan faturalar ve sabit ödemeler
-kartlarim	Kartlarım
+hedeflenen_birikim_ve_kumbara	Biriktirdiğin tutar ve hedefe göre durumu
+odemeler	Yaklaşan Ödemeler
+yaklasan_faturalar_ve_sabit	Günü yaklaşan tekrarlayan ödemeler
+kartlarim	Kredi Kartı Harcaması
 bu_ay_kredi_kartiyla	Bu ay kredi kartıyla yapılan harcamalar
 kategori_limitleri	Kategori Limitleri
 market_yakit_ve_fatura	Market, yakıt ve fatura harcama sınırları
-finansal_hedefler	Finansal Hedefler
-kisa_ve_uzun_vadeli	Kısa ve uzun vadeli tasarruf hedefleri
+finansal_hedefler	Birikim Hedefi
+kisa_ve_uzun_vadeli	Birikim hedefine ne kadar yaklaştığın
 kredi_karti	Kredi Kartı
 banka_karti	Banka Kartı
 nakit	Nakit
@@ -126,7 +126,7 @@ tumu	Tümü
 gelirler	Gelirler
 giderler	Giderler
 ai_fisli	AI Fişli
-sabit_tekrarlayan	Sabit / Tekrarlayan
+sabit_tekrarlayan	Tekrarlayan
 aylik_gorunum	Aylık Görünüm
 son_6_ay_trend	Son 6 Ay Trend
 bugun	Bugün
@@ -224,7 +224,7 @@ bu_ayki_mevcut_harcama	Bu ayki mevcut harcama: %1$s
 aylik_tavan_tutar	Aylık Tavan Tutar (%1$s)
 limiti_kaldir	Limiti Kaldır
 limiti_kaydet	Limiti Kaydet
-sabit_planli_odemeler	Sabit & Planlı Ödemeler
+sabit_planli_odemeler	Tekrarlayan Ödemeler
 ilk_tekrarlayan_islemi_ekledigin	İlk tekrarlayan işlemi eklediğinde planlanan ödemelerin burada görünür.
 her_gun	Her gün
 her	Her %1$s
@@ -232,7 +232,7 @@ ayin_gunu	Ayın %1$s. günü
 odeme	Ödeme: %1$s / %2$s
 tamamlandi	Tamamlandı
 odeme_ekle	Ödeme Ekle
-kumbara_birikim_hedefi	Kumbara & Birikim Hedefi
+kumbara_birikim_hedefi	Birikim Hedefi
 hedef_belirlenmedi	%1$s · Hedef belirlenmedi
 birikim_hedefini_duzenle	Birikim hedefini düzenle
 hedef_tamam	Hedef tamam
@@ -246,15 +246,15 @@ toplu_sil	Toplu Sil
 aciklama_kategori_veya_not	Açıklama, kategori veya not ara...
 temizle	Temizle
 kategori_filtresi	Kategori Filtresi
-tekrarla	Tekrarla
+tekrarla	Tekrar Ekle
 sil	Sil
-ai_fatura_ile_eklendi	AI Fatura ile Eklendi
-sabit_islem	Sabit İşlem
+ai_fatura_ile_eklendi	AI Fiş ile Eklendi
+sabit_islem	Tekrarlayan
 not_mevcut	Not Mevcut
 filtreye_uygun_islem_bulunamadi	Filtreye uygun işlem bulunamadı
 bu_donemde_henuz_islem	Bu dönemde henüz işlem yok
 arama_kelimesini_veya_secili	Arama kelimesini veya seçili filtreleri temizleyerek tüm kayıtları görebilirsin.
-genel_bakis_ekranindaki_gelir	Genel Bakış ekranındaki Gelir (+) veya Gider (-) butonlarıyla kayıt ekleyebilirsin.
+genel_bakis_ekranindaki_gelir	Alttaki ortadaki + düğmesine dokunarak kayıt ekleyebilirsin.
 filtreleri_temizle	Filtreleri Temizle
 kategoriye_gore_filtrele	Kategoriye Göre Filtrele
 tum_kategoriler	Tüm Kategoriler
@@ -701,7 +701,7 @@ ios_lock_unavailable	Bu cihazda Face ID, Touch ID veya parola ayarlı değil.
 ios_rate_hint	App Store'da görüşünü paylaş
 hesabi_sil	Hesabı sil
 hesabi_sil_aciklama	Hesabın ve buluttaki bütün verilerin kalıcı olarak silinir
-hesabi_sil_uyari	Hesabın ve buluttaki bütün verilerin (işlemler, kategoriler, bütçe, hesaplar, yatırımlar, ayarlar) kalıcı olarak silinir. Bu cihazdaki veriler de silinir. Google Drive yedeklerin silinmez. Bu işlem geri alınamaz.
+hesabi_sil_uyari	Hesabın ve buluttaki bütün verilerin (işlemler, kategoriler, bütçe, hesaplar, yatırımlar, ayarlar, paylaştığın market fiyatları) kalıcı olarak silinir. Bu cihazdaki veriler de silinir. Google Drive yedeklerin silinmez. Bu işlem geri alınamaz.
 hesap_silme_sifre	Onaylamak için şifren
 hesap_silme_google	Onaylamak için Google hesabınla yeniden giriş yapman istenecek.
 kalici_olarak_sil	Kalıcı olarak sil
@@ -710,7 +710,7 @@ bulut_esitleme_hatasi	Bulut eşitlemesi durdu; değişiklikler şimdilik yalnız
 hesap_silindi	Hesabın silindi.
 google_giris_yapilandirilmadi	Google ile giriş bu sürümde henüz yapılandırılmadı.
 google_giris_basarisiz	Google ile giriş yapılamadı. Lütfen tekrar dene.
-fam_title	Aile bütçesi
+fam_title	Aile Bütçesi
 fam_card_desc	Ailenle ortak harcamalar ve limitler
 fam_card_empty	Aile kur ya da davetle katıl
 fam_settings_subtitle	Ailenle ortak harcamalar, limitler ve üyeler
@@ -763,7 +763,7 @@ fam_invite_text	Kod 7 gün geçerlidir ve birden çok kişi kullanabilir. Kodu s
 fam_invite_create	Davet kodu oluştur
 fam_invite_valid_until	Son geçerlilik: %1$s
 fam_invite_share	Kodu paylaş
-fam_invite_share_message	Flows'taki "%1$s" aile bütçemize katıl: Aile bütçesi → Davet koduyla katıl bölümüne şu kodu gir: %2$s (7 gün geçerli)
+fam_invite_share_message	Flows'taki "%1$s" aile bütçemize katıl: Aile Bütçesi → Davet koduyla katıl bölümüne şu kodu gir: %2$s (7 gün geçerli)
 fam_invite_full	Aile dolu: en çok 6 üye olabilir.
 fam_make_admin	Yönetici yap
 fam_make_admin_confirm	Yöneticilik %1$s adlı üyeye geçsin mi? Sen normal üye olursun.

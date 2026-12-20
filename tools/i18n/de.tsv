@@ -30,7 +30,7 @@ bildirim_izni_kapali	Benachrichtigungen sind nicht erlaubt
 uyarilarin_telefonuna_gelmesi	Erlaube Hinweise auf deinem Telefon
 izin_ver	Erlauben
 butce_siniri_uyarilari	Budgetwarnungen
-kategori_limitinin_80_ine	Benachrichtigung bei 80% und beim Überschreiten eines Kategorielimits
+kategori_limitinin_80_ine	Benachrichtigung bei 80 % eines Kategorielimits oder des Monatsbudgets und bei Überschreitung
 odeme_hatirlaticilari	Zahlungserinnerungen
 sabit_odemeler_vadesinden_gun#one	Fixkosten werden %1$s Tag vor Fälligkeit erinnert
 sabit_odemeler_vadesinden_gun#other	Fixkosten werden %1$s Tage vor Fälligkeit erinnert
@@ -40,7 +40,7 @@ gun	%1$s. Tag
 butce_donem_baslangici	Beginn des Budgetzeitraums
 aylik_butce_dongusunun_basladigi	Tag, an dem dein monatliches Budget beginnt
 yaklasan_odemeler	Anstehende Zahlungen
-odemeler_karti_ve_hatirlaticilar	Wie weit die Zahlungskarte und Erinnerungen vorausschauen
+odemeler_karti_ve_hatirlaticilar	Wie weit Startseitenkarte und Erinnerungen vorausschauen
 gizlilik	Datenschutz
 gizli	Verborgen
 gorunur	Sichtbar
@@ -59,7 +59,7 @@ csv_olusturulamadi	CSV konnte nicht erstellt werden.
 hesap	Konto
 verileri_sifirla_veya_oturumu	Daten zurücksetzen oder abmelden
 tum_verileri_sifirla	Alle Daten zurücksetzen
-tum_islemleri_limitleri_ve	Alle Buchungen, Limits und Ersparnisse löschen
+tum_islemleri_limitleri_ve	Alle Buchungen, Konten, Anlagen, Limits und Ersparnisse löschen
 hesaptan_cikis_yap	Abmelden
 oturumu_kapat_ve_giris	Abmelden und zur Anmeldung zurückkehren
 cikis_yapmak_istiyor_musunuz	Möchtest du dich wirklich abmelden?
@@ -80,7 +80,7 @@ en_yakin_7_gunu	Die nächsten 7 Tage anzeigen
 tum_ay	Ganzer Monat
 tum_yaklasan_odemeleri_goster	Alle anstehenden Zahlungen anzeigen
 verileri_sifirla	Daten zurücksetzen?
-tum_islemler_birikimler_ve	Alle Buchungen, Ersparnisse und Kategorielimits werden gelöscht. Dies kann nicht rückgängig gemacht werden.
+tum_islemler_birikimler_ve	Alle Buchungen, Konten, Anlagen, Ersparnisse und Limits werden gelöscht. Das kann nicht rückgängig gemacht werden.
 devam_et	Weiter
 son_onay	Letzte Bestätigung
 silme_islemini_onayliyor_musunuz	Möchtest du das Löschen bestätigen?
@@ -109,15 +109,15 @@ genislet	Ausklappen
 butce	Budget
 aylik_gelir_gider_ve	Monatliche Einnahmen, Ausgaben und Restbudget
 birikim	Ersparnisse
-hedeflenen_birikim_ve_kumbara	Sparziel und Sparschwein
-odemeler	Zahlungen
-yaklasan_faturalar_ve_sabit	Anstehende Rechnungen und Fixkosten
-kartlarim	Meine Karten
+hedeflenen_birikim_ve_kumbara	Gesparter Betrag und Fortschritt zum Ziel
+odemeler	Anstehende Zahlungen
+yaklasan_faturalar_ve_sabit	Bald fällige wiederkehrende Zahlungen
+kartlarim	Kreditkartenausgaben
 bu_ay_kredi_kartiyla	Kreditkartenausgaben in diesem Monat
 kategori_limitleri	Kategorielimits
 market_yakit_ve_fatura	Ausgabenlimits für Lebensmittel, Tanken und Rechnungen
-finansal_hedefler	Finanzziele
-kisa_ve_uzun_vadeli	Kurz- und langfristige Sparziele
+finansal_hedefler	Sparziel
+kisa_ve_uzun_vadeli	Wie nah du deinem Sparziel bist
 kredi_karti	Kreditkarte
 banka_karti	Debitkarte
 nakit	Bargeld
@@ -126,7 +126,7 @@ tumu	Alle
 gelirler	Einnahmen
 giderler	Ausgaben
 ai_fisli	KI-Belege
-sabit_tekrarlayan	Fix / Wiederkehrend
+sabit_tekrarlayan	Wiederkehrend
 aylik_gorunum	Monatsansicht
 son_6_ay_trend	6-Monats-Trend
 bugun	Heute
@@ -224,7 +224,7 @@ bu_ayki_mevcut_harcama	Bisherige Ausgaben diesen Monat: %1$s
 aylik_tavan_tutar	Monatliches Limit (%1$s)
 limiti_kaldir	Limit entfernen
 limiti_kaydet	Limit speichern
-sabit_planli_odemeler	Fixe & geplante Zahlungen
+sabit_planli_odemeler	Wiederkehrende Zahlungen
 ilk_tekrarlayan_islemi_ekledigin	Sobald du deine erste wiederkehrende Buchung anlegst, erscheinen geplante Zahlungen hier.
 her_gun	Täglich
 her	Jeden %1$s
@@ -232,7 +232,7 @@ ayin_gunu	Am %1$s. des Monats
 odeme	Bezahlt: %1$s / %2$s
 tamamlandi	Abgeschlossen
 odeme_ekle	Zahlung hinzufügen
-kumbara_birikim_hedefi	Sparschwein & Sparziel
+kumbara_birikim_hedefi	Sparziel
 hedef_belirlenmedi	%1$s · Kein Ziel festgelegt
 birikim_hedefini_duzenle	Sparziel bearbeiten
 hedef_tamam	Ziel erreicht
@@ -246,15 +246,15 @@ toplu_sil	Auswahl löschen
 aciklama_kategori_veya_not	Beschreibung, Kategorie oder Notiz suchen...
 temizle	Löschen
 kategori_filtresi	Kategoriefilter
-tekrarla	Wiederholen
+tekrarla	Erneut hinzufügen
 sil	Löschen
 ai_fatura_ile_eklendi	Per KI-Beleg hinzugefügt
-sabit_islem	Wiederkehrende Buchung
+sabit_islem	Wiederkehrend
 not_mevcut	Mit Notiz
 filtreye_uygun_islem_bulunamadi	Keine passenden Buchungen gefunden
 bu_donemde_henuz_islem	In diesem Zeitraum noch keine Buchungen
 arama_kelimesini_veya_secili	Lösche den Suchbegriff oder die Filter, um alle Einträge zu sehen.
-genel_bakis_ekranindaki_gelir	Füge Einträge über die Schaltflächen Einnahme (+) oder Ausgabe (-) in der Übersicht hinzu.
+genel_bakis_ekranindaki_gelir	Füge einen Eintrag mit der +-Taste in der Mitte der unteren Leiste hinzu.
 filtreleri_temizle	Filter löschen
 kategoriye_gore_filtrele	Nach Kategorie filtern
 tum_kategoriler	Alle Kategorien
@@ -701,7 +701,7 @@ ios_lock_unavailable	Auf diesem Gerät ist weder Face ID, Touch ID noch ein Code
 ios_rate_hint	Teile deine Meinung im App Store
 hesabi_sil	Konto löschen
 hesabi_sil_aciklama	Löscht dein Konto und alle deine Cloud-Daten dauerhaft
-hesabi_sil_uyari	Dein Konto und alle deine Cloud-Daten (Buchungen, Kategorien, Budget, Konten, Investments, Einstellungen) werden dauerhaft gelöscht. Auch die Daten auf diesem Gerät werden gelöscht. Deine Google-Drive-Sicherungen bleiben erhalten. Dies kann nicht rückgängig gemacht werden.
+hesabi_sil_uyari	Dein Konto und alle deine Cloud-Daten (Buchungen, Kategorien, Budget, Konten, Investments, Einstellungen, von dir geteilte Supermarktpreise) werden dauerhaft gelöscht. Auch die Daten auf diesem Gerät werden gelöscht. Deine Google-Drive-Sicherungen bleiben erhalten. Dies kann nicht rückgängig gemacht werden.
 hesap_silme_sifre	Dein Passwort zur Bestätigung
 hesap_silme_google	Zur Bestätigung wirst du gebeten, dich erneut mit deinem Google-Konto anzumelden.
 kalici_olarak_sil	Endgültig löschen

@@ -30,7 +30,7 @@ bildirim_izni_kapali	通知が許可されていません
 uyarilarin_telefonuna_gelmesi	スマートフォンへの通知を許可してください
 izin_ver	許可
 butce_siniri_uyarilari	予算上限アラート
-kategori_limitinin_80_ine	カテゴリ上限の80%に達したときと超えたときに通知
+kategori_limitinin_80_ine	カテゴリ上限または月の合計予算の80%に達したとき、超えたときに通知
 odeme_hatirlaticilari	支払いリマインダー
 sabit_odemeler_vadesinden_gun#other	固定支払いは期日の%1$s日前にお知らせします
 butce_ayarlari	予算設定
@@ -39,7 +39,7 @@ gun	%1$s日
 butce_donem_baslangici	予算期間の開始日
 aylik_butce_dongusunun_basladigi	毎月の予算サイクルが始まる日
 yaklasan_odemeler	今後の支払い
-odemeler_karti_ve_hatirlaticilar	支払いカードとリマインダーの表示期間
+odemeler_karti_ve_hatirlaticilar	ホームのカードとリマインダーが何日先まで表示するか
 gizlilik	プライバシー
 gizli	非表示
 gorunur	表示
@@ -57,7 +57,7 @@ csv_olusturulamadi	CSV を作成できませんでした。
 hesap	アカウント
 verileri_sifirla_veya_oturumu	データのリセットまたはログアウト
 tum_verileri_sifirla	すべてのデータをリセット
-tum_islemleri_limitleri_ve	すべての取引・上限・貯蓄を削除します
+tum_islemleri_limitleri_ve	すべての取引、口座、投資、上限、貯蓄を消去
 hesaptan_cikis_yap	ログアウト
 oturumu_kapat_ve_giris	ログアウトしてログイン画面に戻ります
 cikis_yapmak_istiyor_musunuz	本当にログアウトしますか？
@@ -78,7 +78,7 @@ en_yakin_7_gunu	今後7日間を表示
 tum_ay	1か月すべて
 tum_yaklasan_odemeleri_goster	今後のすべての支払いを表示
 verileri_sifirla	データをリセットしますか？
-tum_islemler_birikimler_ve	すべての取引、貯蓄、カテゴリ上限が削除されます。この操作は元に戻せません。
+tum_islemler_birikimler_ve	すべての取引、口座、投資、貯蓄、上限が削除されます。元に戻せません。
 devam_et	続ける
 son_onay	最終確認
 silme_islemini_onayliyor_musunuz	削除してもよろしいですか？
@@ -106,15 +106,15 @@ genislet	展開
 butce	予算
 aylik_gelir_gider_ve	月の収入・支出・残り予算のまとめ
 birikim	貯蓄
-hedeflenen_birikim_ve_kumbara	貯蓄目標と貯金箱
-odemeler	支払い
-yaklasan_faturalar_ve_sabit	今後の請求と固定支払い
-kartlarim	マイカード
+hedeflenen_birikim_ve_kumbara	貯めた金額と目標までの進み具合
+odemeler	今後の支払い
+yaklasan_faturalar_ve_sabit	まもなく期日の繰り返し支払い
+kartlarim	クレジットカード支出
 bu_ay_kredi_kartiyla	今月のクレジットカード支出
 kategori_limitleri	カテゴリ上限
 market_yakit_ve_fatura	食料品・燃料・公共料金の支出上限
-finansal_hedefler	資金目標
-kisa_ve_uzun_vadeli	短期・長期の貯蓄目標
+finansal_hedefler	貯蓄目標
+kisa_ve_uzun_vadeli	貯蓄目標までの進み具合
 kredi_karti	クレジットカード
 banka_karti	デビットカード
 nakit	現金
@@ -123,7 +123,7 @@ tumu	すべて
 gelirler	収入
 giderler	支出
 ai_fisli	AIレシート
-sabit_tekrarlayan	固定 / 繰り返し
+sabit_tekrarlayan	繰り返し
 aylik_gorunum	月表示
 son_6_ay_trend	6か月の推移
 bugun	今日
@@ -219,7 +219,7 @@ bu_ayki_mevcut_harcama	今月の支出: %1$s
 aylik_tavan_tutar	月間上限額（%1$s）
 limiti_kaldir	上限を削除
 limiti_kaydet	上限を保存
-sabit_planli_odemeler	固定・予定の支払い
+sabit_planli_odemeler	繰り返しの支払い
 ilk_tekrarlayan_islemi_ekledigin	繰り返しの取引を追加すると、予定の支払いがここに表示されます。
 her_gun	毎日
 her	毎週%1$s
@@ -227,7 +227,7 @@ ayin_gunu	毎月%1$s日
 odeme	支払い済み: %1$s / %2$s
 tamamlandi	完了
 odeme_ekle	支払いを追加
-kumbara_birikim_hedefi	貯金箱と貯蓄目標
+kumbara_birikim_hedefi	貯蓄目標
 hedef_belirlenmedi	%1$s · 目標未設定
 birikim_hedefini_duzenle	貯蓄目標を編集
 hedef_tamam	目標達成
@@ -240,15 +240,15 @@ toplu_sil	まとめて削除
 aciklama_kategori_veya_not	説明・カテゴリ・メモを検索...
 temizle	クリア
 kategori_filtresi	カテゴリで絞り込み
-tekrarla	繰り返す
+tekrarla	もう一度追加
 sil	削除
 ai_fatura_ile_eklendi	AIレシートで追加
-sabit_islem	繰り返しの取引
+sabit_islem	繰り返し
 not_mevcut	メモあり
 filtreye_uygun_islem_bulunamadi	条件に合う取引はありません
 bu_donemde_henuz_islem	この期間の取引はまだありません
 arama_kelimesini_veya_secili	検索語やフィルタをクリアするとすべての記録が表示されます。
-genel_bakis_ekranindaki_gelir	概要画面の収入（+）または支出（-）ボタンで記録を追加できます。
+genel_bakis_ekranindaki_gelir	下部バー中央の＋ボタンで記録を追加できます。
 filtreleri_temizle	フィルタをクリア
 kategoriye_gore_filtrele	カテゴリで絞り込む
 tum_kategoriler	すべてのカテゴリ
@@ -685,7 +685,7 @@ ios_lock_unavailable	このデバイスには Face ID、Touch ID またはパス
 ios_rate_hint	App Storeで感想を共有
 hesabi_sil	アカウントを削除
 hesabi_sil_aciklama	アカウントとクラウド上のすべてのデータを完全に削除します
-hesabi_sil_uyari	アカウントとクラウド上のすべてのデータ（取引、カテゴリ、予算、口座、投資、設定）が完全に削除されます。この端末のデータも削除されます。Google ドライブのバックアップは削除されません。この操作は元に戻せません。
+hesabi_sil_uyari	アカウントとクラウド上のすべてのデータ（取引、カテゴリ、予算、口座、投資、設定、共有したスーパーの価格）が完全に削除されます。この端末のデータも削除されます。Google ドライブのバックアップは削除されません。この操作は元に戻せません。
 hesap_silme_sifre	確認のためのパスワード
 hesap_silme_google	確認のため、Google アカウントでもう一度ログインするよう求められます。
 kalici_olarak_sil	完全に削除

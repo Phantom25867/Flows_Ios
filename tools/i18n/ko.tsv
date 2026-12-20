@@ -30,7 +30,7 @@ bildirim_izni_kapali	알림 권한이 꺼져 있습니다
 uyarilarin_telefonuna_gelmesi	휴대폰으로 알림을 받으려면 허용하세요
 izin_ver	허용
 butce_siniri_uyarilari	예산 한도 알림
-kategori_limitinin_80_ine	카테고리 한도의 80%에 도달하거나 초과하면 알림 받기
+kategori_limitinin_80_ine	카테고리 한도나 월 전체 예산의 80%에 도달하거나 초과하면 알림
 odeme_hatirlaticilari	결제 알림
 sabit_odemeler_vadesinden_gun#other	고정 결제는 만기 %1$s일 전에 알려 드립니다
 butce_ayarlari	예산 설정
@@ -39,7 +39,7 @@ gun	%1$s일
 butce_donem_baslangici	예산 기간 시작일
 aylik_butce_dongusunun_basladigi	월 예산 주기가 시작되는 날
 yaklasan_odemeler	예정된 결제
-odemeler_karti_ve_hatirlaticilar	결제 카드와 알림이 미리 보여 주는 기간
+odemeler_karti_ve_hatirlaticilar	홈 카드와 알림이 며칠 앞까지 보여 줄지
 gizlilik	개인정보 보호
 gizli	숨김
 gorunur	표시
@@ -57,7 +57,7 @@ csv_olusturulamadi	CSV를 만들 수 없습니다.
 hesap	계정
 verileri_sifirla_veya_oturumu	데이터 초기화 또는 로그아웃
 tum_verileri_sifirla	모든 데이터 초기화
-tum_islemleri_limitleri_ve	모든 거래, 한도, 저축을 삭제합니다
+tum_islemleri_limitleri_ve	모든 거래, 계좌, 투자, 한도, 저축을 지우기
 hesaptan_cikis_yap	계정에서 로그아웃
 oturumu_kapat_ve_giris	로그아웃하고 로그인 화면으로 돌아갑니다
 cikis_yapmak_istiyor_musunuz	정말 로그아웃하시겠어요?
@@ -78,7 +78,7 @@ en_yakin_7_gunu	앞으로 7일 표시
 tum_ay	한 달 전체
 tum_yaklasan_odemeleri_goster	예정된 결제 모두 표시
 verileri_sifirla	데이터를 초기화할까요?
-tum_islemler_birikimler_ve	모든 거래, 저축, 카테고리 한도가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.
+tum_islemler_birikimler_ve	모든 거래, 계좌, 투자, 저축, 한도가 삭제됩니다. 되돌릴 수 없습니다.
 devam_et	계속
 son_onay	최종 확인
 silme_islemini_onayliyor_musunuz	삭제하시겠습니까?
@@ -106,15 +106,15 @@ genislet	펼치기
 butce	예산
 aylik_gelir_gider_ve	월 수입, 지출, 남은 예산 요약
 birikim	저축
-hedeflenen_birikim_ve_kumbara	저축 목표 및 저금통
-odemeler	결제
-yaklasan_faturalar_ve_sabit	예정된 청구서 및 고정 결제
-kartlarim	내 카드
+hedeflenen_birikim_ve_kumbara	모은 금액과 목표 진행 상황
+odemeler	예정된 결제
+yaklasan_faturalar_ve_sabit	곧 다가오는 반복 결제
+kartlarim	신용카드 지출
 bu_ay_kredi_kartiyla	이번 달 신용카드 지출
 kategori_limitleri	카테고리 한도
 market_yakit_ve_fatura	장보기, 주유, 공과금 지출 한도
-finansal_hedefler	재무 목표
-kisa_ve_uzun_vadeli	단기 및 장기 저축 목표
+finansal_hedefler	저축 목표
+kisa_ve_uzun_vadeli	저축 목표까지의 진행 상황
 kredi_karti	신용카드
 banka_karti	체크카드
 nakit	현금
@@ -123,7 +123,7 @@ tumu	전체
 gelirler	수입
 giderler	지출
 ai_fisli	AI 영수증
-sabit_tekrarlayan	고정 / 반복
+sabit_tekrarlayan	반복
 aylik_gorunum	월별 보기
 son_6_ay_trend	6개월 추이
 bugun	오늘
@@ -219,7 +219,7 @@ bu_ayki_mevcut_harcama	이번 달 현재 지출: %1$s
 aylik_tavan_tutar	월 상한액 (%1$s)
 limiti_kaldir	한도 삭제
 limiti_kaydet	한도 저장
-sabit_planli_odemeler	고정 및 예정 결제
+sabit_planli_odemeler	반복 결제
 ilk_tekrarlayan_islemi_ekledigin	첫 반복 거래를 추가하면 예정된 결제가 여기에 표시됩니다.
 her_gun	매일
 her	매주 %1$s
@@ -227,7 +227,7 @@ ayin_gunu	매월 %1$s일
 odeme	결제: %1$s / %2$s
 tamamlandi	완료
 odeme_ekle	결제 추가
-kumbara_birikim_hedefi	저금통 및 저축 목표
+kumbara_birikim_hedefi	저축 목표
 hedef_belirlenmedi	%1$s · 목표 미설정
 birikim_hedefini_duzenle	저축 목표 수정
 hedef_tamam	목표 달성
@@ -240,15 +240,15 @@ toplu_sil	선택 항목 삭제
 aciklama_kategori_veya_not	설명, 카테고리, 메모 검색...
 temizle	지우기
 kategori_filtresi	카테고리 필터
-tekrarla	반복
+tekrarla	다시 추가
 sil	삭제
 ai_fatura_ile_eklendi	AI 영수증으로 추가됨
-sabit_islem	반복 거래
+sabit_islem	반복
 not_mevcut	메모 있음
 filtreye_uygun_islem_bulunamadi	필터와 일치하는 거래가 없습니다
 bu_donemde_henuz_islem	이 기간에 아직 거래가 없습니다
 arama_kelimesini_veya_secili	검색어나 선택한 필터를 지우면 모든 기록을 볼 수 있습니다.
-genel_bakis_ekranindaki_gelir	개요 화면의 수입(+) 또는 지출(-) 버튼으로 기록을 추가하세요.
+genel_bakis_ekranindaki_gelir	하단 바 가운데의 + 버튼으로 기록을 추가하세요.
 filtreleri_temizle	필터 지우기
 kategoriye_gore_filtrele	카테고리별 필터
 tum_kategoriler	모든 카테고리
@@ -685,7 +685,7 @@ ios_lock_unavailable	이 기기에 Face ID, Touch ID 또는 암호가 설정되�
 ios_rate_hint	App Store에서 의견을 남겨 주세요
 hesabi_sil	계정 삭제
 hesabi_sil_aciklama	계정과 클라우드의 모든 데이터를 영구적으로 삭제합니다
-hesabi_sil_uyari	계정과 클라우드의 모든 데이터(거래, 카테고리, 예산, 계좌, 투자, 설정)가 영구적으로 삭제됩니다. 이 기기의 데이터도 삭제됩니다. Google 드라이브 백업은 삭제되지 않습니다. 이 작업은 되돌릴 수 없습니다.
+hesabi_sil_uyari	계정과 클라우드의 모든 데이터(거래, 카테고리, 예산, 계좌, 투자, 설정, 공유한 마트 가격)가 영구적으로 삭제됩니다. 이 기기의 데이터도 삭제됩니다. Google 드라이브 백업은 삭제되지 않습니다. 이 작업은 되돌릴 수 없습니다.
 hesap_silme_sifre	확인을 위한 비밀번호
 hesap_silme_google	확인을 위해 Google 계정으로 다시 로그인하라는 요청이 표시됩니다.
 kalici_olarak_sil	영구 삭제
