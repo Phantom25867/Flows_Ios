@@ -316,6 +316,11 @@ final class CloudSync {
         }
     }
 
+    /// Geri alınan silmenin silme kayıtlarını kaldırır (kurallar sahibine silme izni verir); hata yalnızca günlüğe yazılır.
+    func removeAutoRecordDismissals(_ ids: [String]) {
+        deleteDismissals(Array(Set(ids.filter(CloudModels.isDismissalId))).sorted())
+    }
+
     private func deleteDismissals(_ ids: [String]) {
         stride(from: 0, to: ids.count, by: Self.batchLimit).forEach { start in
             let batch = db.batch()

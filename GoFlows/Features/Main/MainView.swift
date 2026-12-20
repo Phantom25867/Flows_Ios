@@ -113,6 +113,34 @@ struct MainView: View {
                     .onTapGesture { self.toast = nil }
             }
         }
+        // Silmeden sonra "Geri al" (Android Snackbar): birkaç saniye görünür.
+        .overlay(alignment: .bottom) {
+            if let deleted = store.lastDeleted {
+                HStack(spacing: 12) {
+                    Text(deleted.message)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(GFColor.textPrimary)
+                        .lineLimit(2)
+                    Spacer(minLength: 4)
+                    Button(L("geri_al")) { withAnimation { store.undoLastDelete() } }
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(GFColor.accent)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(GFColor.cardActive, in: RoundedRectangle(cornerRadius: 14))
+                .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 132)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .task(id: store.lastDeleted) {
+            guard store.lastDeleted != nil else { return }
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation { store.lastDeleted = nil }
+        }
         .task(id: toast) {
             guard toast != nil else { return }
             try? await Task.sleep(nanoseconds: 2_500_000_000)

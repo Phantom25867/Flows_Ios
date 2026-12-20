@@ -327,8 +327,39 @@ final class FinanceStore {
         save()
     }
 
+    /// Son silinen kayıtlar (Android Snackbar "Geri al"); ekran birkaç saniye gösterip temizler.
+    struct DeletedBatch: Equatable {
+        let id = UUID()
+        let items: [TransactionItem]
+        var message: String {
+            items.count == 1 ? L("silindi", items[0].title.isEmpty ? items[0].category.label : items[0].title)
+                : LP("islem_silindi", items.count, items.count)
+        }
+        static func == (a: DeletedBatch, b: DeletedBatch) -> Bool { a.id == b.id }
+    }
+
+    var lastDeleted: DeletedBatch?
+
+    /// Son silmeyi geri alır: özgün kayıtlar geri yazılır, otomatik kayıtların silme kaydı kaldırılır.
+    func undoLastDelete() {
+        guard let batch = lastDeleted else { return }
+        lastDeleted = nil
+        for item in batch.items where !transactions.contains(where: { $0.id == item.id }) {
+            context.insert(TransactionRecord(item: item))
+        }
+        let autoIds = Set(batch.items.map(\.id).filter { $0.hasPrefix(RecurringAutoRecord.idPrefix) })
+        if !autoIds.isEmpty {
+            prefs.set(Array(dismissedAutoRecords.subtracting(autoIds)), forKey: Self.dismissedAutoRecordsKey)
+            cloud?.removeAutoRecordDismissals(Array(autoIds))
+        }
+        save()
+    }
+
     func delete(ids: Set<String>) {
         guard !ids.isEmpty else { return }
+        // Geri alınabilsin diye özgün kayıtlar (gösterim kopyası değil) saklanır.
+        let removed = transactions.filter { ids.contains($0.id) }
+        if !removed.isEmpty { lastDeleted = DeletedBatch(items: removed) }
         let all = (try? context.fetch(FetchDescriptor<TransactionRecord>())) ?? []
         for record in all where ids.contains(record.id) { context.delete(record) }
         // Kendiliğinden işlenmiş bir tekrarlayan kayıt silinirse aynı gün bir daha eklenmez.
@@ -479,14 +510,16 @@ final class FinanceStore {
     // MARK: Profil ve tercihler
 
     /// Ana para birimini değiştirir. Limitler ve birikim ana birimde tutulduğu için kurla çevrilir
-    /// (Android `MainCurrencyChangeDialog` davranışı). Kayıtlar kendi biriminde kalır.
-    func setMainCurrency(_ currency: AppCurrency) {
+    /// (Android `applyMainCurrencyChange`). [convertRecords] false ise kayıtlar kendi biriminde kalır;
+    /// true ise eski ana birimdeki hesaplar ve kayıtları bugünkü kurla kalıcı olarak yeni birime çevrilir.
+    func setMainCurrency(_ currency: AppCurrency, convertRecords: Bool = false) {
         let old = mainCurrency
         guard old != currency else { return }
         if let currentRates = rates.rates, currentRates.canConvert(from: old.code, to: currency.code) {
             func convert(_ value: Double) -> Double {
                 Money.round(currentRates.convert(value, from: old.code, to: currency.code) ?? value, fractionDigits: currency.fractionDigits)
             }
+            if convertRecords { convertAllRecords(from: old, to: currency, rates: currentRates) }
             categoryLimits = categoryLimits.mapValues(convert)
             savingsTarget = convert(savingsTarget)
             savingsCurrent = convert(savingsCurrent)
@@ -504,6 +537,36 @@ final class FinanceStore {
         prefs.set(currencySetting, forKey: "currency")
         applyGlobalPreferences()
         cloud?.localChanged()
+    }
+
+    /// "Tüm kayıtları çevir": döviz hesapları (ör. € hesabı) ve onlardaki kayıtlar kendi biriminde kalır;
+    /// transferde iki uç ayrı ayrı ele alınır (Android ile aynı).
+    private func convertAllRecords(from old: AppCurrency, to target: AppCurrency, rates: ExchangeRates) {
+        let round = { (v: Double) in Money.round(v, fractionDigits: target.fractionDigits) }
+        let moving = Set(accounts.filter { $0.currencyCode.uppercased() == old.code.uppercased() }.map(\.id))
+        for account in accounts where moving.contains(account.id) {
+            if let c = rates.convert(account.openingBalance, from: old.code, to: target.code) { account.openingBalance = round(c) }
+            account.currencyCode = target.code
+        }
+        let records = (try? context.fetch(FetchDescriptor<TransactionRecord>())) ?? []
+        for record in records {
+            if moving.contains(record.accountId), record.currencyCode.uppercased() != target.code.uppercased(),
+               let c = rates.convert(record.amount, from: record.currencyCode, to: target.code) {
+                record.amount = round(c)
+                record.currencyCode = target.code
+            }
+            if record.type == TransactionType.TRANSFER.rawValue, let to = record.transferToAccountId, moving.contains(to),
+               let received = record.transferToAmount, let c = rates.convert(received, from: old.code, to: target.code) {
+                record.transferToAmount = round(c)
+            }
+        }
+        for trade in trades {
+            if let accountId = trade.accountId, moving.contains(accountId), let cash = trade.cashAmount,
+               let c = rates.convert(cash, from: old.code, to: target.code) {
+                trade.cashAmount = round(c)
+            }
+        }
+        save()
     }
 
     func setCountry(_ country: AppCountry) {

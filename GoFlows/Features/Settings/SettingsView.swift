@@ -19,6 +19,8 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.requestReview) private var requestReview
     @State private var confirmReset = false
+    /// Ana para birimi değişimi onay bekliyor (Android `MainCurrencyChangeDialog`).
+    @State private var pendingCurrency: AppCurrency?
     @State private var confirmResetFinal = false
     @State private var confirmLogout = false
     @State private var showDeleteAccount = false
@@ -56,6 +58,30 @@ struct SettingsView: View {
     @State private var showPhotoCamera = false
     @State private var profilePhotoItem: PhotosPickerItem?
     @AppStorage("goflows_last_backup_at") private var lastBackupAt: Double = 0
+
+    private var currencyChangeTitle: String {
+        L("ana_para_birimi_2", store.mainCurrency.symbol, pendingCurrency?.symbol ?? "")
+    }
+
+    private func canConvertCurrency(to target: AppCurrency) -> Bool {
+        store.rates.rates?.canConvert(from: store.mainCurrency.code, to: target.code) == true
+    }
+
+    /// İki seçeneğin açıklaması tek metinde (alert yalnızca düz metin gösterir).
+    private var currencyChangeMessage: String {
+        guard let target = pendingCurrency else { return "" }
+        guard canConvertCurrency(to: target), let rates = store.rates.rates else {
+            return L(store.rates.isRefreshing ? "guncel_doviz_kurlari_aliniyor" : "mevcut_tutarlari_cevirmek_icin")
+        }
+        let from = store.mainCurrency
+        let rate = rates.convert(1, from: target.code, to: from.code) ?? 0
+        return [
+            L("guncel_kur_1", target.symbol, String(format: "%.4g", rate), from.symbol),
+            L("kayitlari_oldugu_gibi_koru") + ": " + L("eski_islemlerin_olarak_kalir", from.symbol, target.symbol, target.symbol),
+            L("tum_kayitlari_ya_cevir", target.symbol) + ": " + L("butun_islemler_bugunku_kurla", target.symbol),
+            L("kategori_limitlerin_ve_birikim", target.symbol),
+        ].joined(separator: "\n\n")
+    }
 
     var body: some View {
         NavigationStack {
@@ -145,7 +171,7 @@ struct SettingsView: View {
                 Section {
                     if generalOpen {
                     DisclosureGroup(isExpanded: $regionalOpen) {
-                    Picker(L("ana_para_birimi"), selection: Binding(get: { store.mainCurrency }, set: { store.setMainCurrency($0) })) {
+                    Picker(L("ana_para_birimi"), selection: Binding(get: { store.mainCurrency }, set: { if $0 != store.mainCurrency { pendingCurrency = $0 } })) {
                         // İlk açılışta seçilen para birimi en üstte, kalanı kullanım sırasıyla.
                         ForEach(AppCurrency.pickerOrder(pinned: store.regionSetupCurrency)) { currency in
                             Text("\(currency.symbol)  \(currency.displayName(locale: L10n.locale))").tag(currency)
@@ -464,6 +490,28 @@ struct SettingsView: View {
                 Button(L("vazgec"), role: .cancel) {}
             } message: {
                 Text(L("yedek_geri_yukle_uyari", formatDate(pendingDriveRestore?.modifiedAtMillis ?? 0)))
+            }
+            .alert(currencyChangeTitle, isPresented: Binding(get: { pendingCurrency != nil },
+                                                             set: { if !$0 { pendingCurrency = nil } })) {
+                if let target = pendingCurrency {
+                    if canConvertCurrency(to: target) {
+                        Button(L("kayitlari_oldugu_gibi_koru")) { store.setMainCurrency(target) }
+                        Button(L("tum_kayitlari_ya_cevir", target.symbol), role: .destructive) {
+                            store.setMainCurrency(target, convertRecords: true)
+                        }
+                    } else {
+                        Button(L("tekrar_dene")) {
+                            pendingCurrency = nil
+                            Task {
+                                await store.refreshRates(force: true)
+                                pendingCurrency = target
+                            }
+                        }
+                    }
+                }
+                Button(L("vazgec"), role: .cancel) {}
+            } message: {
+                Text(currencyChangeMessage)
             }
             .alert(L("drive_baglanti_kesilsin_mi"), isPresented: $confirmDriveDisconnect) {
                 Button(L("baglantiyi_kes"), role: .destructive) {

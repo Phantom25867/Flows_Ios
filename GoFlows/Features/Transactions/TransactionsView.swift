@@ -27,7 +27,6 @@ struct TransactionsView: View {
     @State private var categoryFilter: TransactionCategory?
     @State private var selection = Set<String>()
     @State private var editMode: EditMode = .inactive
-    @State private var pendingDelete: Set<String>?
 
     var body: some View {
         let monthItems = store.displayTransactions.filter { BudgetPeriod.yearMonth(of: $0.timestampMillis) == period }
@@ -91,7 +90,7 @@ struct TransactionsView: View {
                             }
                             .swipeActions(edge: .trailing) {
                                 Button(role: .destructive) {
-                                    pendingDelete = [item.id]
+                                    deleteWithUndo([item.id])
                                 } label: {
                                     Label(L("sil"), systemImage: "trash")
                                 }
@@ -136,7 +135,7 @@ struct TransactionsView: View {
                         .foregroundStyle(GFColor.textPrimary)
                     Spacer()
                     Button {
-                        pendingDelete = selection
+                        deleteWithUndo(selection)
                     } label: {
                         Label(L("toplu_sil"), systemImage: "trash")
                             .font(.system(size: 13, weight: .bold))
@@ -154,21 +153,13 @@ struct TransactionsView: View {
                 .padding(.top, 8)
             }
         }
-        .confirmationDialog(
-            L("silme_islemini_onayliyor_musunuz"),
-            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
-            titleVisibility: .visible
-        ) {
-            Button(L("sil"), role: .destructive) {
-                if let ids = pendingDelete {
-                    withAnimation { store.delete(ids: ids) }
-                    selection.subtract(ids)
-                    if selection.isEmpty { editMode = .inactive }
-                }
-                pendingDelete = nil
-            }
-            Button(L("vazgec"), role: .cancel) { pendingDelete = nil }
-        }
+    }
+
+    /// Android'deki gibi onay sorulmaz; ana ekranda birkaç saniye "Geri al" görünür.
+    private func deleteWithUndo(_ ids: Set<String>) {
+        withAnimation { store.delete(ids: ids) }
+        selection.subtract(ids)
+        if selection.isEmpty { editMode = .inactive }
     }
 
     private var filters: some View {
