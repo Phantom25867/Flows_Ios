@@ -732,6 +732,10 @@
 "mevcut_birikim" = "Obecne oszczędności (%1$@)";
 "mevcut_giderler_ve_planli" = "Obecne wydatki i planowane płatności przekraczają przychody";
 "mevcut_tutarlari_cevirmek_icin" = "Do przeliczenia kwot potrzebne są kursy walut, ale nie udało się ich pobrać. Sprawdź połączenie z internetem i spróbuj ponownie.";
+"misafir_aciklama" = "Konto nie jest potrzebne. Dane zostają na tym urządzeniu i działają offline.";
+"misafir_ad_alani" = "Nazwa użytkownika lub imię";
+"misafir_devam_et" = "Kontynuuj jako gość";
+"misafir_modunda_kapali" = "Wyłączone w trybie gościa";
 "n_1_4_kategori_adini" = "1/4: Podaj nazwę kategorii";
 "n_2_4_kategori_simgesini" = "2/4: Wybierz ikonę kategorii";
 "n_2_acik" = "Włączone: %1$@/2";

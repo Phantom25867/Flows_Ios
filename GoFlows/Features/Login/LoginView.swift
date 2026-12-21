@@ -12,17 +12,20 @@ struct LoginView: View {
     @State private var isLoading = false
     @State private var message: String?
     @State private var isError = false
+    /// Misafir girişi için kullanıcı adı veya isim (hesap ve internet gerekmez).
+    @State private var guestName = ""
     @FocusState private var focused: Field?
 
-    private enum Field { case name, email, password }
+    private enum Field { case name, email, password, guest }
 
     var body: some View {
         // Android'deki gibi: ortada kenarlıklı bir kart, içinde logo, başlık, Giriş/Kayıt seçici ve alanlar.
         ScrollView {
-            VStack(spacing: 16) {
+            // Kart tek ekrana sığsın diye logo, boşluklar ve düğme yükseklikleri küçük tutulur (Android 67a425c).
+            VStack(spacing: 12) {
                 VStack(spacing: 4) {
-                    AppLogo(size: 80)
-                        .padding(.bottom, 12)
+                    AppLogo(size: 64)
+                        .padding(.bottom, 6)
                     Text(isRegister ? L("yeni_hesap_olustur") : L("hesabiniza_giris_yapin"))
                         .font(.system(size: 22, weight: .bold))
                         .foregroundStyle(GFColor.textPrimary)
@@ -44,7 +47,7 @@ struct LoginView: View {
                         .background(GFColor.orange.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
                 }
 
-                VStack(spacing: 14) {
+                VStack(spacing: 10) {
                     if isRegister {
                         field(L("ad_soyad"), text: $name, icon: "person")
                             .textContentType(.name)
@@ -84,7 +87,7 @@ struct LoginView: View {
                         }
                         .accessibilityLabel(showPassword ? L("sifreyi_gizle") : L("sifreyi_goster"))
                     }
-                    .padding(14)
+                    .padding(12)
                     .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(GFColor.divider))
                 }
@@ -114,7 +117,7 @@ struct LoginView: View {
                             Text(isRegister ? L("hesap_olustur") : L("giris_yap_2")).font(.system(size: 15, weight: .bold))
                         }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .frame(maxWidth: .infinity, minHeight: 44)
                     .background(GFColor.accent, in: RoundedRectangle(cornerRadius: 14))
                     .foregroundStyle(GFColor.onAccent)
                 }
@@ -134,16 +137,18 @@ struct LoginView: View {
                         Text(verbatim: "G").font(.system(size: 16, weight: .heavy)).foregroundStyle(Color(hex: "#EA4335"))
                         Text(L("google_ile_giris")).font(.system(size: 14, weight: .semibold)).foregroundStyle(GFColor.textPrimary)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .frame(maxWidth: .infinity, minHeight: 40)
                     .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(GFColor.divider))
                 }
                 .disabled(isLoading || !auth.isFirebaseConfigured)
+
+                guestSection
             }
-            .padding(24)
+            .padding(18)
             .background(GFColor.card, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(GFColor.divider))
-            .padding(24)
+            .padding(16)
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity)
         }
@@ -152,12 +157,45 @@ struct LoginView: View {
         .background(GFColor.background.ignoresSafeArea())
     }
 
+    /// Misafir girişi (Android d1d791d): hesap ve internet gerekmez; veriler yalnızca bu cihazda tutulur.
+    private var guestSection: some View {
+        VStack(spacing: 8) {
+            Text(L("misafir_aciklama"))
+                .font(.system(size: 12))
+                .foregroundStyle(GFColor.textSecondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+            field(L("misafir_ad_alani"), text: $guestName, icon: "person")
+                .textContentType(.nickname)
+                .focused($focused, equals: .guest)
+                .submitLabel(.done)
+                .onSubmit(continueAsGuest)
+            Button(action: continueAsGuest) {
+                Text(L("misafir_devam_et"))
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(GFColor.textPrimary)
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(GFColor.divider))
+            }
+            .disabled(isLoading || guestName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        }
+        .padding(.top, 4)
+    }
+
+    private func continueAsGuest() {
+        let name = guestName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, !isLoading else { return }
+        focused = nil
+        auth.startGuest(name: name)
+    }
+
     private func field(_ title: String, text: Binding<String>, icon: String) -> some View {
         HStack {
             Image(systemName: icon).foregroundStyle(GFColor.textSecondary).frame(width: 22)
             TextField(title, text: text)
         }
-        .padding(14)
+        .padding(12)
         .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(GFColor.divider))
     }
@@ -169,7 +207,7 @@ struct LoginView: View {
             modeTab(L("yeni_hesap_olustur"), selected: isRegister) { setRegister(true) }
         }
         .padding(4)
-        .frame(height: 48)
+        .frame(height: 40)
         .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
     }
 

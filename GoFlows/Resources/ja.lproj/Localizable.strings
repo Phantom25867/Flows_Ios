@@ -693,6 +693,10 @@
 "mevcut_birikim" = "現在の貯蓄（%1$@）";
 "mevcut_giderler_ve_planli" = "現在の支出と予定の支払いが収入を上回っています";
 "mevcut_tutarlari_cevirmek_icin" = "既存の金額を換算するには為替レートが必要ですが、取得できませんでした。インターネット接続を確認してもう一度お試しください。";
+"misafir_aciklama" = "アカウントは不要です。データはこの端末にのみ保存され、オフラインで使えます。";
+"misafir_ad_alani" = "ユーザー名または名前";
+"misafir_devam_et" = "ゲストとして続行";
+"misafir_modunda_kapali" = "ゲストモードでは利用不可";
 "n_1_4_kategori_adini" = "1/4: カテゴリ名を入力";
 "n_2_4_kategori_simgesini" = "2/4: カテゴリのアイコンを選択";
 "n_2_acik" = "%1$@/2 オン";

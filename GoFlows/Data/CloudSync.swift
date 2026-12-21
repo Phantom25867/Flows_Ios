@@ -123,7 +123,7 @@ final class CloudSync {
             guard let self, let store = self.store else { return }
             if !fromCache && !self.settingsServerSeen {
                 self.settingsServerSeen = true
-                if data != nil { store.cloudSettingsExist() }
+                store.cloudSettingsSeen()
             }
             self.settingsMirror?.onRemote(data.map { CloudSettings.from($0, fallback: store.cloudSettings()) }, fromCache: fromCache)
         }

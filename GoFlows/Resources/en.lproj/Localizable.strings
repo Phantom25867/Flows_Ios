@@ -706,6 +706,10 @@
 "mevcut_birikim" = "Current savings (%1$@)";
 "mevcut_giderler_ve_planli" = "Current expenses and planned payments exceed your income";
 "mevcut_tutarlari_cevirmek_icin" = "Exchange rates are needed to convert your existing amounts, but they couldn't be fetched. Check your internet connection and try again.";
+"misafir_aciklama" = "No account needed. Your data stays on this device and works offline.";
+"misafir_ad_alani" = "Username or name";
+"misafir_devam_et" = "Continue as guest";
+"misafir_modunda_kapali" = "Off in guest mode";
 "n_1_4_kategori_adini" = "1/4: Enter Category Name";
 "n_2_4_kategori_simgesini" = "2/4: Choose Category Icon";
 "n_2_acik" = "%1$@/2 on";

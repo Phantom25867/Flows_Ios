@@ -56,6 +56,8 @@ final class FinanceStore {
     private(set) var countrySetting: String
     /// Bu kullanıcının bu cihazda bölgesel ayarı yoksa ilk açılışta ülke ve para birimi sorulur.
     /// Cevaplanmadan kapatılırsa bir sonraki açılışta yine sorulur.
+    /// Bulut ayarlarının ilk sunucu yanıtı beklendi mi (bkz. `cloudSettingsSeen`); ilk açılış sorusu buna bağlı.
+    private(set) var cloudSettingsChecked = false
     private(set) var needsRegionSetup: Bool {
         didSet { prefs.set(needsRegionSetup, forKey: Self.regionSetupPendingKey) }
     }
@@ -522,9 +524,11 @@ final class FinanceStore {
         setMainCurrency(currency)
     }
 
-    /// Hesabın bulutta zaten ayarı var (yeni cihaz / yeniden kurulum): ilk açılış sorusu kapanır.
-    func cloudSettingsExist() {
-        if needsRegionSetup { needsRegionSetup = false }
+    /// Ayar belgesinin ilk sunucu yanıtı geldi (belge olsun olmasın) ya da beklemeye gerek yok (Android
+    /// `onSettingsServerSeen`). İlk açılış sorusu ancak bundan sonra gösterilir ki hemen kapanmasın; bulutta
+    /// ayar olsa da soru sorulur ve verilen cevap bulut ayarlarının yerine geçer.
+    func cloudSettingsSeen() {
+        if !cloudSettingsChecked { cloudSettingsChecked = true }
     }
 
     func setCategoryLimit(_ category: TransactionCategory, _ value: Double?) {

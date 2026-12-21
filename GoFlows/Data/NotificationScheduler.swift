@@ -14,21 +14,26 @@ enum NotificationScheduler {
 
     static var center: UNUserNotificationCenter { .current() }
 
-    /// İzin daha önce sorulmadıysa sorar. İzin varsa true döner.
-    static func ensureAuthorization() async -> Bool {
-        let settings = await center.notificationSettings()
-        switch settings.authorizationStatus {
+    /// Bildirim izni var mı? Açılışta izin penceresi gösterilmez (Android d18ba73); izin yalnızca Ayarlar'da
+    /// bildirimler açılınca ya da "Bildirim izni kapalı" satırına dokununca istenir (`requestAccess`).
+    static func isAuthorized() async -> Bool {
+        switch await center.notificationSettings().authorizationStatus {
+        case .authorized, .provisional, .ephemeral: return true
+        default: return false
+        }
+    }
+
+    /// İzin daha önce sorulmadıysa sorar ve sonucu döner. Daha önce reddedildiyse sistem bir daha sormaz:
+    /// `nil` döner, çağıran iOS Ayarlar'ındaki bildirim sayfasını açar.
+    static func requestAccess() async -> Bool? {
+        switch await center.notificationSettings().authorizationStatus {
         case .authorized, .provisional, .ephemeral:
             return true
         case .notDetermined:
             return (try? await center.requestAuthorization(options: [.alert, .sound, .badge])) ?? false
         default:
-            return false
+            return nil
         }
-    }
-
-    static func isDenied() async -> Bool {
-        await center.notificationSettings().authorizationStatus == .denied
     }
 
     /// Veri veya ayar değişince çağrılır.
@@ -39,7 +44,7 @@ enum NotificationScheduler {
             await removeDailyRequests()
             return
         }
-        guard await ensureAuthorization() else { return }
+        guard await isAuthorized() else { return }
         if settings.budgetAlertsEnabled { postBudgetAlerts(store: store) }
         await schedulePaymentReminders(store: store, enabled: settings.paymentRemindersEnabled)
         await scheduleDailyReminders(store: store)

@@ -706,6 +706,10 @@
 "mevcut_birikim" = "Mevcut birikim (%1$@)";
 "mevcut_giderler_ve_planli" = "Mevcut giderler ve planlı ödemeler gelirini aşıyor";
 "mevcut_tutarlari_cevirmek_icin" = "Mevcut tutarları çevirmek için döviz kuru gerekiyor ama kurlar alınamadı. İnternet bağlantını kontrol edip tekrar dene.";
+"misafir_aciklama" = "Hesap gerekmez; verileriniz yalnızca bu cihazda tutulur ve internet olmadan çalışır.";
+"misafir_ad_alani" = "Kullanıcı adı veya isim";
+"misafir_devam_et" = "Misafir olarak devam et";
+"misafir_modunda_kapali" = "Misafir modunda kapalı";
 "n_1_4_kategori_adini" = "1/4: Kategori Adını Girin";
 "n_2_4_kategori_simgesini" = "2/4: Kategori Simgesini Seçin";
 "n_2_acik" = "%1$@/2 açık";

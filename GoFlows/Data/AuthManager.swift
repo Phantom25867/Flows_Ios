@@ -19,6 +19,8 @@ struct UserProfile: Equatable {
 @Observable
 final class AuthManager {
     private(set) var currentUserId: String?
+    /// Misafir oturumu açık mı (bkz. `GuestSession`). Firebase oturumu varsa dikkate alınmaz.
+    private(set) var guestActive = GuestSession.isActive
     private var handle: AuthStateDidChangeListenerHandle?
 
     /// GoogleService-Info.plist eklenmemişse Firebase başlatılamaz; giriş ekranı bunu gösterir.
@@ -35,8 +37,27 @@ final class AuthManager {
 
     var currentUser: User? { isFirebaseConfigured ? Auth.auth().currentUser : nil }
 
+    /// Ana ekranın kullanıcı kimliği: Firebase oturumu, yoksa açık misafir oturumu.
+    var effectiveUserId: String? { currentUserId ?? (guestActive ? GuestSession.userId : nil) }
+
+    /// Hesapsız misafir modu (bulut, aile ve hesap işlemleri yok).
+    var isGuest: Bool { currentUserId == nil && guestActive }
+
+    /// Misafir girişi (Android `onGuestLogin`): yalnızca isimle, hesap ve internet gerekmez.
+    func startGuest(name: String) {
+        GuestSession.start(name: name)
+        guestActive = true
+    }
+
+    /// Hesapla giriş yapılınca misafir oturumu kapanır (misafirin verisi cihazda kalır).
+    private func endGuest() {
+        GuestSession.end()
+        guestActive = false
+    }
+
     func signIn(email: String, password: String) async throws -> UserProfile {
         let result = try await Auth.auth().signIn(withEmail: email.trimmingCharacters(in: .whitespaces), password: password)
+        endGuest()
         currentUserId = result.user.uid
         return syncProfileToFirestore(result.user, isNewUser: false)
     }
@@ -50,6 +71,7 @@ final class AuthManager {
             change.displayName = name
             try? await change.commitChanges()
         }
+        endGuest()
         currentUserId = result.user.uid
         return syncProfileToFirestore(result.user, isNewUser: true, customDisplayName: name)
     }
@@ -72,6 +94,7 @@ final class AuthManager {
     func signInWithGoogle() async throws -> UserProfile {
         let credential = try await googleCredential()
         let result = try await Auth.auth().signIn(with: credential)
+        endGuest()
         currentUserId = result.user.uid
         return syncProfileToFirestore(result.user, isNewUser: result.additionalUserInfo?.isNewUser ?? false)
     }
@@ -153,6 +176,7 @@ final class AuthManager {
     func signOut() {
         if isFirebaseConfigured { try? Auth.auth().signOut() }
         currentUserId = nil
+        endGuest()
     }
 
     /// Firebase hatalarını kullanıcıya gösterilecek mesaja çevirir.

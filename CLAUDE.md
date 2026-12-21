@@ -52,6 +52,13 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
   `scanCredits`; yazım sırası Flows_Web kurallarına uyar), `Features/MarketPrices/`. Fiş taraması öncesi hak kontrolü
   `MainView.startReceiptScan`; hesap silmede `MarketPriceRepository.deleteUserData` çağrılır.
 - Google ile giriş `AuthManager.signInWithGoogle` (GoogleSignIn + GoogleService-Info.plist'teki iOS istemcisi).
+- Misafir girişi (Aralık 2026, Android `GuestSession` ile aynı): giriş ekranında yalnızca isimle, hesapsız ve çevrimdışı.
+  `Data/GuestSession.swift` (kimlik `"guest"`, verisi kendi UserDefaults/SwiftData dosyasında), `AuthManager.effectiveUserId` /
+  `isGuest`. Misafirde bulut eşitlemesi başlamaz; Ayarlar'da yalnızca Hesap bölümü kilitlidir (CSV dışa aktarma ve çıkış açık).
+  Hesapla giriş ya da çıkış misafir oturumunu kapatır, misafirin verisi cihazda kalır.
+- Bildirim izni açılışta sorulmaz; yalnızca Ayarlar'da bir bildirim açılınca ya da "Bildirim izni kapalı" satırından istenir.
+- İlk açılış ülke/para birimi sorusu, bulut ayarının ilk sunucu yanıtından (ya da 5 sn) sonra gösterilir ve bulutta ayar
+  olsa da sorulur (`FinanceStore.cloudSettingsSeen`).
 
 ## Harcama önerisi kartı
 
