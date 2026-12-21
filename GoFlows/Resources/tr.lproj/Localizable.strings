@@ -526,6 +526,7 @@
 "inv_updated" = "Son güncelleme: %1$@";
 "inv_value" = "Değer";
 "ios_add_hint" = "Sağ alttaki + düğmesiyle gelir veya gider ekleyebilirsin.";
+"ios_coming_soon" = "Yakında";
 "ios_drive_auto_desc" = "Günde bir kez, uygulamayı açtığında. Son %1$@ otomatik yedek saklanır.";
 "ios_fam_device_saved" = "CSV dosyası kaydedildi.";
 "ios_fam_drive_saved" = "CSV, Google Drive'daki Flows klasörüne kaydedildi.";

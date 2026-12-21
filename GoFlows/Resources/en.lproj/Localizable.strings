@@ -526,6 +526,7 @@
 "inv_updated" = "Last updated: %1$@";
 "inv_value" = "Value";
 "ios_add_hint" = "Use the + button at the bottom right to add income or an expense.";
+"ios_coming_soon" = "Coming soon";
 "ios_drive_auto_desc" = "Once a day, when you open the app. The last %1$@ automatic backups are kept.";
 "ios_fam_device_saved" = "CSV file saved.";
 "ios_fam_drive_saved" = "CSV saved to the Flows folder in Google Drive.";

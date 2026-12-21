@@ -144,6 +144,8 @@ struct DashboardView: View {
                 // Android: seçim varken dokunmak kartı açmaz, seçimi kaldırır (bütçe kartı hariç).
                 if selectedId == nil || card.type == .budget {
                     clearSelection()
+                    // Ürünler kartı henüz etkin değil ("Yakında"): dokununca bir şey açılmaz.
+                    guard card.type != .marketPrices else { return }
                     onOpenCard(card.type)
                 } else {
                     clearSelection()
@@ -646,7 +648,8 @@ private struct DashboardCardView: View {
 }
 
 /// "Ürünler" kartı (eski Market fiyatları kartı, tip kimliği aynı): sepet resmi üstünde başlık, arama kutusu görünümü
-/// ve kalan tarama hakkı. Karta ya da kutuya dokununca Ürünler arama ekranı açılır (odak aramada).
+/// ve kalan tarama hakkı. Özellik henüz etkin değil: kart soluk çizilir, üstünde "Yakında" yazar ve dokununca
+/// bir şey açılmaz (dokunma `DashboardView` içinde yok sayılır; düzenleme hareketleri çalışır).
 /// Resim kartı kaplar (sağa hizalı); soldan sağa siyah %62 → %0 karartma, yazılar beyaz; açık ve koyu temada aynı.
 private struct MarketPricesCardContent: View {
     let market: MarketPriceRepository
@@ -696,8 +699,21 @@ private struct MarketPricesCardContent: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
+        .saturation(0.35)
+        .opacity(0.45)
+        .overlay {
+            Text(L("ios_coming_soon"))
+                .font(.system(size: expanded ? 15 : 13, weight: .bold))
+                .foregroundStyle(GFColor.textPrimary)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
+                .background(GFColor.card, in: Capsule())
+                .overlay(Capsule().stroke(GFColor.divider, lineWidth: 1))
+                .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L("products_title") + ", " + L("ios_coming_soon"))
+        .accessibilityAddTraits(.isStaticText)
     }
 }
 

@@ -517,6 +517,7 @@
 "inv_updated" = "最終更新: %1$@";
 "inv_value" = "評価額";
 "ios_add_hint" = "右下の＋ボタンで収入や支出を追加できます。";
+"ios_coming_soon" = "近日公開";
 "ios_drive_auto_desc" = "1日1回、アプリを開いたときに。最新の自動バックアップを%1$@件保存します。";
 "ios_fam_device_saved" = "CSV ファイルを保存しました。";
 "ios_fam_drive_saved" = "CSV を Google ドライブの Flows フォルダに保存しました。";

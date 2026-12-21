@@ -535,6 +535,7 @@
 "inv_updated" = "Última actualización: %1$@";
 "inv_value" = "Valor";
 "ios_add_hint" = "Usa el botón + de abajo a la derecha para añadir un ingreso o un gasto.";
+"ios_coming_soon" = "Próximamente";
 "ios_drive_auto_desc" = "Una vez al día, al abrir la app. Se guardan las últimas %1$@ copias automáticas.";
 "ios_fam_device_saved" = "Archivo CSV guardado.";
 "ios_fam_drive_saved" = "CSV guardado en la carpeta Flows de Google Drive.";

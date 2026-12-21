@@ -517,6 +517,7 @@
 "inv_updated" = "마지막 업데이트: %1$@";
 "inv_value" = "평가 금액";
 "ios_add_hint" = "오른쪽 아래 + 버튼으로 수입이나 지출을 추가할 수 있어요.";
+"ios_coming_soon" = "출시 예정";
 "ios_drive_auto_desc" = "하루에 한 번, 앱을 열 때. 최근 자동 백업 %1$@개를 보관합니다.";
 "ios_fam_device_saved" = "CSV 파일을 저장했습니다.";
 "ios_fam_drive_saved" = "CSV를 Google 드라이브의 Flows 폴더에 저장했습니다.";
