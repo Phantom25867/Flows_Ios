@@ -88,7 +88,8 @@ struct ProfileAvatar: View {
 
 enum NavGlyph { case home, receipt, wallet, chart }
 
-/// Dört sekme ve ortada yapay zeka düğmesi. Düğme çubuktan yukarı taşar (Android'deki gibi 90 pt).
+/// Dört sekme ve ortada yapay zeka düğmesi (90 pt). Android `GoFlowsBottomBar` gibi çubuğun zemini düğmeyi de
+/// kapsar: sekmeler alttaki 68 pt'lik satırda, düğme aynı kutuda alta hizalı; böylece düğme çubuğun dışına taşmaz.
 struct GFBottomBar: View {
     let selected: MainView.Tab
     let onSelect: (MainView.Tab) -> Void
@@ -96,25 +97,26 @@ struct GFBottomBar: View {
     let onAiLongPress: () -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            item(L("genel_bakis"), .home, .overview)
-            item(L("islemler"), .receipt, .transactions).offset(x: -6)
-            Color.clear.frame(width: 72)
-            item(L("butce"), .wallet, .budget)
-            item(L("raporlar"), .chart, .reports)
+        ZStack(alignment: .bottom) {
+            HStack(spacing: 0) {
+                item(L("genel_bakis"), .home, .overview)
+                item(L("islemler"), .receipt, .transactions).offset(x: -6)
+                Color.clear.frame(width: 72)
+                item(L("butce"), .wallet, .budget)
+                item(L("raporlar"), .chart, .reports)
+            }
+            .padding(.horizontal, 4)
+            .frame(height: 68)
+            .frame(maxWidth: .infinity)
+            AiWavePlusButton(onTap: onAiTap, onLongPress: onAiLongPress)
+                .offset(y: 2)
         }
-        .padding(.horizontal, 4)
-        .frame(height: 68)
         .frame(maxWidth: .infinity)
         .background(
             GFColor.surface
                 .shadow(color: .black.opacity(GFColor.isLight ? 0.10 : 0.4), radius: 6, y: -2)
                 .ignoresSafeArea(edges: .bottom)
         )
-        .overlay(alignment: .bottom) {
-            AiWavePlusButton(onTap: onAiTap, onLongPress: onAiLongPress)
-                .offset(y: 2)
-        }
     }
 
     private func item(_ label: String, _ glyph: NavGlyph, _ tab: MainView.Tab) -> some View {
