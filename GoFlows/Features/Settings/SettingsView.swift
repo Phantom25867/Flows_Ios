@@ -15,6 +15,9 @@ struct SettingsView: View {
     var onOpenAccounts: (() -> Void)? = nil
     /// Verilirse Yatırımlar satırı görünür; ekran Ayarlar'ın üstünde hemen açılır (Ayarlar'ın kapanması beklenmez).
     var onOpenInvestments: (() -> Void)? = nil
+    /// Misafir modu (Android `guestMode`): yalnızca Hesap bölümü kilitlidir; orada CSV dışa aktarma ve
+    /// profil kartındaki çıkış etkin kalır. Diğer bölümler açıktır.
+    var guestMode: Bool = false
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.requestReview) private var requestReview
@@ -29,7 +32,8 @@ struct SettingsView: View {
     @State private var toast: String?
     @State private var shareFile: ShareFile?
     @State private var importing = false
-    @State private var notificationsDenied = false
+    /// Bildirim izni var mı; yoksa ve bildirimlerden biri açıksa "Bildirim izni kapalı" satırı görünür.
+    @State private var notificationsAllowed = true
     @State private var mailFile: ShareFile?
     @State private var driveEmail: String?
     @State private var driveAuto = false
@@ -43,6 +47,8 @@ struct SettingsView: View {
     @State private var regionalOpen = false
     @State private var notificationsOpen = false
     @State private var privacyOpen = false
+    /// Gizlilik, Bütçe'den ayrı bir başlıktır (Android 38751fe).
+    @State private var privacySectionOpen = true
     @State private var backupOpen = false
     @State private var sessionOpen = false
     @State private var driveBusy = false
@@ -56,6 +62,7 @@ struct SettingsView: View {
     @State private var showPhotoCamera = false
     @State private var profilePhotoItem: PhotosPickerItem?
     @AppStorage("goflows_last_backup_at") private var lastBackupAt: Double = 0
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         NavigationStack {
@@ -85,6 +92,7 @@ struct SettingsView: View {
                             }
                         }
                         .buttonStyle(.borderless)
+                        .disabled(guestMode)
                         .accessibilityLabel(L("profil_resmini_degistir"))
                         .confirmationDialog(L("profil_resmi"), isPresented: $showPhotoSource, titleVisibility: .visible) {
                             Button(L("galeriden_sec")) { showPhotoLibrary = true }
@@ -105,7 +113,12 @@ struct SettingsView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             TextField(L("ad_soyad"), text: $store.profileName)
                                 .font(.headline)
-                            Text(store.profileEmail).font(.caption).foregroundStyle(GFColor.textSecondary)
+                                .disabled(guestMode)
+                            if guestMode {
+                                GuestLockHint()
+                            } else {
+                                Text(store.profileEmail).font(.caption).foregroundStyle(GFColor.textSecondary)
+                            }
                         }
                         Spacer(minLength: 8)
                         // Çıkış, profil kartının sağında kırmızı simge olarak durur (onay uyarısı aynı).
@@ -130,7 +143,8 @@ struct SettingsView: View {
                         .pickerStyle(.segmented)
                         VStack(alignment: .leading, spacing: 10) {
                             Text(L("renk_temasi")).font(.subheadline).foregroundStyle(GFColor.textSecondary)
-                            ThemePickerGrid()
+                            // Zaten seçili temaya tekrar dokunmak başlığı daraltır (Android 38751fe).
+                            ThemePickerGrid(onReselect: { withAnimation { themeOpen = false } })
                         }
                         .padding(.vertical, 4)
                     } label: {
@@ -193,12 +207,14 @@ struct SettingsView: View {
                 if generalOpen {
                 Section {
                     DisclosureGroup(isExpanded: $notificationsOpen) {
-                    if notificationsDenied {
-                        Button {
-                            if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
-                        } label: {
-                            SettingsActionLabel(title: L("bildirim_izni_kapali"), subtitle: L("uyarilarin_telefonuna_gelmesi"),
-                                                symbol: "bell.slash")
+                    if !notificationsAllowed && notificationsEnabledCount > 0 {
+                        Button(action: requestNotificationAccess) {
+                            HStack {
+                                SettingsActionLabel(title: L("bildirim_izni_kapali"), subtitle: L("uyarilarin_telefonuna_gelmesi"),
+                                                    symbol: "bell.slash")
+                                Spacer(minLength: 8)
+                                Text(L("izin_ver")).font(.subheadline.weight(.semibold)).foregroundStyle(GFColor.orange)
+                            }
                         }
                     }
                     Toggle(isOn: $store.settings.budgetAlertsEnabled) {
@@ -232,7 +248,16 @@ struct SettingsView: View {
                     }
                 }
                 .tint(GFColor.accent)
-                .task { notificationsDenied = await NotificationScheduler.isDenied() }
+                .task { notificationsAllowed = await NotificationScheduler.isAuthorized() }
+                // Açılışta izin sorulmaz; bir bildirim açılınca izin yoksa burada istenir (Android d18ba73).
+                .onChange(of: store.settings.budgetAlertsEnabled) { _, on in if on && !notificationsAllowed { requestNotificationAccess() } }
+                .onChange(of: store.settings.paymentRemindersEnabled) { _, on in if on && !notificationsAllowed { requestNotificationAccess() } }
+                .onChange(of: store.settings.dailyReminderEnabled) { _, on in if on && !notificationsAllowed { requestNotificationAccess() } }
+                // iOS Ayarlar'ından izin verip dönünce satır güncellenir.
+                .onChange(of: scenePhase) { _, phase in
+                    guard phase == .active else { return }
+                    Task { notificationsAllowed = await NotificationScheduler.isAuthorized() }
+                }
                 }
 
                 Section {
@@ -278,8 +303,11 @@ struct SettingsView: View {
                     Text(L("her_ayin_gunu_yeni", store.settings.budgetStartDay))
                         .font(.caption).foregroundStyle(GFColor.textSecondary)
                 }
+                }
 
+                // Gizlilik ayrı bir başlıktır (Android 38751fe: "Bütçe ve Gizlilik" ikiye ayrıldı).
                 Section {
+                    if privacySectionOpen {
                     DisclosureGroup(isExpanded: $privacyOpen) {
                     Toggle(isOn: $store.settings.hideBalances) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -335,27 +363,40 @@ struct SettingsView: View {
                         SettingsCardLabel(title: L("gizlilik"), subtitle: L("gizlilik_aciklama"), symbol: "eye.slash",
                                           summary: privacyOpen ? nil : privacySummary)
                     }
+                    }
+                } header: {
+                    SettingsGroupHeader(title: L("gizlilik"), isOpen: $privacySectionOpen)
                 }
                 .tint(GFColor.accent)
-                }
 
                 Section {
                     if dataOpen {
                     DisclosureGroup(isExpanded: $backupOpen) {
+                    // Misafir modunda bu bölümde yalnızca CSV dışa aktarma etkindir (Android c72e936).
                     Button { exportBackup() } label: {
                         SettingsActionLabel(title: L("yedek_olustur"), subtitle: backupSubtitle, symbol: "square.and.arrow.down.on.square")
                     }
+                    .guestLocked(guestMode)
                     Button { emailBackup() } label: {
                         SettingsActionLabel(title: L("yedegi_eposta_ile_gonder"), subtitle: L("yedek_eposta_aciklama"), symbol: "envelope")
                     }
+                    .guestLocked(guestMode)
                     Button { importing = true } label: {
                         SettingsActionLabel(title: L("yedekten_geri_yukle"), subtitle: L("daha_once_disa_aktarilan"), symbol: "icloud.and.arrow.down")
                     }
+                    .guestLocked(guestMode)
                     Button { exportCsv() } label: {
                         SettingsActionLabel(title: L("csv_olarak_disa_aktar"), subtitle: LP("kayit_excel_uyumlu_csv", store.transactions.count),
                                             symbol: "tablecells")
                     }
-                    driveRows
+                    if guestMode {
+                        Button {} label: {
+                            SettingsActionLabel(title: L("drive_baglan"), subtitle: L("drive_baglan_aciklama"), symbol: "externaldrive.badge.icloud")
+                        }
+                        .guestLocked(true)
+                    } else {
+                        driveRows
+                    }
                     } label: {
                         SettingsCardLabel(title: L("yedekleme_ve_disa_aktarma"), subtitle: backupSubtitle, symbol: "externaldrive",
                                           summary: nil)
@@ -369,7 +410,16 @@ struct SettingsView: View {
                 Section {
                     DisclosureGroup(isExpanded: $sessionOpen) {
                     Button(L("tum_verileri_sifirla"), role: .destructive) { confirmReset = true }
-                    if auth?.isFirebaseConfigured == true {
+                        .guestLocked(guestMode)
+                    if guestMode {
+                        Button(role: .destructive) {} label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(L("hesabi_sil"))
+                                Text(L("hesabi_sil_aciklama")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                            }
+                        }
+                        .guestLocked(true)
+                    } else if auth?.isFirebaseConfigured == true {
                         Button(role: .destructive) { showDeleteAccount = true } label: {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(L("hesabi_sil"))
@@ -397,7 +447,7 @@ struct SettingsView: View {
                     Button(action: sendFeedback) {
                         SettingsActionLabel(title: L("geri_bildirim_gonder"), subtitle: L("geri_bildirim_aciklama"), symbol: "envelope")
                     }
-                    Link(destination: Self.privacyPolicyURL) {
+                    Link(destination: Self.privacyPolicyURL()) {
                         SettingsActionLabel(title: L("gizlilik_politikasi"), subtitle: L("gizlilik_politikasi_aciklama"), symbol: "lock")
                     }
                     }
@@ -696,10 +746,27 @@ struct SettingsView: View {
         toast = store.restoreBackup(text) ? L("yedek_geri_yuklendi") : L("gecersiz_yedek_dosyasi")
     }
 
+    private var notificationsEnabledCount: Int {
+        [store.settings.budgetAlertsEnabled, store.settings.paymentRemindersEnabled,
+         store.settings.dailyReminderEnabled].filter { $0 }.count
+    }
+
+    /// Bildirim iznini ister (Android `requestNotificationAccess`): hiç sorulmadıysa sistem penceresi açılır,
+    /// daha önce reddedildiyse iOS Ayarlar'ındaki bildirim sayfası açılır. İzin gelince hatırlatıcılar kurulur.
+    private func requestNotificationAccess() {
+        Task {
+            if let granted = await NotificationScheduler.requestAccess() {
+                notificationsAllowed = granted
+                if granted { await NotificationScheduler.update(store: store) }
+            } else if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                _ = await UIApplication.shared.open(url)
+            }
+        }
+    }
+
     /// Bildirimler kartının kapalıyken özeti (Android: Kapalı / Açık / n/3 açık).
     private var notificationsSummary: String {
-        let count = [store.settings.budgetAlertsEnabled, store.settings.paymentRemindersEnabled,
-                     store.settings.dailyReminderEnabled].filter { $0 }.count
+        let count = notificationsEnabledCount
         switch count {
         case 0: return L("kapali")
         case 3: return L("acik")
@@ -712,7 +779,13 @@ struct SettingsView: View {
         return store.settings.hideBalances ? L("gizli") : L("gorunur")
     }
 
-    private static let privacyPolicyURL = URL(string: "https://flowsbudget.app/privacy/")!
+    /// Gizlilik sayfası 10 dilde tek sayfadır; uygulama dili ?lang= ile iletilir, desteklenmeyen dil İngilizce açılır
+    /// (Android e5e7cf6).
+    private static func privacyPolicyURL() -> URL {
+        let code = (L10n.locale.language.languageCode?.identifier ?? "en").lowercased()
+        let supported: Set<String> = ["tr", "en", "de", "fr", "es", "pt", "it", "pl", "ja", "ko"]
+        return URL(string: "https://flowsbudget.app/privacy/?lang=\(supported.contains(code) ? code : "en")")!
+    }
     private static let supportEmail = "gokhan.sanay@gmail.com"
 
     /// Destek adresine e-posta taslağı açar (Android `sendFeedbackEmail`); gövdeye sürüm ve cihaz bilgisi eklenir.
@@ -767,6 +840,9 @@ struct SettingsView: View {
 
 /// Renk teması seçimi: her tema, etkin moddaki renkleriyle küçük bir önizleme olarak gösterilir.
 private struct ThemePickerGrid: View {
+    /// Zaten seçili temaya tekrar dokununca çağrılır (Ayarlar tema başlığını daraltır).
+    var onReselect: () -> Void = {}
+
     var body: some View {
         let state = ThemeState.shared
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
@@ -774,7 +850,7 @@ private struct ThemePickerGrid: View {
                 let palette = theme.palette(dark: state.isDark)
                 let selected = state.theme == theme
                 Button {
-                    state.setTheme(theme)
+                    if selected { onReselect() } else { state.setTheme(theme) }
                 } label: {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(spacing: 6) {
@@ -945,6 +1021,33 @@ private struct SettingsActionLabel: View {
                 Text(title).foregroundStyle(GFColor.textPrimary)
                 Text(subtitle).font(.caption).foregroundStyle(GFColor.textSecondary)
             }
+        }
+    }
+}
+
+/// Misafir modunda kapalı satırın yanında saydam kilit simgesi ve kısa açıklama (Android `GuestLockHint`).
+private struct GuestLockHint: View {
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "lock.fill").font(.system(size: 11)).foregroundStyle(GFColor.textSecondary.opacity(0.6))
+            Text(L("misafir_modunda_kapali")).font(.caption2).foregroundStyle(GFColor.textSecondary).lineLimit(2)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private extension View {
+    /// Misafir modunda satırı pasifleştirir (soluk, dokunulmaz) ve sağına kilit ipucu koyar.
+    @ViewBuilder
+    func guestLocked(_ locked: Bool) -> some View {
+        if locked {
+            HStack(spacing: 8) {
+                self.disabled(true).opacity(0.5)
+                Spacer(minLength: 4)
+                GuestLockHint()
+            }
+        } else {
+            self
         }
     }
 }

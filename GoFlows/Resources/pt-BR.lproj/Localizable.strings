@@ -719,6 +719,10 @@
 "mevcut_birikim" = "Economia atual (%1$@)";
 "mevcut_giderler_ve_planli" = "As despesas atuais e os pagamentos previstos superam sua receita";
 "mevcut_tutarlari_cevirmek_icin" = "São necessárias cotações para converter os valores, mas não foi possível obtê-las. Verifique sua conexão e tente novamente.";
+"misafir_aciklama" = "Não é preciso conta. Seus dados ficam apenas neste aparelho e funcionam offline.";
+"misafir_ad_alani" = "Nome de usuário ou nome";
+"misafir_devam_et" = "Continuar como convidado";
+"misafir_modunda_kapali" = "Desativado no modo convidado";
 "n_1_4_kategori_adini" = "1/4: Nome da categoria";
 "n_2_4_kategori_simgesini" = "2/4: Ícone da categoria";
 "n_2_acik" = "%1$@/2 ativados";

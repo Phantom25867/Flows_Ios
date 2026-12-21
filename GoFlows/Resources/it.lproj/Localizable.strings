@@ -719,6 +719,10 @@
 "mevcut_birikim" = "Risparmi attuali (%1$@)";
 "mevcut_giderler_ve_planli" = "Le uscite attuali e i pagamenti previsti superano le entrate";
 "mevcut_tutarlari_cevirmek_icin" = "Servono i tassi di cambio per convertire gli importi, ma non è stato possibile recuperarli. Controlla la connessione e riprova.";
+"misafir_aciklama" = "Non serve un account. I tuoi dati restano su questo dispositivo e funzionano offline.";
+"misafir_ad_alani" = "Nome utente o nome";
+"misafir_devam_et" = "Continua come ospite";
+"misafir_modunda_kapali" = "Disattivato in modalità ospite";
 "n_1_4_kategori_adini" = "1/4: Nome della categoria";
 "n_2_4_kategori_simgesini" = "2/4: Icona della categoria";
 "n_2_acik" = "%1$@/2 attivi";

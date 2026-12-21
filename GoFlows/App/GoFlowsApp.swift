@@ -41,7 +41,7 @@ private struct ThemedRoot: View {
 }
 
 /// Uygulama aşamaları (Android `GoFlowsApp`): Splash → Login → Main.
-/// Firebase'de oturum açık kullanıcı varsa giriş atlanır.
+/// Firebase'de oturum açık kullanıcı ya da misafir oturumu varsa giriş atlanır.
 struct RootView: View {
     @State private var auth = AuthManager()
     @State private var showSplash = true
@@ -52,7 +52,8 @@ struct RootView: View {
             if showSplash {
                 SplashView()
                     .transition(.opacity)
-            } else if let userId = auth.currentUserId {
+            } else if let userId = auth.effectiveUserId {
+                // Firebase oturumu ya da misafir oturumu (hesapsız, çevrimdışı) açıksa giriş atlanır.
                 // Hesap değişince ana ekranın tüm durumu sıfırdan kurulur.
                 MainContainer(userId: userId, auth: auth)
                     .id(userId)
@@ -114,8 +115,13 @@ private struct MainContainer: View {
                     }
                 }
                 store = newStore
-                // Telefon, web ve Android aynı veriyi Firestore üzerinden paylaşır.
-                if auth.isFirebaseConfigured { newStore.startCloudSync() }
+                // Telefon, web ve Android aynı veriyi Firestore üzerinden paylaşır. Misafir oturumunda
+                // hesap ve bulut yoktur; eşitleme hiç başlamaz ve ilk açılış sorusu beklemeden sorulur.
+                if auth.isFirebaseConfigured && !GuestSession.isGuestUser(userId) {
+                    newStore.startCloudSync()
+                } else {
+                    newStore.cloudSettingsSeen()
+                }
                 await newStore.refreshRates()
             } catch {
                 loadError = error.localizedDescription

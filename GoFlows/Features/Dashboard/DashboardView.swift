@@ -141,9 +141,9 @@ struct DashboardView: View {
             .onTapGesture {
                 // Uzun basıp bırakınca gelen dokunma yok sayılır (seçim kalsın, kart açılmasın).
                 guard draggingId == nil, Date().timeIntervalSince(lastHoldEnd) > 0.3 else { return }
-                // Android: seçim varken dokunmak kartı açmaz, seçimi kaldırır (bütçe kartı hariç).
-                if selectedId == nil || card.type == .budget {
-                    clearSelection()
+                // Android f5e50bc: düzenleme modunda herhangi bir karta (seçili kart ve bütçe kartı dahil) dokunmak
+                // modu kapatır, kartın ekranını açmaz. Kaldır ve Büyüt/Küçült ayrı dokunma alanlarıdır.
+                if selectedId == nil {
                     // Ürünler kartı henüz etkin değil ("Yakında"): dokununca bir şey açılmaz.
                     guard card.type != .marketPrices else { return }
                     onOpenCard(card.type)
@@ -311,8 +311,9 @@ struct DashboardView: View {
     /// Market fiyatları kartı geniş hâlde üç ürün satırı gösterdiği için daha uzundur.
     private static func height(of card: DashboardCardItem) -> CGFloat {
         if card.type == .marketPrices && card.isExpanded { return 196 }
-        // Geniş bütçe kartı net akış ve kullanılabilir tutar için daha uzundur (Android 186 dp).
-        if card.type == .budget && card.isExpanded { return 186 }
+        // Bütçe kartı net akış ve kullanılabilir tutar için daha uzundur; 186'da "Kullanılabilir" satırı
+        // kesiliyordu (Android c5b7784: geniş 216, dar 136).
+        if card.type == .budget { return card.isExpanded ? 216 : 136 }
         return card.isExpanded ? 120 : 128
     }
 

@@ -16,6 +16,8 @@ struct MainView: View {
     @State private var showCardManager = false
     @State private var showAiHub = false
     @State private var showAccounts = false
+    /// Hesaplar Ayarlar'dan açıldıysa kapanınca Ayarlar'a dönülür, ana sayfaya değil (Android 38751fe).
+    @State private var returnToSettings = false
     @State private var showInvestments = false
     @State private var showFamily = false
     @State private var showVoice = false
@@ -156,9 +158,16 @@ struct MainView: View {
         .sheet(isPresented: $showFamily) {
             FamilyView(store: store)
         }
-        .sheet(isPresented: $showAccounts) {
+        .sheet(isPresented: $showAccounts, onDismiss: {
+            guard returnToSettings else { return }
+            returnToSettings = false
+            // Transfer düzenleyici açılacaksa Ayarlar'a dönülmez.
+            guard editor == nil else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { if editor == nil { showSettings = true } }
+        }) {
             AccountsView(store: store, onNewTransfer: {
-                // Hesaplar sayfası kapanınca transfer düzenleyici açılır.
+                // Hesaplar sayfası kapanınca transfer düzenleyici açılır (Ayarlar'a dönülmez).
+                returnToSettings = false
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { editor = .newTransfer }
             })
         }
@@ -232,13 +241,20 @@ struct MainView: View {
         }
         .sheet(isPresented: $showSettings) {
             SettingsView(store: store, onLogout: onLogout, auth: auth,
-                         onOpenAccounts: { openFromSettings { showAccounts = true } },
-                         onOpenInvestments: { openFromSettings { showInvestments = true } })
+                         onOpenAccounts: { returnToSettings = true; openFromSettings { showAccounts = true } },
+                         onOpenInvestments: { openFromSettings { showInvestments = true } },
+                         guestMode: auth?.isGuest ?? false)
         }
-        // İlk açılışta ülke ve para birimi sorulur; bu cihazda ayarı olan ya da bulutta
-        // ayar belgesi bulunan hesaplara gösterilmez.
-        .fullScreenCover(isPresented: Binding(get: { store.needsRegionSetup }, set: { _ in })) {
+        // İlk açılışta (bu cihazda ayarı yoksa) ülke ve para birimi sorulur; bulutta ayar olsa da sorulur
+        // (Android 1da2114). Soru, bulut ayarının sunucudan ilk yanıtı gelene kadar gösterilmez ki hemen
+        // kapanmasın; çevrimdışıysa 5 sn sonra yine de sorulur.
+        .fullScreenCover(isPresented: Binding(get: { store.needsRegionSetup && store.cloudSettingsChecked }, set: { _ in })) {
             RegionSetupView(store: store)
+        }
+        .task {
+            guard store.needsRegionSetup, !store.cloudSettingsChecked else { return }
+            try? await Task.sleep(for: .seconds(5))
+            store.cloudSettingsSeen()
         }
     }
 
