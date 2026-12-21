@@ -58,6 +58,8 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
 - `Features/Dashboard/SpendingSuggestionCard.swift`: günlük / haftalık / aylık öneri, değişken (tekrarlamayan)
   harcamaların çubuk grafiği ve kesikli öneri çizgisiyle. Kart 5 saniyede bir sağdan sola kendiliğinden kayar
   (sonsuz sayfa; elle kaydırma çalışır, "Hareketi azalt" açıksa durur).
+  Kart sade ve küçüktür (Aralık 2026): başlık + tutar tek satır, 36 pt grafik; açıklama, lejant ve birikim notu
+  gösterilmez (açıklama yalnızca VoiceOver ipucu). Üç sayfa aynı boyda kalır.
 - Hesap `Domain/SpendingSuggestion.swift` (saf, test edilir; Android `SpendingSuggestions.kt` ile aynı): birikim hedefi
   varsa ve ulaşılmadıysa dönem gelirinin %20'sine kadar (bu dönemki katkılar düşülür, hedefe kalanı aşmaz) birikim
   payı ayrılır, günlük limit kalan tutardan hesaplanır.

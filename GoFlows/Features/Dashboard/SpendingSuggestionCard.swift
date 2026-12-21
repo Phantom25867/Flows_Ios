@@ -85,22 +85,11 @@ struct SpendingSuggestionCard: View {
         ]
     }
 
-    /// Birikim hedefi satırı ve vurgulanıp vurgulanmayacağı; harcanabilir tutar yoksa gösterilmez.
-    private func goalNote(_ s: SpendingSuggestion) -> (String, Bool)? {
-        guard snapshot.income > 0, snapshot.safeToSpend > 0 else { return nil }
-        switch s.goalNote {
-        case .noGoal: return (L("oneri_hedef_yok"), false)
-        case .goalReached: return (L("oneri_hedef_tamam"), false)
-        case .alreadySaved: return (L("oneri_birikim_ayrildi"), true)
-        case .reserved: return (L("oneri_birikim_payi", Money.format(s.savingsReserve, showDecimals: false)), true)
-        }
-    }
-
     var body: some View {
         let s = suggestion
         let pages = self.pages(s)
         let current = (position ?? 0) % Self.pageCount
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 6) {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 0) {
                     ForEach(0..<Self.virtualPages, id: \.self) { index in
@@ -115,23 +104,17 @@ struct SpendingSuggestionCard: View {
             .scrollPosition(id: $position)
             .simultaneousGesture(DragGesture(minimumDistance: 5).onChanged { _ in lastTouch = Date() })
 
-            if let note = goalNote(s) {
-                Text(note.0)
-                    .font(.caption2)
-                    .foregroundStyle(note.1 ? GFColor.accent : GFColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
             HStack(spacing: 6) {
                 ForEach(0..<Self.pageCount, id: \.self) { index in
                     Circle()
                         .fill(current == index ? GFColor.accent : GFColor.textSecondary.opacity(0.35))
-                        .frame(width: current == index ? 8 : 6, height: current == index ? 8 : 6)
+                        .frame(width: current == index ? 6 : 5, height: current == index ? 6 : 5)
                 }
             }
             .frame(maxWidth: .infinity)
         }
-        .padding(14)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
         .background(GFColor.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         // Akan yazı gibi: kullanıcı yakın zamanda kaydırmadıysa kart birkaç saniyede bir sola kayar.
         .task(id: reduceMotion) {
@@ -148,15 +131,21 @@ struct SpendingSuggestionCard: View {
     }
 
     private func pageView(_ page: Page) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(page.title).font(.caption).foregroundStyle(GFColor.textSecondary)
-            Text(page.amount).font(.system(size: 21, weight: .bold)).foregroundStyle(GFColor.textPrimary)
-            Text(page.description).font(.caption).foregroundStyle(GFColor.textMuted).lineLimit(2)
-                .frame(maxWidth: .infinity, minHeight: 32, alignment: .topLeading)
+        // Sade görünüm: başlık ve tutar tek satırda, altında küçük grafik. Her satır tek satıra
+        // sabitlendiği için üç sayfa (ve ay/dil değişince) kart hep aynı boyda kalır.
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(page.title).font(.caption).foregroundStyle(GFColor.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 4)
+                Text(page.amount).font(.system(size: 17, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
             SpendingBarChart(bars: page.bars, reference: page.reference, label: page.label)
-                .padding(.top, 8)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(page.description)
     }
 }
 
@@ -179,16 +168,16 @@ private struct SpendingBarChart: View {
 
     var body: some View {
         let maxValue = self.maxValue
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
             ZStack(alignment: .bottom) {
-                HStack(alignment: .bottom, spacing: 8) {
+                HStack(alignment: .bottom, spacing: 6) {
                     ForEach(bars.indices, id: \.self) { i in
                         let bar = bars[i]
                         GeometryReader { geo in
                             ZStack(alignment: .bottom) {
-                                RoundedRectangle(cornerRadius: 6).fill(GFColor.textSecondary.opacity(0.12))
+                                RoundedRectangle(cornerRadius: 4).fill(GFColor.textSecondary.opacity(0.12))
                                 if bar.spent > 0 {
-                                    RoundedRectangle(cornerRadius: 6)
+                                    RoundedRectangle(cornerRadius: 4)
                                         .fill(color(bar).opacity(bar.isCurrent ? 1 : 0.55))
                                         .frame(height: max(geo.size.height * min(bar.spent / maxValue, 1), 3))
                                 }
@@ -207,9 +196,9 @@ private struct SpendingBarChart: View {
                     }
                 }
             }
-            .frame(height: 64)
+            .frame(height: 36)
 
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 ForEach(bars.indices, id: \.self) { i in
                     let bar = bars[i]
                     Text(label(bar))
@@ -218,25 +207,6 @@ private struct SpendingBarChart: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                         .frame(maxWidth: .infinity)
-                }
-            }
-
-            HStack(spacing: 4) {
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(reference > 0 ? GFColor.accent : GFColor.textSecondary)
-                    .frame(width: 8, height: 8)
-                Text(L("oneri_harcanan")).font(.system(size: 10)).foregroundStyle(GFColor.textSecondary)
-                if reference > 0 {
-                    Path { p in
-                        p.move(to: CGPoint(x: 0, y: 1))
-                        p.addLine(to: CGPoint(x: 14, y: 1))
-                    }
-                    .stroke(GFColor.textPrimary.opacity(0.7), style: StrokeStyle(lineWidth: 2, dash: [3, 2]))
-                    .frame(width: 14, height: 2)
-                    .padding(.leading, 8)
-                    Text("\(L("oneri_cizgisi")) \(Money.format(reference, showDecimals: false))")
-                        .font(.system(size: 10))
-                        .foregroundStyle(GFColor.textSecondary)
                 }
             }
         }
