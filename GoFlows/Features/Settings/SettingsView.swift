@@ -786,7 +786,7 @@ struct SettingsView: View {
         let supported: Set<String> = ["tr", "en", "de", "fr", "es", "pt", "it", "pl", "ja", "ko"]
         return URL(string: "https://flowsbudget.app/privacy/?lang=\(supported.contains(code) ? code : "en")")!
     }
-    private static let supportEmail = "gokhan.sanay@gmail.com"
+    private static let supportEmail = "support@flowsbudget.app"
 
     /// Destek adresine e-posta taslağı açar (Android `sendFeedbackEmail`); gövdeye sürüm ve cihaz bilgisi eklenir.
     private func sendFeedback() {
