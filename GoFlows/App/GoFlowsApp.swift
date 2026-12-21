@@ -63,7 +63,7 @@ struct RootView: View {
             }
         }
         .task {
-            try? await Task.sleep(for: .milliseconds(900))
+            try? await Task.sleep(for: .milliseconds(1200))  // Android ile aynı süre
             withAnimation(.easeOut(duration: 0.3)) { showSplash = false }
             if auth.currentUserId != nil { _ = await auth.verifySessionOnServer() }
         }
@@ -124,14 +124,20 @@ private struct MainContainer: View {
     }
 }
 
+/// Açılış ekranı (Android `SplashScreen.kt`): `AppSplash` görseli tam ekran gösterilir ve ekran oranına göre
+/// kırpılır (logo ortada, kenarlarda yalnızca düz arka plan kesilir). Arka plan (`LaunchBackground`) görselin
+/// rengiyle aynıdır; sistemin açılış ekranından geçiş fark edilmez.
 struct SplashView: View {
     var body: some View {
-        VStack(spacing: 16) {
-            AppLogo(size: 84)
-            Text("Flows")
-                .font(.system(size: 30, weight: .heavy, design: .rounded))
-                .foregroundStyle(GFColor.textPrimary)
-        }
+        Color("LaunchBackground")
+            .overlay {
+                Image("AppSplash")
+                    .resizable()
+                    .scaledToFill()
+                    .accessibilityLabel(Text(verbatim: "Flows"))
+            }
+            .clipped()
+            .ignoresSafeArea()
     }
 }
 
