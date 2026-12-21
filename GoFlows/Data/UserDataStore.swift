@@ -140,7 +140,8 @@ enum DashboardCardType: String, CaseIterable, Codable, Identifiable {
     }
 
     var defaultExpanded: Bool { self == .budget || self == .limits || self == .marketPrices }
-    var defaultVisible: Bool { ![.cards, .limits, .goals].contains(self) }
+    /// İlk açılışta tüm kartlar açık gelir; kullanıcının kayıtlı düzeni bunu ezmez.
+    var defaultVisible: Bool { true }
 }
 
 struct DashboardCardItem: Codable, Equatable, Identifiable {
