@@ -36,6 +36,7 @@ struct TransactionsView: View {
     /// Kategori filtresi: yerleşik ya da özel kategorinin kimliği.
     @State private var categoryFilter: String?
     @State private var selection = Set<String>()
+    @State private var showCategoryFilter = false
 
     private var selecting: Bool { !selection.isEmpty }
 
@@ -80,6 +81,9 @@ struct TransactionsView: View {
             selection.removeAll()
         }
         .onChange(of: store.settings.budgetStartDay) { _, _ in period = BudgetPeriod.current }
+        .sheet(isPresented: $showCategoryFilter) {
+            CategoryFilterSheet(store: store, selectedId: categoryFilter) { categoryFilter = $0 }
+        }
     }
 
     private struct SelectionScope: Equatable {
@@ -246,10 +250,8 @@ struct TransactionsView: View {
             .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(GFColor.divider))
 
-            Menu {
-                Button(L("tum_kategoriler")) { categoryFilter = nil }
-                Section(L("giderler")) { categoryOptions(.EXPENSE) }
-                Section(L("gelirler")) { categoryOptions(.INCOME) }
+            Button {
+                showCategoryFilter = true
             } label: {
                 let active = categoryFilter != nil
                 Image(systemName: "slider.horizontal.3")
@@ -259,20 +261,8 @@ struct TransactionsView: View {
                     .background(active ? GFColor.cardActive : GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(active ? GFColor.accent : GFColor.divider))
             }
+            .buttonStyle(.borderless)
             .accessibilityLabel(L("kategori_filtresi"))
-        }
-    }
-
-    /// Yerleşik kategoriler ve ardından kullanıcının eklediği kategoriler.
-    @ViewBuilder
-    private func categoryOptions(_ type: TransactionType) -> some View {
-        ForEach(TransactionCategory.selectable(for: type)) { category in
-            Button { categoryFilter = category.id } label: { Label(category.label, systemImage: category.symbol) }
-        }
-        ForEach(store.customCategories(of: type), id: \.id) { custom in
-            Button { categoryFilter = custom.id } label: {
-                Label(custom.nameKey, systemImage: MaterialSymbol.sf(custom.iconName))
-            }
         }
     }
 
@@ -301,6 +291,77 @@ struct TransactionsView: View {
         let whole = item.amount.isFinite && abs(item.amount) < 1e15 ? String(Int64(item.amount.rounded())) : ""
         return [item.title, item.note, store.categoryDisplay(for: item).label,
                 store.subCategoryName(item.subCategoryId) ?? "", Money.inputText(item.amount), whole]
+    }
+}
+
+/// "Kategoriye Göre Filtrele" (Android `CategoryPickerDialog`): "Tüm Kategoriler", yerleşik kategoriler (gider, sonra
+/// gelir) ve kullanıcının eklediği kategoriler; her satırda kategorinin simgesi ve rengi, seçili satır renkli.
+/// Dokununca seçip kapanır.
+private struct CategoryFilterSheet: View {
+    let store: FinanceStore
+    let selectedId: String?
+    let onSelect: (String?) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 8) {
+                    row(id: nil, label: L("tum_kategoriler"), symbol: nil, color: GFColor.accent)
+                    ForEach(TransactionCategory.allCases.filter { $0 != .TRANSFER }) { category in
+                        row(id: category.id, label: category.label, symbol: category.symbol, color: category.color)
+                    }
+                    ForEach(store.customCategories, id: \.id) { custom in
+                        row(id: custom.id, label: custom.nameKey, symbol: MaterialSymbol.sf(custom.iconName),
+                            color: Color(hex: custom.colorHex))
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+            }
+            .background(GFColor.card.ignoresSafeArea())
+            .navigationTitle(L("kategoriye_gore_filtrele"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("kapat")) { dismiss() }
+                        .bold()
+                        .tint(GFColor.accent)
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func row(id: String?, label: String, symbol: String?, color: Color) -> some View {
+        let active = selectedId == id
+        return Button {
+            onSelect(id)
+            dismiss()
+        } label: {
+            HStack(spacing: 10) {
+                if let symbol {
+                    Image(systemName: symbol)
+                        .font(.system(size: 17))
+                        .foregroundStyle(color)
+                        .frame(width: 22)
+                        .accessibilityHidden(true)
+                }
+                Text(label)
+                    .font(.system(size: 15, weight: id == nil ? .semibold : .medium))
+                    .foregroundStyle(GFColor.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, id == nil ? 12 : 10)
+            .background(active ? (id == nil ? GFColor.cardActive : color.opacity(0.22)) : GFColor.card,
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 }
 
