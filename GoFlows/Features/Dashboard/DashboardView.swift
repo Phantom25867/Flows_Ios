@@ -620,9 +620,9 @@ private struct DashboardCardView: View {
     // bazı Mac'lerde "unable to type-check this expression in reasonable time" hatası verebiliyor.
     private var accountsValue: String {
         let prefix: String = figures.accountsTotalApproximate ? "≈ " : ""
-        let sign: String = figures.accountsTotal < 0 ? "-" : ""
-        let amount: String = Money.format(figures.accountsTotal)
-        return prefix + sign + amount
+        // Android gibi `formatSignedBalance`: "Bakiyeleri gizle" açıkken eksi işareti de gizlenir ("-•••••" olmaz).
+        let amount: String = formatSignedBalance(figures.accountsTotal, currency: figures.mainCurrency)
+        return prefix + amount
     }
 
     private var investmentsValue: String {
