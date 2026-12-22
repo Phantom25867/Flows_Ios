@@ -62,6 +62,7 @@ struct DashboardView: View {
             // Boş alana dokununca seçim kalkar.
             .background(Color.clear.contentShape(Rectangle()).onTapGesture { clearSelection() })
         }
+        .coordinateSpace(name: Self.scrollSpace)
         .scrollDisabled(draggingId != nil)
         .background(GFColor.background.ignoresSafeArea())
         .sensoryFeedback(.impact(weight: .medium), trigger: draggingId) { _, new in new != nil }
@@ -127,9 +128,16 @@ struct DashboardView: View {
                     removeBadge(card)
                 }
             }
-            .overlay(alignment: .top) {
+            .overlay {
                 if isSelected && draggingId == nil {
-                    sizeButton(card)
+                    // Android `EditSizePopup`: düğme kartın üstüne konur; görünen alanın tepesinde yer yoksa
+                    // (ör. ilk satırda üst çubuğun altına kaçacaksa) kartın altına.
+                    GeometryReader { proxy in
+                        let roomAbove = proxy.frame(in: .named(Self.scrollSpace)).minY >= Self.sizeButtonRoom
+                        sizeButton(card)
+                            .position(x: proxy.size.width / 2,
+                                      y: roomAbove ? -Self.sizeButtonRoom / 2 : proxy.size.height + Self.sizeButtonRoom / 2)
+                    }
                 }
             }
             .scaleEffect(isDragging ? 1.03 : (isSelected ? 0.9 : 1))
@@ -203,8 +211,12 @@ struct DashboardView: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
-        .offset(y: -44)
     }
+
+    /// Büyüt/Küçült düğmesinin kart dışında kapladığı yükseklik (düğme ~32 + 8 boşluk + pay).
+    private static let sizeButtonRoom: CGFloat = 44
+    /// Kaydırma alanının görünen çerçevesi; kartın ekrandaki yerini (üst boşluğu) ölçmek için.
+    private static let scrollSpace = "dashboardScroll"
 
     /// Uzun basma tamamlandı (Android `onDragStart`): kart seçilir, sürükleme başlar.
     private func startDrag(_ card: DashboardCardItem, at location: CGPoint?) {
