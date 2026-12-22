@@ -582,13 +582,22 @@ final class FinanceStore {
         upsert(paid)
     }
 
-    /// Tüm işlemleri, hesapları (ana hesap hariç) ve kişisel verileri siler.
+    /// Tüm işlemleri, hesapları ve kişisel verileri siler; yalnızca boş ana hesap kalır (Android `onClearAllData`).
     func resetAllData() {
         try? context.delete(model: TransactionRecord.self)
         try? context.delete(model: AssetTradeRecord.self)
         try? context.delete(model: AssetRecord.self)
         let others = (try? context.fetch(FetchDescriptor<AccountRecord>())) ?? []
         for account in others where account.id != AccountBalances.defaultAccountId { context.delete(account) }
+        if let main = others.first(where: { $0.id == AccountBalances.defaultAccountId }) {
+            main.name = ""
+            main.type = AccountType.BANK.rawValue
+            main.currencyCode = mainCurrency.code
+            main.openingBalance = 0
+            main.colorHex = "#10B981"
+            main.sortOrder = 0
+            main.isArchived = false
+        }
         categoryLimits = [:]
         savingsContributions = []
         savingsTarget = 0
@@ -622,6 +631,7 @@ final class FinanceStore {
         payload.savingsContributions = savingsContributions
         payload.savingsTarget = savingsTarget
         payload.savingsCurrent = savingsCurrent
+        payload.monthlyLimit = monthlyLimit
         payload.mainCurrency = mainCurrency
         payload.accounts = accounts.map {
             BackupAccount(id: $0.id, name: $0.name, type: AccountType.fromStorage($0.type), currencyCode: $0.currencyCode,
@@ -714,6 +724,10 @@ final class FinanceStore {
         if let current = payload.savingsCurrent {
             savingsCurrent = current
             prefs.set(savingsCurrent, forKey: "savings_current")
+        }
+        if let limit = payload.monthlyLimit {
+            monthlyLimit = limit
+            prefs.set(monthlyLimit, forKey: "monthly_limit")
         }
         // Limitler ve birikim yedeğin ana biriminde olduğu için ana birim de ondan alınır (çevirmeden).
         if let currency = payload.mainCurrency {

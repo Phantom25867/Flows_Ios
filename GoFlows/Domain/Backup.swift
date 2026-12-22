@@ -65,6 +65,7 @@ struct BackupPayload: Equatable {
     var savingsContributions: [SavingsContribution]?
     var savingsTarget: Double?
     var savingsCurrent: Double?
+    var monthlyLimit: Double?
     var mainCurrency: AppCurrency?
     var accounts: [BackupAccount]?
     var assets: [BackupAsset]?
@@ -93,6 +94,8 @@ enum BackupCodec {
         }
         if let value = payload.savingsTarget { root["savings_target"] = value }
         if let value = payload.savingsCurrent { root["savings_current"] = value }
+        // 0 de yazılır: alan yoksa geri yüklemede mevcut limit kalır ve silinmiş limit geri gelirdi.
+        if let value = payload.monthlyLimit { root["monthly_limit"] = value.isFinite ? max(value, 0) : 0 }
         if let currency = payload.mainCurrency { root["main_currency"] = currency.code }
         if let accounts = payload.accounts {
             root["accounts_json"] = json(accounts.map {
@@ -160,7 +163,7 @@ enum BackupCodec {
         // Hiçbir tanıdık alanı olmayan dosya yedek sayılmaz.
         let known = ["transactions_json", "category_limits_json", "savings_contributions_json", "savings_target",
                      "savings_current", "main_currency", "accounts_json", "investments_json", "custom_categories_json"]
-        guard known.contains(where: { root[$0] != nil }) else { return nil }
+        guard known.contains(where: { root[$0] != nil }), isWellFormed(root) else { return nil }
 
         var payload = BackupPayload()
         if let text = nonBlank(root["transactions_json"]) { payload.transactions = decodeTransactions(text) }
@@ -168,6 +171,7 @@ enum BackupCodec {
         if let text = nonBlank(root["savings_contributions_json"]) { payload.savingsContributions = decodeContributions(text) }
         payload.savingsTarget = money(root["savings_target"])
         payload.savingsCurrent = money(root["savings_current"])
+        payload.monthlyLimit = money(root["monthly_limit"])
         payload.mainCurrency = AppCurrency.fromCode(root["main_currency"] as? String)
         if let text = nonBlank(root["accounts_json"]) { payload.accounts = decodeAccounts(text) }
         if let text = nonBlank(root["investments_json"]), let (assets, trades) = decodeInvestments(text) {
@@ -176,6 +180,39 @@ enum BackupCodec {
         }
         if let text = nonBlank(root["custom_categories_json"]) { payload.customCategories = decodeCategories(text) }
         return payload
+    }
+
+    /// Geri yüklemeden önce yapı denetimi (Android `BackupValidation`): bozuk bir bölüm ya da hiç okunabilir işlemi
+    /// olmayan dolu bir liste varsa yedek reddedilir, mevcut veriye dokunulmaz.
+    private static func isWellFormed(_ root: [String: Any]) -> Bool {
+        let sections: [(key: String, isArray: Bool)] = [
+            ("transactions_json", true), ("category_limits_json", false), ("savings_contributions_json", true),
+            ("accounts_json", true), ("investments_json", false), ("custom_categories_json", true),
+        ]
+        for section in sections {
+            guard let value = root[section.key] else { continue }
+            guard let text = value as? String else { return false }
+            // Boş bölüm "bu yedekte yok" demektir.
+            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { continue }
+            guard let nested = parse(text) else { return false }
+            if section.isArray {
+                guard let array = nested as? [Any] else { return false }
+                if section.key == "transactions_json", !array.isEmpty, !array.contains(where: isReadableTransaction) { return false }
+            } else if !(nested is [String: Any]) {
+                return false
+            }
+        }
+        for key in ["savings_target", "savings_current"] {
+            if let value = root[key], double(value) == nil { return false }
+        }
+        return true
+    }
+
+    /// Uygulamanın okuyabileceği bir işlem kaydı mı (tür ve pozitif tutar)?
+    private static func isReadableTransaction(_ element: Any) -> Bool {
+        guard let obj = element as? [String: Any], TransactionType(rawValue: obj["type"] as? String ?? "") != nil,
+              let amount = double(obj["amount"]) else { return false }
+        return amount > 0
     }
 
     private static func parse(_ text: String) -> Any? {

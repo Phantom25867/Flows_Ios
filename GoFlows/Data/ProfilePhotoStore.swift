@@ -6,8 +6,10 @@ enum ProfilePhotoStore {
     /// Kaydedilen fotoğrafın en uzun kenarı; avatar en çok 52 pt gösterildiği için yeterli.
     private static let maxPixelSize: CGFloat = 512
 
-    private static var directory: URL? {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+    private static func directory(for userId: String) -> URL? {
+        // Misafirin fotoğrafı yedekten dışlanan klasörde tutulur (Android `avatars/guest`).
+        if GuestSession.isGuestUser(userId) { return UserDataStore.guestDirectory() }
+        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
             .appendingPathComponent("profile", isDirectory: true)
     }
 
@@ -15,7 +17,7 @@ enum ProfilePhotoStore {
         // Kullanıcı kimliği dosya adında güvenli olsun diye harf/rakam dışı karakterler atılır.
         let safe = userId.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }
         let name = safe.isEmpty ? "local" : String(safe)
-        return directory?.appendingPathComponent("profile_avatar_\(name).jpg")
+        return directory(for: userId)?.appendingPathComponent("profile_avatar_\(name).jpg")
     }
 
     static func load(userId: String) -> UIImage? {
@@ -25,7 +27,7 @@ enum ProfilePhotoStore {
 
     /// Fotoğrafı küçültüp JPEG olarak kaydeder; kaydedilen görseli döndürür, başarısızsa nil.
     static func save(_ image: UIImage, userId: String) -> UIImage? {
-        guard let directory, let url = fileURL(for: userId) else { return nil }
+        guard let directory = directory(for: userId), let url = fileURL(for: userId) else { return nil }
         let scaled = downscaled(image)
         guard let data = scaled.jpegData(compressionQuality: 0.85) else { return nil }
         do {

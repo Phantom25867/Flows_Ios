@@ -359,12 +359,16 @@ struct MainView: View {
         return prefill
     }
 
+    private var isGuest: Bool { GuestSession.isGuestUser(store.userId) }
+
     private func openCard(_ type: DashboardCardType) {
         switch type {
         case .accounts: showAccounts = true
         case .budget, .limits, .savings, .goals, .payments: selectedTab = .budget
         case .cards: selectedTab = .reports
         case .investments: showInvestments = true
+        // Misafir hesapsızdır: aile ve ortak fiyatlar bulut özellikleridir, bu yüzden kapalıdır.
+        case .family where isGuest, .marketPrices where isGuest: withAnimation { toast = L("misafir_modunda_kapali") }
         case .family: showFamily = true
         case .marketPrices: showMarketPrices = true
         }

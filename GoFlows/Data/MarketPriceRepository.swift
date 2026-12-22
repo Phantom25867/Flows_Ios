@@ -61,8 +61,9 @@ final class MarketPriceRepository {
     }
 
     // Firestore yalnızca kullanıldığında açılır (Firebase yapılandırılmamış ortamda çökmesin).
-    /// Firebase yapılandırılmamışsa (GoogleService-Info.plist yok) Firestore'a hiç dokunulmaz.
-    private var isAvailable: Bool { FirebaseApp.app() != nil }
+    /// Firebase yapılandırılmamışsa (GoogleService-Info.plist yok) ya da oturum misafirse (hesapsız, verisi yalnızca
+    /// cihazda) Firestore'a hiç dokunulmaz.
+    private var isAvailable: Bool { FirebaseApp.app() != nil && !GuestSession.isGuestUser(uid) }
     private var db: Firestore { Firestore.firestore() }
     private var userDoc: DocumentReference { db.collection("users").document(uid) }
     private var stateRef: DocumentReference { userDoc.collection(Self.creditsCollection).document("state") }

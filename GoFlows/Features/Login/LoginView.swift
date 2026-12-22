@@ -257,7 +257,7 @@ struct LoginView: View {
                 prefs.set(profile.email, forKey: "profile_email")
                 if !profile.displayName.isEmpty { prefs.set(profile.displayName, forKey: "profile_name") }
             } catch {
-                show(AuthManager.errorMessage(error), error: true)
+                show(isRegister ? AuthManager.errorMessage(error) : AuthManager.signInErrorMessage(error), error: true)
             }
         }
     }

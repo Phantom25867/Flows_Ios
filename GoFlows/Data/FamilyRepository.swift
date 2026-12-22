@@ -58,6 +58,8 @@ final class FamilyRepository {
     let uid: String
     /// Kullanıcının açtığı davet kodları burada hatırlanır; aile silinirken bunlar da silinir (kodlar listelenemez).
     private let prefs: UserDefaults?
+    /// Misafirde aile ile ilgili hiçbir uzak çağrı yapılmaz.
+    private var remote: Bool { !GuestSession.isGuestUser(uid) }
     private let db = Firestore.firestore()
     @ObservationIgnored private var householdListener: ListenerRegistration?
     @ObservationIgnored private var childListeners: [ListenerRegistration] = []
@@ -77,7 +79,8 @@ final class FamilyRepository {
     // MARK: Dinleme
 
     func start() {
-        guard householdListener == nil else { return }
+        // Misafir hesapsızdır; aile (ortak bütçe) bulut özelliğidir, dinleyici açılmaz.
+        guard remote, householdListener == nil else { return }
         let uid = self.uid
         householdListener = householdsRef.whereField("memberUids", arrayContains: uid)
             .addSnapshotListener(includeMetadataChanges: true) { [weak self] snapshot, error in
@@ -160,6 +163,7 @@ final class FamilyRepository {
     /// Yeni aile kurar; kullanıcı zaten bir aileye üyeyse `FamilyError.alreadyInFamily` fırlatır.
     /// [periodStartDay] kurucunun kişisel bütçe dönemi başlangıç günüdür; ailenin ortak günü olur.
     func createHousehold(name: String, myName: String, mainCurrency: String, periodStartDay: Int) async throws {
+        guard remote else { throw FamilyError.offline }
         if household != nil { throw FamilyError.alreadyInFamily }
         let existing = try await findMyHouseholdsOnServer()
         if !existing.isEmpty { throw FamilyError.alreadyInFamily }
@@ -190,6 +194,7 @@ final class FamilyRepository {
 
     /// Davet koduyla aileye katılır. Ağ hatasında `FamilyError.offline` fırlatır.
     func join(rawCode: String, myName: String) async throws -> JoinResult {
+        guard remote else { throw FamilyError.offline }
         let code = FamilyModels.normalizeInviteCode(rawCode)
         guard FamilyModels.isValidInviteCode(code) else { return .invalidCode }
         if household != nil { return .alreadyInFamily }

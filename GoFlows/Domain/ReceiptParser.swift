@@ -418,10 +418,11 @@ private func maskNoise(_ text: String) -> String {
     return blankOut(dateOrTime, blankOut(leadingPercent, withoutNbsp))
 }
 
-private func roundMoney(_ value: Double, _ fractionDigits: Int) -> Double {
+/// Tutarı ondalık basamağa yuvarlar. Yarı değerler yukarı yuvarlanır (Android `HALF_UP`, uygulamanın geri kalanı gibi);
+/// çift sayıya yuvarlama 0,125 gibi tutarları 0,12 yapardı.
+func roundMoney(_ value: Double, _ fractionDigits: Int) -> Double {
     guard value.isFinite else { return 0 }
-    let factor = pow(10.0, Double(min(max(fractionDigits, 0), 4)))
-    return (value * factor).rounded(.toNearestOrEven) / factor
+    return Money.round(value, fractionDigits: min(max(fractionDigits, 0), 4))
 }
 
 /// Para biriminin ondalık basamağına göre binlik/ondalık ayıracını çözer.

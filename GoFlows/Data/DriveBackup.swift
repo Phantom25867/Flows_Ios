@@ -123,10 +123,22 @@ enum DriveBackup {
         return try await listFiles(token, folder: folder)
     }
 
+    /// Klasördeki bütün yedekler (sayfa sayfa). Tek sayfa yetmez: elle alınan yedekler hiç silinmediği için
+    /// klasör büyür ve budama eski otomatik yedekleri hiç görmezdi (Android ffac012).
     private static func listFiles(_ token: String, folder: String) async throws -> [DriveBackupFile] {
-        let query = "\(DriveApi.api)/files?spaces=drive&pageSize=50&orderBy=\(DriveApi.enc("modifiedTime desc"))"
-            + "&fields=\(DriveApi.enc("files(id,name,modifiedTime,size)"))&q=\(DriveApi.enc(DriveApi.backupsQuery(folder)))"
-        return DriveApi.parseBackupList(try await request(token, "GET", query))
+        let base = "\(DriveApi.api)/files?spaces=drive&pageSize=100&orderBy=\(DriveApi.enc("modifiedTime desc"))"
+            + "&fields=\(DriveApi.enc("nextPageToken,files(id,name,modifiedTime,size)"))&q=\(DriveApi.enc(DriveApi.backupsQuery(folder)))"
+        var all: [DriveBackupFile] = []
+        var pageToken: String?
+        var pages = 0
+        repeat {
+            let query = base + (pageToken.map { "&pageToken=\(DriveApi.enc($0))" } ?? "")
+            let body = try await request(token, "GET", query)
+            all += DriveApi.parseBackupList(body)
+            pageToken = DriveApi.parseNextPageToken(body)
+            pages += 1
+        } while pageToken != nil && pages < DriveApi.maxListPages
+        return all
     }
 
     static func download(_ fileId: String) async throws -> String {

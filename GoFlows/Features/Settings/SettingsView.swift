@@ -61,7 +61,6 @@ struct SettingsView: View {
     @State private var showPhotoLibrary = false
     @State private var showPhotoCamera = false
     @State private var profilePhotoItem: PhotosPickerItem?
-    @AppStorage("goflows_last_backup_at") private var lastBackupAt: Double = 0
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -409,8 +408,7 @@ struct SettingsView: View {
                 if dataOpen {
                 Section {
                     DisclosureGroup(isExpanded: $sessionOpen) {
-                    Button(L("tum_verileri_sifirla"), role: .destructive) { confirmReset = true }
-                        .guestLocked(guestMode)
+                    Button(L("tum_verileri_sifirla"), role: .destructive) { confirmReset = true }  // Misafirde de açık: verisi yalnızca bu cihazdadır.
                     if guestMode {
                         Button(role: .destructive) {} label: {
                             VStack(alignment: .leading, spacing: 2) {
@@ -598,8 +596,10 @@ struct SettingsView: View {
     }
 
     private var backupSubtitle: String {
-        guard lastBackupAt > 0 else { return L("tum_verilerini_json_dosyasi") }
-        let date = Date(timeIntervalSince1970: lastBackupAt / 1000)
+        // Yalnızca doğrulanan Drive yedeği gösterilir; paylaşım ve e-posta pencereleri iptal edilebilir.
+        let last = DriveBackup.lastBackupAt(store.prefs)
+        guard last > 0 else { return L("tum_verilerini_json_dosyasi") }
+        let date = Date(millis: last)
         return L("son") + date.formatted(.dateTime.day().month().year().hour().minute().locale(L10n.locale))
     }
 
@@ -607,7 +607,6 @@ struct SettingsView: View {
     private func exportBackup() {
         if let url = writeTemporary(name: "goflows_yedek.json", content: store.makeBackup()) {
             shareFile = ShareFile(url: url)
-            lastBackupAt = Double(Int64.nowMillis)
         } else {
             toast = L("yedek_olusturulamadi")
         }
@@ -621,7 +620,6 @@ struct SettingsView: View {
         }
         if let url = writeTemporary(name: DriveApi.backupFileName(), content: store.makeBackup()) {
             mailFile = ShareFile(url: url)
-            lastBackupAt = Double(Int64.nowMillis)
         } else {
             toast = L("yedek_olusturulamadi")
         }

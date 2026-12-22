@@ -96,6 +96,7 @@ private struct MainContainer: View {
                     }
                     .onChange(of: scenePhase) { _, phase in
                         if phase == .background && store.settings.biometricLockEnabled { locked = true }
+                        if phase == .background && GuestSession.isGuestUser(userId) { UserDataStore.excludeGuestDefaultsFromBackup() }
                     }
             } else if let loadError {
                 ContentUnavailableView(L("beklenmeyen_bir_hata_olustu"), systemImage: "exclamationmark.triangle", description: Text(loadError))

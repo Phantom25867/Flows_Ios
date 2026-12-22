@@ -12,12 +12,19 @@ enum MoneyPreferences {
 
 enum Money {
     static func round(_ value: Double, fractionDigits: Int = 2) -> Double {
-        let decimal = NSDecimalNumber(value: value)
+        guard value.isFinite else { return value }
+        // Tutarın yazılı hâli yuvarlanır (Android `BigDecimal.valueOf`); ikili gösterim 1,005 gibi yarıları aşağı çekerdi.
+        let decimal = NSDecimalNumber(string: "\(value)", locale: Locale(identifier: "en_US_POSIX"))
         let handler = NSDecimalNumberHandler(
             roundingMode: .plain, scale: Int16(fractionDigits),
             raiseOnExactness: false, raiseOnOverflow: false, raiseOnUnderflow: false, raiseOnDivideByZero: false
         )
-        return decimal.rounding(accordingToBehavior: handler).doubleValue
+        return nearestDouble(decimal.rounding(accordingToBehavior: handler))
+    }
+
+    /// `NSDecimalNumber.doubleValue` son basamakta sapabilir (6,98 → 6,9799…); metinden okumak en yakın değeri verir.
+    private static func nearestDouble(_ number: NSDecimalNumber) -> Double {
+        Double(number.stringValue) ?? number.doubleValue
     }
 
     /// Tutarı para birimi sembolüyle, seçili ülkenin biçim kurallarına göre yazar
@@ -152,7 +159,7 @@ enum Money {
             roundingMode: .plain, scale: 2,
             raiseOnExactness: false, raiseOnOverflow: false, raiseOnUnderflow: false, raiseOnDivideByZero: false
         )
-        let rounded = NSDecimalNumber(decimal: value).rounding(accordingToBehavior: handler).doubleValue
+        let rounded = nearestDouble(NSDecimalNumber(decimal: value).rounding(accordingToBehavior: handler))
         guard rounded.isFinite, allowZero || rounded > 0 else { return nil }
         return rounded
     }
