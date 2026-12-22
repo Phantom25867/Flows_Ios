@@ -310,13 +310,12 @@ struct DashboardView: View {
                                           height: { index, _ in height(of: cards[index]) }).frames
     }
 
-    /// Market fiyatları kartı geniş hâlde üç ürün satırı gösterdiği için daha uzundur.
+    /// Kart yükseklikleri Android `DashboardCardItem` ile aynı (b379dab): geniş 142, dar 120. Bütçe kartı daha
+    /// uzundur (geniş 172: başlık, net akış, gelir/gider; dar 136: dört satır). Ürünler kartı "Yakında" olduğu
+    /// için ürün satırı göstermez, özel yüksekliği yoktur.
     private static func height(of card: DashboardCardItem) -> CGFloat {
-        if card.type == .marketPrices && card.isExpanded { return 196 }
-        // Bütçe kartı net akış ve kullanılabilir tutar için daha uzundur; 186'da "Kullanılabilir" satırı
-        // kesiliyordu (Android c5b7784: geniş 216, dar 136).
-        if card.type == .budget { return card.isExpanded ? 216 : 136 }
-        return card.isExpanded ? 142 : 128
+        if card.type == .budget { return card.isExpanded ? 172 : 136 }
+        return card.isExpanded ? 142 : 120
     }
 
     private func toggle(_ card: DashboardCardItem, _ keyPath: WritableKeyPath<DashboardCardItem, Bool>) {
@@ -580,6 +579,7 @@ private struct DashboardCardView: View {
         let netText = formatSignedBalance(net, currency: figures.mainCurrency)
         let availableColor = figures.availableToSpend < 0 ? GFColor.red : GFColor.textPrimary
         let availableText = formatSignedBalance(figures.availableToSpend, currency: figures.mainCurrency)
+        // Geniş kartta "Kullanılabilir" satırı yok (Android b379dab); dar kart dört satırıyla kalır.
         if card.isExpanded {
             VStack(spacing: 8) {
                 Text(L("butce")).font(.system(size: 17, weight: .bold)).foregroundStyle(GFColor.textPrimary)
@@ -598,10 +598,6 @@ private struct DashboardCardView: View {
                         Text(L("gider")).font(.caption).foregroundStyle(GFColor.textSecondary)
                         Text(Money.format(figures.monthlyExpense)).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.red)
                     }
-                }
-                HStack(spacing: 6) {
-                    Text(L("kullanilabilir")).font(.caption).foregroundStyle(GFColor.textSecondary)
-                    Text(availableText).font(.system(size: 13, weight: .semibold)).foregroundStyle(availableColor).lineLimit(1)
                 }
             }
             .padding(16)
