@@ -603,7 +603,7 @@ struct SettingsView: View {
         }
     }
 
-    /// Oturum ve veriler: verileri sıfırlama (misafirde de açık; verisi yalnızca bu cihazdadır) ve hesabı silme.
+    /// Oturum ve veriler: verileri sıfırlama (misafirde de açık; verisi yalnızca bu cihazdadır), çıkış ve hesabı silme.
     private var sessionCard: some View {
         SettingsCardBox {
             SettingsExpandableRow(symbol: "person.crop.circle.badge.exclamationmark", title: L("oturum_ve_veriler"),
@@ -611,6 +611,12 @@ struct SettingsView: View {
                 SettingsSubRow(symbol: "trash", title: L("tum_verileri_sifirla"), subtitle: L("tum_islemleri_limitleri_ve"),
                                titleColor: GFColor.red) {
                     confirmReset = true
+                }
+                SettingsSubDivider()
+                // Profil kartındaki çıkış düğmesiyle aynı onay (Android); misafirde de açık.
+                SettingsSubRow(symbol: "rectangle.portrait.and.arrow.right", title: L("hesaptan_cikis_yap"),
+                               subtitle: L("oturumu_kapat_ve_giris"), titleColor: GFColor.red) {
+                    confirmLogout = true
                 }
                 if guestMode {
                     SettingsSubDivider()
