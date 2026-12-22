@@ -702,7 +702,7 @@ private struct MarketPricesCardContent: View {
         .saturation(0.35)
         .opacity(0.45)
         .overlay {
-            Text(L("ios_coming_soon"))
+            Text(L("products_coming_soon"))
                 .font(.system(size: expanded ? 15 : 13, weight: .bold))
                 .foregroundStyle(GFColor.textPrimary)
                 .padding(.horizontal, 14)
@@ -712,7 +712,7 @@ private struct MarketPricesCardContent: View {
                 .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L("products_title") + ", " + L("ios_coming_soon"))
+        .accessibilityLabel(L("products_title") + ", " + L("products_coming_soon"))
         .accessibilityAddTraits(.isStaticText)
     }
 }
@@ -788,23 +788,31 @@ private struct CardManagerView: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(store.dashboardCards) { card in
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(card.type.title).font(.body.weight(.semibold))
-                            Text(card.type.description).font(.caption).foregroundStyle(GFColor.textSecondary)
+                Section {
+                    ForEach(store.dashboardCards) { card in
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(card.type.title).font(.body.weight(.semibold))
+                                Text(card.type.description).font(.caption).foregroundStyle(GFColor.textSecondary)
+                            }
+                            Spacer()
+                            Toggle("", isOn: binding(for: card)).labelsHidden()
                         }
-                        Spacer()
-                        Toggle("", isOn: binding(for: card)).labelsHidden()
+                        .listRowBackground(GFColor.card)
                     }
-                    .listRowBackground(GFColor.card)
+                    .onMove { from, to in store.dashboardCards.move(fromOffsets: from, toOffset: to) }
+                } header: {
+                    // Android `CardManagerSheetContent` açıklaması.
+                    Text(L("gorunmesini_istedigin_kartlari"))
+                        .font(.footnote)
+                        .foregroundStyle(GFColor.textSecondary)
+                        .textCase(nil)
                 }
-                .onMove { from, to in store.dashboardCards.move(fromOffsets: from, toOffset: to) }
             }
             .environment(\.editMode, .constant(.active))
             .scrollContentBackground(.hidden)
             .background(GFColor.surface)
-            .navigationTitle(L("kartlari_duzenle"))
+            .navigationTitle(L("ana_ekran_kartlarini_yonet"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
