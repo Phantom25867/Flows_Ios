@@ -43,14 +43,21 @@ func formatSignedBalance(_ amount: Double, currency: AppCurrency) -> String {
     return amount < -0.004 && !MoneyPreferences.hidden ? "-" + text : text
 }
 
-/// Hesaplar ekranı (Android `AccountsScreen`): toplam varlık, hesap listesi, arşiv ve transfer.
+/// Hesaplar ekranı (Android `AccountsScreen`): tam ekran sayfa; geri oku + başlık + "+", toplam varlık kartı
+/// ("Yeni transfer" düğmesiyle), hesap kartları, "Hesap ekle" satırı ve açılır arşiv bölümü.
 struct AccountsView: View {
     let store: FinanceStore
     let onNewTransfer: () -> Void
+    /// Geri okunun yaptığı iş; verilmezse sayfa kendini kapatır (sheet ya da fullScreenCover).
+    var onBack: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @State private var editing: AccountEditorRequest?
     @State private var showArchived = false
+
+    private func close() {
+        if let onBack { onBack() } else { dismiss() }
+    }
 
     var body: some View {
         let balances = store.accountBalances
@@ -58,79 +65,111 @@ struct AccountsView: View {
         let active = store.accounts.filter { !$0.isArchived }
         let archived = store.accounts.filter(\.isArchived)
 
-        NavigationStack {
-            List {
-                Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(L("acc_total")).font(.footnote).foregroundStyle(GFColor.textSecondary)
-                        Text((approximate ? "≈ " : "") + formatSignedBalance(total, currency: store.mainCurrency))
-                            .font(.system(size: 28, weight: .heavy)).foregroundStyle(total < -0.004 ? GFColor.red : GFColor.textPrimary)
-                        Text(approximate ? L("acc_approx") : L("acc_total_hint", store.mainCurrency.code))
-                            .font(.caption).foregroundStyle(GFColor.textSecondary)
-                        Button {
-                            dismiss()
-                            onNewTransfer()
-                        } label: {
-                            Label(L("transfer_new"), systemImage: "arrow.left.arrow.right")
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(GFColor.blue)
-                        .disabled(active.count < 2)
-                        .padding(.top, 6)
-                        if active.count < 2 {
-                            Text(L("transfer_need_two")).font(.caption2).foregroundStyle(GFColor.textSecondary)
-                        }
-                    }
-                    .padding(.vertical, 6)
-                }
-                .listRowBackground(GFColor.card)
+        GFDetailFrame(title: L("acc_title"), onBack: close, trailing: {
+            Button { editing = .new } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 20, weight: .medium))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(L("acc_add"))
+        }) {
+            ScrollView {
+                LazyVStack(spacing: 10) {
+                    totalCard(total: total, approximate: approximate, canTransfer: active.count >= 2)
 
-                Section {
                     ForEach(active, id: \.id) { account in
-                        AccountRow(account: account, balance: balances[account.id])
-                            .contentShape(Rectangle())
-                            .onTapGesture { editing = .edit(account.id) }
+                        Button { editing = .edit(account.id) } label: {
+                            AccountRow(account: account, balance: balances[account.id])
+                        }
+                        .buttonStyle(.plain)
                     }
-                    Button {
-                        editing = .new
-                    } label: {
-                        Label(L("acc_add"), systemImage: "plus").foregroundStyle(GFColor.accent)
-                    }
-                }
-                .listRowBackground(GFColor.card)
 
-                if !archived.isEmpty {
-                    Section {
-                        DisclosureGroup("\(L("acc_archived_section")) (\(archived.count))", isExpanded: $showArchived) {
+                    GFAddRowButton(title: L("acc_add")) { editing = .new }
+
+                    if !archived.isEmpty {
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.2)) { showArchived.toggle() }
+                        } label: {
+                            HStack {
+                                Text("\(L("acc_archived_section")) (\(archived.count))")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundStyle(GFColor.textSecondary)
+                                Spacer()
+                                Image(systemName: showArchived ? "chevron.up" : "chevron.down")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundStyle(GFColor.textSecondary)
+                            }
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 4)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(showArchived ? .isSelected : [])
+
+                        if showArchived {
                             ForEach(archived, id: \.id) { account in
-                                AccountRow(account: account, balance: balances[account.id])
-                                    .opacity(0.55)
-                                    .contentShape(Rectangle())
-                                    .onTapGesture { editing = .edit(account.id) }
+                                Button { editing = .edit(account.id) } label: {
+                                    AccountRow(account: account, balance: balances[account.id], dimmed: true)
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
                     }
-                    .listRowBackground(GFColor.card)
                 }
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 32)
             }
-            .scrollContentBackground(.hidden)
-            .background(GFColor.surface.ignoresSafeArea())
-            .navigationTitle(L("acc_title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("kapat")) { dismiss() } }
-                ToolbarItem(placement: .primaryAction) {
-                    Button { editing = .new } label: { Image(systemName: "plus") }
-                        .accessibilityLabel(L("acc_add"))
-                }
-            }
-            .sheet(item: $editing) { request in
-                AccountEditorView(store: store, account: request.accountId.flatMap { store.account($0) })
-            }
+        }
+        .sheet(item: $editing) { request in
+            AccountEditorView(store: store, account: request.accountId.flatMap { store.account($0) })
         }
         // Transfer silme bu ekranda yapılır; "Geri Al" sayfanın arkasında kalmasın.
         .noticeBar(store: store, bottomPadding: 24)
+    }
+
+    /// Toplam varlık kartı (Android: 28 sp, ≈ ve açıklama, "Yeni transfer" düğmesi).
+    private func totalCard(total: Double, approximate: Bool, canTransfer: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(L("acc_total")).font(.system(size: 13)).foregroundStyle(GFColor.textSecondary)
+            Text((approximate ? "≈ " : "") + formatSignedBalance(total, currency: store.mainCurrency))
+                .font(.system(size: 28, weight: .heavy))
+                .foregroundStyle(total < -0.004 ? GFColor.red : GFColor.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(approximate ? L("acc_approx") : L("acc_total_hint", store.mainCurrency.code))
+                .font(.system(size: 12)).foregroundStyle(GFColor.textSecondary)
+            Button {
+                // Önce transfer isteği (Ayarlar'a dönüş iptal edilir), sonra sayfa kapanır.
+                onNewTransfer()
+                close()
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.left.arrow.right")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(canTransfer ? GFColor.blue : GFColor.textSecondary)
+                    Text(L("transfer_new"))
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(canTransfer ? GFColor.textPrimary : GFColor.textSecondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(canTransfer ? GFColor.cardActive : GFColor.surface,
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!canTransfer)
+            .padding(.top, 4)
+            if !canTransfer {
+                Text(L("transfer_need_two")).font(.system(size: 11)).foregroundStyle(GFColor.textSecondary)
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(GFColor.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 
@@ -151,24 +190,64 @@ enum AccountEditorRequest: Identifiable {
     }
 }
 
+/// Hesap kartı (Android `AccountRow`): tür simgesi, ad, "tür · birim", işaretli bakiye. Arşivdeki hesap soluk görünür.
 private struct AccountRow: View {
     let account: AccountRecord
     let balance: AccountBalance?
+    var dimmed = false
 
     var body: some View {
+        let value = balance?.balance ?? account.openingBalance
+        let color = account.accountType.color
         HStack(spacing: 12) {
-            CategoryIcon(symbol: account.accountType.symbol, color: account.accountType.color)
+            Image(systemName: account.accountType.symbol)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(color.opacity(dimmed ? 0.5 : 1))
+                .frame(width: 42, height: 42)
+                .background(color.opacity(dimmed ? 0.08 : 0.18), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
-                Text(account.displayName).font(.subheadline.weight(.semibold)).foregroundStyle(GFColor.textPrimary)
-                Text("\(account.accountType.label) · \(account.currencyCode)").font(.caption).foregroundStyle(GFColor.textSecondary)
+                Text(account.displayName)
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(dimmed ? GFColor.textSecondary : GFColor.textPrimary)
+                    .lineLimit(1)
+                Text("\(account.accountType.label) · \(account.currencyCode)")
+                    .font(.system(size: 12))
+                    .foregroundStyle(GFColor.textSecondary)
+                    .lineLimit(1)
             }
-            Spacer()
-            let value = balance?.balance ?? account.openingBalance
+            Spacer(minLength: 8)
             Text(((balance?.approximate ?? false) ? "≈ " : "") + formatSignedBalance(value, currency: account.currency))
-                .font(.subheadline.bold())
-                .foregroundStyle(value < -0.004 ? GFColor.red : GFColor.textPrimary)
+                .font(.system(size: 15, weight: .heavy))
+                .foregroundStyle(dimmed ? GFColor.textSecondary : (value < -0.004 ? GFColor.red : GFColor.textPrimary))
+                .lineLimit(1)
         }
-        .padding(.vertical, 4)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(GFColor.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Listenin sonundaki "+ Ekle" satırı (Android Hesaplar ve Yatırımlar): yüzey renginde, çerçeveli, ortalı.
+struct GFAddRowButton: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: "plus").font(.system(size: 16, weight: .semibold))
+                Text(title).font(.system(size: 15, weight: .semibold))
+            }
+            .foregroundStyle(GFColor.accent)
+            .frame(maxWidth: .infinity)
+            .padding(16)
+            .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(GFColor.divider))
+            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -216,14 +295,14 @@ private struct AccountEditorView: View {
                     TextField(L("acc_name_hint"), text: $name.limited(to: 40))
                 } header: { Text(L("acc_name")) }
 
+                // Android gibi 2x2 tür kutucukları: seçili olan tür renginde çerçeveli.
                 Section(L("acc_type")) {
-                    Picker(L("acc_type"), selection: $type) {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                         ForEach(AccountType.allCases, id: \.self) { option in
-                            Label(option.label, systemImage: option.symbol).tag(option)
+                            AccountTypeTile(type: option, selected: option == type) { type = option }
                         }
                     }
-                    .pickerStyle(.inline)
-                    .labelsHidden()
+                    .padding(.vertical, 4)
                 }
 
                 Section {
@@ -264,6 +343,7 @@ private struct AccountEditorView: View {
                                 store.setArchived(account.id, !account.isArchived)
                                 dismiss()
                             }
+                            .foregroundStyle(GFColor.orange)
                             if hasRecords {
                                 Text(L("acc_has_records")).font(.caption).foregroundStyle(GFColor.textSecondary)
                             } else {
@@ -302,6 +382,36 @@ private struct AccountEditorView: View {
                 Text(account?.displayName ?? "")
             }
         }
+    }
+}
+
+/// Hesap türü kutucuğu (Android `AccountEditorDialog` tür seçimi).
+private struct AccountTypeTile: View {
+    let type: AccountType
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: type.symbol)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(type.color)
+                Text(type.label)
+                    .font(.system(size: 12))
+                    .foregroundStyle(selected ? GFColor.textPrimary : GFColor.textSecondary)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(selected ? GFColor.cardActive : GFColor.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(selected ? type.color : GFColor.divider))
+            .contentShape(Rectangle())
+        }
+        // Form satırında her kutucuk ayrı dokunulsun diye.
+        .buttonStyle(.borderless)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
