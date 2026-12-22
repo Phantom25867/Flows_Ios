@@ -31,7 +31,10 @@ struct TransactionEditorView: View {
     @State private var showFullReceipt = false
     @State private var categorySheet: CustomCategorySheet?
     @State private var pendingDeletion: CustomCategorySheet?
-    @FocusState private var amountFocused: Bool
+    @State private var subCategoryPicker: SubCategoryPickRequest?
+    @State private var recurringSheet: RecurringSheetRequest?
+    @FocusState private var focusedField: EditorField?
+    private enum EditorField { case amount, title, note }
     private let prefill: EditorPrefill?
     /// Gösterilecek fiş fotoğrafı: yeni taramadan ya da kayıtlı işlemin cihazdaki görselinden.
     private let receiptImage: UIImage?
@@ -163,118 +166,37 @@ struct TransactionEditorView: View {
     private var isValid: Bool { parsedAmount != nil }
     private var accentColor: Color { type == .INCOME ? GFColor.green : GFColor.red }
 
+    /// "AI Fişli" kutucuğu yalnızca taranmış kayıtta açıktır; diğerlerinde soluk görünür (Android).
+    private var canToggleAiScanned: Bool {
+        prefill?.receiptImage != nil || prefill?.isAiScanned == true || existing?.isAiScanned == true
+    }
+
+    private var titleText: String {
+        existing != nil ? L("islemi_duzenle") : (type == .INCOME ? L("gelir_ekle") : L("gider_ekle"))
+    }
+
     var body: some View {
         NavigationStack {
-            Form {
-                if let receipt = receiptImage {
-                    Section {
-                        Image(uiImage: receipt)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxHeight: 220)
-                            .frame(maxWidth: .infinity)
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                            .contentShape(Rectangle())
-                            .onTapGesture { showFullReceipt = true }
-                            .accessibilityAddTraits(.isButton)
-                            .accessibilityLabel(L("fis_fotografi_tam_ekran_2"))
-                    } footer: {
-                        Text(L("fis_fotografi_tam_ekran"))
-                    }
-                }
-                Section {
-                    // Android'deki gibi tür seçici yalnızca var olan kaydı düzenlerken görünür; yenide başlık türü söyler.
-                    if existing != nil {
-                    Picker("", selection: $type) {
-                        Text(L("gider_2")).tag(TransactionType.EXPENSE)
-                        Text(L("gelir_3")).tag(TransactionType.INCOME)
-                    }
-                    .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .onChange(of: type) { _, newType in
-                        // Tür değişince kategori seçimi yeni türün en çok kullanılanından başlar.
-                        categoryId = Self.mostUsedCategory(of: newType, in: store).id
-                        subCategoryId = nil
-                    }
-                    }
-
-                    HStack(spacing: 8) {
-                        Menu {
-                            ForEach(AppCurrency.byUsage) { option in
-                                Button("\(option.symbol)  \(option.displayName(locale: L10n.locale)) (\(option.code))") { currency = option }
-                            }
-                        } label: {
-                            Text(currency.symbol)
-                                .font(.system(size: 26, weight: .bold))
-                                .foregroundStyle(accentColor)
-                                .frame(minWidth: 44)
+            ScrollView {
+                VStack(spacing: 10) {
+                    Group {
+                        // Android'deki gibi tür seçici yalnızca var olan kaydı düzenlerken görünür; yenide başlık türü söyler.
+                        if existing != nil { typeSelector }
+                        if let receiptImage {
+                            EditorReceiptPhoto(image: receiptImage) { showFullReceipt = true }
                         }
-                        .accessibilityLabel(L("para_birimini_degistir"))
-                        TextField(L("tutar"), text: $amountText.limited(to: 16))
-                            .keyboardType(.decimalPad)
-                            .font(.system(size: 32, weight: .bold, design: .rounded))
-                            .focused($amountFocused)
-                            .onChange(of: amountFocused) { _, focused in
-                                if !focused { formatAmountText() }
-                            }
-                            .onChange(of: currency) { _, _ in formatAmountText() }
                     }
-                    .listRowBackground(GFColor.card)
-
-                    TextField(L("aciklama_istege_bagli"), text: $title, prompt: Text(L("orn_migros_market_akaryakit")))
-                        .listRowBackground(GFColor.card)
-                } header: {
-                    Text(L("tutar"))
-                }
-
-                Section(L("kategori")) {
-                    CategoryGrid(entries: categoryEntries, selectedId: categoryId,
-                                 onSelect: { categoryId = $0; subCategoryId = nil },
-                                 onAdd: { categorySheet = .newCategory(type) },
-                                 onEdit: { id in categorySheet = .renameCategory(id) },
-                                 onDelete: { id in pendingDeletion = .renameCategory(id) })
-                        .listRowBackground(GFColor.card)
-                    if !store.customCategories.isEmpty {
-                        Text(L("ozel_kategori_basili_tut")).font(.caption2).foregroundStyle(GFColor.textSecondary)
-                            .listRowBackground(GFColor.card)
+                    amountRow
+                    EditorFieldBox(label: L("aciklama_istege_bagli"), focused: focusedField == .title) {
+                        TextField("", text: $title, prompt: Text(L("orn_migros_market_akaryakit")))
+                            .font(.system(size: 15))
+                            .foregroundStyle(GFColor.textPrimary)
+                            .focused($focusedField, equals: .title)
+                            .submitLabel(.done)
+                            .accessibilityLabel(L("aciklama_istege_bagli"))
                     }
-
-                    let subs = orderedSubCategories
-                    if !subs.isEmpty {
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
-                                ForEach(subs, id: \.id) { sub in
-                                    let selected = subCategoryId == sub.id
-                                    Button {
-                                        subCategoryId = selected ? nil : sub.id
-                                    } label: {
-                                        Label(sub.isCustom ? sub.nameKey : L(sub.nameKey), systemImage: MaterialSymbol.sf(sub.iconName))
-                                            .font(.caption.weight(.semibold))
-                                            .padding(.horizontal, 10)
-                                            .padding(.vertical, 7)
-                                            .foregroundStyle(selected ? .black : GFColor.textMuted)
-                                            .background(selected ? GFColor.subCategoryAccent(sub.sortOrder) : GFColor.surface, in: Capsule())
-                                    }
-                                    .buttonStyle(.plain)
-                                    .contextMenu {
-                                        if sub.isCustom {
-                                            Button { categorySheet = .renameSubCategory(sub.id) } label: {
-                                                Label(L("duzenle"), systemImage: "pencil")
-                                            }
-                                            Button(role: .destructive) { pendingDeletion = .renameSubCategory(sub.id) } label: {
-                                                Label(L("sil"), systemImage: "trash")
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        .listRowBackground(GFColor.card)
-                    }
-                }
-
-                Section {
-                    TransactionDateRow(date: $date)
+                    categorySection
+                    TransactionDateCard(date: $date)
                         .onChange(of: date) { _, picked in
                             // Tekrar günü, kullanıcı ayrıca seçmediyse işlemin tarihinden gelir.
                             guard !recurringDayEdited else { return }
@@ -282,90 +204,60 @@ struct TransactionEditorView: View {
                             dayOfWeek = Calendar.current.component(.weekday, from: picked)
                         }
                     if pickerAccounts.count > 1 {
-                        Picker(L("acc_field"), selection: Binding(get: { accountId }, set: { selectAccount($0) })) {
-                            ForEach(pickerAccounts, id: \.id) { account in
-                                Text("\(account.displayName) (\(account.currencyCode))").tag(account.id)
-                            }
-                        }
+                        EditorAccountPicker(accounts: pickerAccounts, selectedId: accountId) { selectAccount($0) }
                     }
-                    TextField(L("transfer_note"), text: $note.limited(to: 2000), axis: .vertical)
-                        .lineLimit(1...4)
-                    Picker(L("odeme_yontemi"), selection: $paymentMethod) {
-                        ForEach(PaymentMethod.allCases, id: \.self) { method in
-                            Label(method.label, systemImage: method.symbol).tag(method)
-                        }
+                    EditorFieldBox(label: L("transfer_note"), focused: focusedField == .note) {
+                        TextField("", text: $note.limited(to: 2000), axis: .vertical)
+                            .lineLimit(1...4)
+                            .font(.system(size: 15))
+                            .foregroundStyle(GFColor.textPrimary)
+                            .focused($focusedField, equals: .note)
+                            .accessibilityLabel(L("transfer_note"))
                     }
-                    if prefill?.isAiScanned == true || existing?.isAiScanned == true {
-                        Toggle(isOn: $isAiScanned) { Label(L("ai_fisli"), systemImage: "sparkles") }
-                            .tint(GFColor.accent)
+                    VStack(spacing: 8) {
+                        EditorSectionLabel(text: L("odeme_yontemi"))
+                        PaymentMethodSelector(selection: $paymentMethod)
                     }
+                    if canAlsoAddToFamily { familyRow }
+                    bottomButtons
                 }
-                .listRowBackground(GFColor.card)
-
-                Section {
-                    Toggle(L("sabit_tekrarlayan"), isOn: $isRecurring.animation())
-                    if isRecurring {
-                        Picker(L("tekrarlama_ayarlari"), selection: $frequency) {
-                            ForEach(RecurringFrequency.allCases, id: \.self) { Text($0.label).tag($0) }
-                        }
-                        .pickerStyle(.segmented)
-                        switch frequency {
-                        case .WEEKLY:
-                            Picker(L("ios_repeat_day"), selection: Binding(get: { dayOfWeek }, set: { dayOfWeek = $0; recurringDayEdited = true })) {
-                                ForEach(1...7, id: \.self) { day in
-                                    Text(Calendar.current.weekdaySymbols(locale: L10n.locale)[day - 1]).tag(day)
-                                }
-                            }
-                        case .MONTHLY:
-                            Picker(L("ios_repeat_day"), selection: Binding(get: { dayOfMonth }, set: { dayOfMonth = $0; recurringDayEdited = true })) {
-                                ForEach(1...31, id: \.self) { Text(L("gun", $0)).tag($0) }
-                            }
-                        case .DAILY:
-                            EmptyView()
-                        }
-                    }
-                }
-                .listRowBackground(GFColor.card)
-
-                if canAlsoAddToFamily {
-                    Section {
-                        Toggle(L("fam_also_add"), isOn: $alsoAddToFamily)
-                    } footer: {
-                        Text(L("fam_also_add_hint"))
-                    }
-                    .listRowBackground(GFColor.card)
-                }
-
-                if existing != nil {
-                    Section {
-                        // Android gibi onay sormaz: kayıt silinir, ana ekranda "Geri Al" çubuğu çıkar.
-                        Button(L("islemi_sil"), role: .destructive, action: deleteNow)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .listRowBackground(GFColor.card)
-                }
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 24)
             }
-            .scrollContentBackground(.hidden)
-            .background(GFColor.surface.ignoresSafeArea())
-            .navigationTitle(existing != nil ? L("islemi_duzenle") : (type == .INCOME ? L("gelir_ekle") : L("gider_ekle")))
+            .scrollDismissesKeyboard(.interactively)
+            .background(GFColor.background.ignoresSafeArea())
+            .navigationTitle(titleText)
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(GFColor.background, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(L("vazgec")) {
-                        if isDirty { showUnsavedWarning = true } else { dismiss() }
+                // Başlık satırı (Android): solda X, ortada başlık, sağda kırmızı çöp kutusu.
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: close) {
+                        Image(systemName: "xmark").font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(GFColor.textPrimary)
                     }
+                    .accessibilityLabel(L("kapat"))
                 }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(L("kaydet"), action: save)
-                        .bold()
-                        .tint(accentColor)
-                        .disabled(!isValid)
+                ToolbarItem(placement: .topBarTrailing) {
+                    if existing != nil {
+                        Button(action: deleteNow) {
+                            Image(systemName: "trash").font(.system(size: 16, weight: .semibold))
+                                .foregroundStyle(GFColor.red)
+                        }
+                        .accessibilityLabel(L("islemi_sil"))
+                    }
                 }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
-                    Button(L("tamam")) { amountFocused = false }
+                    Button(L("tamam")) { focusedField = nil }
                 }
             }
+            .onChange(of: focusedField) { old, new in
+                // Tutar alanı bırakılınca "60.000,00" biçimine getirilir.
+                if old == .amount, new != .amount { formatAmountText() }
+            }
+            .onChange(of: currency) { _, _ in formatAmountText() }
             // Kaydedilmemiş değişiklikle çıkışta sorulur; sayfa aşağı kaydırılarak da kapatılamaz.
             .alert(L("islem_kaydedilmedi"), isPresented: $showUnsavedWarning) {
                 Button(L("kaydi_sil"), role: .destructive) { dismiss() }
@@ -378,7 +270,7 @@ struct TransactionEditorView: View {
                 if let receiptImage { FullScreenReceipt(image: receiptImage) }
             }
             .onAppear {
-                if existing == nil { amountFocused = true }
+                if existing == nil { focusedField = .amount }
             }
             .sheet(item: $categorySheet) { request in
                 CustomCategoryEditor(store: store, request: request) { newCategoryId, newSubId in
@@ -387,6 +279,20 @@ struct TransactionEditorView: View {
                         subCategoryId = newSubId
                     }
                 }
+            }
+            .sheet(item: $subCategoryPicker) { request in
+                SubCategoryPickerSheet(
+                    store: store, type: type, categoryId: request.categoryId, selectedId: subCategoryId,
+                    onSelect: { subCategoryId = $0 },
+                    onDeleted: { id in if subCategoryId == id { subCategoryId = nil } }
+                )
+            }
+            .sheet(item: $recurringSheet) { request in
+                RecurringSettingsSheet(
+                    type: type, currency: currency, amountText: request.amountText, draft: request.draft,
+                    categoryOptions: RecurringSettings.categoryOptions(for: type, usage: categoryUsage),
+                    onApply: { applyRecurring($0) }
+                )
             }
             .alert(L("sil"), isPresented: Binding(get: { pendingDeletion != nil }, set: { if !$0 { pendingDeletion = nil } })) {
                 Button(L("sil"), role: .destructive) {
@@ -413,6 +319,217 @@ struct TransactionEditorView: View {
             }
         }
         .interactiveDismissDisabled(isDirty)
+    }
+
+    /// Gelir / Gider seçici (yalnızca var olan kayıtta; Android'deki iki parçalı kutu).
+    private var typeSelector: some View {
+        HStack(spacing: 6) {
+            typeOption(.INCOME, label: L("gelir_3"), color: GFColor.green)
+            typeOption(.EXPENSE, label: L("gider_2"), color: GFColor.red)
+        }
+        .padding(3)
+        .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func typeOption(_ option: TransactionType, label: String, color: Color) -> some View {
+        let selected = type == option
+        return Button {
+            changeType(option)
+        } label: {
+            Text(label)
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(selected ? Color.white : GFColor.textSecondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .background(selected ? color : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// Tür değişince kategori seçimi yeni türün en çok kullanılanından başlar.
+    private func changeType(_ newType: TransactionType) {
+        guard newType != type else { return }
+        type = newType
+        categoryId = Self.mostUsedCategory(of: newType, in: store).id
+        subCategoryId = nil
+    }
+
+    /// Çerçeveli tutar alanı (sağında para birimi menüsü) ve yanında "AI Fişli" ile tekrar kutucukları.
+    private var amountRow: some View {
+        HStack(alignment: .top, spacing: 6) {
+            EditorFieldBox(label: L("tutar"), focused: focusedField == .amount, focusColor: accentColor, minHeight: 64) {
+                HStack(spacing: 4) {
+                    TextField("", text: $amountText.limited(to: 16), prompt: Text(Money.moneyInputText(0, currency: currency)))
+                        .keyboardType(.decimalPad)
+                        .font(.system(size: 22, weight: .bold))
+                        .foregroundStyle(GFColor.textPrimary)
+                        .focused($focusedField, equals: .amount)
+                        .accessibilityLabel(L("tutar"))
+                    currencyMenu
+                }
+            }
+            EditorToggleChip(label: L("ai_fisli"), symbol: "sparkles", selected: isAiScanned, accent: GFColor.accent,
+                             enabled: canToggleAiScanned, onTap: { isAiScanned.toggle() })
+            // Dokununca tekrar açılır/kapanır; uzun basınca "Tekrarlama ayarları" açılır.
+            EditorToggleChip(label: L("sabit_tekrarlayan"), symbol: "repeat", selected: isRecurring, accent: GFColor.blue,
+                             iconOnly: true, onTap: { withAnimation(.easeOut(duration: 0.15)) { isRecurring.toggle() } },
+                             onLongPress: { openRecurringSettings() })
+                .accessibilityAction(named: Text(L("tekrarlama_ayarlari"))) { openRecurringSettings() }
+        }
+    }
+
+    private var currencyMenu: some View {
+        Menu {
+            ForEach(AppCurrency.byUsage) { option in
+                Button("\(option.symbol)  \(option.displayName(locale: L10n.locale)) (\(option.code))") { currency = option }
+            }
+        } label: {
+            HStack(spacing: 2) {
+                Text(currency.symbol)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(GFColor.textPrimary.opacity(0.9))
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(GFColor.textSecondary)
+            }
+            .padding(.leading, 6)
+            .padding(.vertical, 6)
+            .fixedSize()
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(L("para_birimini_degistir"))
+    }
+
+    /// Kategori ızgarası (Android: iki satırlı yatay ızgara, ekranda üç sütun; sonda "Ekle").
+    private var categorySection: some View {
+        VStack(spacing: 8) {
+            EditorSectionLabel(text: L("kategori"))
+            CategoryStrip(entries: categoryEntries, selectedId: categoryId,
+                          selectedSubName: store.subCategoryName(subCategoryId),
+                          onSelect: { selectCategory($0) },
+                          onAdd: { categorySheet = .newCategory(type) },
+                          onEdit: { id in categorySheet = .renameCategory(id) },
+                          onDelete: { id in pendingDeletion = .renameCategory(id) })
+            // Kendi kategorilerinin basılı tutunca düzenlendiği başka türlü fark edilmiyor.
+            if !store.customCategories(of: type).isEmpty {
+                Text(L("ozel_kategori_basili_tut"))
+                    .font(.system(size: 11))
+                    .foregroundStyle(GFColor.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    /// Kategoriye dokununca seçilir; alt kategorisi varsa "Alt kategori seç" sayfası açılır (Android).
+    /// Aynı kategoriye yeniden dokunmak seçili alt kategoriyi korur.
+    private func selectCategory(_ id: String) {
+        if categoryId != id { subCategoryId = nil }
+        categoryId = id
+        if !(store.subCategoriesByParent[id] ?? []).isEmpty {
+            focusedField = nil
+            subCategoryPicker = SubCategoryPickRequest(categoryId: id)
+        }
+    }
+
+    /// "Aileye de ekle" satırı: simge, başlık, açıklama ve anahtar.
+    private var familyRow: some View {
+        Toggle(isOn: $alsoAddToFamily) {
+            HStack(spacing: 10) {
+                Image(systemName: "figure.2.and.child.holdinghands")
+                    .font(.system(size: 17))
+                    .foregroundStyle(alsoAddToFamily ? GFColor.accent : GFColor.textSecondary)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("fam_also_add"))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(GFColor.textPrimary)
+                    Text(L("fam_also_add_hint"))
+                        .font(.system(size: 12))
+                        .foregroundStyle(GFColor.textSecondary)
+                }
+            }
+        }
+        .tint(GFColor.accent)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    /// Alttaki Vazgeç (çerçeveli) ve Kaydet (gelirde yeşil, giderde kırmızı, 1,4 kat geniş).
+    private var bottomButtons: some View {
+        GeometryReader { geo in
+            let available = max(geo.size.width - 10, 0)
+            HStack(spacing: 10) {
+                Button(action: cancel) {
+                    Text(L("vazgec"))
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(GFColor.textSecondary)
+                        .frame(width: available / 2.4, height: 48)
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(GFColor.divider))
+                        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                Button(action: save) {
+                    Text(L("kaydet"))
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(isValid ? Color.white : GFColor.textSecondary)
+                        .frame(width: available * 1.4 / 2.4, height: 48)
+                        .background(isValid ? accentColor : GFColor.cardActive,
+                                    in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                .disabled(!isValid)
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(height: 48)
+        .padding(.top, 4)
+    }
+
+    /// X (Android `handleBackOrClose`): kaydedilmemiş değişiklik varsa sorar.
+    private func close() {
+        if isDirty { showUnsavedWarning = true } else { dismiss() }
+    }
+
+    /// Alttaki "Vazgeç" (Android): taranan fiş kaydedilmeden kaybolmasın diye yalnızca onda sorar, diğerlerinde kapatır.
+    private func cancel() {
+        if prefill?.receiptImage != nil { showUnsavedWarning = true } else { dismiss() }
+    }
+
+    /// Bu türde kategori kullanım sayıları (tekrarlama penceresindeki kategori sırası için).
+    private var categoryUsage: [TransactionCategory: Int] {
+        var usage: [TransactionCategory: Int] = [:]
+        for item in store.transactions where item.type == type { usage[item.category, default: 0] += 1 }
+        return usage
+    }
+
+    /// Tekrar kutucuğuna uzun basınca: pencere düzenleyicinin o anki değerleriyle açılır.
+    private func openRecurringSettings() {
+        focusedField = nil
+        let draftAmount = Money.parseInput(amountText)
+            .map { Money.moneyInputText(Money.roundToCurrency($0, currency), currency: currency) } ?? ""
+        recurringSheet = RecurringSheetRequest(
+            amountText: draftAmount,
+            draft: RecurringSettings.Draft(frequency: frequency, dayOfWeek: dayOfWeek, dayOfMonth: dayOfMonth,
+                                           category: category, paymentMethod: paymentMethod))
+    }
+
+    /// "Uygula": tutar, sıklık, gün, kategori ve ödeme yöntemi yazılır, tekrar açılır; gün artık tarihten gelmez.
+    private func applyRecurring(_ applied: RecurringSettingsSheet.Applied) {
+        amountText = Money.moneyInputText(Money.roundToCurrency(applied.amount, currency), currency: currency)
+        frequency = applied.draft.frequency
+        dayOfWeek = applied.draft.dayOfWeek
+        dayOfMonth = applied.draft.dayOfMonth
+        recurringDayEdited = true
+        let next = RecurringSettings.selection(
+            after: applied.draft,
+            current: RecurringSettings.Selection(categoryId: categoryId, subCategoryId: subCategoryId),
+            currentCategory: category)
+        categoryId = next.categoryId
+        subCategoryId = next.subCategoryId
+        paymentMethod = applied.draft.paymentMethod
+        isRecurring = true
     }
 
     /// Düzenleyiciden silme (Android `onDelete`): onay sormadan siler; "Geri Al" çubuğu 4 sn görünür
@@ -475,21 +592,6 @@ struct TransactionEditorView: View {
 }
 
 extension TransactionEditorView {
-    /// Alt kategoriler: çok kullanılan önce, "Diğer" her zaman en sonda (Android `dialogSubCategories`).
-    fileprivate var orderedSubCategories: [SubCategoryRecord] {
-        let subs = store.subCategoriesByParent[categoryId] ?? []
-        var usage: [String: Int] = [:]
-        for item in store.transactions where item.type == type {
-            if let id = item.subCategoryId { usage[id, default: 0] += 1 }
-        }
-        return subs.sorted { a, b in
-            let aOther = a.id.hasSuffix("_other"), bOther = b.id.hasSuffix("_other")
-            if aOther != bOther { return bOther }
-            let aUse = usage[a.id] ?? 0, bUse = usage[b.id] ?? 0
-            return aUse != bUse ? aUse > bUse : a.sortOrder < b.sortOrder
-        }
-    }
-
     /// Kategoriler kullanım sıklığına göre, "Diğer" her zaman en sonda (Android `orderedCategoryGroups`).
     fileprivate var categoryEntries: [CategoryEntry] {
         var usage: [String: Int] = [:]
@@ -558,58 +660,101 @@ fileprivate struct CategoryEntry: Identifiable {
     let isCustom: Bool
 }
 
-/// Kategori seçim ızgarası; sonda "Kategori ekle" kutusu, özel kategorilerde basılı tutma menüsü.
-private struct CategoryGrid: View {
+/// Tekrarlama ayarları sayfasının açılma isteği (açıldığı andaki taslakla).
+private struct RecurringSheetRequest: Identifiable {
+    let id = UUID()
+    let amountText: String
+    let draft: RecurringSettings.Draft
+}
+
+/// Kategori ızgarası (Android `LazyHorizontalGrid`): iki satır, yana kayar, ekranda üç sütun; her kutuda simge ve ad,
+/// seçili kutu kategorinin rengiyle. Seçili kutuda alt kategori adı da görünür. Sonda "Ekle" kutusu;
+/// kendi kategorilerinde basılı tutunca düzenle / sil.
+private struct CategoryStrip: View {
     let entries: [CategoryEntry]
     let selectedId: String
+    let selectedSubName: String?
     let onSelect: (String) -> Void
     let onAdd: () -> Void
     let onEdit: (String) -> Void
     let onDelete: (String) -> Void
 
+    private static let rowHeight: CGFloat = 42
+    private static let spacing: CGFloat = 8
+
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 12) {
-            ForEach(entries) { entry in
-                let isSelected = entry.id == selectedId
-                Button {
-                    onSelect(entry.id)
-                } label: {
-                    tile(symbol: entry.symbol, color: entry.color, label: entry.label, isSelected: isSelected)
-                }
-                .buttonStyle(.plain)
-                .contextMenu {
-                    if entry.isCustom {
-                        Button { onEdit(entry.id) } label: { Label(L("duzenle"), systemImage: "pencil") }
-                        Button(role: .destructive) { onDelete(entry.id) } label: { Label(L("sil"), systemImage: "trash") }
+        GeometryReader { geo in
+            let width = max((geo.size.width - Self.spacing * 2) / 3, 64)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHGrid(rows: [GridItem(.fixed(Self.rowHeight), spacing: Self.spacing), GridItem(.fixed(Self.rowHeight))],
+                          spacing: Self.spacing) {
+                    ForEach(entries) { entry in
+                        Button {
+                            onSelect(entry.id)
+                        } label: {
+                            card(entry, width: width)
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            if entry.isCustom {
+                                Button { onEdit(entry.id) } label: { Label(L("duzenle"), systemImage: "pencil") }
+                                Button(role: .destructive) { onDelete(entry.id) } label: { Label(L("sil"), systemImage: "trash") }
+                            }
+                        }
                     }
+                    Button(action: onAdd) {
+                        HStack(spacing: 5) {
+                            Image(systemName: "plus")
+                                .font(.system(size: 11, weight: .bold))
+                                .foregroundStyle(GFColor.onAccent)
+                                .frame(width: 20, height: 20)
+                                .background(GFColor.accent, in: Circle())
+                            Text(L("ekle"))
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundStyle(GFColor.textPrimary)
+                                .lineLimit(1)
+                        }
+                        .frame(width: width, height: Self.rowHeight)
+                        .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(GFColor.divider))
+                        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L("kategori_ekle"))
                 }
             }
-            Button(action: onAdd) {
-                tile(symbol: "plus", color: GFColor.accent, label: L("kategori_ekle"), isSelected: false)
+        }
+        .frame(height: Self.rowHeight * 2 + Self.spacing)
+    }
+
+    private func card(_ entry: CategoryEntry, width: CGFloat) -> some View {
+        let selected = entry.id == selectedId
+        let subName = selected ? selectedSubName : nil
+        return HStack(spacing: 5) {
+            Image(systemName: entry.symbol)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(entry.color)
+                .frame(width: 18)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(entry.label)
+                    .font(.system(size: 11, weight: selected ? .bold : .regular))
+                    .foregroundStyle(GFColor.textPrimary)
+                    .lineLimit(subName == nil ? 2 : 1)
+                if let subName {
+                    Text(subName)
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(entry.color)
+                        .lineLimit(1)
+                }
             }
-            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 6)
-    }
-
-    private func tile(symbol: String, color: Color, label: String, isSelected: Bool) -> some View {
-        VStack(spacing: 6) {
-            CategoryIcon(symbol: symbol, color: color, size: 44)
-                .overlay(Circle().stroke(isSelected ? color : .clear, lineWidth: 2))
-            Text(label)
-                .font(.system(size: 10, weight: isSelected ? .bold : .regular))
-                .foregroundStyle(isSelected ? GFColor.textPrimary : GFColor.textSecondary)
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-    }
-}
-
-private extension Calendar {
-    func weekdaySymbols(locale: Locale) -> [String] {
-        var copy = self
-        copy.locale = locale
-        return copy.weekdaySymbols
+        .padding(.horizontal, 8)
+        .frame(width: width, height: Self.rowHeight)
+        .background(selected ? entry.color.opacity(0.22) : GFColor.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(selected ? entry.color : GFColor.divider))
+        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
