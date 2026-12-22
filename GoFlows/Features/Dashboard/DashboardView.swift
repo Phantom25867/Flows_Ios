@@ -238,7 +238,9 @@ struct DashboardView: View {
         // parmağın altından geçiyor, bu kez onunla geri yer değiştiriliyordu; kartlar ileri geri titriyordu.
         let slots = Self.slots(of: visible, width: gridWidth)
         let slotOf: (DashboardCardItem) -> CGRect? = { item in
-            visible.firstIndex(where: { $0.id == item.id }).map { slots[$0] } ?? cardFrames[item.id]
+            // Izgara genişliği henüz ölçülmediyse `slots` boştur; dizin taşmasın diye kartın çerçevesine düşülür.
+            visible.firstIndex(where: { $0.id == item.id }).flatMap { slots.indices.contains($0) ? slots[$0] : nil }
+                ?? cardFrames[item.id]
         }
         if let last = lastSwappedId, let lastCard = visible.first(where: { $0.id == last }),
            slotOf(lastCard)?.contains(fingerLocation) != true {
@@ -620,9 +622,9 @@ private struct DashboardCardView: View {
     // bazı Mac'lerde "unable to type-check this expression in reasonable time" hatası verebiliyor.
     private var accountsValue: String {
         let prefix: String = figures.accountsTotalApproximate ? "≈ " : ""
-        let sign: String = figures.accountsTotal < 0 ? "-" : ""
-        let amount: String = Money.format(figures.accountsTotal)
-        return prefix + sign + amount
+        // Android gibi `formatSignedBalance`: "Bakiyeleri gizle" açıkken eksi işareti de gizlenir ("-•••••" olmaz).
+        let amount: String = formatSignedBalance(figures.accountsTotal, currency: figures.mainCurrency)
+        return prefix + amount
     }
 
     private var investmentsValue: String {

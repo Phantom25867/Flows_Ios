@@ -736,6 +736,8 @@ struct ToastView: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .task(id: message) {
                     try? await Task.sleep(for: .seconds(2.2))
+                    // Yeni bir mesaj gelince bu görev iptal edilir; iptalde silinirse yeni mesaj hemen kaybolurdu.
+                    guard !Task.isCancelled else { return }
                     withAnimation { text = nil }
                 }
         }

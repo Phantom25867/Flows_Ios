@@ -125,7 +125,8 @@ enum NotificationScheduler {
         let calendar = Calendar.current
         let now = Date()
         let horizon = min(max(store.settings.storyHorizonDays, 0), 60)
-        let upcoming = UpcomingPayments.compute(records: store.transactions.recurringRecords, horizonDays: 60)
+        let upcoming = UpcomingPayments.compute(records: store.transactions.recurringRecords, horizonDays: 60,
+                                                budgetStartDay: store.settings.budgetStartDay)
         for payment in upcoming {
             let marker = "\(payment.key)|\(payment.dueMillis)"
             if notified.contains(marker) { continue }

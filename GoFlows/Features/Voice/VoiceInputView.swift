@@ -28,7 +28,10 @@ final class VoiceRecognizer {
     func start(locale: Locale) async {
         finished = false
         transcript = ""
-        guard await Self.requestPermissions() else {
+        let granted = await Self.requestPermissions()
+        // İzin beklenirken sayfa kapatıldıysa (`cancel`) mikrofon açılmaz; yoksa kayıt görünmeden sürerdi.
+        guard !finished, !Task.isCancelled else { return }
+        guard granted else {
             phase = .permissionNeeded
             return
         }

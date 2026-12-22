@@ -53,6 +53,17 @@ final class RecurringAutoRecordTests: XCTestCase {
         XCTAssertEqual(Set(out.map(\.id)), ["auto_gym_20261207", "auto_gym_20261214"])
     }
 
+    /// Kimlikteki tarih kullanıcının takviminden (Budist: 2569) bağımsız Miladi tarihtir; Android ile aynı kimlik.
+    func testKimlikMiladiTarihle() {
+        let plan = rent(at(2026, 10, 5))
+        let now = at(2026, 12, 16)
+        var buddhist = Calendar(identifier: .buddhist)
+        buddhist.timeZone = BudgetPeriod.calendar.timeZone
+        BudgetPeriod.calendar = buddhist
+        defer { BudgetPeriod.calendar = .current }
+        XCTAssertEqual(RecurringAutoRecord.pendingOccurrences(all: [plan], nowMillis: now).map(\.id), ["auto_rent_20261205"])
+    }
+
     func testDurdurulanPlanAtlanir() {
         var plan = rent(at(2026, 10, 5))
         plan.isRecurring = false

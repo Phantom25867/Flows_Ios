@@ -625,8 +625,10 @@ struct SettingsView: View {
                         .padding(.horizontal, 16).padding(.vertical, 10)
                         .background(.ultraThinMaterial, in: Capsule())
                         .padding(.bottom, 24)
-                        .task {
+                        // Mesaj değişince süre baştan başlar; iptal edilen eski görev yeni mesajı silmez.
+                        .task(id: toast) {
                             try? await Task.sleep(for: .seconds(2))
+                            guard !Task.isCancelled else { return }
                             self.toast = nil
                         }
                 }
@@ -638,6 +640,12 @@ struct SettingsView: View {
 
     /// Kilidi açmak/kapatmak için önce kimlik doğrulanır (başkası kilidi kapatamasın).
     private func setLock(_ enabled: Bool) {
+        // Cihazdan parola/biyometri kaldırıldıysa kilit zaten devreye girmez (GoFlowsApp `AppLock.isAvailable`'a bakar)
+        // ve doğrulama hep başarısız olur; kapatma doğrulamasız yapılır, yoksa ayar açık takılı kalırdı.
+        if !enabled && !AppLock.isAvailable {
+            store.settings.biometricLockEnabled = false
+            return
+        }
         Task {
             if await AppLock.authenticate() { store.settings.biometricLockEnabled = enabled }
         }

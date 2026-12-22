@@ -31,13 +31,15 @@ enum UpcomingPayments {
     /// Bugünden itibaren [horizonDays] gün içinde vadesi gelen ve henüz ödenmemiş tekrarlayan giderler
     /// (her plan için en yakın vade, tarihe göre sıralı).
     ///
-    /// Ödendi sayma kuralı: aylıkta vadenin takvim ayında, haftalıkta vadeden önceki 7 gün içinde,
-    /// günlükte aynı gün aynı plana ait bir kayıt varsa.
+    /// Ödendi sayma kuralı: aylıkta vadenin bütçe döneminde (başlangıç günü [budgetStartDay]), haftalıkta vadeden
+    /// önceki 7 gün içinde, günlükte aynı gün aynı plana ait bir kayıt varsa. Dönem bütçe hesabıyla aynı olmalı ki
+    /// "Yaklaşan ödemeler" ile bütçe rezervi çelişmesin (Android `UpcomingPayments.compute(budgetStartDay:)`).
     static func compute(
         records: [RecurringRecord],
         horizonDays: Int,
         nowMillis: Int64 = .nowMillis,
-        calendar: Calendar = .current
+        calendar: Calendar = .current,
+        budgetStartDay: Int = 1
     ) -> [UpcomingPayment] {
         let today = calendar.startOfDay(for: Date(millis: nowMillis))
         let horizon = min(max(horizonDays, 0), 60)
@@ -52,7 +54,9 @@ enum UpcomingPayments {
             for offset in 0...horizon {
                 let day = calendar.date(byAdding: .day, value: offset, to: today)!
                 guard day >= firstDay, isScheduled(template, day: day, calendar: calendar) else { continue }
-                if isPaid(template.frequency, due: day, paidDays: paidDays, calendar: calendar) { continue }
+                if isPaid(template.frequency, due: day, paidDays: paidDays, calendar: calendar, budgetStartDay: budgetStartDay) {
+                    continue
+                }
                 return UpcomingPayment(
                     key: key, title: template.title, amount: template.amount,
                     currencyCode: template.currencyCode, dueMillis: day.millis, daysLeft: offset
@@ -74,7 +78,7 @@ enum UpcomingPayments {
         }
     }
 
-    private static func isPaid(_ frequency: String, due: Date, paidDays: [Date], calendar: Calendar) -> Bool {
+    private static func isPaid(_ frequency: String, due: Date, paidDays: [Date], calendar: Calendar, budgetStartDay: Int) -> Bool {
         switch frequency {
         case "DAILY":
             return paidDays.contains(due)
@@ -82,9 +86,16 @@ enum UpcomingPayments {
             let windowStart = calendar.date(byAdding: .day, value: -6, to: due)!
             return paidDays.contains { $0 >= windowStart && $0 <= due }
         default:
-            let dueComps = calendar.dateComponents([.year, .month], from: due)
-            return paidDays.contains { calendar.dateComponents([.year, .month], from: $0) == dueComps }
+            let duePeriod = periodKey(due, calendar: calendar, budgetStartDay: budgetStartDay)
+            return paidDays.contains { periodKey($0, calendar: calendar, budgetStartDay: budgetStartDay) == duePeriod }
         }
+    }
+
+    /// Bütçe dönemi anahtarı: başlangıç gününden önceki günler bir önceki döneme aittir (bkz. `BudgetPeriod.yearMonth`).
+    private static func periodKey(_ date: Date, calendar: Calendar, budgetStartDay: Int) -> Int {
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        let monthIndex = (parts.year ?? 0) * 12 + (parts.month ?? 1) - 1
+        return (parts.day ?? 1) < BudgetPeriod.clampStartDay(budgetStartDay) ? monthIndex - 1 : monthIndex
     }
 }
 

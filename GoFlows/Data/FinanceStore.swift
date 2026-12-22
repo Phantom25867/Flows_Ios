@@ -173,7 +173,8 @@ final class FinanceStore {
     }
 
     var upcomingPayments: [UpcomingPayment] {
-        UpcomingPayments.compute(records: displayTransactions.recurringRecords, horizonDays: settings.storyHorizonDays)
+        UpcomingPayments.compute(records: displayTransactions.recurringRecords, horizonDays: settings.storyHorizonDays,
+                                 budgetStartDay: settings.budgetStartDay)
     }
 
     var activeAccounts: [AccountRecord] { accounts.filter { !$0.isArchived } }
@@ -565,6 +566,9 @@ final class FinanceStore {
               currentRates.canConvert(from: old.code, to: target.code) else { return }
         let change = MainCurrencyChange(from: old, to: target, rates: currentRates)
         categoryLimits = categoryLimits.mapValues(change.setting)
+        // Web'de özel kategorilere konan limitler de ana birimdedir; çevrilmezse eski sayılar yeni birimde
+        // buluta geri yazılırdı (ör. 1.000 ₺ limit 1.000 € olurdu).
+        foreignLimits = foreignLimits.mapValues(change.setting)
         savingsTarget = change.setting(savingsTarget)
         savingsCurrent = change.setting(savingsCurrent)
         monthlyLimit = change.setting(monthlyLimit)

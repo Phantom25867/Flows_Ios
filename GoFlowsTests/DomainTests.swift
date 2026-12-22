@@ -181,6 +181,17 @@ final class UpcomingPaymentsTests: XCTestCase {
         let records = [monthly("b", 16, millis(2026, 11, 16)), monthly("a", 12, millis(2026, 11, 12))]
         XCTAssertEqual(compute(records, 7, millis(2026, 12, 10)).map(\.key), ["a", "b"])
     }
+
+    /// Dönem başlangıcı 15 iken 10 Ocak vadesi Aralık dönemindedir (15 Ara – 14 Oca); 28 Aralık'taki ödeme onu karşılar
+    /// (Android `UpcomingPayments.compute(budgetStartDay:)` ve bütçe rezerviyle aynı).
+    func testAylikOdemeButceDonemineGoreOdenmisSayilir() {
+        let records = [monthly("kira", 10, millis(2026, 11, 10)), monthly("kira", 10, millis(2026, 12, 28))]
+        let now = millis(2027, 1, 5)
+        XCTAssertTrue(UpcomingPayments.compute(records: records, horizonDays: 7, nowMillis: now, calendar: calendar,
+                                               budgetStartDay: 15).isEmpty)
+        // Başlangıç günü 1 iken (takvim ayı) Ocak'ta ödeme yok: listelenir.
+        XCTAssertEqual(compute(records, 7, now).first?.daysLeft, 5)
+    }
 }
 
 final class MoneyTests: XCTestCase {

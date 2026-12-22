@@ -47,7 +47,8 @@ enum CloudModels {
         switch value {
         case let v as Int64: return v
         case let v as Int: return Int64(v)
-        case let v as Double: return v.isFinite ? Int64(v) : nil
+        // Int64(v) aralık dışı ondalıkta çöker (bozuk ya da elle yazılmış belge); Android `toLong()` gibi doyurulur.
+        case let v as Double: return v.isFinite ? (Int64(exactly: v.rounded(.towardZero)) ?? (v > 0 ? .max : .min)) : nil
         case let v as NSNumber: return v.int64Value
         default: return nil
         }
