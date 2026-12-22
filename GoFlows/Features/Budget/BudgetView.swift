@@ -88,8 +88,9 @@ struct BudgetView: View {
                     SavingsGoalCard(
                         current: store.savingsCurrent,
                         target: store.savingsTarget,
-                        suggestedBoost: isCurrent && snapshot.safeToSpend > 0
-                            ? min(snapshot.safeToSpend >= 1000 ? 500 : 250, snapshot.safeToSpend, max(store.savingsTarget - store.savingsCurrent, 0))
+                        suggestedBoost: isCurrent
+                            ? SavingsBoost.suggested(safeToSpend: snapshot.safeToSpend,
+                                                     current: store.savingsCurrent, target: store.savingsTarget)
                             : 0,
                         onBoost: { amount in pendingBoost = amount },
                         onEdit: { showSavingsEditor = true }
@@ -582,7 +583,8 @@ private struct RecurringObligationsCard: View {
 
 // MARK: - Birikim
 
-private struct SavingsGoalCard: View {
+/// Birikim hedefi kartı (Android `SavingsGoalBudgetCard`); Bütçe ve Birikim ekranları ortak kullanır.
+struct SavingsGoalCard: View {
     let current: Double
     let target: Double
     let suggestedBoost: Double
@@ -622,7 +624,8 @@ private struct SavingsGoalCard: View {
     }
 }
 
-private struct SavingsEditor: View {
+/// Birikim hedefi ve mevcut birikim düzenleyicisi (Android `SavingsTargetDialog`); Bütçe ve Birikim ekranları ortak.
+struct SavingsEditor: View {
     let store: FinanceStore
     @Environment(\.dismiss) private var dismiss
     @State private var currentText: String
