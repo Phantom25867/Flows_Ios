@@ -82,6 +82,9 @@
 "birikim_bilgileri" = "저축 정보";
 "birikim_hedefi" = "저축 목표: %1$@";
 "birikim_hedefini_duzenle" = "저축 목표 수정";
+"birikim_kaynak_butce" = "예, 예산에서 차감";
+"birikim_kaynak_disari" = "아니요, 예산 밖에";
+"birikim_kaynak_sor" = "이 금액을 주 예산에서 차감할까요?";
 "birikim_kumbarasina_eklendi" = "저금통에 %1$@ 추가됨";
 "bolgesel_ayarlar" = "지역 설정";
 "bu_ay_en_yuksek" = "이번 달 가장 큰 지출 항목: %1$@";

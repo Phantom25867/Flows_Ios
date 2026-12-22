@@ -925,3 +925,6 @@ ios_product_diapers	Diapers
 ios_product_bag	Bag
 ios_product_fuel	Fuel
 ios_coming_soon	Coming soon
+birikim_kaynak_sor	Should this amount be deducted from your main budget?
+birikim_kaynak_butce	Yes, deduct from budget
+birikim_kaynak_disari	No, keep it outside the budget

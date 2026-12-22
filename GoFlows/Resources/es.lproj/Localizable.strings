@@ -86,6 +86,9 @@
 "birikim_bilgileri" = "Datos de ahorro";
 "birikim_hedefi" = "Meta de ahorro: %1$@";
 "birikim_hedefini_duzenle" = "Editar meta de ahorro";
+"birikim_kaynak_butce" = "Sí, descontar del presupuesto";
+"birikim_kaynak_disari" = "No, fuera del presupuesto";
+"birikim_kaynak_sor" = "¿Debe descontarse este importe del presupuesto principal?";
 "birikim_kumbarasina_eklendi" = "%1$@ añadido a tu hucha";
 "bolgesel_ayarlar" = "Configuración regional";
 "bu_ay_en_yuksek" = "Tu mayor gasto este mes: %1$@.";

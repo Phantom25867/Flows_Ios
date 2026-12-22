@@ -86,6 +86,9 @@
 "birikim_bilgileri" = "Dados da economia";
 "birikim_hedefi" = "Meta de economia: %1$@";
 "birikim_hedefini_duzenle" = "Editar meta de economia";
+"birikim_kaynak_butce" = "Sim, descontar do orçamento";
+"birikim_kaynak_disari" = "Não, fora do orçamento";
+"birikim_kaynak_sor" = "Este valor deve ser descontado do orçamento principal?";
 "birikim_kumbarasina_eklendi" = "%1$@ adicionado ao seu cofrinho";
 "bolgesel_ayarlar" = "Configurações regionais";
 "bu_ay_en_yuksek" = "Sua maior despesa este mês: %1$@.";

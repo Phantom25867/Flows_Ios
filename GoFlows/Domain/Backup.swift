@@ -89,7 +89,7 @@ enum BackupCodec {
         }
         if let contributions = payload.savingsContributions {
             root["savings_contributions_json"] = json(contributions.map {
-                ["id": $0.id, "amount": $0.amount, "timestampMillis": $0.timestampMillis] as [String: Any]
+                ["id": $0.id, "amount": $0.amount, "timestampMillis": $0.timestampMillis, "fromBudget": $0.fromBudget] as [String: Any]
             })
         }
         if let value = payload.savingsTarget { root["savings_target"] = value }
@@ -319,7 +319,9 @@ enum BackupCodec {
             guard let obj = element as? [String: Any], let amount = double(obj["amount"]), amount > 0 else { return nil }
             let id = string(obj["id"]) ?? UUID().uuidString
             guard seen.insert(id).inserted else { return nil }
-            return SavingsContribution(id: id, amount: Money.round(amount), timestampMillis: int64(obj["timestampMillis"]) ?? .nowMillis)
+            // Android `optBoolean("fromBudget", true)`: alanı olmayan eski yedekler bütçeden düşülmüş sayılır.
+            return SavingsContribution(id: id, amount: Money.round(amount), timestampMillis: int64(obj["timestampMillis"]) ?? .nowMillis,
+                                       fromBudget: (obj["fromBudget"] as? Bool) ?? true)
         }
     }
 
