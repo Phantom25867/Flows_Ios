@@ -83,6 +83,9 @@ struct FamilyView: View {
         let existing: FamilyModels.FamilyTransaction?
     }
 
+    /// Geri okunun yaptığı iş; verilmezse sayfa kendini kapatır (sheet ya da fullScreenCover).
+    var onBack: (() -> Void)? = nil
+
     @Environment(\.dismiss) private var dismiss
     @State private var tab: Tab = .summary
     @State private var busy = false
@@ -90,46 +93,50 @@ struct FamilyView: View {
     @State private var infoText: String?
     @State private var editor: EditorRequest?
 
+    private func close() {
+        if let onBack { onBack() } else { dismiss() }
+    }
+
     var body: some View {
-        NavigationStack {
-            Group {
-                if let repository = store.family {
-                    content(repository)
-                } else {
-                    // Firebase yapılandırılmamışsa (giriş de yapılamaz) aile alanı yoktur.
-                    ContentUnavailableView(L("fam_title"), systemImage: "wifi.slash", description: Text(L("fam_err_offline")))
-                }
+        let household = store.family?.household
+        // Android başlığı: hane adı, altında "Aile bütçesi"; aile yokken yalnızca "Aile bütçesi".
+        GFDetailFrame(title: household?.name ?? L("fam_title"),
+                      subtitle: household != nil ? L("fam_title") : nil,
+                      onBack: close,
+                      trailing: {
+                          if household != nil && tab == .transactions {
+                              Button { editor = EditorRequest(existing: nil) } label: {
+                                  Image(systemName: "plus")
+                                      .font(.system(size: 20, weight: .medium))
+                                      .frame(width: 44, height: 44)
+                                      .contentShape(Rectangle())
+                              }
+                              .buttonStyle(.plain)
+                              .accessibilityLabel(L("fam_tx_add"))
+                          }
+                      }) {
+            if let repository = store.family {
+                content(repository)
+            } else {
+                // Firebase yapılandırılmamışsa (giriş de yapılamaz) aile alanı yoktur.
+                ContentUnavailableView(L("fam_title"), systemImage: "wifi.slash", description: Text(L("fam_err_offline")))
             }
-            .background(GFColor.background.ignoresSafeArea())
-            .navigationTitle(store.family?.household?.name ?? L("fam_title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(L("kapat")) { dismiss() }
-                }
-                if store.family?.household != nil && tab == .transactions {
-                    ToolbarItem(placement: .primaryAction) {
-                        Button { editor = EditorRequest(existing: nil) } label: { Image(systemName: "plus") }
-                            .accessibilityLabel(L("fam_tx_add"))
-                    }
-                }
-            }
-            .sheet(item: $editor) { request in
-                if let repository = store.family, let household = repository.household {
-                    // Başkasının kaydı (yönetici değilse) salt-okunur açılır; düzenleme ve silme kapalı.
-                    let canEdit = request.existing.map { household.canEdit($0, by: repository.uid) } ?? true
-                    let deletable: FamilyModels.FamilyTransaction? = canEdit ? request.existing : nil
-                    FamilyTransactionEditor(
-                        existing: request.existing,
-                        familyCurrency: AppCurrency.fromCode(household.mainCurrency) ?? store.mainCurrency,
-                        addedBy: request.existing.map { repository.memberDisplayName($0.createdBy) },
-                        readOnly: !canEdit,
-                        onSave: { item in
-                            repository.saveTransaction(.init(item: item, createdBy: request.existing?.createdBy ?? repository.uid))
-                        },
-                        onDelete: deletable.map { tx in { repository.deleteTransaction(tx.id) } }
-                    )
-                }
+        }
+        .sheet(item: $editor) { request in
+            if let repository = store.family, let household = repository.household {
+                // Başkasının kaydı (yönetici değilse) salt-okunur açılır; düzenleme ve silme kapalı.
+                let canEdit = request.existing.map { household.canEdit($0, by: repository.uid) } ?? true
+                let deletable: FamilyModels.FamilyTransaction? = canEdit ? request.existing : nil
+                FamilyTransactionEditor(
+                    existing: request.existing,
+                    familyCurrency: AppCurrency.fromCode(household.mainCurrency) ?? store.mainCurrency,
+                    addedBy: request.existing.map { repository.memberDisplayName($0.createdBy) },
+                    readOnly: !canEdit,
+                    onSave: { item in
+                        repository.saveTransaction(.init(item: item, createdBy: request.existing?.createdBy ?? repository.uid))
+                    },
+                    onDelete: deletable.map { tx in { repository.deleteTransaction(tx.id) } }
+                )
             }
         }
     }
@@ -148,12 +155,7 @@ struct FamilyView: View {
             }
 
             if let household = repository.household {
-                Picker("", selection: $tab) {
-                    ForEach(Tab.allCases, id: \.self) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
+                FamilyTabs(selected: $tab)
 
                 let currency = AppCurrency.fromCode(household.mainCurrency) ?? store.mainCurrency
                 switch tab {
@@ -233,6 +235,7 @@ struct FamilyView: View {
 
 // MARK: - Ortak parçalar
 
+/// Durum bildirimi (Android `StatusBanner`): kart zemininde, renkli çerçeve ve renkli metin; dokununca kapanır.
 private struct FamilyBanner: View {
     let text: String
     let color: Color
@@ -240,19 +243,65 @@ private struct FamilyBanner: View {
 
     var body: some View {
         Button(action: onDismiss) {
-            HStack(alignment: .top, spacing: 8) {
-                Image(systemName: "info.circle.fill").foregroundStyle(color)
-                Text(text).font(.caption).foregroundStyle(GFColor.textPrimary).multilineTextAlignment(.leading)
-                Spacer(minLength: 4)
-                Image(systemName: "xmark").font(.caption2).foregroundStyle(GFColor.textSecondary)
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(color.opacity(0.14), in: RoundedRectangle(cornerRadius: 14))
+            Text(text)
+                .font(.system(size: 13))
+                .foregroundStyle(color)
+                .multilineTextAlignment(.leading)
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(GFColor.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(color))
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .padding(.vertical, 4)
+        .accessibilityHint(L("kapat"))
+    }
+}
+
+/// Aile sekmeleri (Android `FamilyTabs`): eşit genişlikte kutucuklar, seçili olan vurgu renginde dolu.
+private struct FamilyTabs: View {
+    @Binding var selected: FamilyView.Tab
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(FamilyView.Tab.allCases, id: \.self) { item in
+                let isSelected = item == selected
+                Button { selected = item } label: {
+                    Text(item.label)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(isSelected ? GFColor.onAccent : GFColor.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.vertical, 9)
+                        .padding(.horizontal, 4)
+                        .frame(maxWidth: .infinity)
+                        .background(isSelected ? GFColor.accent : GFColor.surface,
+                                    in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .stroke(isSelected ? GFColor.accent : GFColor.divider))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+    }
+}
+
+/// Aile kartı (Android `FamilyCard`): 18 pt köşeli kart zemini, 16 pt iç boşluk, öğeler arası 10 pt.
+private struct FamilyCard<Content: View>: View {
+    var spacing: CGFloat = 10
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: spacing) { content }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(GFColor.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 
@@ -272,7 +321,7 @@ private struct FamilyProgressBar: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Capsule().fill(GFColor.divider)
+                Capsule().fill(GFColor.surface)
                 Capsule()
                     .fill(color ?? FamilyColors.limit(ratio))
                     .frame(width: proxy.size.width * min(max(ratio ?? 0, 0), 1))
@@ -296,83 +345,98 @@ private struct FamilyNoHouseholdView: View {
 
     var body: some View {
         let selected = currency ?? defaultCurrency
+        let canCreate = !busy && !FamilyModels.cleanFamilyName(name).isEmpty
+        let canJoin = !busy && code.count == FamilyModels.inviteLength
         ScrollView {
-            VStack(spacing: 14) {
-                GFCard {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "figure.2.and.child.holdinghands").foregroundStyle(FamilyColors.accent)
-                            FamilySectionTitle(text: L("fam_intro_title"))
-                        }
-                        Text(L("fam_intro_text")).font(.footnote).foregroundStyle(GFColor.textSecondary)
+            LazyVStack(spacing: 12) {
+                FamilyCard {
+                    HStack(spacing: 10) {
+                        Image(systemName: "figure.2.and.child.holdinghands")
+                            .font(.system(size: 22))
+                            .foregroundStyle(GFColor.accent)
+                        FamilySectionTitle(text: L("fam_intro_title"))
                     }
+                    Text(L("fam_intro_text")).font(.system(size: 13)).foregroundStyle(GFColor.textSecondary)
                 }
 
-                GFCard {
-                    VStack(alignment: .leading, spacing: 10) {
-                        FamilySectionTitle(text: L("fam_create_title"))
-                        TextField(L("fam_name_label"), text: $name, prompt: Text(L("fam_name_hint")))
-                            .textFieldStyle(.roundedBorder)
-                            .onChange(of: name) { _, value in
-                                if value.count > FamilyModels.maxNameLength { name = String(value.prefix(FamilyModels.maxNameLength)) }
-                            }
-                        Text(L("fam_currency_label")).font(.caption.weight(.semibold)).foregroundStyle(GFColor.textSecondary)
-                        Menu {
-                            ForEach(AppCurrency.byUsage) { option in
-                                Button("\(option.symbol)  \(option.displayName(locale: L10n.locale)) (\(option.code))") { currency = option }
-                            }
-                        } label: {
-                            HStack {
-                                Text("\(selected.symbol)  \(selected.displayName(locale: L10n.locale)) (\(selected.code))")
-                                    .foregroundStyle(GFColor.textPrimary)
-                                Spacer()
-                                Image(systemName: "chevron.up.chevron.down").font(.caption).foregroundStyle(GFColor.textSecondary)
-                            }
-                            .padding(10)
-                            .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 10))
-                        }
+                FamilyCard {
+                    FamilySectionTitle(text: L("fam_create_title"))
+                    TextField(L("fam_name_label"), text: $name, prompt: Text(L("fam_name_hint")))
+                        .textFieldStyle(.roundedBorder)
+                        .textInputAutocapitalization(.sentences)
                         .disabled(busy)
-                        Button {
-                            onCreate(name, selected)
-                        } label: {
-                            HStack {
-                                Spacer()
-                                if busy { ProgressView().tint(GFColor.onAccent) } else { Text(L("fam_create_title")).bold() }
-                                Spacer()
-                            }
-                            .padding(.vertical, 12)
-                            .foregroundStyle(GFColor.onAccent)
-                            .background(GFColor.accent, in: RoundedRectangle(cornerRadius: 12))
+                        .onChange(of: name) { _, value in
+                            if value.count > FamilyModels.maxNameLength { name = String(value.prefix(FamilyModels.maxNameLength)) }
                         }
-                        .buttonStyle(.plain)
-                        .disabled(busy || FamilyModels.cleanFamilyName(name).isEmpty)
-                        .opacity(FamilyModels.cleanFamilyName(name).isEmpty ? 0.5 : 1)
+                    Text(L("fam_currency_label")).font(.system(size: 12, weight: .semibold)).foregroundStyle(GFColor.textSecondary)
+                    Menu {
+                        ForEach(AppCurrency.byUsage) { option in
+                            Button("\(option.symbol)  \(option.displayName(locale: L10n.locale)) (\(option.code))") { currency = option }
+                        }
+                    } label: {
+                        HStack {
+                            Text("\(selected.symbol)  \(selected.displayName(locale: L10n.locale)) (\(selected.code))")
+                                .font(.system(size: 14))
+                                .foregroundStyle(GFColor.textPrimary)
+                                .lineLimit(1)
+                            Spacer()
+                            Image(systemName: "chevron.down").font(.caption).foregroundStyle(GFColor.textSecondary)
+                        }
+                        .padding(12)
+                        .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(GFColor.divider))
                     }
+                    .disabled(busy)
+                    Button {
+                        onCreate(name, selected)
+                    } label: {
+                        HStack {
+                            Spacer()
+                            if busy { ProgressView().tint(GFColor.onAccent) } else { Text(L("fam_create_title")).bold() }
+                            Spacer()
+                        }
+                        .padding(.vertical, 12)
+                        .foregroundStyle(GFColor.onAccent)
+                        .background(GFColor.accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!canCreate)
+                    .opacity(canCreate ? 1 : 0.5)
                 }
 
-                GFCard {
-                    VStack(alignment: .leading, spacing: 10) {
-                        FamilySectionTitle(text: L("fam_join_title"))
-                        Text(L("fam_join_hint")).font(.footnote).foregroundStyle(GFColor.textSecondary)
-                        HStack(spacing: 10) {
-                            TextField(L("fam_code_label"), text: $code)
-                                .textFieldStyle(.roundedBorder)
-                                .textInputAutocapitalization(.characters)
-                                .autocorrectionDisabled()
-                                .font(.system(.body, design: .monospaced))
-                                .onChange(of: code) { _, value in
-                                    let clean = FamilyModels.normalizeInviteCode(value)
-                                    if clean != value { code = clean }
-                                }
-                            Button(L("fam_join_button")) { onJoin(code) }
-                                .bold()
-                                .foregroundStyle(GFColor.accent)
-                                .disabled(busy || code.count != FamilyModels.inviteLength)
+                // Android: kod alanı tam genişlikte, altında çerçeveli "Katıl" düğmesi.
+                FamilyCard {
+                    FamilySectionTitle(text: L("fam_join_title"))
+                    Text(L("fam_join_hint")).font(.system(size: 13)).foregroundStyle(GFColor.textSecondary)
+                    TextField(L("fam_code_label"), text: $code)
+                        .textFieldStyle(.roundedBorder)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .font(.system(size: 18, design: .monospaced))
+                        .tracking(3)
+                        .disabled(busy)
+                        .onChange(of: code) { _, value in
+                            let clean = FamilyModels.normalizeInviteCode(value)
+                            if clean != value { code = clean }
                         }
+                    Button { onJoin(code) } label: {
+                        Text(L("fam_join_button"))
+                            .bold()
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 11)
+                            .foregroundStyle(GFColor.accent)
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(GFColor.accent))
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .disabled(!canJoin)
+                    .opacity(canJoin ? 1 : 0.5)
                 }
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
         }
     }
 }
@@ -387,12 +451,14 @@ private struct FamilySummaryTab: View {
     var body: some View {
         ScrollView {
             if let summary = repository.periodSummary(rates: rates) {
-                VStack(spacing: 14) {
+                LazyVStack(spacing: 12) {
                     totals(summary)
                     members(summary)
                     categories(summary)
                 }
-                .padding(16)
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 32)
             }
         }
     }
@@ -402,78 +468,76 @@ private struct FamilySummaryTab: View {
     }
 
     private func totals(_ summary: FamilyModels.Summary) -> some View {
-        GFCard {
-            VStack(alignment: .leading, spacing: 6) {
-                let period = repository.currentPeriod
-                Text(BudgetPeriod.title(period)).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
-                if let range = BudgetPeriod.rangeText(period, startDay: repository.periodStartDay) {
-                    Text(range).font(.caption).foregroundStyle(GFColor.textSecondary)
-                }
-                Text(L("fam_period_expense")).font(.footnote).foregroundStyle(GFColor.textSecondary)
-                Text(money(summary.expense))
-                    .font(.system(size: 28, weight: .heavy))
-                    .foregroundStyle(GFColor.red)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                if summary.income > 0 {
-                    Text(L("fam_period_income", money(summary.income))).font(.footnote).foregroundStyle(GFColor.green)
-                }
-                if summary.totalLimit > 0 {
-                    Text(L("fam_limit_of", money(summary.expense), money(summary.totalLimit)))
-                        .font(.footnote)
-                        .foregroundStyle(GFColor.textSecondary)
-                    FamilyProgressBar(ratio: summary.expense / summary.totalLimit)
-                }
-                if summary.unconvertedCount > 0 {
-                    Text(L("fam_unconverted", summary.unconvertedCount)).font(.caption).foregroundStyle(GFColor.orange)
-                }
+        let period = repository.currentPeriod
+        // Android'deki gibi küçük dönem başlığı; özel başlangıç gününde tarih aralığı da yanında.
+        let periodText = [BudgetPeriod.title(period), BudgetPeriod.rangeText(period, startDay: repository.periodStartDay)]
+            .compactMap { $0 }
+            .joined(separator: " · ")
+        return FamilyCard {
+            Text(periodText).font(.system(size: 12)).foregroundStyle(GFColor.textSecondary)
+            Text(L("fam_period_expense")).font(.system(size: 13)).foregroundStyle(GFColor.textSecondary)
+            Text(money(summary.expense))
+                .font(.system(size: 28, weight: .heavy))
+                .foregroundStyle(GFColor.red)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            if summary.income > 0 {
+                Text(L("fam_period_income", money(summary.income))).font(.system(size: 13)).foregroundStyle(GFColor.green)
+            }
+            if summary.totalLimit > 0 {
+                Text(L("fam_limit_of", money(summary.expense), money(summary.totalLimit)))
+                    .font(.system(size: 12))
+                    .foregroundStyle(GFColor.textSecondary)
+                FamilyProgressBar(ratio: summary.expense / summary.totalLimit)
+            }
+            if summary.unconvertedCount > 0 {
+                Text(L("fam_unconverted", summary.unconvertedCount)).font(.system(size: 12)).foregroundStyle(GFColor.orange)
             }
         }
     }
 
     private func members(_ summary: FamilyModels.Summary) -> some View {
         let highest = summary.members.map(\.expense).max() ?? 0
-        return GFCard {
-            VStack(alignment: .leading, spacing: 12) {
-                FamilySectionTitle(text: L("fam_by_member"))
-                ForEach(summary.members, id: \.uid) { member in
-                    VStack(spacing: 6) {
-                        HStack {
-                            Text(repository.memberDisplayName(member.uid))
-                                .font(.subheadline)
-                                .foregroundStyle(member.isCurrentMember ? GFColor.textPrimary : GFColor.textSecondary)
-                                .lineLimit(1)
-                            Spacer(minLength: 8)
-                            Text(money(member.expense)).font(.subheadline.weight(.semibold)).foregroundStyle(GFColor.textPrimary)
-                        }
-                        // En çok harcayan üyeye göre oran.
-                        FamilyProgressBar(ratio: highest > 0 ? member.expense / highest : 0, color: GFColor.accent)
+        return FamilyCard {
+            FamilySectionTitle(text: L("fam_by_member"))
+            ForEach(summary.members, id: \.uid) { member in
+                VStack(spacing: 4) {
+                    HStack {
+                        Text(repository.memberDisplayName(member.uid))
+                            .font(.system(size: 14))
+                            .foregroundStyle(member.isCurrentMember ? GFColor.textPrimary : GFColor.textSecondary)
+                            .lineLimit(1)
+                        Spacer(minLength: 8)
+                        Text(money(member.expense)).font(.system(size: 14, weight: .semibold)).foregroundStyle(GFColor.textPrimary)
                     }
+                    // En çok harcayan üyeye göre oran.
+                    FamilyProgressBar(ratio: highest > 0 ? member.expense / highest : 0, color: GFColor.accent)
                 }
             }
         }
     }
 
     private func categories(_ summary: FamilyModels.Summary) -> some View {
-        GFCard {
-            VStack(alignment: .leading, spacing: 12) {
-                FamilySectionTitle(text: L("fam_by_category"))
-                if summary.categories.isEmpty {
-                    Text(L("fam_no_spending")).font(.footnote).foregroundStyle(GFColor.textSecondary)
-                }
-                ForEach(summary.categories, id: \.categoryId) { item in
-                    let category = TransactionCategory.fromId(item.categoryId) ?? .GENERAL
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 10) {
-                            CategoryIcon(symbol: category.symbol, color: category.color, size: 32)
-                            Text(category.label).font(.subheadline).foregroundStyle(GFColor.textPrimary).lineLimit(1)
-                            Spacer(minLength: 8)
-                            Text(item.limit.map { L("fam_limit_of", money(item.spent), money($0, decimals: false)) } ?? money(item.spent))
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(GFColor.textPrimary)
-                        }
-                        if item.limit != nil { FamilyProgressBar(ratio: item.ratio) }
+        FamilyCard {
+            FamilySectionTitle(text: L("fam_by_category"))
+            if summary.categories.isEmpty {
+                Text(L("fam_no_spending")).font(.system(size: 13)).foregroundStyle(GFColor.textSecondary)
+            }
+            ForEach(summary.categories, id: \.categoryId) { item in
+                let category = TransactionCategory.fromId(item.categoryId) ?? .GENERAL
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        Image(systemName: category.symbol)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(category.color)
+                            .frame(width: 20)
+                        Text(category.label).font(.system(size: 14)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
+                        Spacer(minLength: 8)
+                        Text(item.limit.map { L("fam_limit_of", money(item.spent), money($0, decimals: false)) } ?? money(item.spent))
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(GFColor.textPrimary)
                     }
+                    if item.limit != nil { FamilyProgressBar(ratio: item.ratio) }
                 }
             }
         }
@@ -495,14 +559,18 @@ private struct FamilyTransactionsTab: View {
                 .padding(32)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            List {
-                ForEach(repository.transactions) { tx in
-                    Button { onEdit(tx) } label: { row(tx) }
-                        .buttonStyle(.plain)
-                        .listRowBackground(GFColor.card)
+            // Android: her kayıt ayrı, 14 pt köşeli kart.
+            ScrollView {
+                LazyVStack(spacing: 8) {
+                    ForEach(repository.transactions) { tx in
+                        Button { onEdit(tx) } label: { row(tx) }
+                            .buttonStyle(.plain)
+                    }
                 }
+                .padding(.horizontal, 16)
+                .padding(.top, 8)
+                .padding(.bottom, 32)
             }
-            .scrollContentBackground(.hidden)
         }
     }
 
@@ -514,18 +582,19 @@ private struct FamilyTransactionsTab: View {
             CategoryIcon(symbol: category.symbol, color: category.color)
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title.isEmpty ? category.label : item.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(GFColor.textPrimary)
                     .lineLimit(1)
                 Text("\(date) · " + L("fam_added_by", repository.memberDisplayName(tx.createdBy)))
-                    .font(.caption)
+                    .font(.system(size: 12))
                     .foregroundStyle(GFColor.textSecondary)
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
             Text(Money.signedOriginal(item))
-                .font(.subheadline.weight(.bold))
+                .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(GFColor.amount(item.type))
+                .lineLimit(1)
             if !repository.canEdit(tx) {
                 Image(systemName: "lock")
                     .font(.caption2)
@@ -533,7 +602,10 @@ private struct FamilyTransactionsTab: View {
                     .accessibilityLabel(L("fam_only_owner_edits"))
             }
         }
-        .contentShape(Rectangle())
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(GFColor.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -745,8 +817,18 @@ private struct FamilyLimitsTab: View {
         let spentById = Dictionary(uniqueKeysWithValues: (summary?.categories ?? []).map { ($0.categoryId, $0.spent) })
         // Limitleri yalnızca yönetici değiştirir; diğer üyeler yalnızca görür (kilit ve açıklama).
         let canEdit = repository.canEditLimits
-        List {
-            Section {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 8) {
+                Text(L("fam_limits_hint", currency.code))
+                    .font(.system(size: 12))
+                    .foregroundStyle(GFColor.textSecondary)
+                    .padding(.bottom, 4)
+                if !canEdit {
+                    Label(L("fam_limits_owner_only"), systemImage: "lock")
+                        .font(.system(size: 12))
+                        .foregroundStyle(GFColor.textSecondary)
+                        .padding(.bottom, 4)
+                }
                 ForEach(FamilyModels.expenseCategoryIds.compactMap { TransactionCategory.fromId($0) }) { category in
                     let spent = spentById[category.id] ?? 0
                     let limit = repository.limits[category.id]
@@ -758,24 +840,15 @@ private struct FamilyLimitsTab: View {
                             row(category, spent: spent, limit: limit)
                         }
                         .buttonStyle(.plain)
-                        .listRowBackground(GFColor.card)
                     } else {
                         row(category, spent: spent, limit: limit)
-                            .listRowBackground(GFColor.card)
                     }
                 }
-            } header: {
-                if !canEdit {
-                    Label(L("fam_limits_owner_only"), systemImage: "lock")
-                        .font(.caption)
-                        .foregroundStyle(GFColor.textSecondary)
-                        .textCase(nil)
-                }
-            } footer: {
-                Text(L("fam_limits_hint", currency.code))
             }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
         }
-        .scrollContentBackground(.hidden)
         .alert(editing.map { L("fam_limit_set_title", $0.label) } ?? "",
                isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
             TextField(L("fam_limit_amount"), text: $limitText)
@@ -791,18 +864,25 @@ private struct FamilyLimitsTab: View {
         let ratio = limit.flatMap { $0 > 0 ? spent / $0 : nil }
         return VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
-                CategoryIcon(symbol: category.symbol, color: category.color, size: 32)
-                Text(category.label).font(.subheadline).foregroundStyle(GFColor.textPrimary).lineLimit(1)
+                Image(systemName: category.symbol)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(category.color)
+                    .frame(width: 22)
+                Text(category.label).font(.system(size: 14, weight: .semibold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
                 Spacer(minLength: 8)
                 Text(limit.map {
                     L("fam_limit_of", Money.format(spent, currency: currency), Money.format($0, showDecimals: false, currency: currency))
                 } ?? L("fam_limit_none"))
-                    .font(.caption.weight(.semibold))
+                    .font(.system(size: 13))
                     .foregroundStyle(limit != nil ? GFColor.textPrimary : GFColor.textSecondary)
+                    .lineLimit(1)
             }
             if ratio != nil { FamilyProgressBar(ratio: ratio) }
         }
-        .contentShape(Rectangle())
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(GFColor.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private func saveLimit() {
@@ -861,6 +941,7 @@ private struct FamilyMembersTab: View {
     @State private var invite: FamilyModels.Invite?
     @State private var confirm: Confirm?
     @State private var renaming = false
+    @State private var pickingPeriodDay = false
     @State private var newName = ""
     /// Dışa aktarılan CSV dosyası (paylaşım sayfasıyla açılır).
     @State private var exportFile: ShareFile?
@@ -878,15 +959,25 @@ private struct FamilyMembersTab: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 14) {
-                header
-                memberList
+            LazyVStack(spacing: 12) {
+                infoCard
                 periodCard
                 inviteCard
                 exportCard
                 dangerCard
             }
-            .padding(16)
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 32)
+        }
+        // Dönem başlangıç günü seçici (Android `FamilyPeriodDayDialog`): 1–28 arası 7 sütunlu ızgara.
+        .sheet(isPresented: $pickingPeriodDay) {
+            FamilyPeriodDaySheet(selected: repository.periodStartDay) { day in
+                pickingPeriodDay = false
+                guard iAmOwner, day != repository.periodStartDay else { return }
+                run { try await repository.updatePeriodStartDay(day) }
+            }
+            .presentationDetents([.height(360)])
         }
         .sheet(item: $exportFile) { file in
             ActivityView(items: [file.url]).ignoresSafeArea()
@@ -936,13 +1027,14 @@ private struct FamilyMembersTab: View {
         }
     }
 
-    private var header: some View {
-        GFCard {
+    /// Android'deki gibi tek kart: aile adı + üye sayısı ve birim (adı düzenle), ayraç, üye satırları.
+    private var infoCard: some View {
+        FamilyCard(spacing: 12) {
             HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(household.name).font(.headline).foregroundStyle(GFColor.textPrimary).lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(household.name).font(.system(size: 17, weight: .bold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
                     Text(L("fam_members_count", household.memberUids.count, FamilyModels.maxMembers) + " · \(currency.symbol) \(currency.code)")
-                        .font(.caption)
+                        .font(.system(size: 12))
                         .foregroundStyle(GFColor.textSecondary)
                 }
                 Spacer()
@@ -950,20 +1042,19 @@ private struct FamilyMembersTab: View {
                     newName = household.name
                     renaming = true
                 } label: {
-                    Image(systemName: "pencil").foregroundStyle(GFColor.accent)
+                    Image(systemName: "pencil")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(GFColor.accent)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .disabled(busy)
                 .accessibilityLabel(L("fam_rename"))
             }
-        }
-    }
-
-    private var memberList: some View {
-        GFCard {
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(household.memberUids, id: \.self) { uid in
-                    memberRow(uid)
-                }
+            Rectangle().fill(GFColor.divider).frame(height: 0.6)
+            ForEach(household.memberUids, id: \.self) { uid in
+                memberRow(uid)
             }
         }
     }
@@ -979,25 +1070,25 @@ private struct FamilyMembersTab: View {
                     .frame(width: 34, height: 34)
                     .clipShape(Circle())
             } else {
-                Text(String(name.prefix(1)).uppercased())
-                    .font(.subheadline.bold())
-                    .foregroundStyle(GFColor.onAccent)
+                Text(String(name.prefix(1)).uppercased(with: L10n.locale))
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(GFColor.accent)
                     .frame(width: 34, height: 34)
-                    .background(FamilyColors.accent, in: Circle())
+                    .background(GFColor.cardActive, in: Circle())
             }
             Text(uid == myUid ? L("fam_you_suffix", name) : name)
-                .font(.subheadline)
+                .font(.system(size: 14))
                 .foregroundStyle(GFColor.textPrimary)
                 .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
             if household.isOwner(uid) {
                 Text(L("fam_admin_badge"))
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(GFColor.accent)
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(GFColor.onAccent)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(GFColor.accent.opacity(0.15), in: Capsule())
+                    .background(GFColor.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
-            Spacer(minLength: 4)
             if iAmOwner && uid != myUid {
                 Menu {
                     Button { confirm = .makeAdmin(uid) } label: { Label(L("fam_make_admin"), systemImage: "star") }
@@ -1005,7 +1096,11 @@ private struct FamilyMembersTab: View {
                         Label(L("fam_remove_member"), systemImage: "person.fill.xmark")
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle").foregroundStyle(GFColor.textSecondary)
+                    Image(systemName: "ellipsis")
+                        .rotationEffect(.degrees(90))
+                        .foregroundStyle(GFColor.textSecondary)
+                        .frame(width: 36, height: 36)
+                        .contentShape(Rectangle())
                 }
                 .disabled(busy)
             }
@@ -1015,40 +1110,33 @@ private struct FamilyMembersTab: View {
     /// Ailenin ortak dönem başlangıç günü: yönetici 1-28 arasından seçer, diğer üyeler yalnızca görür.
     private var periodCard: some View {
         let day = repository.periodStartDay
-        return GFCard {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    FamilySectionTitle(text: L("fam_period_start"))
-                    Spacer(minLength: 8)
+        return FamilyCard {
+            Button { pickingPeriodDay = true } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "calendar")
+                        .font(.system(size: 17, weight: .medium))
+                        .foregroundStyle(GFColor.accent)
+                    Text(L("fam_period_start"))
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(GFColor.textPrimary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(L("ayin_gunu", day))
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(iAmOwner ? GFColor.accent : GFColor.textSecondary)
                     if iAmOwner {
-                        Menu {
-                            ForEach(1...28, id: \.self) { option in
-                                Button(L("ayin_gunu", option)) {
-                                    guard option != day else { return }
-                                    run { try await repository.updatePeriodStartDay(option) }
-                                }
-                            }
-                        } label: {
-                            HStack(spacing: 4) {
-                                Text(L("ayin_gunu", day)).font(.subheadline.weight(.semibold))
-                                Image(systemName: "chevron.up.chevron.down").font(.caption)
-                            }
-                            .foregroundStyle(GFColor.accent)
-                        }
-                        .disabled(busy)
-                    } else {
-                        Text(L("ayin_gunu", day))
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(GFColor.textPrimary)
+                        Image(systemName: "chevron.down").font(.caption).foregroundStyle(GFColor.textSecondary)
                     }
                 }
-                Text(L("fam_period_start_hint")).font(.footnote).foregroundStyle(GFColor.textSecondary)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .disabled(!iAmOwner || busy)
+            Text(L("fam_period_start_hint")).font(.system(size: 12)).foregroundStyle(GFColor.textSecondary)
         }
     }
 
     private var inviteCard: some View {
-        GFCard {
+        FamilyCard {
             VStack(alignment: .leading, spacing: 10) {
                 FamilySectionTitle(text: L("fam_invite_title"))
                 Text(L("fam_invite_text")).font(.footnote).foregroundStyle(GFColor.textSecondary)
@@ -1102,7 +1190,7 @@ private struct FamilyMembersTab: View {
     /// Aile kayıtlarını paylaşma: her üye kendi kopyasını telefona kaydedebilir (onaysız) ya da Ayarlar → Gizlilik'teki
     /// izin açıksa ve her seferinde onaylarsa Google Drive'a / başka bir uygulamaya gönderebilir.
     private var exportCard: some View {
-        GFCard {
+        FamilyCard {
             VStack(alignment: .leading, spacing: 10) {
                 FamilySectionTitle(text: L("fam_export"))
                 Text(L("fam_export_hint")).font(.footnote).foregroundStyle(GFColor.textSecondary)
@@ -1142,7 +1230,7 @@ private struct FamilyMembersTab: View {
     }
 
     private var dangerCard: some View {
-        GFCard {
+        FamilyCard {
             VStack(alignment: .leading, spacing: 12) {
                 Button { confirm = .leave } label: {
                     Label(L("fam_leave"), systemImage: "rectangle.portrait.and.arrow.right")
@@ -1286,6 +1374,53 @@ private struct FamilyMembersTab: View {
         case .leave: run { try await repository.leave() }
         case .delete: run { try await repository.deleteHousehold() }
         }
+    }
+}
+
+/// Ailenin dönem başlangıç günü seçici (Android `FamilyPeriodDayDialog`): 1–28, 7 sütun; seçili gün dolu.
+private struct FamilyPeriodDaySheet: View {
+    let selected: Int
+    let onSelect: (Int) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(L("fam_period_start"))
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(GFColor.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
+                ForEach(1...28, id: \.self) { day in
+                    let isSelected = day == selected
+                    Button { onSelect(day) } label: {
+                        Text("\(day)")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(isSelected ? GFColor.onAccent : GFColor.textPrimary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 9)
+                            .background(isSelected ? GFColor.accent : GFColor.surface,
+                                        in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .stroke(isSelected ? GFColor.accent : GFColor.divider))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L("ayin_gunu", day))
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+            Text(L("fam_period_start_hint")).font(.system(size: 11)).foregroundStyle(GFColor.textSecondary)
+            HStack {
+                Spacer()
+                Button(L("vazgec")) { dismiss() }
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(GFColor.textSecondary)
+            }
+        }
+        .padding(20)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background { GFColor.card.ignoresSafeArea() }
     }
 }
 

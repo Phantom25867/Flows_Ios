@@ -1,5 +1,4 @@
 import SwiftUI
-import Charts
 
 /// Raporlar (Android `RaporlarContent`): KPI'lar, 6 aylık nakit akışı, kategori dağılımı,
 /// ödeme yöntemi kırılımı ve özet içgörüler. Transferler gelir/gider sayılmaz.
@@ -27,7 +26,7 @@ struct ReportsView: View {
         }
 
         ScrollView {
-            VStack(spacing: 12) {
+            VStack(spacing: 14) {
                 MonthNavigator(period: $period)
                     .onChange(of: period) { _, _ in highlighted = nil }
 
@@ -198,47 +197,78 @@ private struct KpiTile: View {
             Text(value).font(.system(size: 15, weight: .heavy)).foregroundStyle(accent)
                 .lineLimit(1).minimumScaleFactor(0.6)
         }
-        .padding(12)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 11)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(GFColor.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(GFColor.divider))
     }
 }
 
+/// Rapor kartı (Android: 20 dp köşe, ince çerçeve, 16 dp iç boşluk).
+private struct ReportCard<Content: View>: View {
+    var spacing: CGFloat = 14
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: spacing) { content }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(GFColor.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(GFColor.divider))
+    }
+}
+
+/// 6 aylık gelir/gider grafiği (Android `SixMonthCashflowChartCard`): 148 pt alan, her ayda yan yana
+/// 9 pt genişlikte yeşil ve kırmızı çubuk, altında kısa ay adı.
 private struct SixMonthChart: View {
     let points: [MonthReport.TrendPoint]
 
     var body: some View {
         let totalIncome = points.reduce(0) { $0 + $1.income }
         let totalExpense = points.reduce(0) { $0 + $1.expense }
-        GFCard {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L("n_6_aylik_gelir_gider")).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.textPrimary)
-                        Text(L("net", Money.net(totalIncome - totalExpense))).font(.caption).foregroundStyle(GFColor.textSecondary)
-                    }
-                    Spacer()
+        let scale = ReportChartMath.barScale(points.flatMap { [$0.income, $0.expense] })
+        ReportCard {
+            HStack(alignment: .center) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("n_6_aylik_gelir_gider")).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                    Text(L("net", Money.net(totalIncome - totalExpense))).font(.system(size: 11)).foregroundStyle(GFColor.textSecondary)
+                }
+                Spacer()
+                HStack(spacing: 12) {
                     LegendDot(label: L("gelir"), color: GFColor.green)
                     LegendDot(label: L("gider"), color: GFColor.red)
                 }
-                Chart {
-                    ForEach(points) { point in
-                        BarMark(x: .value("", point.label), y: .value(L("gelir"), point.income))
-                            .foregroundStyle(GFColor.green)
-                            .position(by: .value("", "income"))
-                            .cornerRadius(4)
-                        BarMark(x: .value("", point.label), y: .value(L("gider"), point.expense))
-                            .foregroundStyle(GFColor.red)
-                            .position(by: .value("", "expense"))
-                            .cornerRadius(4)
-                    }
-                }
-                .chartYAxis(.hidden)
-                .chartLegend(.hidden)
-                .frame(height: 170)
             }
+            HStack(alignment: .bottom, spacing: 8) {
+                ForEach(points) { point in
+                    VStack(spacing: 6) {
+                        GeometryReader { proxy in
+                            HStack(alignment: .bottom, spacing: 3) {
+                                bar(ReportChartMath.barRatio(point.income, scale: scale), GFColor.green, proxy.size.height)
+                                bar(ReportChartMath.barRatio(point.expense, scale: scale), GFColor.red, proxy.size.height)
+                            }
+                            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottom)
+                        }
+                        Text(point.label)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(GFColor.textSecondary)
+                            .lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(point.label): \(L("gelir")) \(Money.format(point.income)), \(L("gider")) \(Money.format(point.expense))")
+                }
+            }
+            .frame(height: 148)
         }
+    }
+
+    private func bar(_ ratio: Double, _ color: Color, _ height: CGFloat) -> some View {
+        UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4, style: .continuous)
+            .fill(color)
+            .frame(width: 9, height: max(height, 0) * CGFloat(ratio))
+            .animation(.easeOut(duration: 0.36), value: ratio)
     }
 }
 
@@ -250,67 +280,102 @@ private struct CategoryBreakdownCard: View {
     var body: some View {
         let total = entries.reduce(0) { $0 + $1.1 }
         let active = entries.first { $0.0 == highlighted }
-        GFCard {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Text(L("kategori_dagilimi")).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.textPrimary)
-                    Spacer()
-                    HStack(spacing: 2) {
-                        typeButton(.EXPENSE, L("gider"), GFColor.red)
-                        typeButton(.INCOME, L("gelir"), GFColor.green)
-                    }
-                    .padding(3)
-                    .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 12))
-                    .onChange(of: type) { _, _ in highlighted = nil }
+        ReportCard {
+            HStack {
+                Text(L("kategori_dagilimi")).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                Spacer()
+                HStack(spacing: 4) {
+                    typeButton(.EXPENSE, L("gider"), GFColor.red)
+                    typeButton(.INCOME, L("gelir"), GFColor.green)
                 }
+                .padding(2)
+                .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 10))
+                .onChange(of: type) { _, _ in highlighted = nil }
+            }
 
-                if entries.isEmpty || total <= 0 {
-                    Text(type == .EXPENSE ? L("secili_donemde_gider_kaydi") : L("secili_donemde_gelir_kaydi"))
-                        .font(.caption).foregroundStyle(GFColor.textSecondary)
-                } else {
-                    ZStack {
-                        Chart(entries, id: \.0) { entry in
-                            SectorMark(angle: .value("", entry.1), innerRadius: .ratio(0.68), angularInset: entries.count > 1 ? 1.5 : 0)
-                                .cornerRadius(4)
-                                .foregroundStyle(entry.0.color)
-                                .opacity(highlighted == nil || highlighted == entry.0 ? 1 : 0.25)
-                        }
-                        .frame(height: 170)
-                        VStack(spacing: 2) {
-                            Text(active?.0.label ?? (type == .EXPENSE ? L("toplam_gider") : L("toplam_gelir")))
-                                .font(.caption2).foregroundStyle(GFColor.textSecondary).lineLimit(1)
-                            Text(Money.format(active?.1 ?? total)).font(.system(size: 15, weight: .heavy))
-                                .foregroundStyle(active?.0.color ?? GFColor.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
-                            Text(Money.percent(Int(((active?.1 ?? total) / total * 100).rounded())))
-                                .font(.caption2).foregroundStyle(GFColor.textMuted)
-                        }
-                        .frame(maxWidth: 110)
+            if entries.isEmpty || total <= 0 {
+                Text(type == .EXPENSE ? L("secili_donemde_gider_kaydi") : L("secili_donemde_gelir_kaydi"))
+                    .font(.system(size: 12)).foregroundStyle(GFColor.textSecondary)
+                    .padding(.vertical, 12)
+            } else {
+                // Android `Canvas` halkası: 156 pt, 22 pt kalınlıkta yuvarlak uçlu yaylar, dilimler arası 3°.
+                ZStack {
+                    DonutRing(segments: ReportChartMath.donutSegments(entries.map(\.1)),
+                              colors: entries.map { entry in
+                                  highlighted == nil || highlighted == entry.0 ? entry.0.color : entry.0.color.opacity(0.25)
+                              })
+                        .frame(width: 134, height: 134)
+                        .accessibilityHidden(true)
+
+                    VStack(spacing: 2) {
+                        Text(active?.0.label ?? (type == .EXPENSE ? L("toplam_gider") : L("toplam_gelir")))
+                            .font(.system(size: 11)).foregroundStyle(GFColor.textSecondary).lineLimit(1)
+                        Text(Money.format(active?.1 ?? total)).font(.system(size: 17, weight: .heavy))
+                            .foregroundStyle(active?.0.color ?? GFColor.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
+                        Text(Money.percent(Int(((active?.1 ?? total) / total * 100).rounded())))
+                            .font(.system(size: 11, weight: .semibold)).foregroundStyle(GFColor.textSecondary)
                     }
+                    .frame(maxWidth: 104)
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 176)
 
-                    VStack(spacing: 8) {
-                        ForEach(entries, id: \.0) { category, value in
-                            let isActive = highlighted == category
-                            Button {
-                                highlighted = isActive ? nil : category
-                            } label: {
-                                HStack(spacing: 10) {
-                                    Circle().fill(category.color).frame(width: 8, height: 8)
-                                    Image(systemName: category.symbol).foregroundStyle(category.color).frame(width: 20)
-                                    Text(category.label).font(.caption.weight(.semibold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
-                                    Spacer()
-                                    Text(Money.percent(Int((value / total * 100).rounded()))).font(.caption2).foregroundStyle(GFColor.textSecondary)
-                                    Text(Money.format(value)).font(.caption.bold()).foregroundStyle(GFColor.textPrimary)
-                                }
-                                .padding(10)
-                                .background(isActive ? GFColor.cardActive : GFColor.surface, in: RoundedRectangle(cornerRadius: 12))
-                                .overlay(RoundedRectangle(cornerRadius: 12).stroke(isActive ? category.color : GFColor.divider))
+                VStack(spacing: 8) {
+                    ForEach(entries, id: \.0) { category, value in
+                        let isActive = highlighted == category
+                        Button {
+                            highlighted = isActive ? nil : category
+                        } label: {
+                            HStack(spacing: 0) {
+                                Circle().fill(category.color).frame(width: 9, height: 9)
+                                Image(systemName: category.symbol)
+                                    .font(.system(size: 14, weight: .semibold))
+                                    .foregroundStyle(category.color)
+                                    .frame(width: 20)
+                                    .padding(.leading, 10)
+                                    .padding(.trailing, 8)
+                                Text(category.label).font(.system(size: 13, weight: .semibold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
+                                Spacer(minLength: 8)
+                                Text(Money.percent(Int((value / total * 100).rounded())))
+                                    .font(.system(size: 12)).foregroundStyle(GFColor.textSecondary)
+                                    .padding(.trailing, 10)
+                                Text(Money.format(value)).font(.system(size: 13, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                                    .lineLimit(1)
                             }
-                            .buttonStyle(.plain)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 9)
+                            .background(isActive ? GFColor.cardActive : GFColor.surface, in: RoundedRectangle(cornerRadius: 12))
+                            .overlay(RoundedRectangle(cornerRadius: 12).stroke(isActive ? category.color : GFColor.divider))
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(isActive ? .isSelected : [])
                     }
                 }
             }
         }
+    }
+}
+
+/// Halka grafik yayları: çizgi ortası 134 pt çapta, 22 pt kalınlık (dış çap 156 pt), saat 12'den saat yönünde.
+private struct DonutRing: View {
+    let segments: [ReportChartMath.DonutSegment]
+    let colors: [Color]
+
+    var body: some View {
+        ZStack {
+            ForEach(segments.indices, id: \.self) { index in
+                let segment = segments[index]
+                let from = CGFloat((segment.start + 90) / 360)
+                let to = CGFloat((segment.start + 90 + segment.sweep) / 360)
+                Circle()
+                    .trim(from: from, to: to)
+                    .stroke(index < colors.count ? colors[index] : Color.clear,
+                            style: StrokeStyle(lineWidth: 22, lineCap: .round))
+            }
+        }
+        // Circle'ın yolu saat 3'ten başlar; -90° döndürünce 0 noktası saat 12 olur.
+        .rotationEffect(.degrees(-90))
     }
 }
 
@@ -322,9 +387,9 @@ private extension CategoryBreakdownCard {
             Text(title)
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(selected ? color : GFColor.textSecondary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(selected ? color.opacity(0.22) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(selected ? color.opacity(0.22) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -336,25 +401,23 @@ private struct PaymentMethodCard: View {
     let items: [(PaymentMethod, Double)]
 
     var body: some View {
-        GFCard {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text(L("odeme_yontemi_kirilimi")).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.textPrimary)
-                    Spacer()
-                    Text(L("gider_bazli")).font(.caption2).foregroundStyle(GFColor.textSecondary)
-                }
-                ForEach(items, id: \.0) { method, amount in
-                    let ratio = total > 0 ? amount / total : 0
-                    VStack(spacing: 5) {
-                        HStack {
-                            Image(systemName: method.symbol).font(.caption).foregroundStyle(color(method)).frame(width: 20)
-                            Text(method.label).font(.caption.weight(.semibold)).foregroundStyle(GFColor.textPrimary)
-                            Spacer()
-                            Text("\(Money.format(amount)) (\(Money.percent(Int((ratio * 100).rounded()))))")
-                                .font(.caption).foregroundStyle(GFColor.textMuted)
-                        }
-                        ProgressBar(value: ratio, color: color(method), height: 6)
+        ReportCard(spacing: 12) {
+            HStack {
+                Text(L("odeme_yontemi_kirilimi")).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                Spacer()
+                Text(L("gider_bazli")).font(.system(size: 11)).foregroundStyle(GFColor.textSecondary)
+            }
+            ForEach(items, id: \.0) { method, amount in
+                let ratio = total > 0 ? min(max(amount / total, 0), 1) : 0
+                VStack(spacing: 5) {
+                    HStack(spacing: 8) {
+                        Image(systemName: method.symbol).font(.system(size: 13)).foregroundStyle(color(method)).frame(width: 18)
+                        Text(method.label).font(.system(size: 13, weight: .semibold)).foregroundStyle(GFColor.textPrimary)
+                        Spacer()
+                        Text("\(Money.format(amount)) (\(Money.percent(Int((ratio * 100).rounded()))))")
+                            .font(.system(size: 12, weight: .medium)).foregroundStyle(GFColor.textSecondary)
                     }
+                    ProgressBar(value: ratio, color: color(method), height: 6)
                 }
             }
         }
@@ -395,27 +458,26 @@ private struct InsightsCard: View {
             ? L("gelirler_giderleri_tutarinda", Money.format(report.income - report.expense))
             : L("giderler_gelirleri_tutarinda", Money.format(report.expense - report.income))
 
-        GFCard {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    Image(systemName: "sparkles").foregroundStyle(GFColor.accent)
-                    Text(L("ozet_icgoruler")).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.textPrimary)
-                }
-                if let top {
-                    bullet(top.symbol, top.color, L("bu_ay_en_yuksek", top.label))
-                }
-                bullet(trend.symbol, trend.color, diffText)
-                bullet("wallet.pass", report.income >= report.expense ? GFColor.green : GFColor.red, balanceText)
+        ReportCard(spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "sparkles").font(.system(size: 16)).foregroundStyle(GFColor.accent)
+                Text(L("ozet_icgoruler")).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
             }
+            if let top {
+                bullet(top.symbol, top.color, L("bu_ay_en_yuksek", top.label))
+            }
+            bullet(trend.symbol, trend.color, diffText)
+            bullet("wallet.pass", report.income >= report.expense ? GFColor.green : GFColor.red, balanceText)
         }
     }
 
     private func bullet(_ symbol: String, _ color: Color, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: symbol).foregroundStyle(color).frame(width: 20)
-            Text(text).font(.caption).foregroundStyle(GFColor.textMuted)
+        HStack(alignment: .center, spacing: 10) {
+            Image(systemName: symbol).font(.system(size: 15)).foregroundStyle(color).frame(width: 20)
+            Text(text).font(.system(size: 12)).lineSpacing(3).foregroundStyle(GFColor.textPrimary.opacity(0.9))
         }
-        .padding(10)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 12))
     }
