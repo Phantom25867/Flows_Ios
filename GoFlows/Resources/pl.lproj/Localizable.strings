@@ -702,6 +702,8 @@
 "label_store_other" = "Inny sklep";
 "label_store_other_name" = "Nazwa sklepu";
 "label_unreadable" = "Nie udało się odczytać etykiety. Zrób zdjęcie ponownie tak, aby cena była widoczna.";
+"limit_artir" = "Zwiększ limit";
+"limit_azalt" = "Zmniejsz limit";
 "limit_tanimlanmadi" = "Brak limitu";
 "limit_tanimli_harcama" = "Wydatki z limitem: %1$@ / %2$@";
 "limit_yok" = "%1$@ · Brak limitu";

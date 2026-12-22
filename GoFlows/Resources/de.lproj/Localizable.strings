@@ -678,6 +678,8 @@
 "label_store_other" = "Anderer Markt";
 "label_store_other_name" = "Name des Markts";
 "label_unreadable" = "Etikett konnte nicht gelesen werden. Fotografiere es erneut, sodass der Preis zu sehen ist.";
+"limit_artir" = "Limit erhöhen";
+"limit_azalt" = "Limit verringern";
 "limit_tanimlanmadi" = "Kein Limit festgelegt";
 "limit_tanimli_harcama" = "Ausgaben mit Limit: %1$@ / %2$@";
 "limit_yok" = "%1$@ · Kein Limit";

@@ -690,6 +690,8 @@
 "label_store_other" = "Otra tienda";
 "label_store_other_name" = "Nombre de la tienda";
 "label_unreadable" = "No se pudo leer la etiqueta. Vuelve a tomarla con el precio visible.";
+"limit_artir" = "Aumentar límite";
+"limit_azalt" = "Reducir límite";
 "limit_tanimlanmadi" = "Sin límite definido";
 "limit_tanimli_harcama" = "Gasto con límite: %1$@ / %2$@";
 "limit_yok" = "%1$@ · Sin límite";

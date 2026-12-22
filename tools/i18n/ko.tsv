@@ -930,3 +930,5 @@ verify_spam	이메일이 오지 않으면 스팸 폴더를 확인하세요.
 verify_cikis	다른 계정으로 로그인
 region_setup_title	앱을 설정해요
 region_setup_hint	국가, 언어, 통화를 추천했습니다. 눌러서 바꿀 수 있고, 나중에 설정에서도 바꿀 수 있습니다.
+limit_artir	한도 늘리기
+limit_azalt	한도 줄이기

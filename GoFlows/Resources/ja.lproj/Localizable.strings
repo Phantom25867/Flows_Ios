@@ -666,6 +666,8 @@
 "label_store_other" = "その他の店舗";
 "label_store_other_name" = "店舗名";
 "label_unreadable" = "棚札を読み取れませんでした。価格が見えるように撮り直してください。";
+"limit_artir" = "上限を増やす";
+"limit_azalt" = "上限を減らす";
 "limit_tanimlanmadi" = "上限未設定";
 "limit_tanimli_harcama" = "上限設定済みの支出: %1$@ / %2$@";
 "limit_yok" = "%1$@ · 上限なし";

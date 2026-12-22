@@ -964,3 +964,5 @@ verify_spam	Si no llega el correo, revisa la carpeta de spam.
 verify_cikis	Iniciar sesión con otra cuenta
 region_setup_title	Configuremos la app
 region_setup_hint	Te sugerimos país, idioma y moneda. Toca para cambiarlos; también puedes hacerlo más tarde en Ajustes.
+limit_artir	Aumentar límite
+limit_azalt	Reducir límite

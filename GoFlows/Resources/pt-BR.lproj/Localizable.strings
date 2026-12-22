@@ -690,6 +690,8 @@
 "label_store_other" = "Outro mercado";
 "label_store_other_name" = "Nome do mercado";
 "label_unreadable" = "Não foi possível ler a etiqueta. Fotografe de novo com o preço visível.";
+"limit_artir" = "Aumentar limite";
+"limit_azalt" = "Diminuir limite";
 "limit_tanimlanmadi" = "Nenhum limite definido";
 "limit_tanimli_harcama" = "Gastos com limite: %1$@ / %2$@";
 "limit_yok" = "%1$@ · Sem limite";

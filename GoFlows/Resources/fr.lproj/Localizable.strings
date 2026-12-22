@@ -690,6 +690,8 @@
 "label_store_other" = "Autre magasin";
 "label_store_other_name" = "Nom du magasin";
 "label_unreadable" = "Étiquette illisible. Reprends la photo avec le prix bien visible.";
+"limit_artir" = "Augmenter la limite";
+"limit_azalt" = "Réduire la limite";
 "limit_tanimlanmadi" = "Aucune limite définie";
 "limit_tanimli_harcama" = "Dépenses avec limite : %1$@ / %2$@";
 "limit_yok" = "%1$@ · Aucune limite";

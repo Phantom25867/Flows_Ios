@@ -666,6 +666,8 @@
 "label_store_other" = "기타 매장";
 "label_store_other_name" = "매장 이름";
 "label_unreadable" = "가격표를 읽지 못했습니다. 가격이 보이도록 다시 찍어 주세요.";
+"limit_artir" = "한도 늘리기";
+"limit_azalt" = "한도 줄이기";
 "limit_tanimlanmadi" = "한도 미설정";
 "limit_tanimli_harcama" = "한도 설정 지출: %1$@ / %2$@";
 "limit_yok" = "%1$@ · 한도 없음";

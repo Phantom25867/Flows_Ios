@@ -678,6 +678,8 @@
 "label_store_other" = "Other store";
 "label_store_other_name" = "Store name";
 "label_unreadable" = "Couldn't read the label. Take it again with the price clearly visible.";
+"limit_artir" = "Increase limit";
+"limit_azalt" = "Decrease limit";
 "limit_tanimlanmadi" = "No limit set";
 "limit_tanimli_harcama" = "Spending with limits: %1$@ / %2$@";
 "limit_yok" = "%1$@ · No limit";

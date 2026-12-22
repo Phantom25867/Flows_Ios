@@ -964,3 +964,5 @@ verify_spam	Si l'e-mail n'arrive pas, vérifiez vos spams.
 verify_cikis	Se connecter avec un autre compte
 region_setup_title	Configurons l'application
 region_setup_hint	Nous avons proposé un pays, une langue et une devise. Touchez pour les modifier ; vous pourrez aussi le faire dans les Réglages.
+limit_artir	Augmenter la limite
+limit_azalt	Réduire la limite

@@ -947,3 +947,5 @@ verify_spam	Falls die E-Mail nicht ankommt, prüfen Sie Ihren Spam-Ordner.
 verify_cikis	Mit anderem Konto anmelden
 region_setup_title	Richten wir die App ein
 region_setup_hint	Wir haben Land, Sprache und Währung vorgeschlagen. Tippe zum Ändern; du kannst sie später in den Einstellungen ändern.
+limit_artir	Limit erhöhen
+limit_azalt	Limit verringern

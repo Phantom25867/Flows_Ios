@@ -947,3 +947,5 @@ verify_spam	If the email hasn't arrived, check your spam folder.
 verify_cikis	Sign in with another account
 region_setup_title	Let's set up the app
 region_setup_hint	We suggested a country, language and currency. Tap to change them; you can change them later in Settings.
+limit_artir	Increase limit
+limit_azalt	Decrease limit

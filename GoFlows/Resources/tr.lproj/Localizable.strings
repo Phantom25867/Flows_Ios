@@ -678,6 +678,8 @@
 "label_store_other" = "Diğer market";
 "label_store_other_name" = "Market adı";
 "label_unreadable" = "Etiket okunamadı. Fiyat görünecek şekilde tekrar çek.";
+"limit_artir" = "Limiti artır";
+"limit_azalt" = "Limiti azalt";
 "limit_tanimlanmadi" = "Limit tanımlanmadı";
 "limit_tanimli_harcama" = "Limit tanımlı harcama: %1$@ / %2$@";
 "limit_yok" = "%1$@ · Limit yok";

@@ -964,3 +964,5 @@ verify_spam	Se o e-mail não chegar, verifique a pasta de spam.
 verify_cikis	Entrar com outra conta
 region_setup_title	Vamos configurar o app
 region_setup_hint	Sugerimos país, idioma e moeda. Toque para alterar; você também pode mudar depois nas Configurações.
+limit_artir	Aumentar limite
+limit_azalt	Diminuir limite

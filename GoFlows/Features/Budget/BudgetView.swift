@@ -431,14 +431,14 @@ private struct CategoryLimitEditor: View {
                     }
                 // Kaydırıcının iki yanında bir adım azalt / artır (Android `CategoryLimitEditorSheet`).
                 HStack(spacing: 2) {
-                    stepButton("minus", enabled: value > scale.step) { setValue(value - scale.step) }
+                    stepButton("minus", label: L("limit_azalt"), enabled: value > scale.step) { setValue(value - scale.step) }
                     Slider(value: Binding(get: { value }, set: { newValue in
                         let stepped = (newValue / scale.step).rounded() * scale.step
                         value = stepped
                         text = Money.inputText(stepped)
                     }), in: scale.step...scale.max)
                     .tint(category.color)
-                    stepButton("plus", enabled: value < scale.max) { setValue(value + scale.step) }
+                    stepButton("plus", label: L("limit_artir"), enabled: value < scale.max) { setValue(value + scale.step) }
                 }
                 HStack {
                     ForEach(scale.presets, id: \.self) { preset in
@@ -485,9 +485,8 @@ private struct CategoryLimitEditor: View {
         text = Money.inputText(clamped)
     }
 
-    /// −/+ düğmesi. VoiceOver'da gizlenir: kaydırıcının kendisi zaten artır/azalt hareketiyle ayarlanır
-    /// (limit_artir / limit_azalt metinleri iOS'ta henüz yok).
-    private func stepButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    /// −/+ düğmesi (Android `limit_azalt` / `limit_artir`).
+    private func stepButton(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 16, weight: .bold))
@@ -498,7 +497,7 @@ private struct CategoryLimitEditor: View {
         .foregroundStyle(category.color)
         .opacity(enabled ? 1 : 0.35)
         .disabled(!enabled)
-        .accessibilityHidden(true)
+        .accessibilityLabel(label)
     }
 }
 

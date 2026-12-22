@@ -981,3 +981,5 @@ verify_spam	Jeśli e-mail nie przyszedł, sprawdź folder spam.
 verify_cikis	Zaloguj się na inne konto
 region_setup_title	Skonfigurujmy aplikację
 region_setup_hint	Zaproponowaliśmy kraj, język i walutę. Dotknij, aby zmienić; możesz to zrobić też później w Ustawieniach.
+limit_artir	Zwiększ limit
+limit_azalt	Zmniejsz limit
