@@ -61,7 +61,8 @@ enum NotificationScheduler {
     /// (Android'de sunucu "bugün kayıt var mı" diye bakar; burada kayıt değişince takvim yenilenir).
     private static func scheduleDailyReminders(store: FinanceStore) async {
         await removeDailyRequests()
-        guard store.settings.dailyReminderEnabled else { return }
+        // Yerine yeni bir yenileme başladıysa (ör. az önce kayıt eklendi) eski hesapla bugünkü kurulmasın.
+        guard store.settings.dailyReminderEnabled, !Task.isCancelled else { return }
         let calendar = Calendar.current
         let now = Date()
         let todayStart = calendar.startOfDay(for: now).millis
