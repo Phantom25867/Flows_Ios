@@ -158,7 +158,8 @@ struct MainView: View {
             guard !Task.isCancelled else { return }
             await NotificationScheduler.update(store: store)
         }
-        .sheet(item: $editor) { request in
+        // Düzenleyici Android gibi tüm alanı örten tam ekran sayfadır (A3).
+        .fullScreenCover(item: $editor) { request in
             switch request {
             case .newTransfer:
                 TransferEditorView(store: store, existing: nil)
@@ -168,7 +169,8 @@ struct MainView: View {
                 TransactionEditorView(store: store, request: request)
             }
         }
-        .sheet(isPresented: $showInvestments) {
+        // Ayarlar, Hesaplar, Yatırımlar ve Aile Android gibi geri oklu tam ekran sayfalardır (A2).
+        .fullScreenCover(isPresented: $showInvestments) {
             InvestmentsView(store: store)
         }
         // Birikim ve Finansal Hedefler kartları: Birikim ekranı (Android `SavingsScreen`).
@@ -191,10 +193,10 @@ struct MainView: View {
             }
         }
         // Aile bütçesi (ortak alan): Genel Bakış kartından ve Ayarlar'dan açılır.
-        .sheet(isPresented: $showFamily) {
+        .fullScreenCover(isPresented: $showFamily) {
             FamilyView(store: store)
         }
-        .sheet(isPresented: $showAccounts, onDismiss: {
+        .fullScreenCover(isPresented: $showAccounts, onDismiss: {
             guard returnToSettings else { return }
             returnToSettings = false
             // Transfer düzenleyici açılacaksa Ayarlar'a dönülmez.
@@ -275,7 +277,7 @@ struct MainView: View {
         .sheet(isPresented: $showLabelScan) {
             LabelScanView(store: store)
         }
-        .sheet(isPresented: $showSettings) {
+        .fullScreenCover(isPresented: $showSettings) {
             SettingsView(store: store, onLogout: onLogout, auth: auth,
                          onOpenAccounts: { returnToSettings = true; openFromSettings { showAccounts = true } },
                          onOpenInvestments: { openFromSettings { showInvestments = true } },

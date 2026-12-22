@@ -86,3 +86,5 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
 - Hesap `Domain/SpendingSuggestion.swift` (saf, test edilir; Android `SpendingSuggestions.kt` ile aynı): birikim hedefi
   varsa ve ulaşılmadıysa dönem gelirinin %20'sine kadar (bu dönemki katkılar düşülür, hedefe kalanı aşmaz) birikim
   payı ayrılır, günlük limit kalan tutardan hesaplanır.
+
+- Android eşitlemesi (Aralık 2026): Ayarlar, Hesaplar, Yatırımlar, Aile ve işlem düzenleyici `fullScreenCover` ile tam ekran açılır; sayfalar `GFDetailFrame`/`GFScreenHeader` (Features/Common/ScreenHeader.swift) kullanır, `onBack` verilmezse `dismiss()` kapatır. Düzenleyici kart tabanlıdır (EditorComponents, SubCategoryPickerSheet, RecurringSettingsSheet; tekrar ayarları tekrar kutucuğuna uzun basınca açılır), silme onaysız ve "Geri Al" ile. Ayarlar Android sırasıyla kart listesidir (SettingsComponents, SettingsDialogs). Raporlar grafikleri `ReportChartMath` ile elle çizilir.
