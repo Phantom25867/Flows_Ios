@@ -424,12 +424,17 @@ private struct CategoryLimitEditor: View {
                         if raw.count > 16 { text = String(raw.prefix(16)) }
                         if let v = parsed { value = min(max(v, scale.step), scale.max) }
                     }
-                Slider(value: Binding(get: { value }, set: { newValue in
-                    let stepped = (newValue / scale.step).rounded() * scale.step
-                    value = stepped
-                    text = Money.inputText(stepped)
-                }), in: scale.step...scale.max)
-                .tint(category.color)
+                // Kaydırıcının iki yanında bir adım azalt / artır (Android `CategoryLimitEditorSheet`).
+                HStack(spacing: 2) {
+                    stepButton("minus", enabled: value > scale.step) { setValue(value - scale.step) }
+                    Slider(value: Binding(get: { value }, set: { newValue in
+                        let stepped = (newValue / scale.step).rounded() * scale.step
+                        value = stepped
+                        text = Money.inputText(stepped)
+                    }), in: scale.step...scale.max)
+                    .tint(category.color)
+                    stepButton("plus", enabled: value < scale.max) { setValue(value + scale.step) }
+                }
                 HStack {
                     ForEach(scale.presets, id: \.self) { preset in
                         Button(Money.format(preset, showDecimals: false, ignorePrivacy: true)) {
@@ -466,6 +471,29 @@ private struct CategoryLimitEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button(L("vazgec")) { dismiss() } }
             }
         }
+    }
+
+    /// Android `setSliderLimit`: kaydırıcı sınırları içinde kalır, metin alanı da güncellenir.
+    private func setValue(_ newValue: Double) {
+        let clamped = min(max(newValue, scale.step), scale.max)
+        value = clamped
+        text = Money.inputText(clamped)
+    }
+
+    /// −/+ düğmesi. VoiceOver'da gizlenir: kaydırıcının kendisi zaten artır/azalt hareketiyle ayarlanır
+    /// (limit_artir / limit_azalt metinleri iOS'ta henüz yok).
+    private func stepButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 16, weight: .bold))
+                .frame(width: 40, height: 40)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(category.color)
+        .opacity(enabled ? 1 : 0.35)
+        .disabled(!enabled)
+        .accessibilityHidden(true)
     }
 }
 
