@@ -99,8 +99,12 @@ enum RecurringAutoRecord {
         id.split(separator: "_").last ?? Substring(id)
     }
 
+    /// Kimlik bütün cihazlarda (Android, web) aynı olmalı: kullanıcının takvimi Budist ya da Japon olsa da Miladi tarih
+    /// yazılır (yoksa "auto_x_25691205" gibi farklı kimlikler aynı günü iki kez kaydederdi).
     private static func dayStamp(_ day: Int64) -> String {
-        let c = BudgetPeriod.calendar.dateComponents([.year, .month, .day], from: Date(millis: day))
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = BudgetPeriod.calendar.timeZone
+        let c = gregorian.dateComponents([.year, .month, .day], from: Date(millis: day))
         return String(format: "%04d%02d%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 

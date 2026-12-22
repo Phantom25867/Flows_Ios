@@ -328,9 +328,12 @@ final class CloudSync {
         }
     }
 
-    /// Bugünün gün damgası (yyyyMMdd), otomatik kayıt kimlikleriyle aynı biçimde (yerel saat).
+    /// Bugünün gün damgası (yyyyMMdd), otomatik kayıt kimlikleriyle aynı biçimde (yerel saat, Miladi takvim).
+    /// Kullanıcının takvimi Budist olsaydı yıl 2569 çıkar ve bütün silme kayıtları eski sanılıp buluttan silinirdi.
     private static func todayStamp() -> Int {
-        let c = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = TimeZone.current
+        let c = gregorian.dateComponents([.year, .month, .day], from: Date())
         return (c.year ?? 0) * 10000 + (c.month ?? 0) * 100 + (c.day ?? 0)
     }
 
