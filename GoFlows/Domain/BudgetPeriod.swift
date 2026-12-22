@@ -142,8 +142,9 @@ enum BudgetMath {
                 .filter { $0.type == .EXPENSE && $0.isRecurring }
                 .sorted { $0.timestampMillis > $1.timestampMillis }
                 .filter { seen.insert($0.recurringKey).inserted }
+            let starts = planStarts(transactions)
             for template in templates {
-                let expected = expectedOccurrences(template, in: ym)
+                let expected = expectedOccurrences(template, in: ym, planStartMillis: starts[template.recurringKey])
                 let unpaid = max(expected - (paidCounts[template.recurringKey] ?? 0), 0)
                 unpaidCount += unpaid
                 unpaidReserve += Double(unpaid) * template.amount
@@ -168,17 +169,28 @@ enum BudgetMath {
         )
     }
 
-    /// Bir şablonun seçilen bütçe döneminde kaç kez planlandığı.
-    static func expectedOccurrences(_ item: TransactionItem, in ym: YearMonth) -> Int {
+    /// Her tekrar planının başlangıcı: planın en eski kaydının zamanı (Android `recurringPlanStarts`).
+    static func planStarts(_ transactions: [TransactionItem]) -> [String: Int64] {
+        var starts: [String: Int64] = [:]
+        for item in transactions where item.isRecurring {
+            starts[item.recurringKey] = min(starts[item.recurringKey] ?? item.timestampMillis, item.timestampMillis)
+        }
+        return starts
+    }
+
+    /// Bir şablonun seçilen bütçe döneminde kaç kez planlandığı. `planStartMillis` planın ilk kaydının zamanıdır;
+    /// şablon (en yeni kayıt) yalnızca sıklık ve tutar için kullanılır.
+    static func expectedOccurrences(_ item: TransactionItem, in ym: YearMonth, planStartMillis: Int64? = nil) -> Int {
         guard item.isRecurring else { return 0 }
+        let planStart = planStartMillis ?? item.timestampMillis
         let cal = BudgetPeriod.calendar
         let dayCount = BudgetPeriod.lengthDays(ym)
-        let start = BudgetPeriod.yearMonth(of: item.timestampMillis)
+        let start = BudgetPeriod.yearMonth(of: planStart)
         let isStartPeriod = ym == start
         // Plan oluşturulmadan önceki dönemlere ödeme öngörüsü yazma.
         if ym < start { return 0 }
 
-        let firstDay = isStartPeriod ? min(max(BudgetPeriod.dayIndex(of: item.timestampMillis), 1), dayCount) : 1
+        let firstDay = isStartPeriod ? min(max(BudgetPeriod.dayIndex(of: planStart), 1), dayCount) : 1
         let periodStart = Date(millis: BudgetPeriod.startMillis(ym))
         switch item.recurringFrequency {
         case .DAILY:
@@ -191,7 +203,7 @@ enum BudgetMath {
                 return cal.component(.weekday, from: day) == scheduled
             }.count
             // İlk kayıt, seçilen gün farklı olsa bile gerçek bir başlangıç ödemesidir.
-            let startIsScheduled = cal.component(.weekday, from: item.date) == scheduled
+            let startIsScheduled = cal.component(.weekday, from: Date(millis: planStart)) == scheduled
             return max(occurrences + ((isStartPeriod && !startIsScheduled) ? 1 : 0), 1)
         case .MONTHLY:
             return 1

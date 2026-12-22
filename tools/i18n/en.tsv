@@ -30,7 +30,7 @@ bildirim_izni_kapali	Notification permission is off
 uyarilarin_telefonuna_gelmesi	Allow alerts to reach your phone
 izin_ver	Allow
 butce_siniri_uyarilari	Budget Limit Alerts
-kategori_limitinin_80_ine	Get notified at 80% of a category limit and when it's exceeded
+kategori_limitinin_80_ine	Get notified at 80% of a category limit or the monthly total budget, and when it's exceeded
 odeme_hatirlaticilari	Payment Reminders
 sabit_odemeler_vadesinden_gun#one	Recurring payments are reminded %1$s day before they're due
 sabit_odemeler_vadesinden_gun#other	Recurring payments are reminded %1$s days before they're due
@@ -40,7 +40,7 @@ gun	Day %1$s
 butce_donem_baslangici	Budget Period Start
 aylik_butce_dongusunun_basladigi	The day your monthly budget cycle starts
 yaklasan_odemeler	Upcoming Payments
-odemeler_karti_ve_hatirlaticilar	How far ahead the Payments card and reminders look
+odemeler_karti_ve_hatirlaticilar	How far ahead the home card and reminders look
 gizlilik	Privacy
 gizli	Hidden
 gorunur	Visible
@@ -59,7 +59,7 @@ csv_olusturulamadi	Couldn't create the CSV.
 hesap	Account
 verileri_sifirla_veya_oturumu	Reset data or sign out
 tum_verileri_sifirla	Reset All Data
-tum_islemleri_limitleri_ve	Clear all transactions, limits and savings
+tum_islemleri_limitleri_ve	Clear all transactions, accounts, investments, limits and savings
 hesaptan_cikis_yap	Sign Out
 oturumu_kapat_ve_giris	Sign out and return to the sign-in screen
 cikis_yapmak_istiyor_musunuz	Are you sure you want to sign out?
@@ -80,7 +80,7 @@ en_yakin_7_gunu	Show the next 7 days
 tum_ay	Whole Month
 tum_yaklasan_odemeleri_goster	Show all upcoming payments
 verileri_sifirla	Reset Data?
-tum_islemler_birikimler_ve	All transactions, savings and category limits will be deleted. This can't be undone.
+tum_islemler_birikimler_ve	All transactions, accounts, investments, savings and limits will be deleted. This can't be undone.
 devam_et	Continue
 son_onay	Final Confirmation
 silme_islemini_onayliyor_musunuz	Do you confirm the deletion?
@@ -109,15 +109,15 @@ genislet	Expand
 butce	Budget
 aylik_gelir_gider_ve	Monthly income, expenses and remaining budget
 birikim	Savings
-hedeflenen_birikim_ve_kumbara	Savings goal and piggy bank status
-odemeler	Payments
-yaklasan_faturalar_ve_sabit	Upcoming bills and recurring payments
-kartlarim	My Cards
+hedeflenen_birikim_ve_kumbara	Amount saved and progress toward your goal
+odemeler	Upcoming Payments
+yaklasan_faturalar_ve_sabit	Recurring payments coming up soon
+kartlarim	Credit Card Spending
 bu_ay_kredi_kartiyla	Credit card spending this month
 kategori_limitleri	Category Limits
 market_yakit_ve_fatura	Spending limits for groceries, fuel and bills
-finansal_hedefler	Financial Goals
-kisa_ve_uzun_vadeli	Short- and long-term savings goals
+finansal_hedefler	Savings Goal
+kisa_ve_uzun_vadeli	How close you are to your savings goal
 kredi_karti	Credit Card
 banka_karti	Debit Card
 nakit	Cash
@@ -126,7 +126,7 @@ tumu	All
 gelirler	Income
 giderler	Expenses
 ai_fisli	AI Receipts
-sabit_tekrarlayan	Fixed / Recurring
+sabit_tekrarlayan	Recurring
 aylik_gorunum	Monthly View
 son_6_ay_trend	6-Month Trend
 bugun	Today
@@ -147,7 +147,7 @@ kurlar_guncelleniyor	Updating rates…
 kurlar_alinamadi_internet_baglan	Couldn't get rates · Check your internet connection
 kurlar_henuz_alinmadi	Rates not fetched yet
 son_guncelleme_basarisiz	 · Last update failed
-guncellendi_kaynak	Updated: %1$s · Source: %2$s%3$s
+guncellendi_kaynak	Updated: %1$s%2$s
 para_birimi_de_degissin	Change the currency too?
 icin_yaygin_para_birimi	The usual currency in %1$s is %2$s (%3$s).
 ana_para_birimini_yapmak	Make %1$s your main currency?
@@ -224,7 +224,7 @@ bu_ayki_mevcut_harcama	Spent so far this month: %1$s
 aylik_tavan_tutar	Monthly Cap (%1$s)
 limiti_kaldir	Remove Limit
 limiti_kaydet	Save Limit
-sabit_planli_odemeler	Fixed & Planned Payments
+sabit_planli_odemeler	Recurring Payments
 ilk_tekrarlayan_islemi_ekledigin	Your planned payments will appear here once you add your first recurring transaction.
 her_gun	Every day
 her	Every %1$s
@@ -232,7 +232,7 @@ ayin_gunu	Day %1$s of the month
 odeme	Paid: %1$s / %2$s
 tamamlandi	Completed
 odeme_ekle	Add Payment
-kumbara_birikim_hedefi	Piggy Bank & Savings Goal
+kumbara_birikim_hedefi	Savings Goal
 hedef_belirlenmedi	%1$s · No goal set
 birikim_hedefini_duzenle	Edit savings goal
 hedef_tamam	Goal reached
@@ -246,15 +246,15 @@ toplu_sil	Delete Selected
 aciklama_kategori_veya_not	Search description, category or note...
 temizle	Clear
 kategori_filtresi	Category Filter
-tekrarla	Repeat
+tekrarla	Add Again
 sil	Delete
 ai_fatura_ile_eklendi	Added with AI Receipt
-sabit_islem	Recurring Transaction
+sabit_islem	Recurring
 not_mevcut	Has Note
 filtreye_uygun_islem_bulunamadi	No transactions match the filter
 bu_donemde_henuz_islem	No transactions in this period yet
 arama_kelimesini_veya_secili	Clear the search or the selected filters to see all records.
-genel_bakis_ekranindaki_gelir	Add records with the Income (+) or Expense (-) buttons on the Overview screen.
+genel_bakis_ekranindaki_gelir	Add a record with the + button in the middle of the bottom bar.
 filtreleri_temizle	Clear Filters
 kategoriye_gore_filtrele	Filter by Category
 tum_kategoriler	All Categories
@@ -548,7 +548,7 @@ inv_empty	No investments yet. Add gold, stocks or crypto; prices update automati
 inv_closed_section	Closed positions
 inv_updated	Last updated: %1$s
 inv_refresh_failed	Some prices could not be updated; showing the last known prices.
-inv_sources	Price sources: %1$s. Prices are for information only and may be delayed.
+inv_sources	Prices are for information only and may be delayed.
 inv_today	Today %1$s
 inv_tab_metals	Gold and silver
 inv_tab_stocks	Stocks and funds
@@ -631,7 +631,6 @@ tema_kehribar	Amber
 tema_bakir	Copper
 tema_grafit	Graphite
 tema_gece	Midnight
-butce_ve_gizlilik	Budget & Privacy
 gizlilik_aciklama	Hide amounts and app lock
 kilit_etkin	Lock on
 uygulama_kilidi	App lock
@@ -646,10 +645,7 @@ surum	Version
 veri_kaynaklari	Data sources
 veri_kaynaklari_aciklama	Exchange rates and investment prices
 kaynak_doviz	Daily exchange rates
-kaynak_altin_tr	Gold prices (Türkiye)
-kaynak_metal	Gold and silver prices
 kaynak_kripto	Crypto prices
-kaynak_hisse	Stock and fund prices
 uygulamayi_degerlendir	Rate the app
 uygulamayi_degerlendir_aciklama	Share your feedback on Google Play
 tema	Theme
@@ -687,21 +683,9 @@ geri_yukle	Restore
 drive_baglanti_kesilsin_mi	Disconnect Google Drive?
 drive_baglanti_kes_uyari	Your backups in Drive are kept; you can reconnect any time.
 baglantiyi_kes	Disconnect
-ios_hide_card	Hide card
-ios_add_hint	Use the + button at the bottom right to add income or an expense.
-ios_repeat_day	Repeat day
-ios_icon	Icon
-ios_subcategory_optional	Subcategory (optional)
-ios_usage_faceid	Flows uses Face ID to unlock your financial data.
-ios_usage_microphone	The microphone is used so you can add expenses by voice.
-ios_usage_speech	Your spoken expense is turned into text to find the amount and category.
-ios_usage_camera	The camera is used to scan your receipts and take a profile photo.
-ios_lock_hint	Face ID, Touch ID or your device passcode is required each time the app opens.
-ios_lock_unavailable	Face ID, Touch ID or a passcode is not set up on this device.
-ios_rate_hint	Share your thoughts on the App Store
 hesabi_sil	Delete account
 hesabi_sil_aciklama	Permanently deletes your account and all your cloud data
-hesabi_sil_uyari	Your account and all your cloud data (transactions, categories, budget, accounts, investments, settings) will be permanently deleted. Data on this device is deleted too. Your Google Drive backups are not deleted. This cannot be undone.
+hesabi_sil_uyari	Your account and all your cloud data (transactions, categories, budget, accounts, investments, settings, grocery prices you shared) will be permanently deleted. Data on this device is deleted too. Your Google Drive backups are not deleted. This cannot be undone.
 hesap_silme_sifre	Your password to confirm
 hesap_silme_google	You will be asked to sign in with your Google account again to confirm.
 kalici_olarak_sil	Delete permanently
@@ -784,9 +768,6 @@ fam_err_already	You already belong to a family. Leave it first.
 fam_err_full	Couldn't join: the family may be full or the code is no longer valid.
 fam_err_denied	The server didn't accept this action. Update the app and try again; if it keeps happening, let us know.
 fam_sync_error	Some family changes couldn't be saved. Tap to dismiss.
-cloud_sync_error	Your latest changes couldn't be saved to the cloud. Check your connection and reopen the app. Tap to dismiss.
-region_setup_country_hint	Choose the country where you use the app. Amounts are shown in that country's format.
-region_setup_currency_hint	We suggested your country's currency. Change it if you like; you can also change it later in Settings.
 fam_also_add	Also add to family
 fam_also_add_hint	A copy of this entry is also added to the family budget.
 fam_only_owner_edits	Only the person who added this entry or the admin can change it.
@@ -819,8 +800,9 @@ gunluk_hatirlatici	Daily reminder
 gunluk_hatirlatici_aciklama	Remind me at the chosen time if nothing was logged today
 gonderim_saati	Reminder time
 gunluk_hatirlatici_metin	You haven't logged anything today. Don't forget to add your spending!
-gunluk_hatirlatici_test	Test the reminder now
 n_3_acik	%1$s/3 on
+region_setup_country_hint	Choose the country where you use the app. Amounts are shown in that country's format.
+region_setup_currency_hint	We suggested your country's currency. Change it if you like; you can also change it later in Settings.
 market_prices_title	Grocery prices
 market_prices_empty	No shared prices yet. Snap a shelf label to earn receipt scans.
 market_prices_add_label	Add label
@@ -860,6 +842,7 @@ android_label_credit_none	Price shared, but no scan was earned for this label.
 android_label_retake	Retake
 android_market_prices_load_failed	Couldn't load prices. Check your connection and try again.
 products_title	Products
+products_coming_soon	Coming soon
 products_search_hint	Search products, e.g. milk
 products_empty	No prices have been shared for this product in the last 30 days.
 products_start	Search for a product: see which store had it, when, and for how much.
@@ -870,6 +853,24 @@ products_all_cities	All cities
 products_mine	Yours
 products_in_city	%1$s
 voice_price_saved	%1$s price saved.
+misafir_aciklama	No account needed. Your data stays on this device and works offline.
+misafir_ad_alani	Username or name
+misafir_devam_et	Continue as guest
+misafir_modunda_kapali	Off in guest mode
+ios_hide_card	Hide card
+ios_add_hint	Use the + button at the bottom right to add income or an expense.
+ios_repeat_day	Repeat day
+ios_icon	Icon
+ios_subcategory_optional	Subcategory (optional)
+ios_usage_faceid	Flows uses Face ID to unlock your financial data.
+ios_usage_microphone	The microphone is used so you can add expenses by voice.
+ios_usage_speech	Your spoken expense is turned into text to find the amount and category.
+ios_usage_camera	The camera is used to scan your receipts and take a profile photo.
+ios_lock_hint	Face ID, Touch ID or your device passcode is required each time the app opens.
+ios_lock_unavailable	Face ID, Touch ID or a passcode is not set up on this device.
+ios_rate_hint	Share your thoughts on the App Store
+cloud_sync_error	Your latest changes couldn't be saved to the cloud. Check your connection and reopen the app. Tap to dismiss.
+gunluk_hatirlatici_test	Test the reminder now
 ios_market_prices_card_desc	Shared grocery prices and your receipt scans
 ios_label_reading	Reading label…
 ios_market_prices_load_failed	Couldn't load prices. Check your connection and try again.
@@ -888,7 +889,7 @@ ios_fam_share_target_apps	The app you choose on the share sheet (Messages, Mail,
 ios_fam_share_confirm_question	The file will be stored there outside Flows and contains your family members' details. Do you want to continue?
 ios_fam_share_continue	Share
 ios_fam_share_off_title	Sharing outside Flows is off
-ios_fam_share_off_msg	To send family records to Google Drive or another app, turn on "Allow sharing family records" in Settings → Budget and Privacy → Privacy. Saving to your phone doesn't need permission.
+ios_fam_share_off_msg	To send family records to Google Drive or another app, turn on "Allow sharing family records" in Settings → Privacy. Saving to your phone doesn't need permission.
 ios_fam_share_off_note	Sharing outside Flows is off in Settings → Privacy. Saving to your phone always works.
 ios_fam_share_setting	Allow sharing family records
 ios_fam_share_setting_desc	When on, you can send family records to Google Drive or other apps; you'll be asked to confirm each time. Not needed for saving to your phone.
@@ -924,7 +925,3 @@ ios_product_diapers	Diapers
 ios_product_bag	Bag
 ios_product_fuel	Fuel
 ios_coming_soon	Coming soon
-misafir_aciklama	No account needed. Your data stays on this device and works offline.
-misafir_ad_alani	Username or name
-misafir_devam_et	Continue as guest
-misafir_modunda_kapali	Off in guest mode

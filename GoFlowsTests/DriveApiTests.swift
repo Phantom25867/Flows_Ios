@@ -17,6 +17,12 @@ final class DriveApiTests: XCTestCase {
         XCTAssertEqual(files.first?.modifiedAtMillis, 1_797_240_600_000)
     }
 
+    func testSonrakiSayfaBelirteciOkunur() {
+        XCTAssertEqual(DriveApi.parseNextPageToken(#"{"nextPageToken":"tok-2","files":[]}"#), "tok-2")
+        XCTAssertNil(DriveApi.parseNextPageToken(#"{"files":[]}"#))
+        XCTAssertNil(DriveApi.parseNextPageToken("not json"))
+    }
+
     func testBosVeyaBozukYanitlar() {
         XCTAssertTrue(DriveApi.parseBackupList("{}").isEmpty)
         XCTAssertTrue(DriveApi.parseBackupList("not json").isEmpty)

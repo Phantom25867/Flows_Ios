@@ -112,16 +112,16 @@ struct DashboardView: View {
             })
             .overlay {
                 if isSelected || isDragging {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous).fill(GFColor.cardActive.opacity(0.35))
+                    RoundedRectangle(cornerRadius: 20, style: .continuous).fill(GFColor.cardActive.opacity(0.35))
                         .allowsHitTesting(false)
                 }
             }
             .overlay {
                 if isDropTarget {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(GFColor.accent, lineWidth: 2)
+                    RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(GFColor.accent, lineWidth: 2)
                 }
             }
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(alignment: .topTrailing) {
                 if isSelected || isDragging {
                     removeBadge(card)
@@ -314,7 +314,7 @@ struct DashboardView: View {
         // Bütçe kartı net akış ve kullanılabilir tutar için daha uzundur; 186'da "Kullanılabilir" satırı
         // kesiliyordu (Android c5b7784: geniş 216, dar 136).
         if card.type == .budget { return card.isExpanded ? 216 : 136 }
-        return card.isExpanded ? 120 : 128
+        return card.isExpanded ? 142 : 128
     }
 
     private func toggle(_ card: DashboardCardItem, _ keyPath: WritableKeyPath<DashboardCardItem, Bool>) {
@@ -566,7 +566,7 @@ private struct DashboardCardView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(GFColor.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(GFColor.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     @ViewBuilder
@@ -699,7 +699,7 @@ private struct MarketPricesCardContent: View {
                 ], startPoint: .leading, endPoint: .trailing)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .saturation(0.35)
         .opacity(0.45)
         .overlay {

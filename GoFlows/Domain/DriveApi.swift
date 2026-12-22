@@ -48,6 +48,12 @@ enum DriveApi {
     /// "files" listesindeki ilk dosyanın kimliği.
     static func parseFirstId(_ body: String) -> String? { (files(body).first as? [String: Any])?["id"] as? String }
 
+    /// Yedek listesinde en fazla bu kadar sayfa okunur (100 × 20 = 2000 dosya).
+    static let maxListPages = 20
+
+    /// Sonraki sayfanın belirteci; son sayfada ya da bozuk yanıtta nil.
+    static func parseNextPageToken(_ body: String) -> String? { object(body)?["nextPageToken"] as? String }
+
     static func parseBackupList(_ body: String) -> [DriveBackupFile] {
         let list = files(body).compactMap { element -> DriveBackupFile? in
             guard let o = element as? [String: Any], let id = o["id"] as? String else { return nil }

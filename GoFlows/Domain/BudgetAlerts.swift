@@ -5,7 +5,8 @@ import Foundation
 /// İşaretler "KATEGORİ|yıl-ay|eşik" biçimindedir (Android ile aynı).
 enum BudgetAlerts {
     struct Alert: Equatable {
-        let category: TransactionCategory
+        /// `nil` ise uyarı aylık toplam bütçe içindir.
+        let category: TransactionCategory?
         let threshold: Int
         let spent: Double
         let limit: Double
@@ -18,6 +19,7 @@ enum BudgetAlerts {
     static func evaluate(
         transactions: [TransactionItem],
         limits: [TransactionCategory: Double],
+        monthlyLimit: Double = 0,
         period: YearMonth,
         notified: Set<String>
     ) -> (alerts: [Alert], marks: Set<String>) {
@@ -38,6 +40,17 @@ enum BudgetAlerts {
             marks.insert(mark)
             // %100 uyarısı gittiyse sonradan %80 uyarısı gönderilmez.
             if threshold == 100 { marks.insert("\(category.rawValue)|\(tag)|80") }
+        }
+        // Aylık toplam bütçe: aynı %80 ve %100 eşikleri, dönem başına birer kez.
+        if monthlyLimit > 0 {
+            let spent = spentByCategory.values.reduce(0, +)
+            let threshold = spent >= monthlyLimit ? 100 : (spent >= monthlyLimit * 0.8 ? 80 : 0)
+            let mark = "TOTAL|\(tag)|\(threshold)"
+            if threshold > 0, !marks.contains(mark) {
+                alerts.append(Alert(category: nil, threshold: threshold, spent: spent, limit: monthlyLimit, mark: mark))
+                marks.insert(mark)
+                if threshold == 100 { marks.insert("TOTAL|\(tag)|80") }
+            }
         }
         return (alerts, marks)
     }

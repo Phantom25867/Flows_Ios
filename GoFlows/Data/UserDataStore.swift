@@ -12,7 +12,49 @@ enum UserDataStore {
     static func storeURL(for userId: String) -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
+        if GuestSession.isGuestUser(userId) { return guestStoreURL(base: base) }
         return base.appendingPathComponent("goflows_\(sanitize(userId)).store")
+    }
+
+    /// Misafirin dosyaları (veritabanı, profil fotoğrafı). "Yalnızca bu cihazda" sözü verildiği için klasör
+    /// iCloud/bilgisayar yedeğinden dışlanır (Android `backup_rules.xml`).
+    static func guestDirectory() -> URL {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let directory = base.appendingPathComponent("guest", isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        excludeFromBackup(directory)
+        return directory
+    }
+
+    /// Eski sürümün kök klasördeki misafir veritabanı yeni klasöre taşınır.
+    private static func guestStoreURL(base: URL) -> URL {
+        let name = "goflows_\(sanitize(GuestSession.userId)).store"
+        let target = guestDirectory().appendingPathComponent(name)
+        let manager = FileManager.default
+        if !manager.fileExists(atPath: target.path), manager.fileExists(atPath: base.appendingPathComponent(name).path) {
+            for suffix in ["-wal", "-shm", ""] {
+                let old = base.appendingPathComponent(name + suffix)
+                if manager.fileExists(atPath: old.path) { try? manager.moveItem(at: old, to: URL(fileURLWithPath: target.path + suffix)) }
+            }
+        }
+        return target
+    }
+
+    /// Misafirin tercih dosyası da yedekten dışlanır. Sistem dosyayı yeniden yazınca işaret silinebildiği için
+    /// uygulama her arka plana geçişte yeniden çağırır.
+    static func excludeGuestDefaultsFromBackup() {
+        let name = "goflows_prefs_\(sanitize(GuestSession.userId))"
+        UserDefaults(suiteName: name)?.synchronize()
+        let library = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0]
+        let file = library.appendingPathComponent("Preferences/\(name).plist")
+        if FileManager.default.fileExists(atPath: file.path) { excludeFromBackup(file) }
+    }
+
+    private static func excludeFromBackup(_ url: URL) {
+        var target = url
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? target.setResourceValues(values)
     }
 
     static func makeContainer(for userId: String) throws -> ModelContainer {

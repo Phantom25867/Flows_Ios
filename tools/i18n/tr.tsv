@@ -30,17 +30,17 @@ bildirim_izni_kapali	Bildirim izni kapalı
 uyarilarin_telefonuna_gelmesi	Uyarıların telefonuna gelmesi için izin ver
 izin_ver	İzin ver
 butce_siniri_uyarilari	Bütçe Sınırı Uyarıları
-kategori_limitinin_80_ine	Kategori limitinin %80'ine ulaşınca ve aşılınca bildirim al
+kategori_limitinin_80_ine	Kategori limitinin ya da aylık toplam bütçenin %80'ine ulaşınca ve aşılınca bildirim al
 odeme_hatirlaticilari	Ödeme Hatırlatıcıları
-sabit_odemeler_vadesinden_gun#one	Sabit ödemeler vadesinden %1$s gün önce hatırlatılır
-sabit_odemeler_vadesinden_gun#other	Sabit ödemeler vadesinden %1$s gün önce hatırlatılır
+sabit_odemeler_vadesinden_gun#one	Tekrarlayan ödemeler vadesinden %1$s gün önce hatırlatılır
+sabit_odemeler_vadesinden_gun#other	Tekrarlayan ödemeler vadesinden %1$s gün önce hatırlatılır
 butce_ayarlari	Bütçe Ayarları
 butce_donemi_ve_yaklasan	Bütçe dönemi ve yaklaşan ödemeler
 gun	%1$s. gün
 butce_donem_baslangici	Bütçe Dönem Başlangıcı
 aylik_butce_dongusunun_basladigi	Aylık bütçe döngüsünün başladığı gün
 yaklasan_odemeler	Yaklaşan Ödemeler
-odemeler_karti_ve_hatirlaticilar	Ödemeler kartı ve hatırlatıcılar kaç gün önceden
+odemeler_karti_ve_hatirlaticilar	Ana sayfadaki kart ve hatırlatıcılar kaç gün önceden göstersin
 gizlilik	Gizlilik
 gizli	Gizli
 gorunur	Görünür
@@ -59,7 +59,7 @@ csv_olusturulamadi	CSV oluşturulamadı.
 hesap	Hesap
 verileri_sifirla_veya_oturumu	Verileri sıfırla veya oturumu kapat
 tum_verileri_sifirla	Tüm Verileri Sıfırla
-tum_islemleri_limitleri_ve	Tüm işlemleri, limitleri ve birikimleri temizle
+tum_islemleri_limitleri_ve	Tüm işlemleri, hesapları, yatırımları, limitleri ve birikimleri temizle
 hesaptan_cikis_yap	Hesaptan Çıkış Yap
 oturumu_kapat_ve_giris	Oturumu kapat ve giriş ekranına dön
 cikis_yapmak_istiyor_musunuz	Hesabından çıkış yapmak istediğine emin misin?
@@ -80,7 +80,7 @@ en_yakin_7_gunu	En yakın 7 günü göster
 tum_ay	Tüm Ay
 tum_yaklasan_odemeleri_goster	Tüm yaklaşan ödemeleri göster
 verileri_sifirla	Verileri Sıfırla?
-tum_islemler_birikimler_ve	Tüm işlemler, birikimler ve kategori limitleri silinecek. Bu adımın geri dönüşü yok.
+tum_islemler_birikimler_ve	Tüm işlemler, hesaplar, yatırımlar, birikimler ve limitler silinecek. Bu adımın geri dönüşü yok.
 devam_et	Devam Et
 son_onay	Son Onay
 silme_islemini_onayliyor_musunuz	Silme işlemini onaylıyor musunuz?
@@ -109,15 +109,15 @@ genislet	Genişlet
 butce	Bütçe
 aylik_gelir_gider_ve	Aylık gelir, gider ve kalan bütçe özeti
 birikim	Birikim
-hedeflenen_birikim_ve_kumbara	Hedeflenen birikim ve kumbara durumu
-odemeler	Ödemeler
-yaklasan_faturalar_ve_sabit	Yaklaşan faturalar ve sabit ödemeler
-kartlarim	Kartlarım
+hedeflenen_birikim_ve_kumbara	Biriktirdiğin tutar ve hedefe göre durumu
+odemeler	Yaklaşan Ödemeler
+yaklasan_faturalar_ve_sabit	Günü yaklaşan tekrarlayan ödemeler
+kartlarim	Kredi Kartı Harcaması
 bu_ay_kredi_kartiyla	Bu ay kredi kartıyla yapılan harcamalar
 kategori_limitleri	Kategori Limitleri
 market_yakit_ve_fatura	Market, yakıt ve fatura harcama sınırları
-finansal_hedefler	Finansal Hedefler
-kisa_ve_uzun_vadeli	Kısa ve uzun vadeli tasarruf hedefleri
+finansal_hedefler	Birikim Hedefi
+kisa_ve_uzun_vadeli	Birikim hedefine ne kadar yaklaştığın
 kredi_karti	Kredi Kartı
 banka_karti	Banka Kartı
 nakit	Nakit
@@ -126,7 +126,7 @@ tumu	Tümü
 gelirler	Gelirler
 giderler	Giderler
 ai_fisli	AI Fişli
-sabit_tekrarlayan	Sabit / Tekrarlayan
+sabit_tekrarlayan	Tekrarlayan
 aylik_gorunum	Aylık Görünüm
 son_6_ay_trend	Son 6 Ay Trend
 bugun	Bugün
@@ -147,7 +147,7 @@ kurlar_guncelleniyor	Kurlar güncelleniyor…
 kurlar_alinamadi_internet_baglan	Kurlar alınamadı · İnternet bağlantını kontrol et
 kurlar_henuz_alinmadi	Kurlar henüz alınmadı
 son_guncelleme_basarisiz	 · Son güncelleme başarısız
-guncellendi_kaynak	Güncellendi: %1$s · Kaynak: %2$s%3$s
+guncellendi_kaynak	Güncellendi: %1$s%2$s
 para_birimi_de_degissin	Para birimi de değişsin mi?
 icin_yaygin_para_birimi	%1$s için yaygın para birimi %2$s (%3$s). 
 ana_para_birimini_yapmak	Ana para birimini %1$s yapmak ister misin? 
@@ -224,7 +224,7 @@ bu_ayki_mevcut_harcama	Bu ayki mevcut harcama: %1$s
 aylik_tavan_tutar	Aylık Tavan Tutar (%1$s)
 limiti_kaldir	Limiti Kaldır
 limiti_kaydet	Limiti Kaydet
-sabit_planli_odemeler	Sabit & Planlı Ödemeler
+sabit_planli_odemeler	Tekrarlayan Ödemeler
 ilk_tekrarlayan_islemi_ekledigin	İlk tekrarlayan işlemi eklediğinde planlanan ödemelerin burada görünür.
 her_gun	Her gün
 her	Her %1$s
@@ -232,7 +232,7 @@ ayin_gunu	Ayın %1$s. günü
 odeme	Ödeme: %1$s / %2$s
 tamamlandi	Tamamlandı
 odeme_ekle	Ödeme Ekle
-kumbara_birikim_hedefi	Kumbara & Birikim Hedefi
+kumbara_birikim_hedefi	Birikim Hedefi
 hedef_belirlenmedi	%1$s · Hedef belirlenmedi
 birikim_hedefini_duzenle	Birikim hedefini düzenle
 hedef_tamam	Hedef tamam
@@ -246,15 +246,15 @@ toplu_sil	Toplu Sil
 aciklama_kategori_veya_not	Açıklama, kategori veya not ara...
 temizle	Temizle
 kategori_filtresi	Kategori Filtresi
-tekrarla	Tekrarla
+tekrarla	Tekrar Ekle
 sil	Sil
-ai_fatura_ile_eklendi	AI Fatura ile Eklendi
-sabit_islem	Sabit İşlem
+ai_fatura_ile_eklendi	AI Fiş ile Eklendi
+sabit_islem	Tekrarlayan
 not_mevcut	Not Mevcut
 filtreye_uygun_islem_bulunamadi	Filtreye uygun işlem bulunamadı
 bu_donemde_henuz_islem	Bu dönemde henüz işlem yok
 arama_kelimesini_veya_secili	Arama kelimesini veya seçili filtreleri temizleyerek tüm kayıtları görebilirsin.
-genel_bakis_ekranindaki_gelir	Genel Bakış ekranındaki Gelir (+) veya Gider (-) butonlarıyla kayıt ekleyebilirsin.
+genel_bakis_ekranindaki_gelir	Alttaki ortadaki + düğmesine dokunarak kayıt ekleyebilirsin.
 filtreleri_temizle	Filtreleri Temizle
 kategoriye_gore_filtrele	Kategoriye Göre Filtrele
 tum_kategoriler	Tüm Kategoriler
@@ -548,7 +548,7 @@ inv_empty	Henüz yatırım yok. Altın, hisse veya kripto ekle; fiyatlar interne
 inv_closed_section	Kapanan pozisyonlar
 inv_updated	Son güncelleme: %1$s
 inv_refresh_failed	Bazı fiyatlar güncellenemedi; son bilinen fiyatlar gösteriliyor.
-inv_sources	Fiyat kaynakları: %1$s. Fiyatlar bilgi amaçlıdır ve gecikmeli olabilir.
+inv_sources	Fiyatlar bilgi amaçlıdır ve gecikmeli olabilir.
 inv_today	Bugün %1$s
 inv_tab_metals	Altın ve gümüş
 inv_tab_stocks	Hisse ve fon
@@ -631,7 +631,6 @@ tema_kehribar	Kehribar
 tema_bakir	Bakır
 tema_grafit	Grafit
 tema_gece	Gece
-butce_ve_gizlilik	Bütçe ve Gizlilik
 gizlilik_aciklama	Tutarları gizleme ve uygulama kilidi
 kilit_etkin	Kilit etkin
 uygulama_kilidi	Uygulama kilidi
@@ -646,10 +645,7 @@ surum	Sürüm
 veri_kaynaklari	Veri kaynakları
 veri_kaynaklari_aciklama	Döviz kurları ve yatırım fiyatları
 kaynak_doviz	Günlük döviz kurları
-kaynak_altin_tr	Altın fiyatları (Türkiye)
-kaynak_metal	Altın ve gümüş fiyatları
 kaynak_kripto	Kripto para fiyatları
-kaynak_hisse	Hisse ve fon fiyatları
 uygulamayi_degerlendir	Uygulamayı değerlendir
 uygulamayi_degerlendir_aciklama	Google Play'de görüşünü paylaş
 tema	Tema
@@ -687,21 +683,9 @@ geri_yukle	Geri yükle
 drive_baglanti_kesilsin_mi	Drive bağlantısı kesilsin mi?
 drive_baglanti_kes_uyari	Drive'daki yedeklerin silinmez; istediğin zaman yeniden bağlanabilirsin.
 baglantiyi_kes	Bağlantıyı kes
-ios_hide_card	Kartı gizle
-ios_add_hint	Sağ alttaki + düğmesiyle gelir veya gider ekleyebilirsin.
-ios_repeat_day	Tekrar günü
-ios_icon	Simge
-ios_subcategory_optional	Alt kategori (isteğe bağlı)
-ios_usage_faceid	Flows, finans verilerinin kilidini açmak için Face ID kullanır.
-ios_usage_microphone	Harcamalarını sesle ekleyebilmen için mikrofon kullanılır.
-ios_usage_speech	Söylediğin harcama metne çevrilerek tutar ve kategori bulunur.
-ios_usage_camera	Fişlerini taramak ve profil fotoğrafı çekmek için kamera kullanılır.
-ios_lock_hint	Uygulama her açıldığında Face ID, Touch ID veya cihaz parolası istenir.
-ios_lock_unavailable	Bu cihazda Face ID, Touch ID veya parola ayarlı değil.
-ios_rate_hint	App Store'da görüşünü paylaş
 hesabi_sil	Hesabı sil
 hesabi_sil_aciklama	Hesabın ve buluttaki bütün verilerin kalıcı olarak silinir
-hesabi_sil_uyari	Hesabın ve buluttaki bütün verilerin (işlemler, kategoriler, bütçe, hesaplar, yatırımlar, ayarlar) kalıcı olarak silinir. Bu cihazdaki veriler de silinir. Google Drive yedeklerin silinmez. Bu işlem geri alınamaz.
+hesabi_sil_uyari	Hesabın ve buluttaki bütün verilerin (işlemler, kategoriler, bütçe, hesaplar, yatırımlar, ayarlar, paylaştığın market fiyatları) kalıcı olarak silinir. Bu cihazdaki veriler de silinir. Google Drive yedeklerin silinmez. Bu işlem geri alınamaz.
 hesap_silme_sifre	Onaylamak için şifren
 hesap_silme_google	Onaylamak için Google hesabınla yeniden giriş yapman istenecek.
 kalici_olarak_sil	Kalıcı olarak sil
@@ -710,7 +694,7 @@ bulut_esitleme_hatasi	Bulut eşitlemesi durdu; değişiklikler şimdilik yalnız
 hesap_silindi	Hesabın silindi.
 google_giris_yapilandirilmadi	Google ile giriş bu sürümde henüz yapılandırılmadı.
 google_giris_basarisiz	Google ile giriş yapılamadı. Lütfen tekrar dene.
-fam_title	Aile bütçesi
+fam_title	Aile Bütçesi
 fam_card_desc	Ailenle ortak harcamalar ve limitler
 fam_card_empty	Aile kur ya da davetle katıl
 fam_settings_subtitle	Ailenle ortak harcamalar, limitler ve üyeler
@@ -763,7 +747,7 @@ fam_invite_text	Kod 7 gün geçerlidir ve birden çok kişi kullanabilir. Kodu s
 fam_invite_create	Davet kodu oluştur
 fam_invite_valid_until	Son geçerlilik: %1$s
 fam_invite_share	Kodu paylaş
-fam_invite_share_message	Flows'taki "%1$s" aile bütçemize katıl: Aile bütçesi → Davet koduyla katıl bölümüne şu kodu gir: %2$s (7 gün geçerli)
+fam_invite_share_message	Flows'taki "%1$s" aile bütçemize katıl: Aile Bütçesi → Davet koduyla katıl bölümüne şu kodu gir: %2$s (7 gün geçerli)
 fam_invite_full	Aile dolu: en çok 6 üye olabilir.
 fam_make_admin	Yönetici yap
 fam_make_admin_confirm	Yöneticilik %1$s adlı üyeye geçsin mi? Sen normal üye olursun.
@@ -784,9 +768,6 @@ fam_err_already	Zaten bir aileye üyesin. Önce o aileden ayrılmalısın.
 fam_err_full	Katılınamadı: aile dolu olabilir ya da kod artık geçerli değil.
 fam_err_denied	Sunucu bu işlemi kabul etmedi. Uygulamayı güncelleyip tekrar dene; sürerse bize yaz.
 fam_sync_error	Bazı aile değişiklikleri kaydedilemedi. Dokunarak kapat.
-cloud_sync_error	Son değişikliklerin buluta kaydedilemedi. İnternet bağlantını kontrol edip uygulamayı yeniden aç. Dokunarak kapat.
-region_setup_country_hint	Uygulamayı kullandığın ülkeyi seç. Tutarlar bu ülkenin biçiminde gösterilir.
-region_setup_currency_hint	Seçtiğin ülkenin para birimini önerdik. İstersen değiştir; sonra Ayarlar'dan da değiştirebilirsin.
 fam_also_add	Aileye de ekle
 fam_also_add_hint	Kaydın bir kopyası aile bütçesine de eklenir.
 fam_only_owner_edits	Bu kaydı yalnızca ekleyen kişi ya da yönetici değiştirebilir.
@@ -819,8 +800,9 @@ gunluk_hatirlatici	Günlük hatırlatıcı
 gunluk_hatirlatici_aciklama	Gün içinde kayıt girilmediyse seçtiğin saatte hatırlat
 gonderim_saati	Gönderim saati
 gunluk_hatirlatici_metin	Bugün henüz kayıt girmedin. Harcamalarını eklemeyi unutma!
-gunluk_hatirlatici_test	Hatırlatıcıyı şimdi test et
 n_3_acik	%1$s/3 açık
+region_setup_country_hint	Uygulamayı kullandığın ülkeyi seç. Tutarlar bu ülkenin biçiminde gösterilir.
+region_setup_currency_hint	Seçtiğin ülkenin para birimini önerdik. İstersen değiştir; sonra Ayarlar'dan da değiştirebilirsin.
 market_prices_title	Market fiyatları
 market_prices_empty	Henüz paylaşılan fiyat yok. Raf etiketi çek, fiş tarama hakkı kazan.
 market_prices_add_label	Etiket ekle
@@ -860,6 +842,7 @@ android_label_credit_none	Fiyat paylaşıldı ama bu etiket için hak verilmedi.
 android_label_retake	Tekrar çek
 android_market_prices_load_failed	Fiyatlar yüklenemedi. Bağlantını kontrol edip tekrar dene.
 products_title	Ürünler
+products_coming_soon	Yakında
 products_search_hint	Ürün ara, ör. süt
 products_empty	Son 30 günde bu ürün için paylaşılan fiyat yok.
 products_start	Bir ürün ara: hangi markette, hangi tarihte, kaç para olduğunu gör.
@@ -870,6 +853,24 @@ products_all_cities	Tüm şehirler
 products_mine	Senin
 products_in_city	%1$s
 voice_price_saved	%1$s fiyatı kaydedildi.
+misafir_aciklama	Hesap gerekmez; verileriniz yalnızca bu cihazda tutulur ve internet olmadan çalışır.
+misafir_ad_alani	Kullanıcı adı veya isim
+misafir_devam_et	Misafir olarak devam et
+misafir_modunda_kapali	Misafir modunda kapalı
+ios_hide_card	Kartı gizle
+ios_add_hint	Sağ alttaki + düğmesiyle gelir veya gider ekleyebilirsin.
+ios_repeat_day	Tekrar günü
+ios_icon	Simge
+ios_subcategory_optional	Alt kategori (isteğe bağlı)
+ios_usage_faceid	Flows, finans verilerinin kilidini açmak için Face ID kullanır.
+ios_usage_microphone	Harcamalarını sesle ekleyebilmen için mikrofon kullanılır.
+ios_usage_speech	Söylediğin harcama metne çevrilerek tutar ve kategori bulunur.
+ios_usage_camera	Fişlerini taramak ve profil fotoğrafı çekmek için kamera kullanılır.
+ios_lock_hint	Uygulama her açıldığında Face ID, Touch ID veya cihaz parolası istenir.
+ios_lock_unavailable	Bu cihazda Face ID, Touch ID veya parola ayarlı değil.
+ios_rate_hint	App Store'da görüşünü paylaş
+cloud_sync_error	Son değişikliklerin buluta kaydedilemedi. İnternet bağlantını kontrol edip uygulamayı yeniden aç. Dokunarak kapat.
+gunluk_hatirlatici_test	Hatırlatıcıyı şimdi test et
 ios_market_prices_card_desc	Ortak market fiyatları ve fiş tarama hakkın
 ios_label_reading	Etiket okunuyor…
 ios_market_prices_load_failed	Fiyatlar yüklenemedi. Bağlantını kontrol edip tekrar dene.
@@ -888,7 +889,7 @@ ios_fam_share_target_apps	Paylaşım sayfasında seçeceğin uygulama (Mesajlar,
 ios_fam_share_confirm_question	Dosya orada Flows dışında saklanır ve aile üyelerinin bilgilerini içerir. Devam etmek istiyor musun?
 ios_fam_share_continue	Paylaş
 ios_fam_share_off_title	Dışarıya paylaşma kapalı
-ios_fam_share_off_msg	Aile kayıtlarını Google Drive'a ya da başka bir uygulamaya göndermek için Ayarlar → Bütçe ve Gizlilik → Gizlilik bölümünde "Aile kayıtlarını dışa paylaşmaya izin ver" seçeneğini aç. Telefona kaydetmek için izin gerekmez.
+ios_fam_share_off_msg	Aile kayıtlarını Google Drive'a ya da başka bir uygulamaya göndermek için Ayarlar → Gizlilik bölümünde "Aile kayıtlarını dışa paylaşmaya izin ver" seçeneğini aç. Telefona kaydetmek için izin gerekmez.
 ios_fam_share_off_note	Dışarıya paylaşma Ayarlar → Gizlilik bölümünde kapalı. Telefona kaydetmek her zaman açık.
 ios_fam_share_setting	Aile kayıtlarını dışa paylaşmaya izin ver
 ios_fam_share_setting_desc	Açıksa aile kayıtlarını Google Drive'a ya da başka uygulamalara gönderebilirsin; her seferinde ayrıca onay sorulur. Telefona kaydetmek için gerekmez.
@@ -924,7 +925,3 @@ ios_product_diapers	Bebek bezi
 ios_product_bag	Poşet
 ios_product_fuel	Yakıt
 ios_coming_soon	Yakında
-misafir_aciklama	Hesap gerekmez; verileriniz yalnızca bu cihazda tutulur ve internet olmadan çalışır.
-misafir_ad_alani	Kullanıcı adı veya isim
-misafir_devam_et	Misafir olarak devam et
-misafir_modunda_kapali	Misafir modunda kapalı

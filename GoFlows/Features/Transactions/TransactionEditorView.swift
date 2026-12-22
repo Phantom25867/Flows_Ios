@@ -24,6 +24,11 @@ struct TransactionEditorView: View {
     @State private var note: String
     /// "Aileye de ekle": kaydedilirken aileye ayrı bir kopya da yazılır (yalnızca yeni gelir / gider kaydında).
     @State private var alsoAddToFamily = false
+    @State private var isAiScanned: Bool
+    /// Tekrar günü elle seçildiyse tarih değişikliği onu ezmez.
+    @State private var recurringDayEdited: Bool
+    @State private var showUnsavedWarning = false
+    @State private var showFullReceipt = false
     @State private var confirmDelete = false
     @State private var categorySheet: CustomCategorySheet?
     @State private var pendingDeletion: CustomCategorySheet?
@@ -31,6 +36,8 @@ struct TransactionEditorView: View {
     private let prefill: EditorPrefill?
     /// Gösterilecek fiş fotoğrafı: yeni taramadan ya da kayıtlı işlemin cihazdaki görselinden.
     private let receiptImage: UIImage?
+    /// Düzenleyicinin ilk hâli: çıkışta kaydedilmemiş değişiklik uyarısı buna göre gösterilir.
+    private let initialSnapshot: EditorSnapshot
 
     init(store: FinanceStore, request: EditorRequest) {
         self.store = store
@@ -61,17 +68,73 @@ struct TransactionEditorView: View {
             .map { Money.moneyInputText($0, currency: initialCurrency) } ?? "")
         _currency = State(initialValue: initialCurrency)
         _title = State(initialValue: item?.title ?? prefill?.title ?? "")
-        _categoryId = State(initialValue: item?.categoryId ?? prefillCategoryId
-            ?? (presetCategory ?? (newType == .INCOME ? .SALARY : .DINING)).id)
-        _subCategoryId = State(initialValue: item?.subCategoryId ?? (prefillCategoryId != nil ? prefill?.subCategoryId : nil))
+        // Taranan fişte kategori okunamadıysa seçim boş gelir; diğer yeni kayıtlarda en çok kullanılan kategori seçilidir.
+        let defaultCategoryId = prefill?.receiptImage != nil ? "" : Self.mostUsedCategory(of: newType, in: store).id
+        let initialCategoryId = item?.categoryId ?? prefillCategoryId ?? presetCategory?.id ?? defaultCategoryId
+        _categoryId = State(initialValue: initialCategoryId)
+        let initialSubCategoryId = item?.subCategoryId ?? (prefillCategoryId != nil ? prefill?.subCategoryId : nil)
+        _subCategoryId = State(initialValue: initialSubCategoryId)
         _paymentMethod = State(initialValue: item?.paymentMethod ?? prefill?.paymentMethod ?? .CREDIT_CARD)
-        _accountId = State(initialValue: item?.accountId ?? AccountBalances.defaultAccountId)
+        // Yeni kayıtta ana hesap; arşivliyse ilk açık hesap.
+        let active = store.activeAccounts
+        let initialAccountId = item?.accountId ?? active.first(where: \.isDefault)?.id ?? active.first?.id
+            ?? AccountBalances.defaultAccountId
+        _accountId = State(initialValue: initialAccountId)
         _date = State(initialValue: item?.date ?? now)
         _isRecurring = State(initialValue: item?.isRecurring ?? false)
         _frequency = State(initialValue: item?.recurringFrequency ?? .MONTHLY)
         _dayOfWeek = State(initialValue: item?.recurringDayOfWeek ?? calendar.component(.weekday, from: now))
         _dayOfMonth = State(initialValue: item?.recurringDayOfMonth ?? calendar.component(.day, from: now))
         _note = State(initialValue: item?.note ?? prefill?.note ?? "")
+        let scanned = item?.isAiScanned ?? prefill?.isAiScanned ?? false
+        _isAiScanned = State(initialValue: scanned)
+        _recurringDayEdited = State(initialValue: item?.isRecurring == true)
+        initialSnapshot = EditorSnapshot(
+            type: newType, amount: item?.amount ?? prefill?.amount, title: item?.title ?? prefill?.title ?? "",
+            note: item?.note ?? prefill?.note ?? "", categoryId: initialCategoryId, subCategoryId: initialSubCategoryId,
+            paymentMethod: item?.paymentMethod ?? prefill?.paymentMethod ?? .CREDIT_CARD,
+            isRecurring: item?.isRecurring ?? false, frequency: item?.recurringFrequency ?? .MONTHLY,
+            dayOfWeek: item?.recurringDayOfWeek ?? calendar.component(.weekday, from: now),
+            dayOfMonth: item?.recurringDayOfMonth ?? calendar.component(.day, from: now),
+            isAiScanned: scanned, currencyCode: initialCurrency.code, accountId: initialAccountId, date: item?.date ?? now)
+    }
+
+    /// Bu türde en çok kullanılan yerleşik kategori (Android `categoryUsage`); eşitlikte listedeki ilk.
+    private static func mostUsedCategory(of type: TransactionType, in store: FinanceStore) -> TransactionCategory {
+        var usage: [TransactionCategory: Int] = [:]
+        for item in store.transactions where item.type == type { usage[item.category, default: 0] += 1 }
+        let options = TransactionCategory.selectable(for: type)
+        var best = options.first ?? .fallback(for: type)
+        for option in options where (usage[option] ?? 0) > (usage[best] ?? 0) { best = option }
+        return best
+    }
+
+    private var currentSnapshot: EditorSnapshot {
+        EditorSnapshot(
+            type: type, amount: Money.parseInput(amountText), title: title.trimmingCharacters(in: .whitespacesAndNewlines),
+            note: note.trimmingCharacters(in: .whitespacesAndNewlines), categoryId: categoryId, subCategoryId: subCategoryId,
+            paymentMethod: paymentMethod, isRecurring: isRecurring, frequency: frequency, dayOfWeek: dayOfWeek,
+            dayOfMonth: dayOfMonth, isAiScanned: isAiScanned, currencyCode: currency.code, accountId: accountId, date: date)
+    }
+
+    /// Kaydedilmemiş değişiklik var mı. Taranan fiş hiç kaydedilmediği için her çıkışta onay ister.
+    private var isDirty: Bool {
+        prefill?.receiptImage != nil || currentSnapshot != initialSnapshot
+    }
+
+    /// Hesap değişince: tutar önceki hesabın biriminde girilmişse yeni hesabın birimine geçilir; elle seçilmiş
+    /// farklı bir birim (ör. yurt dışı harcaması) korunur.
+    private func selectAccount(_ id: String) {
+        let previous = store.account(accountId)
+        if let next = store.account(id), previous == nil || previous?.currency == currency { currency = next.currency }
+        accountId = id
+    }
+
+    /// Hesap seçicide gösterilenler: açık hesaplar ve kayıt arşivlenmiş bir hesaptaysa o hesap.
+    private var pickerAccounts: [AccountRecord] {
+        let active = store.activeAccounts
+        guard let current = store.account(accountId), !active.contains(where: { $0.id == current.id }) else { return active }
+        return active + [current]
     }
 
     /// Bütçe ve raporlarda kullanılan kategori: özel kategoride türüne uygun "Diğer".
@@ -112,11 +175,12 @@ struct TransactionEditorView: View {
                             .frame(maxHeight: 220)
                             .frame(maxWidth: .infinity)
                             .clipShape(RoundedRectangle(cornerRadius: 12))
+                            .contentShape(Rectangle())
+                            .onTapGesture { showFullReceipt = true }
+                            .accessibilityAddTraits(.isButton)
                             .accessibilityLabel(L("fis_fotografi_tam_ekran_2"))
                     } footer: {
-                        if existing?.isAiScanned ?? prefill?.isAiScanned ?? false {
-                            Label(L("ai_fisli"), systemImage: "sparkles")
-                        }
+                        Text(L("fis_fotografi_tam_ekran"))
                     }
                 }
                 Section {
@@ -129,13 +193,9 @@ struct TransactionEditorView: View {
                     .pickerStyle(.segmented)
                     .listRowBackground(Color.clear)
                     .onChange(of: type) { _, newType in
-                        let custom = store.customCategory(categoryId)
-                        let matches = custom.map { $0.type == newType.rawValue }
-                            ?? (TransactionCategory.fromId(categoryId)?.defaultType == newType)
-                        if !matches {
-                            categoryId = (newType == .INCOME ? TransactionCategory.SALARY : .DINING).id
-                            subCategoryId = nil
-                        }
+                        // Tür değişince kategori seçimi yeni türün en çok kullanılanından başlar.
+                        categoryId = Self.mostUsedCategory(of: newType, in: store).id
+                        subCategoryId = nil
                     }
                     }
 
@@ -151,7 +211,7 @@ struct TransactionEditorView: View {
                                 .frame(minWidth: 44)
                         }
                         .accessibilityLabel(L("para_birimini_degistir"))
-                        TextField(L("tutar"), text: $amountText)
+                        TextField(L("tutar"), text: $amountText.limited(to: 16))
                             .keyboardType(.decimalPad)
                             .font(.system(size: 32, weight: .bold, design: .rounded))
                             .focused($amountFocused)
@@ -162,7 +222,7 @@ struct TransactionEditorView: View {
                     }
                     .listRowBackground(GFColor.card)
 
-                    TextField(L("orn_migros_market_akaryakit"), text: $title)
+                    TextField(L("aciklama_istege_bagli"), text: $title, prompt: Text(L("orn_migros_market_akaryakit")))
                         .listRowBackground(GFColor.card)
                 } header: {
                     Text(L("tutar"))
@@ -180,7 +240,7 @@ struct TransactionEditorView: View {
                             .listRowBackground(GFColor.card)
                     }
 
-                    let subs = store.subCategoriesByParent[categoryId] ?? []
+                    let subs = orderedSubCategories
                     if !subs.isEmpty {
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 8) {
@@ -215,21 +275,31 @@ struct TransactionEditorView: View {
                 }
 
                 Section {
-                    if type == .EXPENSE {
-                        Picker(L("odeme_yontemi"), selection: $paymentMethod) {
-                            ForEach(PaymentMethod.allCases, id: \.self) { method in
-                                Label(method.label, systemImage: method.symbol).tag(method)
-                            }
+                    TransactionDateRow(date: $date)
+                        .onChange(of: date) { _, picked in
+                            // Tekrar günü, kullanıcı ayrıca seçmediyse işlemin tarihinden gelir.
+                            guard !recurringDayEdited else { return }
+                            dayOfMonth = Calendar.current.component(.day, from: picked)
+                            dayOfWeek = Calendar.current.component(.weekday, from: picked)
                         }
-                    }
-                    if store.activeAccounts.count > 1 {
-                        Picker(L("acc_field"), selection: $accountId) {
-                            ForEach(store.activeAccounts, id: \.id) { account in
+                    if pickerAccounts.count > 1 {
+                        Picker(L("acc_field"), selection: Binding(get: { accountId }, set: { selectAccount($0) })) {
+                            ForEach(pickerAccounts, id: \.id) { account in
                                 Text("\(account.displayName) (\(account.currencyCode))").tag(account.id)
                             }
                         }
                     }
-                    DatePicker(L("tarih"), selection: $date)
+                    TextField(L("transfer_note"), text: $note.limited(to: 2000), axis: .vertical)
+                        .lineLimit(1...4)
+                    Picker(L("odeme_yontemi"), selection: $paymentMethod) {
+                        ForEach(PaymentMethod.allCases, id: \.self) { method in
+                            Label(method.label, systemImage: method.symbol).tag(method)
+                        }
+                    }
+                    if prefill?.isAiScanned == true || existing?.isAiScanned == true {
+                        Toggle(isOn: $isAiScanned) { Label(L("ai_fisli"), systemImage: "sparkles") }
+                            .tint(GFColor.accent)
+                    }
                 }
                 .listRowBackground(GFColor.card)
 
@@ -242,25 +312,19 @@ struct TransactionEditorView: View {
                         .pickerStyle(.segmented)
                         switch frequency {
                         case .WEEKLY:
-                            Picker(L("ios_repeat_day"), selection: $dayOfWeek) {
+                            Picker(L("ios_repeat_day"), selection: Binding(get: { dayOfWeek }, set: { dayOfWeek = $0; recurringDayEdited = true })) {
                                 ForEach(1...7, id: \.self) { day in
                                     Text(Calendar.current.weekdaySymbols(locale: L10n.locale)[day - 1]).tag(day)
                                 }
                             }
                         case .MONTHLY:
-                            Picker(L("ios_repeat_day"), selection: $dayOfMonth) {
+                            Picker(L("ios_repeat_day"), selection: Binding(get: { dayOfMonth }, set: { dayOfMonth = $0; recurringDayEdited = true })) {
                                 ForEach(1...31, id: \.self) { Text(L("gun", $0)).tag($0) }
                             }
                         case .DAILY:
                             EmptyView()
                         }
                     }
-                }
-                .listRowBackground(GFColor.card)
-
-                Section {
-                    TextField(L("aciklama_istege_bagli"), text: $note, axis: .vertical)
-                        .lineLimit(2...5)
                 }
                 .listRowBackground(GFColor.card)
 
@@ -287,11 +351,14 @@ struct TransactionEditorView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("vazgec")) { dismiss() }
+                    Button(L("vazgec")) {
+                        if isDirty { showUnsavedWarning = true } else { dismiss() }
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L("kaydet"), action: save)
                         .bold()
+                        .tint(accentColor)
                         .disabled(!isValid)
                 }
                 ToolbarItemGroup(placement: .keyboard) {
@@ -301,10 +368,21 @@ struct TransactionEditorView: View {
             }
             .confirmationDialog(L("silme_islemini_onayliyor_musunuz"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(L("kaydi_sil"), role: .destructive) {
-                    if let existing { store.delete(ids: [existing.id]) }
+                    if let existing { store.deleteWithUndo(ids: [existing.id]) }
                     dismiss()
                 }
                 Button(L("vazgec"), role: .cancel) {}
+            }
+            // Kaydedilmemiş değişiklikle çıkışta sorulur; sayfa aşağı kaydırılarak da kapatılamaz.
+            .alert(L("islem_kaydedilmedi"), isPresented: $showUnsavedWarning) {
+                Button(L("kaydi_sil"), role: .destructive) { dismiss() }
+                if isValid { Button(L("kaydet"), action: save) }
+                Button(L("vazgec"), role: .cancel) {}
+            } message: {
+                Text(L("islemi_kaydetmeden_cikiyorsunuz"))
+            }
+            .fullScreenCover(isPresented: $showFullReceipt) {
+                if let receiptImage { FullScreenReceipt(image: receiptImage) }
             }
             .onAppear {
                 if existing == nil { amountFocused = true }
@@ -341,14 +419,13 @@ struct TransactionEditorView: View {
                 }
             }
         }
+        .interactiveDismissDisabled(isDirty)
     }
 
     private func save() {
         guard let amount = parsedAmount else { return }
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let resolvedTitle = trimmedTitle.isEmpty
-            ? (store.subCategoryName(subCategoryId) ?? categoryLabel)
-            : trimmedTitle
+        let resolvedTitle = trimmedTitle.isEmpty ? categoryLabel : trimmedTitle
         let recurringId: String?
         if isRecurring {
             if let id = existing?.recurringId, !id.isEmpty {
@@ -372,7 +449,7 @@ struct TransactionEditorView: View {
             category: category,
             paymentMethod: paymentMethod,
             timestampMillis: date.millis,
-            isAiScanned: existing?.isAiScanned ?? prefill?.isAiScanned ?? false,
+            isAiScanned: isAiScanned,
             isRecurring: isRecurring,
             recurringFrequency: frequency,
             recurringDayOfWeek: dayOfWeek,
@@ -385,9 +462,9 @@ struct TransactionEditorView: View {
             accountId: accountId,
             receiptUri: receiptUri
         )
-        store.upsert(item)
+        store.saveTransaction(item)
         // Sesle girilen harcamada ürün fiyatı da kaydedilir (yalnızca yeni, doldurulmuş kayıtta).
-        prefill?.onSaved?()
+        prefill?.onSaved?(item)
         // Aileye yeni kimlikli tek bir kopya yazılır (tekrarlayan kayıtta sonraki tekrarlar aileye gitmez).
         if alsoAddToFamily, canAlsoAddToFamily, let family = store.family,
            let copy = FamilyModels.familyCopy(of: item) {
@@ -398,13 +475,78 @@ struct TransactionEditorView: View {
 }
 
 extension TransactionEditorView {
-    /// Yerleşik kategoriler ve ardından kullanıcının eklediği kategoriler.
+    /// Alt kategoriler: çok kullanılan önce, "Diğer" her zaman en sonda (Android `dialogSubCategories`).
+    fileprivate var orderedSubCategories: [SubCategoryRecord] {
+        let subs = store.subCategoriesByParent[categoryId] ?? []
+        var usage: [String: Int] = [:]
+        for item in store.transactions where item.type == type {
+            if let id = item.subCategoryId { usage[id, default: 0] += 1 }
+        }
+        return subs.sorted { a, b in
+            let aOther = a.id.hasSuffix("_other"), bOther = b.id.hasSuffix("_other")
+            if aOther != bOther { return bOther }
+            let aUse = usage[a.id] ?? 0, bUse = usage[b.id] ?? 0
+            return aUse != bUse ? aUse > bUse : a.sortOrder < b.sortOrder
+        }
+    }
+
+    /// Kategoriler kullanım sıklığına göre, "Diğer" her zaman en sonda (Android `orderedCategoryGroups`).
     fileprivate var categoryEntries: [CategoryEntry] {
+        var usage: [String: Int] = [:]
+        for item in store.transactions where item.type == type { usage[item.categoryId, default: 0] += 1 }
+        let otherId = TransactionCategory.fallback(for: type).id
+        return allCategoryEntries.enumerated().sorted { a, b in
+            let aOther = a.element.id == otherId, bOther = b.element.id == otherId
+            if aOther != bOther { return bOther }
+            let aUse = usage[a.element.id] ?? 0, bUse = usage[b.element.id] ?? 0
+            return aUse != bUse ? aUse > bUse : a.offset < b.offset
+        }.map(\.element)
+    }
+
+    /// Yerleşik kategoriler ve ardından kullanıcının eklediği kategoriler.
+    private var allCategoryEntries: [CategoryEntry] {
         TransactionCategory.selectable(for: type).map {
             CategoryEntry(id: $0.id, label: $0.label, symbol: $0.symbol, color: $0.color, isCustom: false)
         } + store.customCategories(of: type).map {
             CategoryEntry(id: $0.id, label: $0.nameKey, symbol: MaterialSymbol.sf($0.iconName), color: Color(hex: $0.colorHex), isCustom: true)
         }
+    }
+}
+
+/// Düzenleyicinin ilk hâliyle karşılaştırılan form özeti (Android `TransactionEditorSnapshot`).
+private struct EditorSnapshot: Equatable {
+    var type: TransactionType
+    var amount: Double?
+    var title: String
+    var note: String
+    var categoryId: String
+    var subCategoryId: String?
+    var paymentMethod: PaymentMethod
+    var isRecurring: Bool
+    var frequency: RecurringFrequency
+    var dayOfWeek: Int
+    var dayOfMonth: Int
+    var isAiScanned: Bool
+    var currencyCode: String
+    var accountId: String
+    var date: Date
+}
+
+/// Fiş fotoğrafı tam ekran; dokununca kapanır.
+private struct FullScreenReceipt: View {
+    let image: UIImage
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Image(uiImage: image)
+            .resizable()
+            .scaledToFit()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.black.ignoresSafeArea())
+            .contentShape(Rectangle())
+            .onTapGesture { dismiss() }
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(L("kapat"))
     }
 }
 

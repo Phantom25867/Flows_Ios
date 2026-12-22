@@ -11,6 +11,7 @@ struct MainView: View {
     enum Tab: Hashable { case overview, transactions, budget, reports }
 
     @State private var selectedTab: Tab = .overview
+    @State private var budgetFocus: BudgetSection?
     @State private var editor: EditorRequest?
     @State private var showSettings = false
     @State private var showCardManager = false
@@ -51,7 +52,7 @@ struct MainView: View {
                     TransactionsView(store: store, onEdit: { editor = .edit($0) })
                 }
                 tabContent(.budget) {
-                    BudgetView(store: store, onQuickAdd: { editor = .newExpense($0) })
+                    BudgetView(store: store, onQuickAdd: { editor = .newExpense($0) }, focus: $budgetFocus)
                 }
                 tabContent(.reports) {
                     ReportsView(store: store)
@@ -100,7 +101,7 @@ struct MainView: View {
             }
         }
         .overlay(alignment: .bottom) {
-            if let toast {
+            if store.notice == nil, let toast {
                 Text(toast)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(GFColor.textPrimary)
@@ -115,6 +116,7 @@ struct MainView: View {
                     .onTapGesture { self.toast = nil }
             }
         }
+        .noticeBar(store: store, bottomPadding: 132)
         .task(id: toast) {
             guard toast != nil else { return }
             try? await Task.sleep(nanoseconds: 2_500_000_000)
@@ -125,6 +127,8 @@ struct MainView: View {
         .task { runAutoRecord() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { runAutoRecord() }
+            // Uygulama arka plana geçince bekleyen silme kesinleşir; kapatılırsa hatırlanmadan kalmasın.
+            if phase == .background { store.dismissNotice() }
         }
         .onChange(of: store.settings.autoRecordRecurring) { _, enabled in
             if enabled { runAutoRecord() }
@@ -171,7 +175,7 @@ struct MainView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { editor = .newTransfer }
             })
         }
-        .sheet(isPresented: $showVoice) {
+        .fullScreenCover(isPresented: $showVoice) {
             VoiceInputView { text in
                 // Ses sayfası kapanınca doldurulmuş düzenleyici açılır.
                 let prefill = voicePrefill(for: text)
@@ -219,7 +223,7 @@ struct MainView: View {
         // Tarama hakkı bitti: fiş taraması yerine bilgi penceresi ve "Etiket ekle".
         .alert(L("scan_credits_none_title"), isPresented: $showNoScanCredit) {
             Button(L("market_prices_add_label")) { showLabelScan = true }
-            Button(L("tamam"), role: .cancel) {}
+            Button(L("kapat"), role: .cancel) {}
         } message: {
             Text(L("scan_credits_none_body"))
         }
@@ -243,7 +247,8 @@ struct MainView: View {
             SettingsView(store: store, onLogout: onLogout, auth: auth,
                          onOpenAccounts: { returnToSettings = true; openFromSettings { showAccounts = true } },
                          onOpenInvestments: { openFromSettings { showInvestments = true } },
-                         guestMode: auth?.isGuest ?? false)
+                         guestMode: auth?.isGuest ?? false,
+                         onOpenLimits: { openBudget(.limits) })
         }
         // İlk açılışta (bu cihazda ayarı yoksa) ülke ve para birimi sorulur; bulutta ayar olsa da sorulur
         // (Android 1da2114). Soru, bulut ayarının sunucudan ilk yanıtı gelene kadar gösterilmez ki hemen
@@ -251,6 +256,8 @@ struct MainView: View {
         .fullScreenCover(isPresented: Binding(get: { store.needsRegionSetup && store.cloudSettingsChecked }, set: { _ in })) {
             RegionSetupView(store: store)
         }
+        // Ayarlar açıkken aynı pencereleri Ayarlar gösterir.
+        .mainCurrencyDialogs(store: store, isActive: !showSettings)
         .task {
             guard store.needsRegionSetup, !store.cloudSettingsChecked else { return }
             try? await Task.sleep(for: .seconds(5))
@@ -259,7 +266,7 @@ struct MainView: View {
     }
 
     private var notificationInputs: NotificationInputs {
-        NotificationInputs(transactions: store.transactions, limits: store.categoryLimits,
+        NotificationInputs(transactions: store.transactions, limits: store.categoryLimits, monthlyLimit: store.monthlyLimit,
                            budgetAlerts: store.settings.budgetAlertsEnabled, reminders: store.settings.paymentRemindersEnabled,
                            horizon: store.settings.storyHorizonDays, startDay: store.settings.budgetStartDay,
                            currency: store.mainCurrency.code,
@@ -276,7 +283,8 @@ struct MainView: View {
             if outcome.result == nil { receiptError = L("fis_uzerindeki_metin_okunamadi") }
             let prefill = EditorPrefill.receipt(outcome.result, image: outcome.image)
             if let result = outcome.result {
-                store.marketPrices.spendScan()
+                // Fişten hiçbir şey okunamadıysa tarama hakkı harcanmaz (Android ile aynı).
+                if result.totalAmount != nil || !result.items.isEmpty { store.marketPrices.spendScan() }
                 // Fiş kalemleri (paylaşılsın ya da paylaşılmasın) telefonda 30 gün tutulur.
                 let items = store.marketPrices.recordReceipt(result)
                 if result.chainId != nil && !items.isEmpty {
@@ -325,8 +333,9 @@ struct MainView: View {
 
     /// Sesli harcama kaydedilince: cümlede market, ürün ve tutar varsa fiyat telefona kaydedilir; ayar açıksa
     /// havuza da gider (source 'voice', hak yok). Ayar hiç sorulmadıysa bir kez sorulur.
-    private func recordVoicePrice(_ price: VoicePriceItem) {
-        let item = store.marketPrices.recordVoice(price, mainCurrency: store.mainCurrency.code)
+    private func recordVoicePrice(_ price: VoicePriceItem, saved: TransactionItem) {
+        guard saved.type == .EXPENSE else { return }
+        let item = store.marketPrices.recordVoice(price, saved: saved)
         withAnimation { toast = L("voice_price_saved", price.productName) }
         if store.settings.sharePrices {
             store.marketPrices.sharePriceItems([item], city: store.settings.city)
@@ -354,20 +363,33 @@ struct MainView: View {
         if !parsed.isIncome,
            let price = VoiceExpenseParser.parseVoicePriceItem(spokenText, languageCode: L10n.locale.identifier,
                                                                mainCurrencyCode: store.mainCurrency.code) {
-            prefill.onSaved = { recordVoicePrice(price) }
+            prefill.onSaved = { recordVoicePrice(price, saved: $0) }
         }
         return prefill
     }
 
+    private var isGuest: Bool { GuestSession.isGuestUser(store.userId) }
+
     private func openCard(_ type: DashboardCardType) {
         switch type {
         case .accounts: showAccounts = true
-        case .budget, .limits, .savings, .goals, .payments: selectedTab = .budget
-        case .cards: selectedTab = .reports
+        // Kart, Bütçe sekmesinin ilgili bölümünü açar (Android `BudgetSection`).
+        case .budget: openBudget(.top)
+        case .limits: openBudget(.limits)
+        case .savings, .goals: openBudget(.savings)
+        case .payments: openBudget(.recurring)
+        case .cards: selectedTab = .transactions
         case .investments: showInvestments = true
+        // Misafir hesapsızdır: aile ve ortak fiyatlar bulut özellikleridir, bu yüzden kapalıdır.
+        case .family where isGuest, .marketPrices where isGuest: withAnimation { toast = L("misafir_modunda_kapali") }
         case .family: showFamily = true
         case .marketPrices: showMarketPrices = true
         }
+    }
+
+    private func openBudget(_ section: BudgetSection) {
+        selectedTab = .budget
+        budgetFocus = section
     }
 
     /// Bir sekmenin içeriği: seçili değilse gizli kalır ama durumu korunur.
@@ -439,7 +461,7 @@ struct EditorPrefill {
     /// Fişte alınan ürünler ("Süt, Ekmek, Sigara"); açıklama alanına yazılır.
     var note: String? = nil
     /// Yeni kayıt kaydedilince çağrılır (sesli harcamadan ürün fiyatı kaydı için); vazgeçilirse çağrılmaz.
-    var onSaved: (() -> Void)? = nil
+    var onSaved: ((TransactionItem) -> Void)? = nil
 }
 
 extension EditorPrefill {
@@ -468,6 +490,7 @@ private struct PendingPriceShare {
 private struct NotificationInputs: Equatable {
     let transactions: [TransactionItem]
     let limits: [TransactionCategory: Double]
+    let monthlyLimit: Double
     let budgetAlerts: Bool
     let reminders: Bool
     let horizon: Int

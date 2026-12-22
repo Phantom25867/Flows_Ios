@@ -2,9 +2,14 @@ import SwiftUI
 
 /// Bütçe planlama (Android `ButceContent`): dönem kokpiti, kategori limitleri,
 /// sabit/planlı ödemeler ve birikim hedefi. Hesaplar Genel Bakış ile aynı `BudgetMath.snapshot`'tan gelir.
+/// Bütçe sekmesinde açılacak bölüm; Genel Bakış kartlarından ve Ayarlar'dan gelinir (Android `BudgetSection`).
+enum BudgetSection: Hashable { case top, limits, recurring, savings }
+
 struct BudgetView: View {
     let store: FinanceStore
     let onQuickAdd: (TransactionCategory) -> Void
+    /// Verilirse o bölüme kaydırılır ve boşaltılır.
+    @Binding var focus: BudgetSection?
 
     @State private var period = BudgetPeriod.current
     @State private var editingCategory: TransactionCategory?
@@ -21,9 +26,10 @@ struct BudgetView: View {
             .mapValues { $0.reduce(0) { $0 + $1.amount } }
         let limits = store.categoryLimits
 
+        ScrollViewReader { proxy in
         ScrollView {
-            VStack(spacing: 14) {
-                MonthNavigator(period: $period)
+            VStack(spacing: 12) {
+                MonthNavigator(period: $period).id(BudgetSection.top)
 
                 BudgetCockpitCard(snapshot: snapshot, isCurrent: isCurrent)
 
@@ -33,7 +39,7 @@ struct BudgetView: View {
                     onEdit: { showMonthlyLimitEditor = true }
                 )
 
-                limitsHeader(limits: limits, spent: spentByCategory)
+                limitsHeader(limits: limits, spent: spentByCategory).id(BudgetSection.limits)
 
                 ForEach(TransactionCategory.allCases.filter(\.canHaveLimit)) { category in
                     VStack(alignment: .leading, spacing: 6) {
@@ -65,6 +71,7 @@ struct BudgetView: View {
                         toast = L("odendi_olarak_islendi", template.title)
                     }
                 )
+                .id(BudgetSection.recurring)
 
                 SavingsGoalCard(
                     current: store.savingsCurrent,
@@ -78,11 +85,20 @@ struct BudgetView: View {
                     },
                     onEdit: { showSavingsEditor = true }
                 )
+                .id(BudgetSection.savings)
                 .padding(.bottom, 90)
             }
             .padding(.horizontal, 16)
-            .padding(.top, 8)
+            .padding(.top, 12)
         }
+        .onChange(of: focus, initial: true) { _, section in
+            guard let section else { return }
+            focus = nil
+            // Sekme yeni açılıyorsa önce yerleşim tamamlansın.
+            DispatchQueue.main.async { withAnimation { proxy.scrollTo(section, anchor: .top) } }
+        }
+        }
+        .onChange(of: store.settings.budgetStartDay) { _, _ in period = BudgetPeriod.current }
         .background(GFColor.background.ignoresSafeArea())
         .sheet(item: $editingCategory) { category in
             CategoryLimitEditor(
@@ -170,7 +186,7 @@ private struct BudgetCockpitCard: View {
                     Text(snapshot.safeToSpend >= 0 ? L("harcanabilir_net_butce") : L("butce_asimi"))
                         .font(.caption).foregroundStyle(GFColor.textSecondary)
                     Text(Money.net(snapshot.safeToSpend))
-                        .font(.system(size: 26, weight: .heavy)).foregroundStyle(hero)
+                        .font(.system(size: 28, weight: .heavy)).foregroundStyle(hero)
                         .minimumScaleFactor(0.6).lineLimit(1)
                     Text(subtitle(income: income))
                         .font(.caption).foregroundStyle(GFColor.textMuted)
@@ -182,7 +198,7 @@ private struct BudgetCockpitCard: View {
                         .font(.headline).foregroundStyle(hero)
                 }
                 .padding(10)
-                .background(hero.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                .background(hero.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(hero.opacity(0.4)))
             }
 
@@ -194,11 +210,11 @@ private struct BudgetCockpitCard: View {
                     segment(savings / base, GFColor.orange, geo.size.width)
                     Spacer(minLength: 0)
                 }
-                .frame(height: 10)
-                .background(GFColor.surface, in: Capsule())
+                .frame(height: 8)
+                .background(GFColor.green.opacity(0.22), in: Capsule())
                 .clipShape(Capsule())
             }
-            .frame(height: 10)
+            .frame(height: 8)
 
             LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], spacing: 6) {
                 LegendDot(label: L("gelir_2", Money.format(income)), color: GFColor.green)
@@ -210,11 +226,12 @@ private struct BudgetCockpitCard: View {
             if spendingFast {
                 Label(L("ay_tamamlandi_gider_ve", Int((timeProgress * 100).rounded()), Int((usage * 100).rounded())),
                       systemImage: "speedometer")
-                    .font(.caption)
-                    .foregroundStyle(GFColor.orange)
+                    .labelStyle(WarningLabelStyle())
+                    .font(.system(size: 11))
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(GFColor.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                    .background(GFColor.orange.opacity(0.14), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(GFColor.orange.opacity(0.4)))
             }
         }
         .padding(16)
@@ -238,6 +255,16 @@ private struct BudgetCockpitCard: View {
     }
 }
 
+/// Uyarı satırı: turuncu simge, okunur metin rengi.
+private struct WarningLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 8) {
+            configuration.icon.foregroundStyle(GFColor.orange)
+            configuration.title.foregroundStyle(GFColor.textPrimary)
+        }
+    }
+}
+
 // MARK: - Kategori kartı ve limit düzenleyici
 
 private struct CategoryBudgetCard: View {
@@ -256,35 +283,35 @@ private struct CategoryBudgetCard: View {
             HStack(spacing: 12) {
                 CategoryIcon(symbol: category.symbol, color: category.color)
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack {
-                        Text(category.label).font(.subheadline.weight(.semibold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
-                        Spacer(minLength: 6)
+                    HStack(spacing: 8) {
+                        Text(category.label).font(.system(size: 14, weight: .bold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
                         if let limit, hasLimit {
                             let remaining = limit - spent
                             Text(remaining >= 0 ? L("kalan", Money.format(remaining)) : L("asim", Money.format(abs(remaining))))
-                                .font(.caption2.weight(.bold)).foregroundStyle(status)
+                                .font(.system(size: 11, weight: .semibold)).foregroundStyle(status).lineLimit(1)
                         }
                     }
                     Text(hasLimit ? "\(Money.format(spent)) / \(Money.format(limit!))" : L("harcanan_limit_tanimlanmadi", Money.format(spent)))
                         .font(.caption).foregroundStyle(GFColor.textSecondary).lineLimit(1)
                 }
+                Spacer(minLength: 0)
                 Button(action: onQuickAdd) {
                     Image(systemName: "plus")
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(category.color)
+                        .foregroundStyle(GFColor.textPrimary)
                         .frame(width: 32, height: 32)
-                        .background(category.color.opacity(0.14), in: Circle())
+                        .background(GFColor.surface, in: Circle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(L("harcamasi_ekle", category.label))
             }
             if hasLimit {
-                ProgressBar(value: ratio, color: status, height: 7)
+                ProgressBar(value: ratio, color: status, height: 6)
             }
         }
         .padding(14)
         .background(GFColor.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(hasLimit ? status.opacity(0.35) : GFColor.divider))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(hasLimit && ratio >= 1 ? GFColor.red.opacity(0.55) : GFColor.divider))
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
     }
@@ -428,7 +455,11 @@ private struct RecurringObligationsCard: View {
         for item in transactions where item.type == .EXPENSE && item.isRecurring && BudgetPeriod.yearMonth(of: item.timestampMillis) == period {
             paidCounts[item.recurringKey, default: 0] += 1
         }
-        let totalPlanned = templates.reduce(0) { $0 + $1.amount * Double(BudgetMath.expectedOccurrences($1, in: period)) }
+        // Öngörü planın ilk kaydından başlar; şablon (en yeni kayıt) yalnızca sıklık ve tutar içindir.
+        let planStarts = BudgetMath.planStarts(transactions)
+        let totalPlanned = templates.reduce(0) { sum, item in
+            sum + item.amount * Double(BudgetMath.expectedOccurrences(item, in: period, planStartMillis: planStarts[item.recurringKey]))
+        }
 
         return GFCard {
             VStack(alignment: .leading, spacing: 10) {
@@ -443,19 +474,22 @@ private struct RecurringObligationsCard: View {
                     Text(L("ilk_tekrarlayan_islemi_ekledigin")).font(.caption).foregroundStyle(GFColor.textSecondary)
                 } else {
                     ForEach(templates) { item in
-                        let expected = BudgetMath.expectedOccurrences(item, in: period)
+                        let expected = BudgetMath.expectedOccurrences(item, in: period, planStartMillis: planStarts[item.recurringKey])
                         let paid = min(paidCounts[item.recurringKey] ?? 0, expected)
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.title).font(.subheadline.weight(.semibold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
                                 Text("\(store.categoryDisplay(for: item).label) • \(Money.format(item.amount)) • \(frequencyLabel(item))")
                                     .font(.caption2).foregroundStyle(GFColor.textSecondary).lineLimit(1)
-                                Text(L("odeme", paid, expected)).font(.caption2).foregroundStyle(GFColor.textMuted)
+                                Text(L("odeme", paid, expected)).font(.system(size: 10, weight: .medium))
+                                    .foregroundStyle(expected > 0 && paid >= expected ? GFColor.green : GFColor.textSecondary)
                             }
                             Spacer()
                             if expected > 0 && paid >= expected {
                                 Label(L("tamamlandi"), systemImage: "checkmark.circle.fill")
-                                    .font(.caption2.bold()).foregroundStyle(GFColor.green)
+                                    .font(.system(size: 11, weight: .bold)).foregroundStyle(GFColor.green)
+                                    .padding(.horizontal, 8).padding(.vertical, 4)
+                                    .background(GFColor.green.opacity(0.16), in: RoundedRectangle(cornerRadius: 8))
                             } else if isCurrent && expected > paid {
                                 Button(L("odeme_ekle")) { onMarkPaid(item) }
                                     .font(.caption.bold())
@@ -463,7 +497,9 @@ private struct RecurringObligationsCard: View {
                                     .buttonStyle(.borderless)
                             }
                         }
-                        .padding(.vertical, 2)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 10)
+                        .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 12))
                     }
                 }
             }
@@ -506,12 +542,9 @@ private struct SavingsGoalCard: View {
                     }
                     Spacer()
                     Button(action: onEdit) {
-                        Image(systemName: "pencil").foregroundStyle(GFColor.textSecondary)
+                        Image(systemName: "pencil").foregroundStyle(GFColor.textSecondary).frame(width: 36, height: 36)
                     }
                     .accessibilityLabel(L("birikim_hedefini_duzenle"))
-                }
-                HStack(spacing: 12) {
-                    ProgressBar(value: progress, color: GFColor.green, height: 9)
                     Button {
                         onBoost(suggestedBoost)
                     } label: {
@@ -522,6 +555,7 @@ private struct SavingsGoalCard: View {
                     .tint(GFColor.accent)
                     .disabled(suggestedBoost <= 0)
                 }
+                ProgressBar(value: progress, color: GFColor.green, height: 7)
             }
         }
     }
@@ -545,13 +579,13 @@ private struct SavingsEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(L("mevcut_birikim", MoneyPreferences.main.symbol), text: $currentText)
+                    TextField(L("mevcut_birikim", MoneyPreferences.main.symbol), text: $currentText.limited(to: 16))
                         .keyboardType(.decimalPad)
                 } header: {
                     Text(L("mevcut_birikim", MoneyPreferences.main.symbol))
                 }
                 Section {
-                    TextField(L("hedef_tutar", MoneyPreferences.main.symbol), text: $targetText)
+                    TextField(L("hedef_tutar", MoneyPreferences.main.symbol), text: $targetText.limited(to: 16))
                         .keyboardType(.decimalPad)
                 } header: {
                     Text(L("hedef_tutar", MoneyPreferences.main.symbol))
@@ -664,7 +698,7 @@ private struct MonthlyLimitEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(L("toplam_sinir", MoneyPreferences.main.symbol), text: $text)
+                    TextField(L("toplam_sinir", MoneyPreferences.main.symbol), text: $text.limited(to: 16))
                         .keyboardType(.decimalPad)
                 } header: {
                     Text(L("toplam_sinir", MoneyPreferences.main.symbol))

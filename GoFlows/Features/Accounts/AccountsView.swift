@@ -19,7 +19,16 @@ extension AccountType {
         }
     }
 
-    var color: Color { Color(hex: colorHex) }
+    /// Açık temada beyaz kart üstünde okunması için koyulaşan tür rengi (Android `accountTypeColor`).
+    var color: Color {
+        let light = GFColor.isLight
+        switch self {
+        case .CASH: return Color(hex: light ? "#059669" : "#10B981")
+        case .BANK: return Color(hex: light ? "#0284C7" : "#38BDF8")
+        case .CREDIT_CARD: return Color(hex: light ? "#D97706" : "#F59E0B")
+        case .SAVINGS: return Color(hex: light ? "#7C3AED" : "#A78BFA")
+        }
+    }
 }
 
 extension AccountRecord {
@@ -55,7 +64,7 @@ struct AccountsView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(L("acc_total")).font(.footnote).foregroundStyle(GFColor.textSecondary)
                         Text((approximate ? "≈ " : "") + formatSignedBalance(total, currency: store.mainCurrency))
-                            .font(.system(size: 28, weight: .heavy)).foregroundStyle(GFColor.textPrimary)
+                            .font(.system(size: 28, weight: .heavy)).foregroundStyle(total < -0.004 ? GFColor.red : GFColor.textPrimary)
                         Text(approximate ? L("acc_approx") : L("acc_total_hint", store.mainCurrency.code))
                             .font(.caption).foregroundStyle(GFColor.textSecondary)
                         Button {
@@ -120,6 +129,8 @@ struct AccountsView: View {
                 AccountEditorView(store: store, account: request.accountId.flatMap { store.account($0) })
             }
         }
+        // Transfer silme bu ekranda yapılır; "Geri Al" sayfanın arkasında kalmasın.
+        .noticeBar(store: store, bottomPadding: 24)
     }
 }
 
@@ -202,7 +213,7 @@ private struct AccountEditorView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField(L("acc_name_hint"), text: $name)
+                    TextField(L("acc_name_hint"), text: $name.limited(to: 40))
                 } header: { Text(L("acc_name")) }
 
                 Section(L("acc_type")) {
@@ -218,7 +229,7 @@ private struct AccountEditorView: View {
                 Section {
                     Picker(L("acc_currency"), selection: $currency) {
                         ForEach(AppCurrency.byUsage) { option in
-                            Text("\(option.symbol)  \(option.displayName(locale: L10n.locale))").tag(option)
+                            Text("\(option.symbol)  \(option.displayName(locale: L10n.locale)) (\(option.code))").tag(option)
                         }
                     }
                     .pickerStyle(.navigationLink)
@@ -229,7 +240,7 @@ private struct AccountEditorView: View {
 
                 Section {
                     HStack {
-                        TextField(type == .CREDIT_CARD ? L("acc_opening_debt") : L("acc_opening"), text: $openingText)
+                        TextField(type == .CREDIT_CARD ? L("acc_opening_debt") : L("acc_opening"), text: $openingText.limited(to: 16))
                             .keyboardType(.decimalPad)
                             .focused($openingFocused)
                             .onChange(of: openingFocused) { _, focused in
@@ -352,7 +363,7 @@ struct TransferEditorView: View {
                         ForEach(candidates, id: \.id) { Text("\($0.displayName) (\($0.currencyCode))").tag(Optional($0.id)) }
                     }
                     HStack {
-                        TextField(L("transfer_amount"), text: $amountText)
+                        TextField(L("transfer_amount"), text: $amountText.limited(to: 16))
                             .keyboardType(.decimalPad)
                             .focused($focusedField, equals: .amount)
                         Text(from?.currency.symbol ?? "").foregroundStyle(GFColor.textSecondary)
@@ -363,7 +374,7 @@ struct TransferEditorView: View {
                     if !sameCurrency, let from, let to {
                         HStack {
                             TextField(L("transfer_received"), text: Binding(get: { receivedText }, set: {
-                                receivedText = $0
+                                receivedText = String($0.prefix(16))
                                 receivedEdited = true
                             }))
                             .keyboardType(.decimalPad)
@@ -382,8 +393,8 @@ struct TransferEditorView: View {
                 }
 
                 Section {
-                    DatePicker(L("tarih"), selection: $date)
-                    TextField(L("transfer_note"), text: $note)
+                    TransactionDateRow(date: $date)
+                    TextField(L("transfer_note"), text: $note.limited(to: 120))
                 }
 
                 if existing != nil {
@@ -399,7 +410,7 @@ struct TransferEditorView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L("kaydet")) {
                         guard let from, let to, let amount, let received else { return }
-                        store.upsert(TransactionItem(
+                        store.saveTransaction(TransactionItem(
                             id: existing?.id ?? UUID().uuidString,
                             title: L("transfer"),
                             amount: amount,
@@ -421,7 +432,7 @@ struct TransferEditorView: View {
             }
             .confirmationDialog(L("silme_islemini_onayliyor_musunuz"), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(L("sil"), role: .destructive) {
-                    if let existing { store.delete(ids: [existing.id]) }
+                    if let existing { store.deleteWithUndo(ids: [existing.id]) }
                     dismiss()
                 }
             }

@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// İşlemler: dönem gezgini, aylık özet, arama, filtreler ve güne göre gruplu liste
-/// (Android `IslemlerContent`).
+/// (Android `IslemlerContent`). Silme onay sormaz; alttaki "Geri Al" ile geri alınır.
 struct TransactionsView: View {
     let store: FinanceStore
     let onEdit: (TransactionItem) -> Void
@@ -19,15 +19,25 @@ struct TransactionsView: View {
             case .recurring: return L("sabit_tekrarlayan")
             }
         }
+
+        /// Gelir ve gider seçiliyken çip yeşil / kırmızı olur.
+        var typeColor: Color? {
+            switch self {
+            case .income: return GFColor.green
+            case .expense: return GFColor.red
+            default: return nil
+            }
+        }
     }
 
     @State private var period = BudgetPeriod.current
     @State private var query = ""
     @State private var filter: QuickFilter = .all
-    @State private var categoryFilter: TransactionCategory?
+    /// Kategori filtresi: yerleşik ya da özel kategorinin kimliği.
+    @State private var categoryFilter: String?
     @State private var selection = Set<String>()
-    @State private var editMode: EditMode = .inactive
-    @State private var pendingDelete: Set<String>?
+
+    private var selecting: Bool { !selection.isEmpty }
 
     var body: some View {
         let monthItems = store.displayTransactions.filter { BudgetPeriod.yearMonth(of: $0.timestampMillis) == period }
@@ -35,161 +45,179 @@ struct TransactionsView: View {
         let groups = Dictionary(grouping: filtered) { BudgetPeriod.startOfDay($0.timestampMillis) }
             .sorted { $0.key > $1.key }
 
-        List(selection: $selection) {
-            Section {
-                MonthNavigator(period: $period)
+        List {
+            Group {
+                if selecting { selectionBar } else { MonthNavigator(period: $period) }
                 SummaryCard(items: monthItems)
-                searchBar
-                filters
+                VStack(spacing: 10) {
+                    searchBar
+                    filters
+                }
+
+                if filtered.isEmpty {
+                    EmptyState(hasFilters: hasFilters, onClear: clearFilters)
+                }
+
+                ForEach(groups, id: \.key) { day, items in
+                    DayHeader(dayStart: day, items: items)
+                    ForEach(items.sorted { $0.timestampMillis > $1.timestampMillis }) { item in
+                        row(item)
+                    }
+                }
+
+                Color.clear.frame(height: 80)
             }
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
             .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
-            .selectionDisabled()
-
-            if filtered.isEmpty {
-                EmptyState(hasFilters: !query.isEmpty || filter != .all || categoryFilter != nil, isMonthEmpty: monthItems.isEmpty) {
-                    query = ""
-                    filter = .all
-                    categoryFilter = nil
-                }
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                .selectionDisabled()
-            }
-
-            ForEach(groups, id: \.key) { day, items in
-                Section {
-                    ForEach(items.sorted { $0.timestampMillis > $1.timestampMillis }) { item in
-                        TransactionRow(item: item, store: store)
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                if editMode.isEditing {
-                                    if selection.contains(item.id) { selection.remove(item.id) } else { selection.insert(item.id) }
-                                } else {
-                                    onEdit(store.original(of: item))
-                                }
-                            }
-                            // Android'deki gibi uzun basınca toplu seçim başlar.
-                            .onLongPressGesture {
-                                guard !editMode.isEditing else { return }
-                                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                                withAnimation {
-                                    editMode = .active
-                                    selection = [item.id]
-                                }
-                            }
-                            // Android'deki gibi sağa kaydırınca kayıt bugüne tekrarlanır.
-                            .swipeActions(edge: .leading) {
-                                Button {
-                                    store.repeatToday(item)
-                                    UINotificationFeedbackGenerator().notificationOccurred(.success)
-                                } label: {
-                                    Label(L("tekrarla"), systemImage: "arrow.clockwise")
-                                }
-                                .tint(GFColor.accent)
-                            }
-                            .swipeActions(edge: .trailing) {
-                                Button(role: .destructive) {
-                                    pendingDelete = [item.id]
-                                } label: {
-                                    Label(L("sil"), systemImage: "trash")
-                                }
-                            }
-                            .listRowBackground(GFColor.card)
-                            .tag(item.id)
-                    }
-                } header: {
-                    DayHeader(dayStart: day, items: items)
-                }
-            }
-
-            Color.clear.frame(height: 80)
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                .selectionDisabled()
         }
-        .listStyle(.insetGrouped)
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 1)
         .scrollContentBackground(.hidden)
         .background(GFColor.background.ignoresSafeArea())
-        .environment(\.editMode, $editMode)
-        .onChange(of: selection) { _, newValue in
-            if newValue.isEmpty && editMode.isEditing { withAnimation { editMode = .inactive } }
+        // Filtre ya da dönem değişince seçim temizlenir: görünmeyen kayıtlar yanlışlıkla silinmesin.
+        .onChange(of: SelectionScope(period: period, query: query, filter: filter, category: categoryFilter)) { _, _ in
+            selection.removeAll()
         }
-        // Seçim çubuğu (Android `SelectionActionBar`): kapat, seçili sayı, toplu sil.
-        .safeAreaInset(edge: .top) {
-            if editMode.isEditing && !selection.isEmpty {
-                HStack(spacing: 6) {
+        .onChange(of: store.settings.budgetStartDay) { _, _ in period = BudgetPeriod.current }
+    }
+
+    private struct SelectionScope: Equatable {
+        let period: YearMonth
+        let query: String
+        let filter: QuickFilter
+        let category: String?
+    }
+
+    private var hasFilters: Bool {
+        !query.trimmingCharacters(in: .whitespaces).isEmpty || filter != .all || categoryFilter != nil
+    }
+
+    private func clearFilters() {
+        query = ""
+        filter = .all
+        categoryFilter = nil
+    }
+
+    private func toggle(_ id: String) {
+        if selection.contains(id) { selection.remove(id) } else { selection.insert(id) }
+    }
+
+    /// Satır: dokununca düzenler (seçim modunda seçer), uzun basınca seçim başlar, sola kaydırınca silinir,
+    /// sağa kaydırınca bugüne tekrarlanır.
+    private func row(_ item: TransactionItem) -> some View {
+        TransactionRow(item: item, store: store, isSelected: selection.contains(item.id))
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if selecting { toggle(item.id) } else { onEdit(store.original(of: item)) }
+            }
+            .onLongPressGesture {
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                withAnimation { toggle(item.id) }
+            }
+            .swipeActions(edge: .leading) {
+                if !selecting {
                     Button {
-                        withAnimation {
-                            selection.removeAll()
-                            editMode = .inactive
-                        }
+                        store.repeatToday(item)
+                        UINotificationFeedbackGenerator().notificationOccurred(.success)
                     } label: {
-                        Image(systemName: "xmark").font(.body.weight(.semibold))
-                            .foregroundStyle(GFColor.textPrimary)
-                            .frame(width: 40, height: 40)
+                        Label(L("tekrarla"), systemImage: "doc.on.doc")
                     }
-                    .accessibilityLabel(L("secimi_iptal_et"))
-                    Text(LP("islem_secildi", selection.count))
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(GFColor.textPrimary)
-                    Spacer()
-                    Button {
-                        pendingDelete = selection
+                    .tint(GFColor.accent)
+                }
+            }
+            .swipeActions(edge: .trailing) {
+                if !selecting {
+                    Button(role: .destructive) {
+                        withAnimation { store.deleteWithUndo(ids: [item.id]) }
                     } label: {
-                        Label(L("toplu_sil"), systemImage: "trash")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(GFColor.red)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(GFColor.red.opacity(0.2), in: RoundedRectangle(cornerRadius: 12))
+                        Label(L("sil"), systemImage: "trash")
                     }
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 6)
-                .background(GFColor.cardActive, in: RoundedRectangle(cornerRadius: 16))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(GFColor.accent.opacity(0.45)))
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
             }
-        }
-        .confirmationDialog(
-            L("silme_islemini_onayliyor_musunuz"),
-            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
-            titleVisibility: .visible
-        ) {
-            Button(L("sil"), role: .destructive) {
-                if let ids = pendingDelete {
-                    withAnimation { store.delete(ids: ids) }
-                    selection.subtract(ids)
-                    if selection.isEmpty { editMode = .inactive }
+    }
+
+    /// Seçim çubuğu (Android `MultiSelectActionBar`): kapat, seçili sayı, toplu sil.
+    private var selectionBar: some View {
+        HStack(spacing: 6) {
+            Button {
+                withAnimation { selection.removeAll() }
+            } label: {
+                Image(systemName: "xmark").font(.body.weight(.semibold))
+                    .foregroundStyle(GFColor.textPrimary)
+                    .frame(width: 40, height: 40)
+            }
+            .accessibilityLabel(L("secimi_iptal_et"))
+            Text(LP("islem_secildi", selection.count))
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(GFColor.textPrimary)
+            Spacer()
+            Button {
+                let ids = selection
+                withAnimation {
+                    store.deleteWithUndo(ids: ids)
+                    selection.removeAll()
                 }
-                pendingDelete = nil
+            } label: {
+                Label(L("toplu_sil"), systemImage: "trash")
+                    .font(.system(size: 13, weight: .bold))
+                    .foregroundStyle(GFColor.red)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(GFColor.red.opacity(0.2), in: RoundedRectangle(cornerRadius: 12))
             }
-            Button(L("vazgec"), role: .cancel) { pendingDelete = nil }
         }
+        .buttonStyle(.borderless)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(GFColor.cardActive, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(GFColor.accent.opacity(0.45)))
     }
 
     private var filters: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                if let categoryFilter {
-                    Button {
-                        self.categoryFilter = nil
-                    } label: {
-                        chip(categoryFilter.label, selected: true, icon: "xmark")
-                    }
-                }
                 ForEach(QuickFilter.allCases, id: \.self) { option in
-                    Button {
-                        filter = option
-                    } label: {
-                        chip(option.label, selected: filter == option)
-                    }
+                    Button { filter = option } label: { filterChip(option) }
+                }
+                if let categoryFilter {
+                    Button { self.categoryFilter = nil } label: { categoryChip(categoryFilter) }
+                        .accessibilityHint(L("kategoriyi_kaldir"))
                 }
             }
+            .buttonStyle(.borderless)
+            .padding(.vertical, 1)
         }
+    }
+
+    private func filterChip(_ option: QuickFilter) -> some View {
+        let selected = filter == option
+        let background: Color = selected ? (option.typeColor ?? GFColor.cardActive) : GFColor.card
+        let border: Color = selected ? (option.typeColor ?? GFColor.accent.opacity(0.55)) : GFColor.divider
+        let selectedText: Color = option.typeColor == nil ? GFColor.textPrimary : .white
+        return Text(option.label)
+            .font(.system(size: 12, weight: selected ? .bold : .medium))
+            .foregroundStyle(selected ? selectedText : GFColor.textSecondary)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .background(background, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(border))
+            .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func categoryChip(_ id: String) -> some View {
+        let custom = store.customCategory(id)
+        let builtIn = TransactionCategory.fromId(id)
+        let accent: Color = custom.map { Color(hex: $0.colorHex) } ?? builtIn?.color ?? GFColor.accent
+        return HStack(spacing: 5) {
+            Text(custom?.nameKey ?? builtIn?.label ?? "").font(.system(size: 12, weight: .semibold))
+            Image(systemName: "xmark").font(.system(size: 10, weight: .semibold))
+        }
+        .foregroundStyle(GFColor.textPrimary)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 7)
+        .background(accent.opacity(0.18), in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(accent.opacity(0.5)))
     }
 
     /// Arama kutusu ve yanında kategori filtresi düğmesi (Android `TransactionSearchBar`).
@@ -209,7 +237,7 @@ struct TransactionsView: View {
                     } label: {
                         Image(systemName: "xmark").foregroundStyle(GFColor.textSecondary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.borderless)
                     .accessibilityLabel(L("temizle"))
                 }
             }
@@ -220,16 +248,8 @@ struct TransactionsView: View {
 
             Menu {
                 Button(L("tum_kategoriler")) { categoryFilter = nil }
-                Section(L("giderler")) {
-                    ForEach(TransactionCategory.selectable(for: .EXPENSE)) { category in
-                        Button { categoryFilter = category } label: { Label(category.label, systemImage: category.symbol) }
-                    }
-                }
-                Section(L("gelirler")) {
-                    ForEach(TransactionCategory.selectable(for: .INCOME)) { category in
-                        Button { categoryFilter = category } label: { Label(category.label, systemImage: category.symbol) }
-                    }
-                }
+                Section(L("giderler")) { categoryOptions(.EXPENSE) }
+                Section(L("gelirler")) { categoryOptions(.INCOME) }
             } label: {
                 let active = categoryFilter != nil
                 Image(systemName: "slider.horizontal.3")
@@ -243,16 +263,17 @@ struct TransactionsView: View {
         }
     }
 
-    private func chip(_ text: String, selected: Bool, icon: String? = nil) -> some View {
-        HStack(spacing: 4) {
-            if let icon { Image(systemName: icon) }
-            Text(text)
+    /// Yerleşik kategoriler ve ardından kullanıcının eklediği kategoriler.
+    @ViewBuilder
+    private func categoryOptions(_ type: TransactionType) -> some View {
+        ForEach(TransactionCategory.selectable(for: type)) { category in
+            Button { categoryFilter = category.id } label: { Label(category.label, systemImage: category.symbol) }
         }
-        .font(.caption.weight(.semibold))
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .foregroundStyle(selected ? GFColor.onAccent : GFColor.textMuted)
-        .background(selected ? GFColor.accent : GFColor.card, in: Capsule())
+        ForEach(store.customCategories(of: type), id: \.id) { custom in
+            Button { categoryFilter = custom.id } label: {
+                Label(custom.nameKey, systemImage: MaterialSymbol.sf(custom.iconName))
+            }
+        }
     }
 
     private func apply(_ items: [TransactionItem]) -> [TransactionItem] {
@@ -265,15 +286,25 @@ struct TransactionsView: View {
             case .aiScanned: if !item.isAiScanned { return false }
             case .recurring: if !item.isRecurring { return false }
             }
-            if let categoryFilter, item.category != categoryFilter { return false }
+            // Özel kategorideki kayıt arayüzde "Diğer"e düşer; "Diğer" filtresinde görünmez, kendi filtresinde görünür.
+            if let categoryFilter {
+                let itemCategory = store.customCategory(item.categoryId) != nil ? item.categoryId : item.category.id
+                if itemCategory != categoryFilter { return false }
+            }
             guard !key.isEmpty else { return true }
-            let haystack = [item.title, item.note, store.categoryDisplay(for: item).label, store.subCategoryName(item.subCategoryId) ?? ""]
-                .joined(separator: " ").searchKey
-            return haystack.contains(key)
+            return searchTexts(item).contains { $0.searchKey.contains(key) }
         }
+    }
+
+    /// Aranan metinler: başlık, kategori, not ve tutar ("1.250,5", "1250").
+    private func searchTexts(_ item: TransactionItem) -> [String] {
+        let whole = item.amount.isFinite && abs(item.amount) < 1e15 ? String(Int64(item.amount.rounded())) : ""
+        return [item.title, item.note, store.categoryDisplay(for: item).label,
+                store.subCategoryName(item.subCategoryId) ?? "", Money.inputText(item.amount), whole]
     }
 }
 
+/// Dönemin geliri, gideri, net akışı ve gelir/gider oran çubuğu (Android `MonthlyFlowSummaryCard`).
 private struct SummaryCard: View {
     let items: [TransactionItem]
 
@@ -281,27 +312,47 @@ private struct SummaryCard: View {
         let income = items.filter { $0.type == .INCOME }.reduce(0) { $0 + $1.amount }
         let expense = items.filter { $0.type == .EXPENSE }.reduce(0) { $0 + $1.amount }
         let net = income - expense
-        GFCard {
-            VStack(spacing: 12) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(L("gelir")).font(.caption).foregroundStyle(GFColor.textSecondary)
-                        Text(Money.format(income)).font(.headline).foregroundStyle(GFColor.green)
-                    }
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(L("gider")).font(.caption).foregroundStyle(GFColor.textSecondary)
-                        Text(Money.format(expense)).font(.headline).foregroundStyle(GFColor.red)
-                    }
+        let netColor: Color = net >= 0 ? GFColor.green : GFColor.red
+        let ratio = income + expense == 0 ? 0.5 : income / max(income + expense, 1)
+        VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                column(L("gelir"), symbol: "arrow.down", text: "+" + Money.format(income), color: GFColor.green, alignment: .leading)
+                column(L("gider"), symbol: "arrow.up", text: "-" + Money.format(expense), color: GFColor.red, alignment: .center)
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(L("net_akis")).font(.system(size: 10)).foregroundStyle(GFColor.textSecondary)
+                    Text(Money.net(net)).font(.system(size: 14, weight: .heavy)).foregroundStyle(netColor)
+                        .lineLimit(1).minimumScaleFactor(0.6)
                 }
-                Divider().overlay(GFColor.divider)
-                HStack {
-                    Text(L("net_akis")).font(.caption2).foregroundStyle(GFColor.textSecondary)
-                    Spacer()
-                    Text(Money.net(net)).font(.subheadline.bold()).foregroundStyle(net >= 0 ? GFColor.green : GFColor.red)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(netColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                .overlay(RoundedRectangle(cornerRadius: 12).stroke(netColor.opacity(0.35)))
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Rectangle().fill(GFColor.red.opacity(0.85))
+                    Rectangle().fill(GFColor.green).frame(width: geo.size.width * min(max(ratio, 0), 1))
                 }
             }
+            .frame(height: 5)
+            .clipShape(Capsule())
+            .animation(.easeOut(duration: 0.32), value: ratio)
+            .accessibilityHidden(true)
         }
+        .padding(14)
+        .background(GFColor.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(GFColor.divider))
+    }
+
+    private func column(_ title: String, symbol: String, text: String, color: Color, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 4) {
+            HStack(spacing: 4) {
+                Image(systemName: symbol).font(.system(size: 11, weight: .semibold)).foregroundStyle(color)
+                Text(title).font(.system(size: 12)).foregroundStyle(GFColor.textSecondary)
+            }
+            Text(text).font(.system(size: 15, weight: .heavy)).foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
+        }
+        .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
     }
 }
 
@@ -318,13 +369,15 @@ private struct DayHeader: View {
             case .TRANSFER: return sum
             }
         }
-        HStack(alignment: .firstTextBaseline) {
-            Text(primary).font(.subheadline.bold()).foregroundStyle(GFColor.textPrimary)
-            Text(secondary).font(.caption).foregroundStyle(GFColor.textSecondary)
+        let color: Color = net > 0 ? GFColor.green.opacity(0.85) : (net < 0 ? GFColor.red.opacity(0.85) : GFColor.textSecondary)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(primary).font(.system(size: 14, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+            Text("• " + secondary).font(.system(size: 12)).foregroundStyle(GFColor.textSecondary)
             Spacer()
-            Text(Money.net(net)).font(.caption.weight(.semibold)).foregroundStyle(net >= 0 ? GFColor.green : GFColor.red)
+            Text(Money.net(net)).font(.system(size: 12, weight: .semibold)).foregroundStyle(color)
         }
-        .textCase(nil)
+        .padding(.horizontal, 2)
+        .accessibilityAddTraits(.isHeader)
     }
 
     static func labels(_ dayStart: Int64) -> (String, String) {
@@ -347,68 +400,116 @@ private struct DayHeader: View {
 struct TransactionRow: View {
     let item: TransactionItem
     let store: FinanceStore
+    var isSelected = false
 
     var body: some View {
+        let display = store.categoryDisplay(for: item)
         HStack(spacing: 12) {
-            let display = store.categoryDisplay(for: item)
-            CategoryIcon(symbol: store.subCategoryIcon(item.subCategoryId).map(MaterialSymbol.sf) ?? display.symbol,
-                         color: display.color)
-            VStack(alignment: .leading, spacing: 3) {
+            Image(systemName: isSelected ? "checkmark" : display.symbol)
+                .font(.system(size: 19, weight: .medium))
+                .foregroundStyle(isSelected ? GFColor.onAccent : display.color)
+                .frame(width: 44, height: 44)
+                .background(isSelected ? GFColor.accent : display.color.opacity(0.14), in: RoundedRectangle(cornerRadius: 13))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
                 Text(item.type == .TRANSFER ? store.transferRoute(item) : item.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(GFColor.textPrimary)
                     .lineLimit(1)
-                HStack(spacing: 6) {
-                    Text(store.subCategoryName(item.subCategoryId) ?? display.label)
-                    if item.isRecurring { Image(systemName: "repeat") }
-                    if item.isAiScanned { Image(systemName: "sparkles") }
-                    if !item.note.isEmpty { Image(systemName: "note.text") }
+                HStack(spacing: 5) {
+                    Text(display.label + " • " + Self.time(item.date))
+                    if item.isAiScanned {
+                        Image(systemName: "sparkles").foregroundStyle(GFColor.accent).accessibilityLabel(L("ai_fatura_ile_eklendi"))
+                    }
+                    if item.isRecurring {
+                        Image(systemName: "repeat").foregroundStyle(GFColor.blue).accessibilityLabel(L("sabit_islem"))
+                    }
+                    if !item.note.isEmpty {
+                        Image(systemName: "note.text").accessibilityLabel(L("not_mevcut"))
+                    }
                 }
-                .font(.caption)
+                .font(.system(size: 11))
                 .foregroundStyle(GFColor.textSecondary)
                 .lineLimit(1)
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 3) {
+                // Kayıt hangi para birimiyle girildiyse o tutar öne çıkar; ana birim karşılığı altta.
                 Text(Money.signedOriginal(item))
-                    .font(.subheadline.weight(.bold))
+                    .font(.system(size: 14, weight: .heavy))
                     .foregroundStyle(GFColor.amount(item.type))
-                if item.originalAmount != nil {
-                    Text("≈ " + Money.format(item.amount)).font(.caption2).foregroundStyle(GFColor.textSecondary)
-                } else {
-                    Text(item.date, format: .dateTime.hour().minute()).font(.caption2).foregroundStyle(GFColor.textSecondary)
+                    .lineLimit(1)
+                let detail = detailText
+                if !detail.isEmpty {
+                    Text(detail).font(.system(size: 10)).foregroundStyle(GFColor.textSecondary).lineLimit(1)
+                        .frame(maxWidth: 150, alignment: .trailing)
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(12)
+        .background(isSelected ? GFColor.cardActive : GFColor.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .stroke(isSelected ? GFColor.accent : GFColor.divider, lineWidth: isSelected ? 1.5 : 1))
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// Transferde alınan tutar; diğerlerinde (birden çok hesap varsa) hesap adı ve ödeme yöntemi.
+    private var detailText: String {
+        if item.type == .TRANSFER {
+            guard let received = item.transferToAmount, let target = store.account(item.transferToAccountId),
+                  target.currencyCode.caseInsensitiveCompare(item.currencyCode) != .orderedSame else { return "" }
+            return "→ " + Money.format(received, currency: target.currency)
+        }
+        var parts: [String] = []
+        if item.originalAmount != nil { parts.append("≈ " + Money.format(item.amount)) }
+        if store.activeAccounts.count > 1, let account = store.account(item.accountId) { parts.append(account.displayName) }
+        parts.append(item.paymentMethod.label)
+        return parts.joined(separator: " · ")
+    }
+
+    private static func time(_ date: Date) -> String {
+        let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
+        return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
     }
 }
 
 private struct EmptyState: View {
     let hasFilters: Bool
-    let isMonthEmpty: Bool
     let onClear: () -> Void
 
     var body: some View {
-        VStack(spacing: 10) {
-            Image(systemName: hasFilters ? "line.3.horizontal.decrease.circle" : "tray")
-                .font(.system(size: 36))
-                .foregroundStyle(GFColor.textSecondary)
-            Text(hasFilters && !isMonthEmpty ? L("filtreye_uygun_islem_bulunamadi") : L("bu_donemde_henuz_islem"))
-                .font(.headline)
+        VStack(spacing: 4) {
+            Image(systemName: "doc.plaintext")
+                .font(.system(size: 24))
+                .foregroundStyle(GFColor.accent)
+                .frame(width: 54, height: 54)
+                .background(GFColor.cardActive, in: Circle())
+                .padding(.bottom, 8)
+            Text(L(hasFilters ? "filtreye_uygun_islem_bulunamadi" : "bu_donemde_henuz_islem"))
+                .font(.system(size: 15, weight: .bold))
                 .foregroundStyle(GFColor.textPrimary)
-            Text(hasFilters && !isMonthEmpty ? L("arama_kelimesini_veya_secili") : L("ios_add_hint"))
-                .font(.caption)
+            Text(L(hasFilters ? "arama_kelimesini_veya_secili" : "genel_bakis_ekranindaki_gelir"))
+                .font(.system(size: 12))
                 .foregroundStyle(GFColor.textSecondary)
-                .multilineTextAlignment(.center)
-            if hasFilters && !isMonthEmpty {
-                Button(L("filtreleri_temizle"), action: onClear)
-                    .buttonStyle(.borderedProminent)
-                    .tint(GFColor.accent)
-                    .foregroundStyle(GFColor.onAccent)
+            if hasFilters {
+                Button(action: onClear) {
+                    Text(L("filtreleri_temizle"))
+                        .font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(GFColor.accent)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 9)
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(GFColor.accent))
+                }
+                .buttonStyle(.borderless)
+                .padding(.top, 10)
             }
         }
+        .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
+        .padding(.horizontal, 24)
         .padding(.vertical, 32)
+        .background(GFColor.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(GFColor.divider))
     }
 }

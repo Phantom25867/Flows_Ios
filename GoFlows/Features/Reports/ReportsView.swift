@@ -27,14 +27,11 @@ struct ReportsView: View {
         }
 
         ScrollView {
-            VStack(spacing: 14) {
+            VStack(spacing: 12) {
                 MonthNavigator(period: $period)
                     .onChange(of: period) { _, _ in highlighted = nil }
 
-                Picker("", selection: $scope) {
-                    ForEach(Scope.allCases, id: \.self) { Text($0.label).tag($0) }
-                }
-                .pickerStyle(.segmented)
+                scopeSwitcher
 
                 kpis(report)
 
@@ -54,9 +51,32 @@ struct ReportsView: View {
                     .padding(.bottom, 90)
             }
             .padding(.horizontal, 16)
-            .padding(.top, 8)
+            .padding(.top, 12)
         }
         .background(GFColor.background.ignoresSafeArea())
+        .onChange(of: store.settings.budgetStartDay) { _, _ in period = BudgetPeriod.current }
+    }
+
+    private var scopeSwitcher: some View {
+        HStack(spacing: 4) {
+            ForEach(Scope.allCases, id: \.self) { option in
+                let selected = scope == option
+                Button { withAnimation(.easeInOut(duration: 0.2)) { scope = option } } label: {
+                    Text(option.label)
+                        .font(.system(size: 12, weight: selected ? .bold : .medium))
+                        .foregroundStyle(selected ? GFColor.textPrimary : GFColor.textSecondary)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .background(selected ? GFColor.cardActive : Color.clear, in: RoundedRectangle(cornerRadius: 11))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(GFColor.divider))
     }
 
     private func kpis(_ report: MonthReport) -> some View {
@@ -174,13 +194,14 @@ private struct KpiTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.caption2).foregroundStyle(GFColor.textSecondary).lineLimit(1)
+            Text(title).font(.system(size: 11)).foregroundStyle(GFColor.textSecondary).lineLimit(1)
             Text(value).font(.system(size: 15, weight: .heavy)).foregroundStyle(accent)
                 .lineLimit(1).minimumScaleFactor(0.6)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(GFColor.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(GFColor.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(GFColor.divider))
     }
 }
 
@@ -194,7 +215,7 @@ private struct SixMonthChart: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(L("n_6_aylik_gelir_gider")).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                        Text(L("n_6_aylik_gelir_gider")).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.textPrimary)
                         Text(L("net", Money.net(totalIncome - totalExpense))).font(.caption).foregroundStyle(GFColor.textSecondary)
                     }
                     Spacer()
@@ -232,14 +253,14 @@ private struct CategoryBreakdownCard: View {
         GFCard {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Text(L("kategori_dagilimi")).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                    Text(L("kategori_dagilimi")).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.textPrimary)
                     Spacer()
-                    Picker("", selection: $type) {
-                        Text(L("gider")).tag(TransactionType.EXPENSE)
-                        Text(L("gelir")).tag(TransactionType.INCOME)
+                    HStack(spacing: 2) {
+                        typeButton(.EXPENSE, L("gider"), GFColor.red)
+                        typeButton(.INCOME, L("gelir"), GFColor.green)
                     }
-                    .pickerStyle(.segmented)
-                    .frame(width: 150)
+                    .padding(3)
+                    .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 12))
                     .onChange(of: type) { _, _ in highlighted = nil }
                 }
 
@@ -258,7 +279,8 @@ private struct CategoryBreakdownCard: View {
                         VStack(spacing: 2) {
                             Text(active?.0.label ?? (type == .EXPENSE ? L("toplam_gider") : L("toplam_gelir")))
                                 .font(.caption2).foregroundStyle(GFColor.textSecondary).lineLimit(1)
-                            Text(Money.format(active?.1 ?? total)).font(.subheadline.bold()).foregroundStyle(GFColor.textPrimary)
+                            Text(Money.format(active?.1 ?? total)).font(.system(size: 15, weight: .heavy))
+                                .foregroundStyle(active?.0.color ?? GFColor.textPrimary).lineLimit(1).minimumScaleFactor(0.6)
                             Text(Money.percent(Int(((active?.1 ?? total) / total * 100).rounded())))
                                 .font(.caption2).foregroundStyle(GFColor.textMuted)
                         }
@@ -280,7 +302,7 @@ private struct CategoryBreakdownCard: View {
                                     Text(Money.format(value)).font(.caption.bold()).foregroundStyle(GFColor.textPrimary)
                                 }
                                 .padding(10)
-                                .background(isActive ? category.color.opacity(0.14) : GFColor.surface, in: RoundedRectangle(cornerRadius: 12))
+                                .background(isActive ? GFColor.cardActive : GFColor.surface, in: RoundedRectangle(cornerRadius: 12))
                                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(isActive ? category.color : GFColor.divider))
                             }
                             .buttonStyle(.plain)
@@ -292,6 +314,23 @@ private struct CategoryBreakdownCard: View {
     }
 }
 
+private extension CategoryBreakdownCard {
+    /// Gider / gelir seçimi: seçili olan kendi renginde (kırmızı / yeşil) vurgulanır.
+    func typeButton(_ option: TransactionType, _ title: String, _ color: Color) -> some View {
+        let selected = type == option
+        return Button { type = option } label: {
+            Text(title)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(selected ? color : GFColor.textSecondary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background(selected ? color.opacity(0.22) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
 private struct PaymentMethodCard: View {
     let total: Double
     let items: [(PaymentMethod, Double)]
@@ -300,7 +339,7 @@ private struct PaymentMethodCard: View {
         GFCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text(L("odeme_yontemi_kirilimi")).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                    Text(L("odeme_yontemi_kirilimi")).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.textPrimary)
                     Spacer()
                     Text(L("gider_bazli")).font(.caption2).foregroundStyle(GFColor.textSecondary)
                 }
@@ -308,12 +347,13 @@ private struct PaymentMethodCard: View {
                     let ratio = total > 0 ? amount / total : 0
                     VStack(spacing: 5) {
                         HStack {
-                            Label(method.label, systemImage: method.symbol).font(.caption.weight(.semibold)).foregroundStyle(GFColor.textPrimary)
+                            Image(systemName: method.symbol).font(.caption).foregroundStyle(color(method)).frame(width: 20)
+                            Text(method.label).font(.caption.weight(.semibold)).foregroundStyle(GFColor.textPrimary)
                             Spacer()
                             Text("\(Money.format(amount)) (\(Money.percent(Int((ratio * 100).rounded()))))")
                                 .font(.caption).foregroundStyle(GFColor.textMuted)
                         }
-                        ProgressBar(value: ratio, color: color(method), height: 7)
+                        ProgressBar(value: ratio, color: color(method), height: 6)
                     }
                 }
             }
@@ -357,14 +397,15 @@ private struct InsightsCard: View {
 
         GFCard {
             VStack(alignment: .leading, spacing: 10) {
-                Label(L("ozet_icgoruler"), systemImage: "sparkles")
-                    .font(.system(size: 15, weight: .bold))
-                    .foregroundStyle(GFColor.textPrimary)
+                HStack(spacing: 8) {
+                    Image(systemName: "sparkles").foregroundStyle(GFColor.accent)
+                    Text(L("ozet_icgoruler")).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                }
                 if let top {
                     bullet(top.symbol, top.color, L("bu_ay_en_yuksek", top.label))
                 }
                 bullet(trend.symbol, trend.color, diffText)
-                bullet("wallet.pass", GFColor.blue, balanceText)
+                bullet("wallet.pass", report.income >= report.expense ? GFColor.green : GFColor.red, balanceText)
             }
         }
     }
@@ -374,5 +415,8 @@ private struct InsightsCard: View {
             Image(systemName: symbol).foregroundStyle(color).frame(width: 20)
             Text(text).font(.caption).foregroundStyle(GFColor.textMuted)
         }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 12))
     }
 }

@@ -30,7 +30,7 @@ bildirim_izni_kapali	알림 권한이 꺼져 있습니다
 uyarilarin_telefonuna_gelmesi	휴대폰으로 알림을 받으려면 허용하세요
 izin_ver	허용
 butce_siniri_uyarilari	예산 한도 알림
-kategori_limitinin_80_ine	카테고리 한도의 80%에 도달하거나 초과하면 알림 받기
+kategori_limitinin_80_ine	카테고리 한도나 월 전체 예산의 80%에 도달하거나 초과하면 알림
 odeme_hatirlaticilari	결제 알림
 sabit_odemeler_vadesinden_gun#other	고정 결제는 만기 %1$s일 전에 알려 드립니다
 butce_ayarlari	예산 설정
@@ -39,7 +39,7 @@ gun	%1$s일
 butce_donem_baslangici	예산 기간 시작일
 aylik_butce_dongusunun_basladigi	월 예산 주기가 시작되는 날
 yaklasan_odemeler	예정된 결제
-odemeler_karti_ve_hatirlaticilar	결제 카드와 알림이 미리 보여 주는 기간
+odemeler_karti_ve_hatirlaticilar	홈 카드와 알림이 며칠 앞까지 보여 줄지
 gizlilik	개인정보 보호
 gizli	숨김
 gorunur	표시
@@ -57,7 +57,7 @@ csv_olusturulamadi	CSV를 만들 수 없습니다.
 hesap	계정
 verileri_sifirla_veya_oturumu	데이터 초기화 또는 로그아웃
 tum_verileri_sifirla	모든 데이터 초기화
-tum_islemleri_limitleri_ve	모든 거래, 한도, 저축을 삭제합니다
+tum_islemleri_limitleri_ve	모든 거래, 계좌, 투자, 한도, 저축을 지우기
 hesaptan_cikis_yap	계정에서 로그아웃
 oturumu_kapat_ve_giris	로그아웃하고 로그인 화면으로 돌아갑니다
 cikis_yapmak_istiyor_musunuz	정말 로그아웃하시겠어요?
@@ -78,7 +78,7 @@ en_yakin_7_gunu	앞으로 7일 표시
 tum_ay	한 달 전체
 tum_yaklasan_odemeleri_goster	예정된 결제 모두 표시
 verileri_sifirla	데이터를 초기화할까요?
-tum_islemler_birikimler_ve	모든 거래, 저축, 카테고리 한도가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.
+tum_islemler_birikimler_ve	모든 거래, 계좌, 투자, 저축, 한도가 삭제됩니다. 되돌릴 수 없습니다.
 devam_et	계속
 son_onay	최종 확인
 silme_islemini_onayliyor_musunuz	삭제하시겠습니까?
@@ -106,15 +106,15 @@ genislet	펼치기
 butce	예산
 aylik_gelir_gider_ve	월 수입, 지출, 남은 예산 요약
 birikim	저축
-hedeflenen_birikim_ve_kumbara	저축 목표 및 저금통
-odemeler	결제
-yaklasan_faturalar_ve_sabit	예정된 청구서 및 고정 결제
-kartlarim	내 카드
+hedeflenen_birikim_ve_kumbara	모은 금액과 목표 진행 상황
+odemeler	예정된 결제
+yaklasan_faturalar_ve_sabit	곧 다가오는 반복 결제
+kartlarim	신용카드 지출
 bu_ay_kredi_kartiyla	이번 달 신용카드 지출
 kategori_limitleri	카테고리 한도
 market_yakit_ve_fatura	장보기, 주유, 공과금 지출 한도
-finansal_hedefler	재무 목표
-kisa_ve_uzun_vadeli	단기 및 장기 저축 목표
+finansal_hedefler	저축 목표
+kisa_ve_uzun_vadeli	저축 목표까지의 진행 상황
 kredi_karti	신용카드
 banka_karti	체크카드
 nakit	현금
@@ -123,7 +123,7 @@ tumu	전체
 gelirler	수입
 giderler	지출
 ai_fisli	AI 영수증
-sabit_tekrarlayan	고정 / 반복
+sabit_tekrarlayan	반복
 aylik_gorunum	월별 보기
 son_6_ay_trend	6개월 추이
 bugun	오늘
@@ -143,7 +143,7 @@ kurlar_guncelleniyor	환율 업데이트 중…
 kurlar_alinamadi_internet_baglan	환율을 가져올 수 없음 · 인터넷 연결을 확인하세요
 kurlar_henuz_alinmadi	아직 환율을 가져오지 않았습니다
 son_guncelleme_basarisiz	 · 마지막 업데이트 실패
-guncellendi_kaynak	업데이트: %1$s · 출처: %2$s%3$s
+guncellendi_kaynak	업데이트: %1$s%2$s
 para_birimi_de_degissin	통화도 변경할까요?
 icin_yaygin_para_birimi	%1$s에서 일반적으로 쓰는 통화는 %2$s(%3$s)입니다.
 ana_para_birimini_yapmak	%1$s을(를) 기본 통화로 설정할까요?
@@ -219,7 +219,7 @@ bu_ayki_mevcut_harcama	이번 달 현재 지출: %1$s
 aylik_tavan_tutar	월 상한액 (%1$s)
 limiti_kaldir	한도 삭제
 limiti_kaydet	한도 저장
-sabit_planli_odemeler	고정 및 예정 결제
+sabit_planli_odemeler	반복 결제
 ilk_tekrarlayan_islemi_ekledigin	첫 반복 거래를 추가하면 예정된 결제가 여기에 표시됩니다.
 her_gun	매일
 her	매주 %1$s
@@ -227,7 +227,7 @@ ayin_gunu	매월 %1$s일
 odeme	결제: %1$s / %2$s
 tamamlandi	완료
 odeme_ekle	결제 추가
-kumbara_birikim_hedefi	저금통 및 저축 목표
+kumbara_birikim_hedefi	저축 목표
 hedef_belirlenmedi	%1$s · 목표 미설정
 birikim_hedefini_duzenle	저축 목표 수정
 hedef_tamam	목표 달성
@@ -240,15 +240,15 @@ toplu_sil	선택 항목 삭제
 aciklama_kategori_veya_not	설명, 카테고리, 메모 검색...
 temizle	지우기
 kategori_filtresi	카테고리 필터
-tekrarla	반복
+tekrarla	다시 추가
 sil	삭제
 ai_fatura_ile_eklendi	AI 영수증으로 추가됨
-sabit_islem	반복 거래
+sabit_islem	반복
 not_mevcut	메모 있음
 filtreye_uygun_islem_bulunamadi	필터와 일치하는 거래가 없습니다
 bu_donemde_henuz_islem	이 기간에 아직 거래가 없습니다
 arama_kelimesini_veya_secili	검색어나 선택한 필터를 지우면 모든 기록을 볼 수 있습니다.
-genel_bakis_ekranindaki_gelir	개요 화면의 수입(+) 또는 지출(-) 버튼으로 기록을 추가하세요.
+genel_bakis_ekranindaki_gelir	하단 바 가운데의 + 버튼으로 기록을 추가하세요.
 filtreleri_temizle	필터 지우기
 kategoriye_gore_filtrele	카테고리별 필터
 tum_kategoriler	모든 카테고리
@@ -534,7 +534,7 @@ inv_empty	아직 투자가 없습니다. 금, 주식 또는 암호화폐를 추�
 inv_closed_section	청산된 포지션
 inv_updated	마지막 업데이트: %1$s
 inv_refresh_failed	일부 시세를 업데이트하지 못했습니다. 마지막으로 확인된 시세를 표시합니다.
-inv_sources	시세 제공: %1$s. 시세는 참고용이며 지연될 수 있습니다.
+inv_sources	시세는 참고용이며 지연될 수 있습니다.
 inv_today	오늘 %1$s
 inv_tab_metals	금·은
 inv_tab_stocks	주식·펀드
@@ -616,7 +616,6 @@ tema_kehribar	앰버
 tema_bakir	코퍼
 tema_grafit	그래파이트
 tema_gece	미드나이트
-butce_ve_gizlilik	예산 및 개인정보
 gizlilik_aciklama	금액 숨기기 및 앱 잠금
 kilit_etkin	잠금 사용
 uygulama_kilidi	앱 잠금
@@ -631,10 +630,7 @@ surum	버전
 veri_kaynaklari	데이터 출처
 veri_kaynaklari_aciklama	환율 및 투자 시세
 kaynak_doviz	일일 환율
-kaynak_altin_tr	금 시세(튀르키예)
-kaynak_metal	금·은 시세
 kaynak_kripto	암호화폐 시세
-kaynak_hisse	주식·펀드 시세
 uygulamayi_degerlendir	앱 평가하기
 uygulamayi_degerlendir_aciklama	Google Play에서 의견 남기기
 tema	테마
@@ -671,21 +667,9 @@ geri_yukle	복원
 drive_baglanti_kesilsin_mi	Google 드라이브 연결을 해제할까요?
 drive_baglanti_kes_uyari	드라이브의 백업은 유지되며 언제든 다시 연결할 수 있습니다.
 baglantiyi_kes	연결 해제
-ios_hide_card	카드 숨기기
-ios_add_hint	오른쪽 아래 + 버튼으로 수입이나 지출을 추가할 수 있어요.
-ios_repeat_day	반복 요일/일
-ios_icon	아이콘
-ios_subcategory_optional	하위 카테고리 (선택)
-ios_usage_faceid	Flows는 Face ID로 금융 데이터의 잠금을 해제합니다.
-ios_usage_microphone	음성으로 지출을 추가할 수 있도록 마이크를 사용합니다.
-ios_usage_speech	말한 지출을 텍스트로 변환해 금액과 카테고리를 찾습니다.
-ios_usage_camera	영수증 스캔과 프로필 사진 촬영에 카메라를 사용합니다.
-ios_lock_hint	앱을 열 때마다 Face ID, Touch ID 또는 기기 암호가 필요합니다.
-ios_lock_unavailable	이 기기에 Face ID, Touch ID 또는 암호가 설정되어 있지 않습니다.
-ios_rate_hint	App Store에서 의견을 남겨 주세요
 hesabi_sil	계정 삭제
 hesabi_sil_aciklama	계정과 클라우드의 모든 데이터를 영구적으로 삭제합니다
-hesabi_sil_uyari	계정과 클라우드의 모든 데이터(거래, 카테고리, 예산, 계좌, 투자, 설정)가 영구적으로 삭제됩니다. 이 기기의 데이터도 삭제됩니다. Google 드라이브 백업은 삭제되지 않습니다. 이 작업은 되돌릴 수 없습니다.
+hesabi_sil_uyari	계정과 클라우드의 모든 데이터(거래, 카테고리, 예산, 계좌, 투자, 설정, 공유한 마트 가격)가 영구적으로 삭제됩니다. 이 기기의 데이터도 삭제됩니다. Google 드라이브 백업은 삭제되지 않습니다. 이 작업은 되돌릴 수 없습니다.
 hesap_silme_sifre	확인을 위한 비밀번호
 hesap_silme_google	확인을 위해 Google 계정으로 다시 로그인하라는 요청이 표시됩니다.
 kalici_olarak_sil	영구 삭제
@@ -768,9 +752,6 @@ fam_err_already	이미 가족에 속해 있습니다. 먼저 그 가족에서 �
 fam_err_full	참여하지 못했습니다. 가족 인원이 가득 찼거나 코드가 더 이상 유효하지 않을 수 있습니다.
 fam_err_denied	서버가 이 작업을 받아들이지 않았습니다. 앱을 업데이트하고 다시 시도하세요. 계속되면 문의해 주세요.
 fam_sync_error	일부 가족 변경 사항을 저장하지 못했습니다. 눌러서 닫으세요.
-cloud_sync_error	최근 변경 사항을 클라우드에 저장하지 못했습니다. 연결을 확인하고 앱을 다시 여세요. 눌러서 닫으세요.
-region_setup_country_hint	앱을 사용하는 국가를 선택하세요. 금액은 해당 국가의 형식으로 표시됩니다.
-region_setup_currency_hint	해당 국가의 통화를 추천했습니다. 원하면 변경하세요. 나중에 설정에서도 변경할 수 있습니다.
 fam_also_add	가족에도 추가
 fam_also_add_hint	이 기록의 사본이 가족 예산에도 추가됩니다.
 fam_only_owner_edits	이 기록은 추가한 사람이나 관리자만 변경할 수 있습니다.
@@ -803,8 +784,9 @@ gunluk_hatirlatici	매일 알림
 gunluk_hatirlatici_aciklama	오늘 아직 기록이 없으면 선택한 시간에 알려줘요
 gonderim_saati	알림 시간
 gunluk_hatirlatici_metin	오늘 아직 기록하지 않았어요. 지출 기록을 잊지 마세요!
-gunluk_hatirlatici_test	지금 알림 테스트
 n_3_acik	%1$s/3 켬
+region_setup_country_hint	앱을 사용하는 국가를 선택하세요. 금액은 해당 국가의 형식으로 표시됩니다.
+region_setup_currency_hint	해당 국가의 통화를 추천했습니다. 원하면 변경하세요. 나중에 설정에서도 변경할 수 있습니다.
 market_prices_title	마트 가격
 market_prices_empty	아직 공유된 가격이 없습니다. 진열대 가격표를 찍고 영수증 스캔 횟수를 받으세요.
 market_prices_add_label	가격표 추가
@@ -843,6 +825,7 @@ android_label_credit_none	가격을 공유했지만 이 가격표로는 횟수�
 android_label_retake	다시 찍기
 android_market_prices_load_failed	가격을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.
 products_title	상품
+products_coming_soon	출시 예정
 products_search_hint	상품 검색 (예: 우유)
 products_empty	최근 30일 동안 이 상품에 공유된 가격이 없습니다.
 products_start	상품을 검색해 어느 매장에서 언제 얼마였는지 확인하세요.
@@ -853,6 +836,24 @@ products_all_cities	모든 도시
 products_mine	내 기록
 products_in_city	%1$s
 voice_price_saved	%1$s 가격을 저장했습니다.
+misafir_aciklama	계정이 필요 없습니다. 데이터는 이 기기에만 저장되며 오프라인에서도 사용할 수 있습니다.
+misafir_ad_alani	사용자 이름 또는 이름
+misafir_devam_et	게스트로 계속
+misafir_modunda_kapali	게스트 모드에서는 꺼짐
+ios_hide_card	카드 숨기기
+ios_add_hint	오른쪽 아래 + 버튼으로 수입이나 지출을 추가할 수 있어요.
+ios_repeat_day	반복 요일/일
+ios_icon	아이콘
+ios_subcategory_optional	하위 카테고리 (선택)
+ios_usage_faceid	Flows는 Face ID로 금융 데이터의 잠금을 해제합니다.
+ios_usage_microphone	음성으로 지출을 추가할 수 있도록 마이크를 사용합니다.
+ios_usage_speech	말한 지출을 텍스트로 변환해 금액과 카테고리를 찾습니다.
+ios_usage_camera	영수증 스캔과 프로필 사진 촬영에 카메라를 사용합니다.
+ios_lock_hint	앱을 열 때마다 Face ID, Touch ID 또는 기기 암호가 필요합니다.
+ios_lock_unavailable	이 기기에 Face ID, Touch ID 또는 암호가 설정되어 있지 않습니다.
+ios_rate_hint	App Store에서 의견을 남겨 주세요
+cloud_sync_error	최근 변경 사항을 클라우드에 저장하지 못했습니다. 연결을 확인하고 앱을 다시 여세요. 눌러서 닫으세요.
+gunluk_hatirlatici_test	지금 알림 테스트
 ios_market_prices_card_desc	공유 마트 가격과 영수증 스캔 횟수
 ios_label_reading	가격표 읽는 중…
 ios_market_prices_load_failed	가격을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.
@@ -871,7 +872,7 @@ ios_fam_share_target_apps	공유 시트에서 선택할 앱(메시지, 메일, W
 ios_fam_share_confirm_question	파일은 Flows 밖에 저장되며 가족 구성원의 정보가 포함됩니다. 계속할까요?
 ios_fam_share_continue	공유
 ios_fam_share_off_title	Flows 밖으로 공유가 꺼져 있습니다
-ios_fam_share_off_msg	가족 기록을 Google 드라이브나 다른 앱으로 보내려면 설정 → 예산 및 개인정보 → 개인정보에서 "가족 기록 공유 허용"을 켜세요. 휴대폰에 저장할 때는 허용이 필요 없습니다.
+ios_fam_share_off_msg	가족 기록을 Google 드라이브나 다른 앱으로 보내려면 설정 → 개인정보에서 "가족 기록 공유 허용"을 켜세요. 휴대폰에 저장할 때는 허용이 필요 없습니다.
 ios_fam_share_off_note	Flows 밖으로 공유는 설정 → 개인정보에서 꺼져 있습니다. 휴대폰 저장은 항상 가능합니다.
 ios_fam_share_setting	가족 기록 공유 허용
 ios_fam_share_setting_desc	켜면 가족 기록을 Google 드라이브나 다른 앱으로 보낼 수 있으며, 매번 확인을 요청합니다. 휴대폰에 저장할 때는 필요 없습니다.
@@ -907,7 +908,3 @@ ios_product_diapers	기저귀
 ios_product_bag	봉투
 ios_product_fuel	연료
 ios_coming_soon	출시 예정
-misafir_aciklama	계정이 필요 없습니다. 데이터는 이 기기에만 저장되며 오프라인에서도 사용할 수 있습니다.
-misafir_ad_alani	사용자 이름 또는 이름
-misafir_devam_et	게스트로 계속
-misafir_modunda_kapali	게스트 모드에서는 꺼짐

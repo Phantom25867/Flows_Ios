@@ -64,6 +64,8 @@ final class AuthManager {
 
     func register(email: String, password: String, displayName: String) async throws -> UserProfile {
         let result = try await Auth.auth().createUser(withEmail: email.trimmingCharacters(in: .whitespaces), password: password)
+        // Doğrulama e-postası: adresin gerçekten kullanıcıya ait olduğunu gösterir. Gönderilemezse kayıt bozulmaz.
+        try? await result.user.sendEmailVerification()
         let name = displayName.trimmingCharacters(in: .whitespaces)
         if !name.isEmpty {
             // Ad, sonraki girişlerde de okunabilsin diye Firebase Auth profiline de yazılır.
@@ -145,13 +147,15 @@ final class AuthManager {
         try await Auth.auth().sendPasswordReset(withEmail: email.trimmingCharacters(in: .whitespaces))
     }
 
-    /// Sunucudan token'ı zorla yenileyerek oturumun hâlâ geçerli olduğunu doğrular.
+    /// Sunucudan token'ı zorla yenileyerek oturumun hâlâ geçerli olduğunu doğrular. Yalnızca hesap silinmiş ya da
+    /// oturum geçersizse çıkış yapılır; internet yokken kullanıcı oturumdan atılmaz.
     func verifySessionOnServer() async -> Bool {
         guard let user = currentUser else { return false }
         do {
             _ = try await user.getIDTokenResult(forcingRefresh: true)
             return true
         } catch {
+            guard Self.isInvalidUser(error) else { return true }
             signOut()
             return false
         }
@@ -177,6 +181,22 @@ final class AuthManager {
         if isFirebaseConfigured { try? Auth.auth().signOut() }
         currentUserId = nil
         endGuest()
+    }
+
+    /// Hesap yok, kapatılmış ya da oturumu geçersiz kılınmış (Android `FirebaseAuthInvalidUserException`).
+    private static func isInvalidUser(_ error: Error) -> Bool {
+        let nsError = error as NSError
+        guard nsError.domain == "FIRAuthErrorDomain", let code = AuthErrorCode(rawValue: nsError.code) else { return false }
+        switch code {
+        case .userNotFound, .userDisabled, .userTokenExpired, .invalidUserToken: return true
+        default: return false
+        }
+    }
+
+    /// Giriş hatası mesajı. Hesap yokken ve şifre yanlışken aynı mesajı verir ki ekran bir e-postanın
+    /// kayıtlı olup olmadığını ele vermesin.
+    static func signInErrorMessage(_ error: Error) -> String {
+        isInvalidUser(error) ? L("e_posta_veya_sifre") : errorMessage(error)
     }
 
     /// Firebase hatalarını kullanıcıya gösterilecek mesaja çevirir.

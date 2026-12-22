@@ -21,6 +21,20 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
 - `GoFlows/Domain` saf Swift kalır (SwiftUI/SwiftData/Firebase yok) ki Linux'ta da `swift test` ile test edilebilsin.
 - Mac yoksa derleme doğrulaması GitHub Actions (`.github/workflows/ios.yml`) ile yapılır.
 
+## Android ile eş davranışlar (22 Aralık 2026, Android d08f376)
+
+- Kayıt ekleme/düzenleme `FinanceStore.saveTransaction` ile yapılır; tekrar planı kuralları `Domain/TransactionRules.swift`'tedir
+  (saf, test edilir).
+- Silme onay sormaz: `deleteWithUndo` siler, `FinanceStore.notice` "Geri Al" çubuğunu 4 sn gösterir (`View.noticeBar`,
+  üst üste açılan her sayfada ayrı eklenir). Süre dolunca `dismissNotice` silmeyi kesinleştirir.
+- Ana para birimi değişikliği `requestMainCurrency` ile sorulur (`Features/Settings/MainCurrencyDialogs.swift`): kayıtlar
+  kendi biriminde kalır ya da bugünkü kurla kalıcı çevrilir. Ülke değişince para birimi önerilir.
+- Genel Bakış kartları Bütçe sekmesinin ilgili bölümünü açar (`BudgetSection`).
+- Uygulama kilidi ayrı pencerededir (`LockWindow`), açık sayfaların da üstünü örter; 60 sn'den kısa çıkışta kilitlenmez.
+- Web'de özel kategorilere konan limitler telefonda gösterilmez ama buluta geri yazılır (`CloudBudget.splitLimits`).
+- iOS'a özgü olduğu için ayrılan yerler: fiş OCR'ında eğiklik düzeltme ve KDV karşılaştırması, günlük hatırlatıcının yerel
+  bildirimle kurulması, çökme raporu ayarının olmaması.
+
 ## Bulut eşitlemesi ve hesap silme
 
 - Firestore asıl kaynaktır; SwiftData ve UserDefaults yerel kopyadır. Veri modeli ve güvenlik kuralları Flows_Web
@@ -65,7 +79,7 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
 - `Features/Dashboard/SpendingSuggestionCard.swift`: günlük / haftalık / aylık öneri, değişken (tekrarlamayan)
   harcamaların çubuk grafiği ve kesikli öneri çizgisiyle. Kart 5 saniyede bir sağdan sola kendiliğinden kayar
   (sonsuz sayfa; elle kaydırma çalışır, "Hareketi azalt" açıksa durur).
-  Kart sade ve küçüktür (Aralık 2026): başlık + tutar tek satır, 36 pt grafik; açıklama, lejant ve birikim notu
+  Kart sade ve küçüktür (Aralık 2026): başlık (sağda sayfa noktaları), altında tutar, 44 pt grafik; açıklama, lejant ve birikim notu
   gösterilmez (açıklama yalnızca VoiceOver ipucu). Üç sayfa aynı boyda kalır.
 - Hesap `Domain/SpendingSuggestion.swift` (saf, test edilir; Android `SpendingSuggestions.kt` ile aynı): birikim hedefi
   varsa ve ulaşılmadıysa dönem gelirinin %20'sine kadar (bu dönemki katkılar düşülür, hedefe kalanı aşmaz) birikim

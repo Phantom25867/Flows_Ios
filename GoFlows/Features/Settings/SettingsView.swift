@@ -18,6 +18,8 @@ struct SettingsView: View {
     /// Misafir modu (Android `guestMode`): yalnızca Hesap bölümü kilitlidir; orada CSV dışa aktarma ve
     /// profil kartındaki çıkış etkin kalır. Diğer bölümler açıktır.
     var guestMode: Bool = false
+    /// Bütçe sekmesinin limitler bölümünü açar.
+    var onOpenLimits: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.requestReview) private var requestReview
@@ -51,6 +53,9 @@ struct SettingsView: View {
     @State private var privacySectionOpen = true
     @State private var backupOpen = false
     @State private var sessionOpen = false
+    @State private var sourcesOpen = false
+    /// Seçilen geçerli yedek dosyası; onaylanınca geri yüklenir.
+    @State private var pendingFileRestore: String?
     @State private var driveBusy = false
     @State private var driveFiles: [DriveBackupFile]?
     @State private var pendingDriveRestore: DriveBackupFile?
@@ -61,7 +66,6 @@ struct SettingsView: View {
     @State private var showPhotoLibrary = false
     @State private var showPhotoCamera = false
     @State private var profilePhotoItem: PhotosPickerItem?
-    @AppStorage("goflows_last_backup_at") private var lastBackupAt: Double = 0
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -159,10 +163,10 @@ struct SettingsView: View {
                 Section {
                     if generalOpen {
                     DisclosureGroup(isExpanded: $regionalOpen) {
-                    Picker(L("ana_para_birimi"), selection: Binding(get: { store.mainCurrency }, set: { store.setMainCurrency($0) })) {
+                    Picker(L("ana_para_birimi"), selection: Binding(get: { store.mainCurrency }, set: { store.requestMainCurrency($0) })) {
                         // İlk açılışta seçilen para birimi en üstte, kalanı kullanım sırasıyla.
                         ForEach(AppCurrency.pickerOrder(pinned: store.regionSetupCurrency)) { currency in
-                            Text("\(currency.symbol)  \(currency.displayName(locale: L10n.locale))").tag(currency)
+                            Text("\(currency.symbol)  \(currency.displayName(locale: L10n.locale)) (\(currency.code))").tag(currency)
                         }
                     }
                     .pickerStyle(.navigationLink)
@@ -187,7 +191,7 @@ struct SettingsView: View {
                         }
                     }
                     .pickerStyle(.navigationLink)
-                    Picker(L("ulke"), selection: Binding(get: { store.country }, set: { store.setCountry($0) })) {
+                    Picker(L("ulke"), selection: Binding(get: { store.country }, set: { store.chooseCountry($0) })) {
                         // İlk açılışta seçilen ülke en üstte, kalanı alfabetik.
                         ForEach(AppCountry.sorted(for: L10n.locale).pinnedFirst(store.regionSetupCountry)) { country in
                             Text(country.displayName(locale: L10n.locale)).tag(country)
@@ -220,13 +224,13 @@ struct SettingsView: View {
                     Toggle(isOn: $store.settings.budgetAlertsEnabled) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L("butce_siniri_uyarilari"))
-                            Text(L("kategori_limitine_yaklasildigind")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                            Text(L("kategori_limitinin_80_ine")).font(.caption).foregroundStyle(GFColor.textSecondary)
                         }
                     }
                     Toggle(isOn: $store.settings.paymentRemindersEnabled) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L("odeme_hatirlaticilari"))
-                            Text(L("yaklasan_sabit_odemeler")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                            Text(LP("sabit_odemeler_vadesinden_gun", store.settings.storyHorizonDays)).font(.caption).foregroundStyle(GFColor.textSecondary)
                         }
                     }
                     Toggle(isOn: $store.settings.dailyReminderEnabled) {
@@ -285,13 +289,19 @@ struct SettingsView: View {
                 if budgetOpen {
                 // Bütçe ayarları ayrı kart yerine doğrudan Bütçe grubunda.
                 Section {
-                    Picker(L("butce_donem_baslangici"), selection: $store.settings.budgetStartDay) {
+                    Picker(selection: $store.settings.budgetStartDay) {
                         ForEach(1...28, id: \.self) { Text(L("gun", $0)).tag($0) }
+                    } label: {
+                        SettingsActionLabel(title: L("butce_donem_baslangici"), subtitle: L("aylik_butce_dongusunun_basladigi"),
+                                            symbol: "calendar")
                     }
-                    Picker(L("yaklasan_odemeler"), selection: $store.settings.storyHorizonDays) {
+                    Picker(selection: $store.settings.storyHorizonDays) {
                         Text(L("n_3_gun")).tag(3)
                         Text(L("n_7_gun")).tag(7)
                         Text(L("tum_ay")).tag(30)
+                    } label: {
+                        SettingsActionLabel(title: L("yaklasan_odemeler"), subtitle: L("odemeler_karti_ve_hatirlaticilar"),
+                                            symbol: "clock")
                     }
                     Toggle(isOn: $store.settings.autoRecordRecurring) {
                         VStack(alignment: .leading, spacing: 2) {
@@ -302,6 +312,14 @@ struct SettingsView: View {
                     .tint(GFColor.accent)
                     Text(L("her_ayin_gunu_yeni", store.settings.budgetStartDay))
                         .font(.caption).foregroundStyle(GFColor.textSecondary)
+                    if let onOpenLimits {
+                        Button(L("kategori_limitlerini_duzenle")) {
+                            dismiss()
+                            onOpenLimits()
+                        }
+                        .fontWeight(.semibold)
+                        .foregroundStyle(GFColor.accent)
+                    }
                 }
                 }
 
@@ -346,7 +364,7 @@ struct SettingsView: View {
                                 Text(L("products_city_hint")).font(.caption).foregroundStyle(GFColor.textSecondary)
                             }
                             Spacer(minLength: 8)
-                            Text(store.settings.city.isEmpty ? L("products_city_select") : store.settings.city)
+                            Text(store.settings.city.isEmpty ? L("products_all_cities") : store.settings.city)
                                 .foregroundStyle(GFColor.textSecondary)
                                 .lineLimit(1)
                         }
@@ -374,11 +392,11 @@ struct SettingsView: View {
                     DisclosureGroup(isExpanded: $backupOpen) {
                     // Misafir modunda bu bölümde yalnızca CSV dışa aktarma etkindir (Android c72e936).
                     Button { exportBackup() } label: {
-                        SettingsActionLabel(title: L("yedek_olustur"), subtitle: backupSubtitle, symbol: "square.and.arrow.down.on.square")
+                        SettingsActionLabel(title: L("yedek_olustur"), subtitle: L("tum_verilerini_json_dosyasi"), symbol: "square.and.arrow.down.on.square")
                     }
                     .guestLocked(guestMode)
                     Button { emailBackup() } label: {
-                        SettingsActionLabel(title: L("yedegi_eposta_ile_gonder"), subtitle: L("yedek_eposta_aciklama"), symbol: "envelope")
+                        SettingsActionLabel(title: L("yedegi_eposta_ile_gonder"), subtitle: store.profileEmail.isEmpty ? L("yedek_eposta_aciklama") : store.profileEmail, symbol: "envelope")
                     }
                     .guestLocked(guestMode)
                     Button { importing = true } label: {
@@ -409,8 +427,13 @@ struct SettingsView: View {
                 if dataOpen {
                 Section {
                     DisclosureGroup(isExpanded: $sessionOpen) {
-                    Button(L("tum_verileri_sifirla"), role: .destructive) { confirmReset = true }
-                        .guestLocked(guestMode)
+                    // Misafirde de açık: verisi yalnızca bu cihazdadır.
+                    Button(role: .destructive) { confirmReset = true } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L("tum_verileri_sifirla"))
+                            Text(L("tum_islemleri_limitleri_ve")).font(.caption).foregroundStyle(GFColor.textSecondary)
+                        }
+                    }
                     if guestMode {
                         Button(role: .destructive) {} label: {
                             VStack(alignment: .leading, spacing: 2) {
@@ -449,6 +472,17 @@ struct SettingsView: View {
                     }
                     Link(destination: Self.privacyPolicyURL()) {
                         SettingsActionLabel(title: L("gizlilik_politikasi"), subtitle: L("gizlilik_politikasi_aciklama"), symbol: "lock")
+                    }
+                    // Ücretsiz veri kaynakları; atıf zorunlu olduğundan adlar çevrilmez.
+                    DisclosureGroup(isExpanded: $sourcesOpen) {
+                        Link(destination: URL(string: "https://www.exchangerate-api.com")!) {
+                            SettingsActionLabel(title: "Rates By Exchange Rate API", subtitle: L("kaynak_doviz"), symbol: "arrow.left.arrow.right")
+                        }
+                        Link(destination: URL(string: "https://www.coingecko.com")!) {
+                            SettingsActionLabel(title: "Powered by CoinGecko", subtitle: L("kaynak_kripto"), symbol: "bitcoinsign.circle")
+                        }
+                    } label: {
+                        SettingsCardLabel(title: L("veri_kaynaklari"), subtitle: L("veri_kaynaklari_aciklama"), symbol: "doc.text", summary: nil)
                     }
                     }
                 } header: {
@@ -515,6 +549,16 @@ struct SettingsView: View {
             } message: {
                 Text(L("yedek_geri_yukle_uyari", formatDate(pendingDriveRestore?.modifiedAtMillis ?? 0)))
             }
+            .alert(L("yedek_geri_yuklensin_mi"), isPresented: Binding(get: { pendingFileRestore != nil },
+                                                                      set: { if !$0 { pendingFileRestore = nil } }),
+                   presenting: pendingFileRestore) { text in
+                Button(L("geri_yukle"), role: .destructive) {
+                    toast = store.restoreBackup(text) ? L("yedek_geri_yuklendi") : L("gecersiz_yedek_dosyasi")
+                }
+                Button(L("vazgec"), role: .cancel) {}
+            } message: { _ in
+                Text(L("yedek_dosyadan_geri_yukle_uyari"))
+            }
             .alert(L("drive_baglanti_kesilsin_mi"), isPresented: $confirmDriveDisconnect) {
                 Button(L("baglantiyi_kes"), role: .destructive) {
                     Task {
@@ -539,7 +583,7 @@ struct SettingsView: View {
                 Button(L("devam_et"), role: .destructive) { confirmResetFinal = true }
                 Button(L("vazgec"), role: .cancel) {}
             } message: {
-                Text(L("tum_islemleri_limitleri_ve"))
+                Text(L("tum_islemler_birikimler_ve"))
             }
             .alert(L("son_onay"), isPresented: $confirmResetFinal) {
                 Button(L("evet_sifirla"), role: .destructive) {
@@ -588,6 +632,8 @@ struct SettingsView: View {
                 }
             }
         }
+        .mainCurrencyDialogs(store: store)
+        .noticeBar(store: store, bottomPadding: 24)
     }
 
     /// Kilidi açmak/kapatmak için önce kimlik doğrulanır (başkası kilidi kapatamasın).
@@ -598,16 +644,17 @@ struct SettingsView: View {
     }
 
     private var backupSubtitle: String {
-        guard lastBackupAt > 0 else { return L("tum_verilerini_json_dosyasi") }
-        let date = Date(timeIntervalSince1970: lastBackupAt / 1000)
+        // Yalnızca doğrulanan Drive yedeği gösterilir; paylaşım ve e-posta pencereleri iptal edilebilir.
+        let last = DriveBackup.lastBackupAt(store.prefs)
+        guard last > 0 else { return L("henuz_yedek_alinmadi") }
+        let date = Date(millis: last)
         return L("son") + date.formatted(.dateTime.day().month().year().hour().minute().locale(L10n.locale))
     }
 
     /// Yedek dosyası geçici klasöre yazılır ve paylaşım sayfası açılır (Dosyalar'a kaydet, AirDrop, e-posta...).
     private func exportBackup() {
-        if let url = writeTemporary(name: "goflows_yedek.json", content: store.makeBackup()) {
+        if let url = writeTemporary(name: "flows_yedek.json", content: store.makeBackup()) {
             shareFile = ShareFile(url: url)
-            lastBackupAt = Double(Int64.nowMillis)
         } else {
             toast = L("yedek_olusturulamadi")
         }
@@ -621,7 +668,6 @@ struct SettingsView: View {
         }
         if let url = writeTemporary(name: DriveApi.backupFileName(), content: store.makeBackup()) {
             mailFile = ShareFile(url: url)
-            lastBackupAt = Double(Int64.nowMillis)
         } else {
             toast = L("yedek_olusturulamadi")
         }
@@ -717,7 +763,7 @@ struct SettingsView: View {
 
     private func exportCsv() {
         // Excel'in Türkçe karakterleri doğru açması için UTF-8 BOM eklenir.
-        if let url = writeTemporary(name: "goflows_islemler.csv", content: "\u{FEFF}" + store.makeCsv()) {
+        if let url = writeTemporary(name: "flows_transactions.csv", content: "\u{FEFF}" + store.makeCsv()) {
             shareFile = ShareFile(url: url)
         } else {
             toast = L("csv_olusturulamadi")
@@ -743,7 +789,12 @@ struct SettingsView: View {
             toast = L("dosya_okunamadi")
             return
         }
-        toast = store.restoreBackup(text) ? L("yedek_geri_yuklendi") : L("gecersiz_yedek_dosyasi")
+        // Önce dosya doğrulanır, sonra mevcut verinin değişeceği sorulur.
+        guard BackupCodec.decode(text) != nil else {
+            toast = L("gecersiz_yedek_dosyasi")
+            return
+        }
+        pendingFileRestore = text
     }
 
     private var notificationsEnabledCount: Int {
@@ -810,7 +861,7 @@ struct SettingsView: View {
     private var initials: String {
         let parts = store.profileName.split(separator: " ").prefix(2)
         let letters = parts.compactMap(\.first).map(String.init).joined()
-        return letters.isEmpty ? "?" : letters.uppercased()
+        return letters.isEmpty ? "GF" : letters.uppercased()
     }
 
     /// "" cihaz dilidir; diğerleri `LanguageState.supported` kodları.
@@ -828,7 +879,7 @@ struct SettingsView: View {
         formatter.locale = L10n.locale
         formatter.setLocalizedDateFormatFromTemplate("dMMMjjmm")
         let time = formatter.string(from: Date(millis: rates.updatedAtMillis))
-        return L("guncellendi_kaynak", time, ExchangeRateRepository.sourceName, repo.lastRefreshFailed ? L("son_guncelleme_basarisiz") : "")
+        return L("guncellendi_kaynak", time, repo.lastRefreshFailed ? L("son_guncelleme_basarisiz") : "")
     }
 
     private var appVersion: String {

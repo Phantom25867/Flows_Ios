@@ -70,11 +70,21 @@ final class FinanceStore {
     static let regionSetupCurrencyKey = "region_setup_currency"
 
     private(set) var categoryLimits: [TransactionCategory: Double] = [:]
+    /// Web'de konan, telefonda düzenlenemeyen (özel kategori) limitler; buluta olduğu gibi geri yazılır.
+    @ObservationIgnored private var foreignLimits: [String: Double] = [:]
     private(set) var savingsTarget: Double
     private(set) var savingsCurrent: Double
     /// Aylık toplam bütçe (telefon ve web'de konur); burada korunur ve buluta geri yazılır.
     private(set) var monthlyLimit: Double
     private(set) var savingsContributions: [SavingsContribution] = []
+    /// Onay bekleyen ana para birimi değişikliği (bkz. `requestMainCurrency`); pencere bunu gösterir.
+    var pendingCurrencyChange: AppCurrency?
+    /// Ülke değişince önerilen para birimi için bekleyen ülke (Android `pendingCountrySuggestion`).
+    var pendingCountrySuggestion: AppCountry?
+    /// Ekranın altında kısa süre görünen bilgi; silmede "Geri Al" düğmesi taşır (Android snackbar).
+    private(set) var notice: AppNotice?
+    /// Geri alınabilecek son silme. Süre dolunca (`dismissNotice`) kesinleşir.
+    @ObservationIgnored private var pendingUndo: [TransactionItem] = []
     var dashboardCards: [DashboardCardItem] { didSet { saveDashboardCards() } }
 
     var settings: AppSettings {
@@ -302,6 +312,20 @@ final class FinanceStore {
         subCategoriesByParent = Dictionary(grouping: subs, by: \.parentCategoryId)
     }
 
+    /// Kullanıcının kaydettiği işlem (Android `saveTransaction`): kurallar uygulanır, tekrar kapatıldıysa bağlı
+    /// planın bütün kayıtlarında kapanır. Kural dışı kayıtta hiçbir şey yazılmaz.
+    func saveTransaction(_ item: TransactionItem) {
+        guard let prepared = TransactionRules.prepare(item, existing: transactions) else { return }
+        if let stopped = prepared.stoppedRecurringId {
+            let rows = (try? context.fetch(FetchDescriptor<TransactionRecord>())) ?? []
+            for row in rows where row.recurringId == stopped {
+                row.isRecurring = false
+                row.recurringId = nil
+            }
+        }
+        upsert(prepared.item)
+    }
+
     /// Kaydın bir kopyasını bugünün tarihiyle ekler (Android `repeatTransactionNow`). Kopya tekrarlayan değildir.
     func repeatToday(_ item: TransactionItem) {
         var copy = original(of: item)
@@ -310,6 +334,7 @@ final class FinanceStore {
         copy.isRecurring = false
         copy.recurringId = nil
         upsert(copy)
+        showNotice(L("bugune_tekrarlandi", item.title))
     }
 
     /// Yeni kaydı ekler veya aynı kimlikli kaydı günceller. Gösterim kopyası değil, özgün kayıt verilmelidir.
@@ -329,19 +354,46 @@ final class FinanceStore {
         save()
     }
 
-    func delete(ids: Set<String>) {
-        guard !ids.isEmpty else { return }
+    /// Hemen siler ve "Geri Al" düğmeli bilgi gösterir (Android `deleteTransactionWithUndo`).
+    func deleteWithUndo(ids: Set<String>) {
+        let removed = transactions.filter { ids.contains($0.id) }
+        guard !removed.isEmpty else { return }
+        dismissNotice()
         let all = (try? context.fetch(FetchDescriptor<TransactionRecord>())) ?? []
         for record in all where ids.contains(record.id) { context.delete(record) }
-        // Kendiliğinden işlenmiş bir tekrarlayan kayıt silinirse aynı gün bir daha eklenmez.
-        let autoIds = ids.filter { $0.hasPrefix(RecurringAutoRecord.idPrefix) }
-        if !autoIds.isEmpty {
-            let merged = RecurringAutoRecord.mergeDismissed(dismissedAutoRecords, adding: Array(autoIds))
-            prefs.set(Array(merged), forKey: Self.dismissedAutoRecordsKey)
-            // Diğer cihazlar da bilsin: yoksa onlar aynı günü yeniden üretip buluta geri yazar.
-            cloud?.pushAutoRecordDismissals(Array(autoIds))
-        }
         save()
+        pendingUndo = removed
+        let text = removed.count == 1 ? L("silindi", removed[0].title) : LP("islem_silindi", removed.count, removed.count)
+        notice = AppNotice(text: text, canUndo: true)
+    }
+
+    /// Son silmeyi geri alır: özgün kayıtlar aynı kimlikleriyle geri eklenir.
+    func undoDelete() {
+        let items = pendingUndo
+        pendingUndo = []
+        notice = nil
+        guard !items.isEmpty else { return }
+        let existing = Set(transactions.map(\.id))
+        for item in items where !existing.contains(item.id) { context.insert(TransactionRecord(item: item)) }
+        save()
+    }
+
+    func showNotice(_ text: String) {
+        dismissNotice()
+        notice = AppNotice(text: text, canUndo: false)
+    }
+
+    /// Bilgi kapandı: geri alınmayan silme kesinleşir. Kendiliğinden işlenmiş bir tekrarlayan kayıt silindiyse
+    /// aynı gün bir daha eklenmemesi için hatırlanır.
+    func dismissNotice() {
+        notice = nil
+        let autoIds = pendingUndo.map(\.id).filter { $0.hasPrefix(RecurringAutoRecord.idPrefix) }
+        pendingUndo = []
+        guard !autoIds.isEmpty else { return }
+        let merged = RecurringAutoRecord.mergeDismissed(dismissedAutoRecords, adding: autoIds)
+        prefs.set(Array(merged), forKey: Self.dismissedAutoRecordsKey)
+        // Diğer cihazlar da bilsin: yoksa onlar aynı günü yeniden üretip buluta geri yazar.
+        cloud?.pushAutoRecordDismissals(autoIds)
     }
 
     private static let dismissedAutoRecordsKey = "dismissed_auto_records"
@@ -359,7 +411,8 @@ final class FinanceStore {
     func autoRecordRecurring() -> Int {
         guard settings.autoRecordRecurring, autoRecordReady else { return 0 }
         let existing = Set(transactions.map(\.id))
-        let dismissed = dismissedAutoRecords.union(cloudDismissedAutoRecords ?? [])
+        // "Geri Al" süresi dolmamış silmeler de sayılır; yoksa silinen kayıt o sırada yeniden üretilirdi.
+        let dismissed = dismissedAutoRecords.union(cloudDismissedAutoRecords ?? []).union(pendingUndo.map(\.id))
         let pending = RecurringAutoRecord.pendingOccurrences(all: transactions, nowMillis: .nowMillis,
                                                              dismissedIds: dismissed)
             .filter { !existing.contains($0.id) }
@@ -480,32 +533,82 @@ final class FinanceStore {
 
     // MARK: Profil ve tercihler
 
-    /// Ana para birimini değiştirir. Limitler ve birikim ana birimde tutulduğu için kurla çevrilir
-    /// (Android `MainCurrencyChangeDialog` davranışı). Kayıtlar kendi biriminde kalır.
-    func setMainCurrency(_ currency: AppCurrency) {
+    /// Çevrilecek para verisi var mı (Android `hasMoneyData`).
+    private var hasMoneyData: Bool {
+        !transactions.isEmpty || !categoryLimits.isEmpty || monthlyLimit > 0 || savingsTarget > 0 || savingsCurrent > 0
+            || !savingsContributions.isEmpty || accounts.contains { $0.openingBalance != 0 }
+    }
+
+    /// Ana para birimi değişikliği ister (Android `requestMainCurrencyChange`). Henüz para verisi yoksa doğrudan
+    /// geçilir ve boş hesaplar yeni birime taşınır; varsa kayıtların nasıl ele alınacağı pencerede sorulur.
+    func requestMainCurrency(_ target: AppCurrency) {
         let old = mainCurrency
-        guard old != currency else { return }
-        if let currentRates = rates.rates, currentRates.canConvert(from: old.code, to: currency.code) {
-            func convert(_ value: Double) -> Double {
-                Money.round(currentRates.convert(value, from: old.code, to: currency.code) ?? value, fractionDigits: currency.fractionDigits)
+        guard target != old else { return }
+        if !hasMoneyData {
+            for account in accounts where account.currencyCode.caseInsensitiveCompare(old.code) == .orderedSame {
+                account.currencyCode = target.code
             }
-            categoryLimits = categoryLimits.mapValues(convert)
-            savingsTarget = convert(savingsTarget)
-            savingsCurrent = convert(savingsCurrent)
-            monthlyLimit = convert(monthlyLimit)
-            prefs.set(monthlyLimit, forKey: "monthly_limit")
-            savingsContributions = savingsContributions.map {
-                SavingsContribution(id: $0.id, amount: convert($0.amount), timestampMillis: $0.timestampMillis)
-            }
-            prefs.set(Self.encodeLimits(categoryLimits), forKey: "category_limits_json")
-            prefs.set(savingsTarget, forKey: "savings_target")
-            prefs.set(savingsCurrent, forKey: "savings_current")
-            prefs.set(try? JSONEncoder().encode(savingsContributions), forKey: "savings_contributions_json")
+            storeMainCurrency(target)
+            save()
+            return
         }
+        pendingCurrencyChange = target
+        Task { await refreshRates() }
+    }
+
+    /// Bekleyen değişikliği uygular. Limitler ve birikim her zaman çevrilir; [convertRecords] ise eski ana birimdeki
+    /// hesaplar ve kayıtları da bugünkü kurla kalıcı olarak yeni birime geçer.
+    func applyMainCurrency(_ target: AppCurrency, convertRecords: Bool) {
+        let old = mainCurrency
+        pendingCurrencyChange = nil
+        guard target != old, let currentRates = rates.rates,
+              currentRates.canConvert(from: old.code, to: target.code) else { return }
+        let change = MainCurrencyChange(from: old, to: target, rates: currentRates)
+        categoryLimits = categoryLimits.mapValues(change.setting)
+        savingsTarget = change.setting(savingsTarget)
+        savingsCurrent = change.setting(savingsCurrent)
+        monthlyLimit = change.setting(monthlyLimit)
+        savingsContributions = savingsContributions.map {
+            SavingsContribution(id: $0.id, amount: change.setting($0.amount), timestampMillis: $0.timestampMillis)
+        }
+        prefs.set(Self.encodeLimits(categoryLimits), forKey: "category_limits_json")
+        prefs.set(savingsTarget, forKey: "savings_target")
+        prefs.set(savingsCurrent, forKey: "savings_current")
+        prefs.set(monthlyLimit, forKey: "monthly_limit")
+        prefs.set(try? JSONEncoder().encode(savingsContributions), forKey: "savings_contributions_json")
+
+        if convertRecords {
+            let moved = accounts.filter { change.isConverted(accountCurrency: $0.currencyCode) }
+            let movedIds = Set(moved.map(\.id))
+            for account in moved {
+                account.currencyCode = target.code
+                account.openingBalance = change.money(account.openingBalance) ?? account.openingBalance
+            }
+            for row in (try? context.fetch(FetchDescriptor<TransactionRecord>())) ?? [] {
+                let item = row.item
+                let converted = change.transaction(item, convertedAccounts: movedIds)
+                if converted != item { row.update(from: converted) }
+            }
+            for trade in trades {
+                guard let accountId = trade.accountId, movedIds.contains(accountId), let cash = trade.cashAmount else { continue }
+                trade.cashAmount = change.money(cash) ?? cash
+            }
+        }
+        storeMainCurrency(target)
+        save()
+        showNotice(L("ana_para_birimi_olarak", target.displayName(locale: L10n.locale), target.symbol))
+    }
+
+    private func storeMainCurrency(_ currency: AppCurrency) {
         currencySetting = currency.displayLabel
         prefs.set(currencySetting, forKey: "currency")
         applyGlobalPreferences()
-        cloud?.localChanged()
+    }
+
+    /// Ayarlar'da ülke seçimi: ülkenin yaygın para birimi ana birimden farklıysa değiştirmek isteyip istemediği sorulur.
+    func chooseCountry(_ country: AppCountry) {
+        setCountry(country)
+        if country.defaultCurrency != mainCurrency { pendingCountrySuggestion = country }
     }
 
     func setCountry(_ country: AppCountry) {
@@ -521,7 +624,7 @@ final class FinanceStore {
         prefs.set(currency.code, forKey: Self.regionSetupCurrencyKey)
         needsRegionSetup = false
         setCountry(country)
-        setMainCurrency(currency)
+        requestMainCurrency(currency)
     }
 
     /// Ayar belgesinin ilk sunucu yanıtı geldi (belge olsun olmasın) ya da beklemeye gerek yok (Android
@@ -582,13 +685,22 @@ final class FinanceStore {
         upsert(paid)
     }
 
-    /// Tüm işlemleri, hesapları (ana hesap hariç) ve kişisel verileri siler.
+    /// Tüm işlemleri, hesapları ve kişisel verileri siler; yalnızca boş ana hesap kalır (Android `onClearAllData`).
     func resetAllData() {
         try? context.delete(model: TransactionRecord.self)
         try? context.delete(model: AssetTradeRecord.self)
         try? context.delete(model: AssetRecord.self)
         let others = (try? context.fetch(FetchDescriptor<AccountRecord>())) ?? []
         for account in others where account.id != AccountBalances.defaultAccountId { context.delete(account) }
+        if let main = others.first(where: { $0.id == AccountBalances.defaultAccountId }) {
+            main.name = ""
+            main.type = AccountType.BANK.rawValue
+            main.currencyCode = mainCurrency.code
+            main.openingBalance = 0
+            main.colorHex = "#10B981"
+            main.sortOrder = 0
+            main.isArchived = false
+        }
         categoryLimits = [:]
         savingsContributions = []
         savingsTarget = 0
@@ -622,6 +734,7 @@ final class FinanceStore {
         payload.savingsContributions = savingsContributions
         payload.savingsTarget = savingsTarget
         payload.savingsCurrent = savingsCurrent
+        payload.monthlyLimit = monthlyLimit
         payload.mainCurrency = mainCurrency
         payload.accounts = accounts.map {
             BackupAccount(id: $0.id, name: $0.name, type: AccountType.fromStorage($0.type), currencyCode: $0.currencyCode,
@@ -714,6 +827,10 @@ final class FinanceStore {
         if let current = payload.savingsCurrent {
             savingsCurrent = current
             prefs.set(savingsCurrent, forKey: "savings_current")
+        }
+        if let limit = payload.monthlyLimit {
+            monthlyLimit = limit
+            prefs.set(monthlyLimit, forKey: "monthly_limit")
         }
         // Limitler ve birikim yedeğin ana biriminde olduğu için ana birim de ondan alınır (çevirmeden).
         if let currency = payload.mainCurrency {
@@ -942,7 +1059,8 @@ extension FinanceStore {
     }
 
     func cloudBudget() -> CloudBudget {
-        CloudBudget(categoryLimits: Dictionary(categoryLimits.map { ($0.key.id, $0.value) }, uniquingKeysWith: { first, _ in first }),
+        let limits = Dictionary(categoryLimits.map { ($0.key.id, $0.value) }, uniquingKeysWith: { first, _ in first })
+        return CloudBudget(categoryLimits: foreignLimits.merging(limits) { _, local in local },
                     savingsTarget: savingsTarget, savingsCurrent: savingsCurrent, monthlyLimit: monthlyLimit)
     }
 
@@ -1177,11 +1295,9 @@ extension FinanceStore {
     }
 
     func applyCloudBudget(_ budget: CloudBudget) {
-        var limits: [TransactionCategory: Double] = [:]
-        for (key, value) in budget.categoryLimits {
-            if let category = TransactionCategory.fromLegacyName(key), category.canHaveLimit, value > 0 { limits[category] = value }
-        }
-        categoryLimits = limits
+        let split = budget.splitLimits
+        categoryLimits = split.editable
+        foreignLimits = split.foreign
         savingsTarget = budget.savingsTarget
         savingsCurrent = budget.savingsCurrent
         monthlyLimit = budget.monthlyLimit
@@ -1242,4 +1358,11 @@ extension FinanceStore {
         try? context.save()
         UserDataStore.deleteUserDefaults(for: userId)
     }
+}
+
+/// Ekranın altında kısa süre görünen bilgi satırı.
+struct AppNotice: Identifiable, Equatable {
+    let id = UUID()
+    let text: String
+    let canUndo: Bool
 }

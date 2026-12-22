@@ -50,6 +50,7 @@ final class BackupTests: XCTestCase {
         payload.savingsContributions = [SavingsContribution(id: "c", amount: 10, timestampMillis: 3)]
         payload.savingsTarget = 1000
         payload.savingsCurrent = 10
+        payload.monthlyLimit = 0
         payload.mainCurrency = .TRY
         payload.accounts = [BackupAccount(id: "default", name: "", type: .BANK, currencyCode: "TRY", openingBalance: 0,
                                           colorHex: "#10B981", sortOrder: 0, isArchived: false, createdAt: 1)]
@@ -63,6 +64,40 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(BackupCodec.decode("[1,2,3]"))
         XCTAssertNil(BackupCodec.decode(#"{"foo":1}"#))
         XCTAssertNil(BackupCodec.decode("bozuk"))
+    }
+
+    func testBozukBolumMevcutVeriyiSilmesinDiyeReddedilir() {
+        XCTAssertNil(BackupCodec.decode(#"{"transactions_json":"[{bozuk"}"#))
+        XCTAssertNil(BackupCodec.decode(#"{"transactions_json":"{}"}"#))
+        XCTAssertNil(BackupCodec.decode(#"{"transactions_json":[]}"#))
+        XCTAssertNil(BackupCodec.decode(#"{"transactions_json":"[{\"type\":\"EXPENSE\",\"amount\":-1}]"}"#))
+        XCTAssertNil(BackupCodec.decode(#"{"accounts_json":"{}"}"#))
+        XCTAssertNil(BackupCodec.decode(#"{"savings_target":"abc"}"#))
+        XCTAssertEqual(BackupCodec.decode(#"{"transactions_json":"[]"}"#)?.transactions, [])
+        // Boş bölüm "bu yedekte yok" demektir; aylık limit yoksa dokunulmaz.
+        let partial = BackupCodec.decode(#"{"transactions_json":"","main_currency":"TRY"}"#)
+        XCTAssertNotNil(partial)
+        XCTAssertNil(partial?.transactions)
+        XCTAssertNil(partial?.monthlyLimit)
+    }
+
+    func testAylikLimitSifirOlsaDaYazilir() {
+        var payload = BackupPayload()
+        payload.mainCurrency = .TRY
+        payload.monthlyLimit = 0
+        XCTAssertEqual(BackupCodec.decode(BackupCodec.encode(payload))?.monthlyLimit, 0)
+        payload.monthlyLimit = 25000
+        XCTAssertEqual(BackupCodec.decode(BackupCodec.encode(payload))?.monthlyLimit, 25000)
+    }
+
+    func testYariDegerlerYukariYuvarlanir() {
+        XCTAssertEqual(roundMoney(0.125, 2), 0.13)
+        XCTAssertEqual(roundMoney(2.5, 0), 3)
+        XCTAssertEqual(roundMoney(1.005, 2), 1.01)
+        XCTAssertEqual(roundMoney(-0.125, 2), -0.13)
+        XCTAssertEqual(Money.round(1.005), 1.01)
+        XCTAssertEqual(Money.round(1e-9), 0)
+        XCTAssertEqual(Money.round(1.5e20), 1.5e20)
     }
 
     func testCsvAyraclariKacisliYazilir() {
@@ -102,5 +137,40 @@ final class BudgetAlertsTests: XCTestCase {
         let result = BudgetAlerts.evaluate(transactions: [expense(600, .HOUSING)], limits: [.HOUSING: 500], period: period, notified: [])
         XCTAssertEqual(result.alerts.map(\.threshold), [100])
         XCTAssertTrue(result.marks.contains("HOUSING|2026-11|80"))
+    }
+
+    func testAylikToplamButceDeAyniEsiklerleUyarir() {
+        BudgetPeriod.startDay = 1
+        let items = [expense(500, .HOUSING), expense(350, .DINING)]
+        let first = BudgetAlerts.evaluate(transactions: items, limits: [:], monthlyLimit: 1000, period: period, notified: [])
+        XCTAssertEqual(first.alerts.map(\.mark), ["TOTAL|2026-11|80"])
+        XCTAssertNil(first.alerts[0].category)
+        XCTAssertEqual(first.alerts[0].spent, 850)
+
+        let more = items + [expense(200, .DINING)]
+        let second = BudgetAlerts.evaluate(transactions: more, limits: [:], monthlyLimit: 1000, period: period, notified: first.marks)
+        XCTAssertEqual(second.alerts.map(\.threshold), [100])
+        XCTAssertTrue(BudgetAlerts.evaluate(transactions: more, limits: [:], monthlyLimit: 1000, period: period,
+                                            notified: second.marks).alerts.isEmpty)
+    }
+}
+
+final class RecurringPlanStartTests: XCTestCase {
+    /// Plan iki dönem önce başladıysa, bu dönemin ortasında yazılan son kayıt öngörüyü düşürmez.
+    func testOngoruPlaninIlkKaydindanBaslar() {
+        BudgetPeriod.startDay = 1
+        func date(_ month: Int, _ day: Int) -> Int64 {
+            Calendar.current.date(from: DateComponents(year: 2026, month: month, day: day, hour: 12))!.millis
+        }
+        func daily(_ id: String, _ millis: Int64) -> TransactionItem {
+            TransactionItem(id: id, title: "Kahve", amount: 10, type: .EXPENSE, category: .DINING, timestampMillis: millis,
+                            isRecurring: true, recurringFrequency: .DAILY, recurringId: "plan")
+        }
+        let first = daily("a", date(10, 5)), latest = daily("b", date(12, 20))
+        let period = BudgetPeriod.yearMonth(of: latest.timestampMillis)
+        let starts = BudgetMath.planStarts([latest, first])
+        XCTAssertEqual(starts["plan"], first.timestampMillis)
+        XCTAssertEqual(BudgetMath.expectedOccurrences(latest, in: period, planStartMillis: starts["plan"]), 31)
+        XCTAssertEqual(BudgetMath.expectedOccurrences(latest, in: period), 12)
     }
 }

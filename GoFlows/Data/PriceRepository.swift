@@ -8,7 +8,6 @@ import Observation
 @Observable
 final class PriceRepository {
     static let shared = PriceRepository()
-    static let sourcesText = "Altınkaynak · gold-api.com · CoinGecko · Yahoo Finance"
 
     private static let cacheKey = "goflows_prices.quotes_json"
     private static let maxAgeMillis: Int64 = 15 * 60 * 1000

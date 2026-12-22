@@ -539,8 +539,12 @@ enum LocalPrices {
 
     /// Fişin kalemleri (paylaşılabilir ürünler, en çok 30): ad, birim fiyat, mağaza ve zincir; zaman tarama anı.
     static func fromReceipt(_ result: ReceiptScanResult, now: Int64, newId: () -> String = { MarketPrices.newReportId() }) -> [LocalPriceItem] {
-        let store = MarketPrices.clippedName(result.merchantName, max: MarketPrices.maxStoreName)
-        let currency = CloudModels.currency(result.currencyCode)
+        // Mağaza adı okunamadıysa ayrıştırıcının yer tutucu adı kaydedilmez.
+        let merchant = result.chainId != nil || result.merchantDetected ? result.merchantName : ""
+        let store = MarketPrices.clippedName(merchant, max: MarketPrices.maxStoreName)
+        // Fişte para birimi yazmıyorsa Türkiye zincirlerinde TL kabul edilir (Android ile aynı).
+        let isTurkishChain = MarketPrices.turkishChains.contains { $0.id == result.chainId }
+        let currency = isTurkishChain && !result.currencyDetected ? "TRY" : CloudModels.currency(result.currencyCode)
         return MarketPrices.receiptShareItems(result.items).map {
             LocalPriceItem(id: newId(), store: store, chain: result.chainId, productName: $0.productName, price: $0.price,
                            currency: currency, observedAt: now, source: .receipt)
