@@ -45,6 +45,15 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertNil(CloudTransaction.from(id: "y", ["type": "OTHER", "amount": 1, "categoryId": "c", "timestamp": 1]))
     }
 
+    /// Tam sayı alanına aralık dışı ondalık yazılmış bozuk belge uygulamayı çökertmez.
+    func testAralikDisiOndalikTamSayiyaDoyurulur() {
+        XCTAssertEqual(CloudModels.int64(1e30), Int64.max)
+        XCTAssertEqual(CloudModels.int64(-1e30), Int64.min)
+        XCTAssertEqual(CloudModels.int64(12.9), 12)
+        XCTAssertNil(CloudModels.int64(Double.nan))
+        XCTAssertEqual(CloudModels.int(1e30), Int.max)
+    }
+
     func testVarsayilanHesapArsivlenemez() {
         let account = CloudAccount(id: "default", name: "", type: "BANK", currencyCode: "TRY", openingBalance: -5,
                                    colorHex: "#10B981", sortOrder: 0, isArchived: true, createdAt: 1)
