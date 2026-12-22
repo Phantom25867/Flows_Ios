@@ -41,8 +41,9 @@ private struct ThemedRoot: View {
     }
 }
 
-/// Uygulama aşamaları (Android `GoFlowsApp`): Splash → Login → Main.
-/// Firebase'de oturum açık kullanıcı ya da misafir oturumu varsa giriş atlanır.
+/// Uygulama aşamaları (Android `GoFlowsApp`): Splash → Login → VerifyEmail → Main.
+/// Firebase'de oturum açık kullanıcı ya da misafir oturumu varsa giriş atlanır. Şifreyle açılmış ve e-postası
+/// doğrulanmamış hesap ana ekrana geçemez (Google hesapları ve misafir bu kontrole girmez).
 struct RootView: View {
     @State private var auth = AuthManager()
     @State private var showSplash = true
@@ -54,6 +55,11 @@ struct RootView: View {
             GFColor.background.ignoresSafeArea()
             if showSplash {
                 SplashView()
+                    .transition(.opacity)
+            } else if auth.currentUserId != nil && auth.verificationPending {
+                // Doğrulanınca ana ekran kilitsiz açılır (Android `AppLock.unlock`).
+                VerifyEmailView(auth: auth)
+                    .onAppear { signedInNow = true }
                     .transition(.opacity)
             } else if let userId = auth.effectiveUserId {
                 // Firebase oturumu ya da misafir oturumu (hesapsız, çevrimdışı) açıksa giriş atlanır.
