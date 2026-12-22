@@ -89,7 +89,7 @@ final class FinanceStore {
 
     var settings: AppSettings {
         didSet {
-            settings.save()
+            settings.save(account: prefs)
             applyGlobalPreferences()
             if settings.sharedPart != oldValue.sharedPart || settings.city != oldValue.city { cloud?.localChanged() }
         }
@@ -116,7 +116,7 @@ final class FinanceStore {
         savingsTarget = prefs.object(forKey: "savings_target") as? Double ?? 0
         savingsCurrent = prefs.object(forKey: "savings_current") as? Double ?? 0
         monthlyLimit = prefs.object(forKey: "monthly_limit") as? Double ?? 0
-        settings = AppSettings.load()
+        settings = AppSettings.load(account: prefs)
         dashboardCards = Self.decodeDashboardCards(prefs.data(forKey: "dashboard_cards_json"))
 
         if profileName.isEmpty { profileName = profileEmail.components(separatedBy: "@").first ?? "" }
