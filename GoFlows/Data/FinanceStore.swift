@@ -173,7 +173,8 @@ final class FinanceStore {
     }
 
     var upcomingPayments: [UpcomingPayment] {
-        UpcomingPayments.compute(records: displayTransactions.recurringRecords, horizonDays: settings.storyHorizonDays)
+        UpcomingPayments.compute(records: displayTransactions.recurringRecords, horizonDays: settings.storyHorizonDays,
+                                 budgetStartDay: settings.budgetStartDay)
     }
 
     var activeAccounts: [AccountRecord] { accounts.filter { !$0.isArchived } }
