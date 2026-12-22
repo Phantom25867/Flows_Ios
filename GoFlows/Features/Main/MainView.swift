@@ -217,7 +217,7 @@ struct MainView: View {
         .fullScreenCover(isPresented: $showScanner) {
             DocumentCameraView(onScan: { image in
                 showScanner = false
-                analyzeReceipt(image)
+                analyzeReceipt(image, fromCamera: true)
             }, onCancel: { showScanner = false })
             .ignoresSafeArea()
         }
@@ -229,7 +229,7 @@ struct MainView: View {
             Task {
                 let data = try? await item.loadTransferable(type: Data.self)
                 if let data, let image = UIImage(data: data) {
-                    analyzeReceipt(image)
+                    analyzeReceipt(image, fromCamera: false)
                 } else {
                     analyzingReceipt = false
                     receiptError = L("secilen_fotograf_okunamadi")
@@ -309,12 +309,14 @@ struct MainView: View {
 
     /// Fiş fotoğrafındaki toplamı okur ve düzenleyiciyi açar (Android: toplam + fotoğraf, tür gider).
     /// Başarılı okumada 1 tarama hakkı harcanır; bilinen zincir fişinde fiyatlar (onaylıysa) paylaşılır.
-    private func analyzeReceipt(_ image: UIImage) {
+    /// Kamerayla çekilen fiş okunamasa da düzenleyici fotoğrafla, tutar boş açılır (Android `ReceiptScanScreen`);
+    /// galeriden seçilen fotoğrafta Android gibi hata gösterilir.
+    private func analyzeReceipt(_ image: UIImage, fromCamera: Bool) {
         analyzingReceipt = true
         Task {
             let outcome = await ReceiptRecognizer.analyze(image, country: store.country, currencyCode: store.mainCurrency.code)
             analyzingReceipt = false
-            if outcome.result == nil { receiptError = L("fis_uzerindeki_metin_okunamadi") }
+            if outcome.result == nil && !fromCamera { receiptError = L("fis_uzerindeki_metin_okunamadi") }
             let prefill = EditorPrefill.receipt(outcome.result, image: outcome.image)
             if let result = outcome.result {
                 // Fişten hiçbir şey okunamadıysa tarama hakkı harcanmaz (Android ile aynı).
