@@ -945,3 +945,22 @@ ios_coming_soon	Bientôt
 birikim_kaynak_sor	Ce montant doit-il être déduit du budget principal ?
 birikim_kaynak_butce	Oui, déduire du budget
 birikim_kaynak_disari	Non, hors budget
+birikim_ekle_btn	Ajouter une épargne
+birikim_once_hedef	Définis d'abord un objectif d'épargne.
+birikim_gecmisi	Historique d'épargne
+birikim_gecmisi_bos	Aucune épargne ajoutée pour l'instant.
+birikim_ekle_tutar	Montant à ajouter (%1$s)
+birikim_etiket_butce	Du budget
+birikim_etiket_disari	Hors budget
+kart_harcama_yok	Aucune dépense par carte de crédit ce mois-ci.
+verify_baslik	Vérifiez votre e-mail
+verify_aciklama	Nous avons envoyé un lien de vérification à %1$s. Cliquez sur le lien, puis appuyez sur le bouton ci-dessous.
+verify_devam	Vérifié, continuer
+verify_yeniden_gonder	Renvoyer le lien
+verify_bekle	Renvoi possible dans %1$d s
+verify_henuz_degil	L'e-mail n'est pas encore vérifié. Cliquez sur le lien et réessayez.
+verify_gonderildi	Lien de vérification envoyé.
+verify_spam	Si l'e-mail n'arrive pas, vérifiez vos spams.
+verify_cikis	Se connecter avec un autre compte
+region_setup_title	Configurons l'application
+region_setup_hint	Nous avons proposé un pays, une langue et une devise. Touchez pour les modifier ; vous pourrez aussi le faire dans les Réglages.

@@ -945,3 +945,22 @@ ios_coming_soon	Prossimamente
 birikim_kaynak_sor	Questo importo va detratto dal budget principale?
 birikim_kaynak_butce	Sì, detrai dal budget
 birikim_kaynak_disari	No, fuori dal budget
+birikim_ekle_btn	Aggiungi risparmio
+birikim_once_hedef	Imposta prima un obiettivo di risparmio.
+birikim_gecmisi	Cronologia dei risparmi
+birikim_gecmisi_bos	Nessun risparmio aggiunto.
+birikim_ekle_tutar	Importo da aggiungere (%1$s)
+birikim_etiket_butce	Dal budget
+birikim_etiket_disari	Fuori dal budget
+kart_harcama_yok	Nessuna spesa con carta di credito questo mese.
+verify_baslik	Verifica la tua email
+verify_aciklama	Abbiamo inviato un link di verifica a %1$s. Tocca il link, poi premi il pulsante qui sotto.
+verify_devam	Ho verificato, continua
+verify_yeniden_gonder	Invia di nuovo il link
+verify_bekle	Puoi reinviare tra %1$d s
+verify_henuz_degil	L'email non è ancora verificata. Tocca il link e riprova.
+verify_gonderildi	Link di verifica inviato.
+verify_spam	Se l'email non arriva, controlla la cartella spam.
+verify_cikis	Accedi con un altro account
+region_setup_title	Configuriamo l'app
+region_setup_hint	Abbiamo suggerito paese, lingua e valuta. Tocca per modificarli; puoi cambiarli anche più tardi nelle Impostazioni.

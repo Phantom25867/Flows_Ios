@@ -928,3 +928,22 @@ ios_coming_soon	Coming soon
 birikim_kaynak_sor	Should this amount be deducted from your main budget?
 birikim_kaynak_butce	Yes, deduct from budget
 birikim_kaynak_disari	No, keep it outside the budget
+birikim_ekle_btn	Add savings
+birikim_once_hedef	Set a savings goal first.
+birikim_gecmisi	Savings history
+birikim_gecmisi_bos	No savings added yet.
+birikim_ekle_tutar	Amount to add (%1$s)
+birikim_etiket_butce	From budget
+birikim_etiket_disari	Outside budget
+kart_harcama_yok	No credit card spending this month.
+verify_baslik	Verify your email
+verify_aciklama	We sent a verification link to %1$s. Tap the link, then press the button below.
+verify_devam	I've verified, continue
+verify_yeniden_gonder	Resend link
+verify_bekle	You can resend in %1$d s
+verify_henuz_degil	The email is not verified yet. Tap the link and try again.
+verify_gonderildi	Verification link sent.
+verify_spam	If the email hasn't arrived, check your spam folder.
+verify_cikis	Sign in with another account
+region_setup_title	Let's set up the app
+region_setup_hint	We suggested a country, language and currency. Tap to change them; you can change them later in Settings.

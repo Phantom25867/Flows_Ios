@@ -945,3 +945,22 @@ ios_coming_soon	Em breve
 birikim_kaynak_sor	Este valor deve ser descontado do orçamento principal?
 birikim_kaynak_butce	Sim, descontar do orçamento
 birikim_kaynak_disari	Não, fora do orçamento
+birikim_ekle_btn	Adicionar economia
+birikim_once_hedef	Defina primeiro uma meta de economia.
+birikim_gecmisi	Histórico de economias
+birikim_gecmisi_bos	Nenhuma economia adicionada ainda.
+birikim_ekle_tutar	Valor a adicionar (%1$s)
+birikim_etiket_butce	Do orçamento
+birikim_etiket_disari	Fora do orçamento
+kart_harcama_yok	Nenhum gasto com cartão de crédito neste mês.
+verify_baslik	Verifique seu e-mail
+verify_aciklama	Enviamos um link de verificação para %1$s. Clique no link e depois toque no botão abaixo.
+verify_devam	Verifiquei, continuar
+verify_yeniden_gonder	Reenviar link
+verify_bekle	Reenvio disponível em %1$d s
+verify_henuz_degil	O e-mail ainda não foi verificado. Clique no link e tente novamente.
+verify_gonderildi	Link de verificação enviado.
+verify_spam	Se o e-mail não chegar, verifique a pasta de spam.
+verify_cikis	Entrar com outra conta
+region_setup_title	Vamos configurar o app
+region_setup_hint	Sugerimos país, idioma e moeda. Toque para alterar; você também pode mudar depois nas Configurações.
