@@ -68,6 +68,10 @@ struct SettingsView: View {
     @State private var showPhotoLibrary = false
     @State private var showPhotoCamera = false
     @State private var profilePhotoItem: PhotosPickerItem?
+    /// Profil düzenleme penceresi (ad ve e-posta) ve taslakları.
+    @State private var showProfileEdit = false
+    @State private var nameDraft = ""
+    @State private var emailDraft = ""
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -221,6 +225,17 @@ struct SettingsView: View {
                 }
             }
         }
+        .alert(L("profili_duzenle"), isPresented: $showProfileEdit) {
+            TextField(L("ad_soyad"), text: $nameDraft)
+                .textContentType(.name)
+            TextField(L("e_posta"), text: $emailDraft)
+                .keyboardType(.emailAddress)
+                .textContentType(.emailAddress)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+            Button(L("vazgec"), role: .cancel) {}
+            Button(L("kaydet")) { saveProfileEdit() }
+        }
         .alert(L("hesaptan_cikis_yap"), isPresented: $confirmLogout) {
             Button(L("cikis_yap"), role: .destructive) {
                 close()
@@ -266,35 +281,68 @@ struct SettingsView: View {
 
     // MARK: - Kartlar
 
-    /// Profil kartı: avatar (dokununca galeri / kamera), ad ve sağda çıkış.
+    /// Profil kartı (Android): avatar (dokununca galeri / kamera), ortada ad (dokununca düzenle), sağda Düzenle ve çıkış.
+    /// Misafirde avatar ve düzenleme kapalıdır (kilit simgesi), çıkış açıktır.
     private var profileCard: some View {
         SettingsCardBox {
             HStack(spacing: 12) {
                 avatarButton
-                VStack(alignment: .leading, spacing: 2) {
-                    TextField(L("ad_soyad"), text: $store.profileName)
-                        .font(.headline)
-                        .disabled(guestMode)
-                    if guestMode {
-                        SettingsGuestLockHint()
-                    } else {
-                        Text(store.profileEmail).font(.caption).foregroundStyle(GFColor.textSecondary)
+                Button(action: openProfileEdit) {
+                    VStack(spacing: 2) {
+                        Text(store.profileName)
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundStyle(GFColor.textPrimary)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                        if guestMode { SettingsGuestLockHint() }
                     }
-                }
-                Spacer(minLength: 8)
-                Button { confirmLogout = true } label: {
-                    Image(systemName: "rectangle.portrait.and.arrow.right")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(GFColor.red)
-                        .frame(width: 40, height: 40)
-                        .background(GFColor.surface, in: Circle())
-                        .contentShape(Circle())
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(L("cikis_yap"))
+                .disabled(guestMode)
+                HStack(spacing: 6) {
+                    Button(action: openProfileEdit) {
+                        Image(systemName: guestMode ? "lock.fill" : "pencil")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(GFColor.accent)
+                            .frame(width: 40, height: 40)
+                            .background(GFColor.surface, in: Circle())
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(guestMode)
+                    .accessibilityLabel(L("profili_duzenle"))
+                    Button { confirmLogout = true } label: {
+                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(GFColor.red)
+                            .frame(width: 40, height: 40)
+                            .background(GFColor.surface, in: Circle())
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(L("cikis_yap"))
+                }
             }
             .padding(16)
         }
+    }
+
+    /// Profil düzenleme penceresini mevcut ad ve e-postayla açar.
+    private func openProfileEdit() {
+        nameDraft = store.profileName
+        emailDraft = store.profileEmail
+        showProfileEdit = true
+    }
+
+    /// Ad boşsa kaydedilmez (Android `ProfileEditDialog`). E-posta yalnızca yerel profil alanıdır: yedeği e-postayla
+    /// gönderme adresi ve Drive bağlantısındaki öneri; giriş hesabının adresi değişmez.
+    private func saveProfileEdit() {
+        guard let edited = SettingsChoices.profileEdit(name: nameDraft, email: emailDraft) else { return }
+        store.profileName = edited.name
+        store.profileEmail = edited.email
     }
 
     /// Avatar; Android'deki gibi dokununca galeri / kamera seçeneği açılır (misafirde kapalı).
