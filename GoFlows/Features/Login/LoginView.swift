@@ -96,6 +96,7 @@ struct LoginView: View {
                     HStack {
                         Spacer()
                         Button(L("sifremi_unuttum"), action: resetPassword)
+                            .disabled(isLoading)
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(GFColor.accent)
                     }
@@ -240,7 +241,8 @@ struct LoginView: View {
     private func submit() {
         let trimmedEmail = email.trimmingCharacters(in: .whitespaces)
         guard !trimmedEmail.isEmpty, !password.isEmpty else { return show(L("lutfen_e_posta_ve"), error: true) }
-        if isRegister && password.count < 6 { return show(L("sifre_en_az_6"), error: true) }
+        // Android'deki gibi girişte de denetlenir (Firebase şifreleri en az 6 karakterdir).
+        if password.count < 6 { return show(L("sifre_en_az_6"), error: true) }
         focused = nil
         isLoading = true
         Task {
@@ -283,7 +285,11 @@ struct LoginView: View {
     private func resetPassword() {
         let trimmedEmail = email.trimmingCharacters(in: .whitespaces)
         guard !trimmedEmail.isEmpty else { return show(L("lutfen_once_e_posta"), error: true) }
+        // Android'deki gibi istek sürerken ikinci dokunuş yeni bağlantı göndermez.
+        guard !isLoading else { return }
+        isLoading = true
         Task {
+            defer { isLoading = false }
             do {
                 try await auth.sendPasswordReset(email: trimmedEmail)
                 show(L("sifre_sifirlama_baglantisi_adres", trimmedEmail), error: false)
