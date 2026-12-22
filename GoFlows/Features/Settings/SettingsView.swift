@@ -640,6 +640,12 @@ struct SettingsView: View {
 
     /// Kilidi açmak/kapatmak için önce kimlik doğrulanır (başkası kilidi kapatamasın).
     private func setLock(_ enabled: Bool) {
+        // Cihazdan parola/biyometri kaldırıldıysa kilit zaten devreye girmez (GoFlowsApp `AppLock.isAvailable`'a bakar)
+        // ve doğrulama hep başarısız olur; kapatma doğrulamasız yapılır, yoksa ayar açık takılı kalırdı.
+        if !enabled && !AppLock.isAvailable {
+            store.settings.biometricLockEnabled = false
+            return
+        }
         Task {
             if await AppLock.authenticate() { store.settings.biometricLockEnabled = enabled }
         }
