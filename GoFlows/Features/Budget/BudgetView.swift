@@ -24,8 +24,8 @@ struct BudgetView: View {
         let isCurrent = period == BudgetPeriod.current
         let snapshot = BudgetMath.snapshot(transactions: display, savingsContributions: store.savingsContributions, period: period)
         let monthItems = display.filter { BudgetPeriod.yearMonth(of: $0.timestampMillis) == period }
-        let spentByCategory = Dictionary(grouping: monthItems.filter { $0.type == .EXPENSE }, by: \.category)
-            .mapValues { $0.reduce(0) { $0 + $1.amount } }
+        // Kendi kategorilerin harcaması "Diğer" limitine sayılmaz (Android `BudgetScreen`, bildirimle aynı kural).
+        let spentByCategory = BudgetAlerts.periodSpending(transactions: monthItems, period: period).byCategory
         let limits = store.categoryLimits
 
         ScrollViewReader { proxy in
@@ -52,8 +52,8 @@ struct BudgetView: View {
                             onTap: { editingCategory = category },
                             onQuickAdd: { onQuickAdd(category) }
                         )
-                        // Özel kategorilerin harcaması "Diğer" limitine sayılır; hangi kategoriden ne kadar
-                        // geldiği burada adıyla gösterilir (Android a03e5ff).
+                        // Kendi kategorilerin harcaması "Diğer" limitine sayılmaz; ne kadar harcandığı
+                        // burada adıyla gösterilir (Android a03e5ff, 464c9db).
                         if category == .GENERAL, let summary = customCategorySummary(monthItems) {
                             Text(summary)
                                 .font(.system(size: 12))

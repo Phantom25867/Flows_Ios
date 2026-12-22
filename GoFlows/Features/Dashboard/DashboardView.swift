@@ -496,7 +496,8 @@ struct DashboardFigures {
             $0.type == .EXPENSE && BudgetPeriod.yearMonth(of: $0.timestampMillis) == current
         }
         let limits = store.categoryLimits
-        let trackedSpent = monthExpenses.filter { limits[$0.category] != nil }.reduce(0) { $0 + $1.amount }
+        // Kendi kategorilerin harcaması "Diğer" limitine sayılmaz (Android `DashboardScreen`, Bütçe ekranıyla aynı).
+        let trackedSpent = monthExpenses.filter { !$0.isCustomCategory && limits[$0.category] != nil }.reduce(0) { $0 + $1.amount }
         let upcoming = store.upcomingPayments
         let (total, approximate) = store.accountsTotal
 
