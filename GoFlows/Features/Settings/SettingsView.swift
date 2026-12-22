@@ -396,11 +396,7 @@ struct SettingsView: View {
                                   isExpanded: $themeOpen) {
                 VStack(alignment: .leading, spacing: 0) {
                     SettingsFieldLabel(text: L("tema_modu"))
-                    Picker(L("tema_modu"), selection: Binding(get: { ThemeState.shared.mode }, set: { ThemeState.shared.setMode($0) })) {
-                        ForEach(ThemeMode.allCases) { Text($0.label).tag($0) }
-                    }
-                    .pickerStyle(.segmented)
-                    .labelsHidden()
+                    ThemeModeSelector()
                     SettingsFieldLabel(text: L("renk_temasi"))
                         .padding(.top, 18)
                     // Zaten seçili temaya tekrar dokunmak kartı daraltır (Android 38751fe).
@@ -923,6 +919,50 @@ struct SettingsView: View {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
         return "Flows \(version) (\(build))"
+    }
+}
+
+/// Sistem / Açık / Koyu için bölümlü seçici (Android `ThemeModeSelector`): seçili bölüm vurgu rengiyle dolar.
+private struct ThemeModeSelector: View {
+    var body: some View {
+        let state = ThemeState.shared
+        HStack(spacing: 4) {
+            ForEach(ThemeMode.allCases) { mode in
+                let selected = state.mode == mode
+                Button { state.setMode(mode) } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: Self.symbol(mode))
+                            .font(.system(size: 13, weight: .semibold))
+                            .accessibilityHidden(true)
+                        Text(mode.label)
+                            .font(.system(size: 13, weight: selected ? .bold : .medium))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .foregroundStyle(selected ? GFColor.onAccent : GFColor.textSecondary)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 6)
+                    .background(selected ? GFColor.accent : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(GFColor.divider))
+        .animation(.easeInOut(duration: 0.2), value: state.mode)
+    }
+
+    /// Android simgeleri: otomatik parlaklık, güneş, ay.
+    private static func symbol(_ mode: ThemeMode) -> String {
+        switch mode {
+        case .SYSTEM: return "circle.lefthalf.filled"
+        case .LIGHT: return "sun.max.fill"
+        case .DARK: return "moon.fill"
+        }
     }
 }
 
