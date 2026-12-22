@@ -625,8 +625,10 @@ struct SettingsView: View {
                         .padding(.horizontal, 16).padding(.vertical, 10)
                         .background(.ultraThinMaterial, in: Capsule())
                         .padding(.bottom, 24)
-                        .task {
+                        // Mesaj değişince süre baştan başlar; iptal edilen eski görev yeni mesajı silmez.
+                        .task(id: toast) {
                             try? await Task.sleep(for: .seconds(2))
+                            guard !Task.isCancelled else { return }
                             self.toast = nil
                         }
                 }
