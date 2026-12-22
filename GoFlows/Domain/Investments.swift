@@ -512,29 +512,10 @@ extension AssetUnit {
     }
 }
 
-/// Miktar/fiyat girişi: virgül veya nokta ondalık; 8 ondalığa kadar (kripto için). Sıfır ve eksi kabul edilmez.
-func parseDecimalInput(_ raw: String) -> Double? {
-    let cleaned = raw.trimmingCharacters(in: .whitespaces)
-        .replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "\u{00A0}", with: "")
-    guard !cleaned.isEmpty else { return nil }
-    let normalized: String
-    if cleaned.contains(","), cleaned.contains(".") {
-        let lastComma = cleaned.range(of: ",", options: .backwards)!.lowerBound
-        let lastDot = cleaned.range(of: ".", options: .backwards)!.lowerBound
-        normalized = lastComma > lastDot
-            ? cleaned.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
-            : cleaned.replacingOccurrences(of: ",", with: "")
-    } else {
-        normalized = cleaned.replacingOccurrences(of: ",", with: ".")
-    }
-    guard normalized.allSatisfy({ $0.isNumber || $0 == "." }), normalized.filter({ $0 == "." }).count <= 1,
-          let decimal = Decimal(string: normalized, locale: Locale(identifier: "en_US_POSIX")), decimal > 0 else { return nil }
-    var value = decimal
-    var rounded = Decimal()
-    NSDecimalRound(&rounded, &value, 8, .plain)
-    // NSDecimalNumber.doubleValue küçük sayılarda kayıp verir; metin üzerinden çevrilir.
-    guard let result = Double(rounded.description) else { return nil }
-    return result.isFinite && result > 0 ? result : nil
+/// Miktar girişi: tutar alanıyla aynı yerel ayar kuralı (`Money.parsePriceInput`); ondalık ayracı virgül olan
+/// yerelde "1.000" bin adettir (eskiden 1 okunuyordu). Kripto için 8 ondalığa kadar; sıfır ve eksi kabul edilmez.
+func parseDecimalInput(_ raw: String, locale: Locale = MoneyPreferences.locale) -> Double? {
+    Money.parsePriceInput(raw, locale: locale)
 }
 
 /// Kaydedilmemiş (ya da kaydedilmiş) varlığın tanımı: ekleme ekranında seçilir, ilk alımla saklanır.

@@ -175,4 +175,24 @@ final class InvestmentsTests: XCTestCase {
         XCTAssertNil(parseDecimalInput("-3"))
         XCTAssertNil(parseDecimalInput("abc"))
     }
+
+    func testMiktarGirisiTutarAlanininYerelKuraliylaCozulur() {
+        let tr = Locale(identifier: "tr_TR")
+        let us = Locale(identifier: "en_US")
+        // Ondalık ayracı virgül olan yerelde nokta + tam 3 rakam binliktir.
+        XCTAssertEqual(parseDecimalInput("1.000", locale: tr), 1000)
+        XCTAssertEqual(parseDecimalInput("12.500", locale: tr), 12500)
+        XCTAssertEqual(parseDecimalInput("1.5", locale: tr), 1.5)
+        XCTAssertEqual(parseDecimalInput("0.001", locale: tr), 0.001)
+        XCTAssertEqual(parseDecimalInput("1,000", locale: tr), 1)
+        XCTAssertEqual(parseDecimalInput("1.000", locale: us), 1)
+        XCTAssertEqual(parseDecimalInput("1,000", locale: us), 1000)
+        // Kripto miktarı: 8 ondalığa kadar korunur, fazlası yuvarlanır.
+        XCTAssertEqual(parseDecimalInput("0,12345678", locale: tr), 0.12345678)
+        XCTAssertEqual(parseDecimalInput("0.12345678", locale: us), 0.12345678)
+        XCTAssertEqual(parseDecimalInput("0,123456789", locale: tr), 0.12345679)
+        XCTAssertNil(parseDecimalInput("0,000000001", locale: tr))
+        XCTAssertNil(parseDecimalInput("0", locale: tr))
+        XCTAssertNil(parseDecimalInput("", locale: us))
+    }
 }
