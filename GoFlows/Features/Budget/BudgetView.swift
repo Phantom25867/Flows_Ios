@@ -3,7 +3,11 @@ import SwiftUI
 /// Bütçe planlama (Android `ButceContent`): dönem kokpiti, kategori limitleri,
 /// sabit/planlı ödemeler ve birikim hedefi. Hesaplar Genel Bakış ile aynı `BudgetMath.snapshot`'tan gelir.
 /// Bütçe sekmesinde açılacak bölüm; Genel Bakış kartlarından ve Ayarlar'dan gelinir (Android `BudgetSection`).
-enum BudgetSection: Hashable { case top, limits, recurring, savings }
+enum BudgetSection: Hashable, Identifiable {
+    case top, limits, recurring, savings
+    /// Tek bölümlük sayfa `fullScreenCover(item:)` ile açılır.
+    var id: Self { self }
+}
 
 struct BudgetView: View {
     let store: FinanceStore

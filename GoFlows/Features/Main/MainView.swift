@@ -21,6 +21,10 @@ struct MainView: View {
     @State private var returnToSettings = false
     @State private var showInvestments = false
     @State private var showFamily = false
+    /// Genel Bakış kartlarının açtığı tam ekran sayfalar (Android `showSavings`, `detailSection`, `showCardSpending`).
+    @State private var showSavings = false
+    @State private var showCardSpending = false
+    @State private var detailSection: BudgetSection?
     @State private var showVoice = false
     @State private var showScanner = false
     @State private var showPhotoPicker = false
@@ -166,6 +170,25 @@ struct MainView: View {
         }
         .sheet(isPresented: $showInvestments) {
             InvestmentsView(store: store)
+        }
+        // Birikim ve Finansal Hedefler kartları: Birikim ekranı (Android `SavingsScreen`).
+        .fullScreenCover(isPresented: $showSavings) {
+            SavingsView(store: store, onBack: { showSavings = false })
+        }
+        // Kredi Kartı Harcaması kartı (Android `CreditCardSpendingScreen`).
+        .fullScreenCover(isPresented: $showCardSpending) {
+            CreditCardSpendingView(store: store, onBack: { showCardSpending = false })
+        }
+        // Ödemeler ve Kategori Limitleri kartları: yalnızca o bölümü gösteren Bütçe sayfası (Android `DashboardDetailFrame`).
+        .fullScreenCover(item: $detailSection) { section in
+            GFDetailFrame(title: section == .limits ? L("kategori_limitleri") : L("odemeler"),
+                          onBack: { detailSection = nil }) {
+                BudgetView(store: store, onQuickAdd: { category in
+                    // Tam ekran sayfanın üstünde düzenleyici açılamaz: önce sayfa kapanır, sonra düzenleyici açılır.
+                    detailSection = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { editor = .newExpense(category) }
+                }, focus: .constant(nil), onlySection: section)
+            }
         }
         // Aile bütçesi (ortak alan): Genel Bakış kartından ve Ayarlar'dan açılır.
         .sheet(isPresented: $showFamily) {
@@ -386,10 +409,11 @@ struct MainView: View {
         case .accounts: showAccounts = true
         // Kart, Bütçe sekmesinin ilgili bölümünü açar (Android `BudgetSection`).
         case .budget: openBudget(.top)
-        case .limits: openBudget(.limits)
-        case .savings, .goals: openBudget(.savings)
-        case .payments: openBudget(.recurring)
-        case .cards: selectedTab = .transactions
+        // Bu kartlar kendi tam ekran sayfalarını açar (Android `GoFlowsMainScreen`).
+        case .limits: detailSection = .limits
+        case .savings, .goals: showSavings = true
+        case .payments: detailSection = .recurring
+        case .cards: showCardSpending = true
         case .investments: showInvestments = true
         // Misafir hesapsızdır: aile ve ortak fiyatlar bulut özellikleridir, bu yüzden kapalıdır.
         case .family where isGuest, .marketPrices where isGuest: withAnimation { toast = L("misafir_modunda_kapali") }
