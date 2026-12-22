@@ -114,7 +114,7 @@ struct CustomCategoryEditor: View {
     }
 
     private func nameField(label: String, text: Binding<String>) -> some View {
-        EditorFieldBox(label: label, focused: nameFocused) {
+        EditorFieldBox(label: label, isFocused: nameFocused) {
             TextField("", text: text)
                 .font(.system(size: 16))
                 .foregroundStyle(GFColor.textPrimary)

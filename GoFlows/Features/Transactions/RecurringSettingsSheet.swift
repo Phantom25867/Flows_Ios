@@ -66,7 +66,7 @@ struct RecurringSettingsSheet: View {
     }
 
     private var amountField: some View {
-        EditorFieldBox(label: L("tutar"), focused: amountFocused, focusColor: accent, minHeight: 64) {
+        EditorFieldBox(label: L("tutar"), isFocused: amountFocused, focusColor: accent, minHeight: 64) {
             HStack(spacing: 6) {
                 Text(currency.symbol)
                     .font(.system(size: 20))

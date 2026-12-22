@@ -22,7 +22,7 @@ struct EditorSectionLabel: View {
 /// odaktayken çerçeve ve etiket [focusColor] olur.
 struct EditorFieldBox<Content: View>: View {
     let label: String
-    var focused = false
+    var isFocused = false
     var focusColor: Color = GFColor.accent
     var minHeight: CGFloat = 56
     @ViewBuilder var content: Content
@@ -31,7 +31,7 @@ struct EditorFieldBox<Content: View>: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label)
                 .font(.system(size: 12))
-                .foregroundStyle(focused ? focusColor : GFColor.textSecondary)
+                .foregroundStyle(isFocused ? focusColor : GFColor.textSecondary)
                 .lineLimit(1)
                 .accessibilityHidden(true)
             content
@@ -42,7 +42,7 @@ struct EditorFieldBox<Content: View>: View {
         .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(focused ? focusColor : GFColor.divider, lineWidth: focused ? 2 : 1)
+                .stroke(isFocused ? focusColor : GFColor.divider, lineWidth: isFocused ? 2 : 1)
         )
     }
 }

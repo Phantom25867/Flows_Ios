@@ -187,7 +187,7 @@ struct TransactionEditorView: View {
                         }
                     }
                     amountRow
-                    EditorFieldBox(label: L("aciklama_istege_bagli"), focused: focusedField == .title) {
+                    EditorFieldBox(label: L("aciklama_istege_bagli"), isFocused: focusedField == .title) {
                         TextField("", text: $title, prompt: Text(L("orn_migros_market_akaryakit")))
                             .font(.system(size: 15))
                             .foregroundStyle(GFColor.textPrimary)
@@ -206,7 +206,7 @@ struct TransactionEditorView: View {
                     if pickerAccounts.count > 1 {
                         EditorAccountPicker(accounts: pickerAccounts, selectedId: accountId) { selectAccount($0) }
                     }
-                    EditorFieldBox(label: L("transfer_note"), focused: focusedField == .note) {
+                    EditorFieldBox(label: L("transfer_note"), isFocused: focusedField == .note) {
                         TextField("", text: $note.limited(to: 2000), axis: .vertical)
                             .lineLimit(1...4)
                             .font(.system(size: 15))
@@ -359,7 +359,7 @@ struct TransactionEditorView: View {
     /// Çerçeveli tutar alanı (sağında para birimi menüsü) ve yanında "AI Fişli" ile tekrar kutucukları.
     private var amountRow: some View {
         HStack(alignment: .top, spacing: 6) {
-            EditorFieldBox(label: L("tutar"), focused: focusedField == .amount, focusColor: accentColor, minHeight: 64) {
+            EditorFieldBox(label: L("tutar"), isFocused: focusedField == .amount, focusColor: accentColor, minHeight: 64) {
                 HStack(spacing: 4) {
                     TextField("", text: $amountText.limited(to: 16), prompt: Text(Money.moneyInputText(0, currency: currency)))
                         .keyboardType(.decimalPad)
