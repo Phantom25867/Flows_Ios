@@ -1,0 +1,720 @@
+{
+  "schema": {
+    "version": 1,
+    "about": "Flows ortak bütçe test verisi (Android, iOS, web). Beklenen değerler web src/lib/budget.ts, autoRecord.ts, period.ts çalıştırılarak üretildi ve Android BudgetCalculations.kt, RecurringAutoRecord.kt, UpcomingPayments.kt ile elle karşılaştırıldı. Bir platform farklı sonuç verirse bu gerçek bir uyumsuzluktur; referans Android.",
+    "timeRule": "Tüm zamanlar yerel saat dizesi \"yyyy-MM-dd HH:mm\"; testi çalıştıran makinenin saat diliminde yerel tarih/saat olarak yorumlanır (ör. new Date(y, m-1, d, h, min), Calendar.set, DateComponents + Calendar.current). Tarihler yaz saati geçişlerinden uzaktır; sonuçlar her saat diliminde aynıdır (Europe/Istanbul, UTC, America/New_York, Asia/Tokyo ile doğrulandı).",
+    "units": "Tüm tutarlar tek para biriminde, ana para birimindedir (çeviri yok; web mainAmount = amount). Tutar karşılaştırmasında 0.005 tolerans kullanın.",
+    "case": {
+      "name": "benzersiz vaka adı",
+      "description": "vakanın neyi sınadığı (Türkçe)",
+      "budgetStartDay": "bütçe dönemi başlangıç günü (1-28); dönem bu günden bir sonraki ayın aynı gününe kadar sürer, gün < startDay ise önceki döneme aittir",
+      "now": "hesap anı (yerel saat dizesi)",
+      "horizonDays": "yaklaşan ödemeler için ufuk (gün, bugün dahil 0..horizonDays)",
+      "transactions": {
+        "id": "kayıt kimliği",
+        "type": "EXPENSE | INCOME",
+        "amount": "tutar (pozitif, ana para biriminde)",
+        "timestamp": "yerel saat dizesi",
+        "isRecurring": "tekrarlayan mı",
+        "recurringPeriod": "DAILY | WEEKLY | MONTHLY; tekrarlı değilse null",
+        "recurringDayOfWeek": "haftalık plan günü, Android Calendar.DAY_OF_WEEK: 1 = Pazar, 2 = Pazartesi … 7 = Cumartesi",
+        "recurringDayOfMonth": "aylık plan günü 1-31; kısa ayda ayın son gününe çekilir",
+        "recurringId": "plan kimliği; null ya da boşsa plan anahtarı kaydın kendi id alanıdır",
+        "categoryId": "kategori kimliği (hesabı etkilemez)"
+      },
+      "contributions": {
+        "id": "katkı kimliği",
+        "amount": "birikim katkısı tutarı",
+        "timestamp": "yerel saat dizesi",
+        "fromBudget": "true: harcanabilir tutardan düşer; false: düşmez. Firestore savingsContributions belgesinde alan yoksa true sayılır"
+      },
+      "expected": {
+        "snapshot": {
+          "_": "now anının ait olduğu dönemin özeti (Android computeMonthBudgetSnapshot, web budgetSnapshot); verilen transactions ile, otomatik kayıtlar EKLENMEDEN hesaplanır",
+          "income": "dönemdeki gelir toplamı",
+          "expense": "dönemdeki gider toplamı (sabit + değişken)",
+          "unpaidCount": "dönemde henüz ödenmemiş tekrarlayan gider sayısı",
+          "unpaidReserve": "ödenmemiş tekrarlayan giderlerin toplamı (sayı × en yeni kaydın tutarı)",
+          "savingsFromBudget": "dönemdeki fromBudget=true katkıların toplamı",
+          "safeToSpend": "income − expense − unpaidReserve − savingsFromBudget"
+        },
+        "upcoming": {
+          "_": "horizonDays içinde vadesi gelen, ödenmemiş tekrarlayan GİDERLER (Android UpcomingPayments.compute, web upcomingPayments); vadeye göre sıralı, her plan için en yakın vade",
+          "key": "plan anahtarı (recurringId, yoksa id)",
+          "due": "vade günü \"yyyy-MM-dd\" (yerel)"
+        },
+        "autoRecordIds": "now anında otomatik eklenecek kayıtların kimlikleri (Android pendingRecurringOccurrences, web pendingRecurringOccurrences; silinmiş otomatik kayıt listesi boş). Biçim auto_<planAnahtarı>_<yyyyMMdd>. Gelir planları da dahildir. Sıra önemsiz; burada alfabetik."
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "start1_monthly_unpaid",
+      "description": "Dönem 1. gün. Aylık kira (ayın 20si) Ekim ve Kasımda ödenmiş, Aralıkta henüz değil: 1 ödenmemiş, vadesi 20 Aralık.",
+      "budgetStartDay": 1,
+      "now": "2026-12-10 12:00",
+      "horizonDays": 14,
+      "transactions": [
+        {
+          "id": "rent_oct",
+          "type": "EXPENSE",
+          "amount": 8000,
+          "timestamp": "2026-10-20 10:00",
+          "isRecurring": true,
+          "recurringPeriod": "MONTHLY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 20,
+          "recurringId": "rent",
+          "categoryId": "exp_home"
+        },
+        {
+          "id": "rent_nov",
+          "type": "EXPENSE",
+          "amount": 8000,
+          "timestamp": "2026-11-20 10:00",
+          "isRecurring": true,
+          "recurringPeriod": "MONTHLY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 20,
+          "recurringId": "rent",
+          "categoryId": "exp_home"
+        },
+        {
+          "id": "salary_dec",
+          "type": "INCOME",
+          "amount": 30000,
+          "timestamp": "2026-12-01 09:00",
+          "isRecurring": false,
+          "recurringPeriod": null,
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": null,
+          "categoryId": "inc_salary"
+        },
+        {
+          "id": "market",
+          "type": "EXPENSE",
+          "amount": 500,
+          "timestamp": "2026-12-05 18:30",
+          "isRecurring": false,
+          "recurringPeriod": null,
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": null,
+          "categoryId": "exp_food"
+        }
+      ],
+      "contributions": [],
+      "expected": {
+        "snapshot": {
+          "income": 30000,
+          "expense": 500,
+          "unpaidCount": 1,
+          "unpaidReserve": 8000,
+          "savingsFromBudget": 0,
+          "safeToSpend": 21500
+        },
+        "upcoming": [
+          {
+            "key": "rent",
+            "due": "2026-12-20"
+          }
+        ],
+        "autoRecordIds": []
+      }
+    },
+    {
+      "name": "start1_monthly_paid_manually_this_month",
+      "description": "Aylık kira (ayın 20si) bu dönem 3 Aralıkta elle ödendi: ödenmemiş yok; sıradaki vade 20 Ocak, otomatik kayıt yok.",
+      "budgetStartDay": 1,
+      "now": "2026-12-10 12:00",
+      "horizonDays": 45,
+      "transactions": [
+        {
+          "id": "rent_oct",
+          "type": "EXPENSE",
+          "amount": 8000,
+          "timestamp": "2026-10-20 10:00",
+          "isRecurring": true,
+          "recurringPeriod": "MONTHLY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 20,
+          "recurringId": "rent",
+          "categoryId": "exp_home"
+        },
+        {
+          "id": "rent_nov",
+          "type": "EXPENSE",
+          "amount": 8000,
+          "timestamp": "2026-11-20 10:00",
+          "isRecurring": true,
+          "recurringPeriod": "MONTHLY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 20,
+          "recurringId": "rent",
+          "categoryId": "exp_home"
+        },
+        {
+          "id": "rent_dec_manual",
+          "type": "EXPENSE",
+          "amount": 8000,
+          "timestamp": "2026-12-03 14:00",
+          "isRecurring": true,
+          "recurringPeriod": "MONTHLY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 20,
+          "recurringId": "rent",
+          "categoryId": "exp_home"
+        },
+        {
+          "id": "salary_dec",
+          "type": "INCOME",
+          "amount": 30000,
+          "timestamp": "2026-12-01 09:00",
+          "isRecurring": false,
+          "recurringPeriod": null,
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": null,
+          "categoryId": "inc_salary"
+        }
+      ],
+      "contributions": [],
+      "expected": {
+        "snapshot": {
+          "income": 30000,
+          "expense": 8000,
+          "unpaidCount": 0,
+          "unpaidReserve": 0,
+          "savingsFromBudget": 0,
+          "safeToSpend": 22000
+        },
+        "upcoming": [
+          {
+            "key": "rent",
+            "due": "2027-01-20"
+          }
+        ],
+        "autoRecordIds": []
+      }
+    },
+    {
+      "name": "start15_period_boundary",
+      "description": "Dönem 15. gün. 14 Aralık 23:30 kaydı ve katkısı önceki döneme, 15 Aralık 00:10 kaydı bu döneme (15 Ara – 14 Oca) aittir.",
+      "budgetStartDay": 15,
+      "now": "2026-12-20 12:00",
+      "horizonDays": 7,
+      "transactions": [
+        {
+          "id": "late_prev",
+          "type": "EXPENSE",
+          "amount": 1000,
+          "timestamp": "2026-12-14 23:30",
+          "isRecurring": false,
+          "recurringPeriod": null,
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": null,
+          "categoryId": "exp_other"
+        },
+        {
+          "id": "early_cur",
+          "type": "EXPENSE",
+          "amount": 200,
+          "timestamp": "2026-12-15 00:10",
+          "isRecurring": false,
+          "recurringPeriod": null,
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": null,
+          "categoryId": "exp_other"
+        },
+        {
+          "id": "salary",
+          "type": "INCOME",
+          "amount": 20000,
+          "timestamp": "2026-12-15 08:00",
+          "isRecurring": false,
+          "recurringPeriod": null,
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": null,
+          "categoryId": "inc_salary"
+        },
+        {
+          "id": "income_prev",
+          "type": "INCOME",
+          "amount": 5000,
+          "timestamp": "2026-12-14 09:00",
+          "isRecurring": false,
+          "recurringPeriod": null,
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": null,
+          "categoryId": "inc_salary"
+        }
+      ],
+      "contributions": [
+        {
+          "id": "c_prev",
+          "amount": 300,
+          "timestamp": "2026-12-14 22:00",
+          "fromBudget": true
+        },
+        {
+          "id": "c_cur",
+          "amount": 500,
+          "timestamp": "2026-12-16 10:00",
+          "fromBudget": true
+        }
+      ],
+      "expected": {
+        "snapshot": {
+          "income": 20000,
+          "expense": 200,
+          "unpaidCount": 0,
+          "unpaidReserve": 0,
+          "savingsFromBudget": 500,
+          "safeToSpend": 19300
+        },
+        "upcoming": [],
+        "autoRecordIds": []
+      }
+    },
+    {
+      "name": "start15_monthly_paid_in_previous_period",
+      "description": "Dönem 15. gün. Aylık plan ayın 10unda; 10 Aralık ödemesi önceki döneme (15 Kas – 14 Ara) ait, bu dönem ödenmemiş: vade 10 Ocak.",
+      "budgetStartDay": 15,
+      "now": "2026-12-20 12:00",
+      "horizonDays": 30,
+      "transactions": [
+        {
+          "id": "net_oct",
+          "type": "EXPENSE",
+          "amount": 450,
+          "timestamp": "2026-10-10 09:00",
+          "isRecurring": true,
+          "recurringPeriod": "MONTHLY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 10,
+          "recurringId": "internet",
+          "categoryId": "exp_other"
+        },
+        {
+          "id": "net_nov",
+          "type": "EXPENSE",
+          "amount": 450,
+          "timestamp": "2026-11-10 09:00",
+          "isRecurring": true,
+          "recurringPeriod": "MONTHLY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 10,
+          "recurringId": "internet",
+          "categoryId": "exp_other"
+        },
+        {
+          "id": "net_dec",
+          "type": "EXPENSE",
+          "amount": 450,
+          "timestamp": "2026-12-10 09:00",
+          "isRecurring": true,
+          "recurringPeriod": "MONTHLY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 10,
+          "recurringId": "internet",
+          "categoryId": "exp_other"
+        }
+      ],
+      "contributions": [],
+      "expected": {
+        "snapshot": {
+          "income": 0,
+          "expense": 0,
+          "unpaidCount": 1,
+          "unpaidReserve": 450,
+          "savingsFromBudget": 0,
+          "safeToSpend": -450
+        },
+        "upcoming": [
+          {
+            "key": "internet",
+            "due": "2027-01-10"
+          }
+        ],
+        "autoRecordIds": []
+      }
+    },
+    {
+      "name": "month_end_31_to_february",
+      "description": "Ayın 31i planı 31 Ocakta başladı; Şubatta vade ayın son günü 28 Şubat. Bugün 10 Şubat: 1 ödenmemiş, otomatik kayıt yok.",
+      "budgetStartDay": 1,
+      "now": "2027-02-10 12:00",
+      "horizonDays": 30,
+      "transactions": [
+        {
+          "id": "card_jan",
+          "type": "EXPENSE",
+          "amount": 1200,
+          "timestamp": "2027-01-31 10:00",
+          "isRecurring": true,
+          "recurringPeriod": "MONTHLY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 31,
+          "recurringId": "card31",
+          "categoryId": "exp_other"
+        }
+      ],
+      "contributions": [],
+      "expected": {
+        "snapshot": {
+          "income": 0,
+          "expense": 0,
+          "unpaidCount": 1,
+          "unpaidReserve": 1200,
+          "savingsFromBudget": 0,
+          "safeToSpend": -1200
+        },
+        "upcoming": [
+          {
+            "key": "card31",
+            "due": "2027-02-28"
+          }
+        ],
+        "autoRecordIds": []
+      }
+    },
+    {
+      "name": "month_end_31_autorecord_feb28",
+      "description": "Aynı plan, bugün 28 Şubat 18:00: vade bugün (gün 0) ve otomatik kayıt 28 Şubat için üretilir. Özet otomatik kayıt eklenmeden önceki veridir.",
+      "budgetStartDay": 1,
+      "now": "2027-02-28 18:00",
+      "horizonDays": 7,
+      "transactions": [
+        {
+          "id": "card_jan",
+          "type": "EXPENSE",
+          "amount": 1200,
+          "timestamp": "2027-01-31 10:00",
+          "isRecurring": true,
+          "recurringPeriod": "MONTHLY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 31,
+          "recurringId": "card31",
+          "categoryId": "exp_other"
+        }
+      ],
+      "contributions": [],
+      "expected": {
+        "snapshot": {
+          "income": 0,
+          "expense": 0,
+          "unpaidCount": 1,
+          "unpaidReserve": 1200,
+          "savingsFromBudget": 0,
+          "safeToSpend": -1200
+        },
+        "upcoming": [
+          {
+            "key": "card31",
+            "due": "2027-02-28"
+          }
+        ],
+        "autoRecordIds": [
+          "auto_card31_20270228"
+        ]
+      }
+    },
+    {
+      "name": "daily_recurring",
+      "description": "Günlük plan 5 Aralıkta başladı, 5-6-7 Aralık kayıtlı. Bugün 10 Aralık: dönemde 27 beklenen, 24 ödenmemiş; 8, 9, 10 Aralık otomatik eklenir.",
+      "budgetStartDay": 1,
+      "now": "2026-12-10 12:00",
+      "horizonDays": 3,
+      "transactions": [
+        {
+          "id": "coffee_5",
+          "type": "EXPENSE",
+          "amount": 50,
+          "timestamp": "2026-12-05 08:00",
+          "isRecurring": true,
+          "recurringPeriod": "DAILY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": "coffee",
+          "categoryId": "exp_food"
+        },
+        {
+          "id": "coffee_6",
+          "type": "EXPENSE",
+          "amount": 50,
+          "timestamp": "2026-12-06 08:00",
+          "isRecurring": true,
+          "recurringPeriod": "DAILY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": "coffee",
+          "categoryId": "exp_food"
+        },
+        {
+          "id": "coffee_7",
+          "type": "EXPENSE",
+          "amount": 50,
+          "timestamp": "2026-12-07 08:00",
+          "isRecurring": true,
+          "recurringPeriod": "DAILY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": "coffee",
+          "categoryId": "exp_food"
+        }
+      ],
+      "contributions": [],
+      "expected": {
+        "snapshot": {
+          "income": 0,
+          "expense": 150,
+          "unpaidCount": 24,
+          "unpaidReserve": 1200,
+          "savingsFromBudget": 0,
+          "safeToSpend": -1350
+        },
+        "upcoming": [
+          {
+            "key": "coffee",
+            "due": "2026-12-10"
+          }
+        ],
+        "autoRecordIds": [
+          "auto_coffee_20261208",
+          "auto_coffee_20261209",
+          "auto_coffee_20261210"
+        ]
+      }
+    },
+    {
+      "name": "weekly_recurring",
+      "description": "Haftalık plan (Pazartesi = 2) Çarşamba 2 Aralıkta başladı. Başlangıç kaydı + Aralık Pazartesileri (7, 14, 21, 28) = 5 beklenen, 1 kayıtlı. Bugün 16 Aralık: 7 ve 14 Aralık otomatik; vade 21 Aralık.",
+      "budgetStartDay": 1,
+      "now": "2026-12-16 12:00",
+      "horizonDays": 7,
+      "transactions": [
+        {
+          "id": "gym_start",
+          "type": "EXPENSE",
+          "amount": 400,
+          "timestamp": "2026-12-02 09:00",
+          "isRecurring": true,
+          "recurringPeriod": "WEEKLY",
+          "recurringDayOfWeek": 2,
+          "recurringDayOfMonth": 1,
+          "recurringId": "gym",
+          "categoryId": "exp_other"
+        }
+      ],
+      "contributions": [],
+      "expected": {
+        "snapshot": {
+          "income": 0,
+          "expense": 400,
+          "unpaidCount": 4,
+          "unpaidReserve": 1600,
+          "savingsFromBudget": 0,
+          "safeToSpend": -2000
+        },
+        "upcoming": [
+          {
+            "key": "gym",
+            "due": "2026-12-21"
+          }
+        ],
+        "autoRecordIds": [
+          "auto_gym_20261207",
+          "auto_gym_20261214"
+        ]
+      }
+    },
+    {
+      "name": "from_budget_false_contribution",
+      "description": "fromBudget false katkı harcanabilir tutardan düşmez; önceki dönemin katkısı da sayılmaz.",
+      "budgetStartDay": 1,
+      "now": "2027-01-15 12:00",
+      "horizonDays": 7,
+      "transactions": [
+        {
+          "id": "salary",
+          "type": "INCOME",
+          "amount": 25000,
+          "timestamp": "2027-01-02 09:00",
+          "isRecurring": false,
+          "recurringPeriod": null,
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": null,
+          "categoryId": "inc_salary"
+        },
+        {
+          "id": "shopping",
+          "type": "EXPENSE",
+          "amount": 3000.5,
+          "timestamp": "2027-01-05 16:00",
+          "isRecurring": false,
+          "recurringPeriod": null,
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": null,
+          "categoryId": "exp_other"
+        }
+      ],
+      "contributions": [
+        {
+          "id": "c_budget",
+          "amount": 1000,
+          "timestamp": "2027-01-03 10:00",
+          "fromBudget": true
+        },
+        {
+          "id": "c_outside",
+          "amount": 2000,
+          "timestamp": "2027-01-04 10:00",
+          "fromBudget": false
+        },
+        {
+          "id": "c_prev",
+          "amount": 700,
+          "timestamp": "2026-12-28 10:00",
+          "fromBudget": true
+        }
+      ],
+      "expected": {
+        "snapshot": {
+          "income": 25000,
+          "expense": 3000.5,
+          "unpaidCount": 0,
+          "unpaidReserve": 0,
+          "savingsFromBudget": 1000,
+          "safeToSpend": 20999.5
+        },
+        "upcoming": [],
+        "autoRecordIds": []
+      }
+    },
+    {
+      "name": "future_period_plan",
+      "description": "Gelecek dönem: 5 Ocak tarihli aylık plan ve Ocak kayıtları bu dönemi (Aralık) etkilemez; Ocak vadesi kaydın kendisiyle ödenmiş, sıradaki 5 Şubat.",
+      "budgetStartDay": 1,
+      "now": "2026-12-10 12:00",
+      "horizonDays": 60,
+      "transactions": [
+        {
+          "id": "ins_jan",
+          "type": "EXPENSE",
+          "amount": 900,
+          "timestamp": "2027-01-05 10:00",
+          "isRecurring": true,
+          "recurringPeriod": "MONTHLY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 5,
+          "recurringId": "insurance",
+          "categoryId": "exp_other"
+        },
+        {
+          "id": "future_exp",
+          "type": "EXPENSE",
+          "amount": 250,
+          "timestamp": "2027-01-03 12:00",
+          "isRecurring": false,
+          "recurringPeriod": null,
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": null,
+          "categoryId": "exp_other"
+        },
+        {
+          "id": "future_inc",
+          "type": "INCOME",
+          "amount": 4000,
+          "timestamp": "2027-01-01 09:00",
+          "isRecurring": false,
+          "recurringPeriod": null,
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": null,
+          "categoryId": "inc_salary"
+        },
+        {
+          "id": "dec_exp",
+          "type": "EXPENSE",
+          "amount": 120,
+          "timestamp": "2026-12-09 12:00",
+          "isRecurring": false,
+          "recurringPeriod": null,
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": null,
+          "categoryId": "exp_other"
+        }
+      ],
+      "contributions": [
+        {
+          "id": "c_future",
+          "amount": 400,
+          "timestamp": "2027-01-02 10:00",
+          "fromBudget": true
+        }
+      ],
+      "expected": {
+        "snapshot": {
+          "income": 0,
+          "expense": 120,
+          "unpaidCount": 0,
+          "unpaidReserve": 0,
+          "savingsFromBudget": 0,
+          "safeToSpend": -120
+        },
+        "upcoming": [
+          {
+            "key": "insurance",
+            "due": "2027-02-05"
+          }
+        ],
+        "autoRecordIds": []
+      }
+    },
+    {
+      "name": "recurring_income_autorecord",
+      "description": "Tekrarlayan gelir (ayın 1i) otomatik kaydedilir ama yaklaşan ödemelerde ve ödenmemiş rezervde yer almaz.",
+      "budgetStartDay": 1,
+      "now": "2026-12-03 12:00",
+      "horizonDays": 30,
+      "transactions": [
+        {
+          "id": "salary_nov",
+          "type": "INCOME",
+          "amount": 30000,
+          "timestamp": "2026-11-01 09:00",
+          "isRecurring": true,
+          "recurringPeriod": "MONTHLY",
+          "recurringDayOfWeek": 1,
+          "recurringDayOfMonth": 1,
+          "recurringId": "salary",
+          "categoryId": "inc_salary"
+        }
+      ],
+      "contributions": [],
+      "expected": {
+        "snapshot": {
+          "income": 0,
+          "expense": 0,
+          "unpaidCount": 0,
+          "unpaidReserve": 0,
+          "savingsFromBudget": 0,
+          "safeToSpend": 0
+        },
+        "upcoming": [],
+        "autoRecordIds": [
+          "auto_salary_20261201"
+        ]
+      }
+    }
+  ]
+}
