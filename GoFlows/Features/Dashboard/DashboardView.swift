@@ -62,6 +62,7 @@ struct DashboardView: View {
             // Boş alana dokununca seçim kalkar.
             .background(Color.clear.contentShape(Rectangle()).onTapGesture { clearSelection() })
         }
+        .coordinateSpace(name: Self.scrollSpace)
         .scrollDisabled(draggingId != nil)
         .background(GFColor.background.ignoresSafeArea())
         .sensoryFeedback(.impact(weight: .medium), trigger: draggingId) { _, new in new != nil }
@@ -127,9 +128,16 @@ struct DashboardView: View {
                     removeBadge(card)
                 }
             }
-            .overlay(alignment: .top) {
+            .overlay {
                 if isSelected && draggingId == nil {
-                    sizeButton(card)
+                    // Android `EditSizePopup`: düğme kartın üstüne konur; görünen alanın tepesinde yer yoksa
+                    // (ör. ilk satırda üst çubuğun altına kaçacaksa) kartın altına.
+                    GeometryReader { proxy in
+                        let roomAbove = proxy.frame(in: .named(Self.scrollSpace)).minY >= Self.sizeButtonRoom
+                        sizeButton(card)
+                            .position(x: proxy.size.width / 2,
+                                      y: roomAbove ? -Self.sizeButtonRoom / 2 : proxy.size.height + Self.sizeButtonRoom / 2)
+                    }
                 }
             }
             .scaleEffect(isDragging ? 1.03 : (isSelected ? 0.9 : 1))
@@ -203,8 +211,12 @@ struct DashboardView: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
-        .offset(y: -44)
     }
+
+    /// Büyüt/Küçült düğmesinin kart dışında kapladığı yükseklik (düğme ~32 + 8 boşluk + pay).
+    private static let sizeButtonRoom: CGFloat = 44
+    /// Kaydırma alanının görünen çerçevesi; kartın ekrandaki yerini (üst boşluğu) ölçmek için.
+    private static let scrollSpace = "dashboardScroll"
 
     /// Uzun basma tamamlandı (Android `onDragStart`): kart seçilir, sürükleme başlar.
     private func startDrag(_ card: DashboardCardItem, at location: CGPoint?) {
@@ -310,13 +322,12 @@ struct DashboardView: View {
                                           height: { index, _ in height(of: cards[index]) }).frames
     }
 
-    /// Market fiyatları kartı geniş hâlde üç ürün satırı gösterdiği için daha uzundur.
+    /// Kart yükseklikleri Android `DashboardCardItem` ile aynı (b379dab): geniş 142, dar 120. Bütçe kartı daha
+    /// uzundur (geniş 172: başlık, net akış, gelir/gider; dar 136: dört satır). Ürünler kartı "Yakında" olduğu
+    /// için ürün satırı göstermez, özel yüksekliği yoktur.
     private static func height(of card: DashboardCardItem) -> CGFloat {
-        if card.type == .marketPrices && card.isExpanded { return 196 }
-        // Bütçe kartı net akış ve kullanılabilir tutar için daha uzundur; 186'da "Kullanılabilir" satırı
-        // kesiliyordu (Android c5b7784: geniş 216, dar 136).
-        if card.type == .budget { return card.isExpanded ? 216 : 136 }
-        return card.isExpanded ? 142 : 128
+        if card.type == .budget { return card.isExpanded ? 172 : 136 }
+        return card.isExpanded ? 142 : 120
     }
 
     private func toggle(_ card: DashboardCardItem, _ keyPath: WritableKeyPath<DashboardCardItem, Bool>) {
@@ -496,7 +507,8 @@ struct DashboardFigures {
             $0.type == .EXPENSE && BudgetPeriod.yearMonth(of: $0.timestampMillis) == current
         }
         let limits = store.categoryLimits
-        let trackedSpent = monthExpenses.filter { limits[$0.category] != nil }.reduce(0) { $0 + $1.amount }
+        // Kendi kategorilerin harcaması "Diğer" limitine sayılmaz (Android `DashboardScreen`, Bütçe ekranıyla aynı).
+        let trackedSpent = monthExpenses.filter { !$0.isCustomCategory && limits[$0.category] != nil }.reduce(0) { $0 + $1.amount }
         let upcoming = store.upcomingPayments
         let (total, approximate) = store.accountsTotal
 
@@ -579,6 +591,7 @@ private struct DashboardCardView: View {
         let netText = formatSignedBalance(net, currency: figures.mainCurrency)
         let availableColor = figures.availableToSpend < 0 ? GFColor.red : GFColor.textPrimary
         let availableText = formatSignedBalance(figures.availableToSpend, currency: figures.mainCurrency)
+        // Geniş kartta "Kullanılabilir" satırı yok (Android b379dab); dar kart dört satırıyla kalır.
         if card.isExpanded {
             VStack(spacing: 8) {
                 Text(L("butce")).font(.system(size: 17, weight: .bold)).foregroundStyle(GFColor.textPrimary)
@@ -597,10 +610,6 @@ private struct DashboardCardView: View {
                         Text(L("gider")).font(.caption).foregroundStyle(GFColor.textSecondary)
                         Text(Money.format(figures.monthlyExpense)).font(.system(size: 16, weight: .bold)).foregroundStyle(GFColor.red)
                     }
-                }
-                HStack(spacing: 6) {
-                    Text(L("kullanilabilir")).font(.caption).foregroundStyle(GFColor.textSecondary)
-                    Text(availableText).font(.system(size: 13, weight: .semibold)).foregroundStyle(availableColor).lineLimit(1)
                 }
             }
             .padding(16)
@@ -705,7 +714,7 @@ private struct MarketPricesCardContent: View {
         .saturation(0.35)
         .opacity(0.45)
         .overlay {
-            Text(L("ios_coming_soon"))
+            Text(L("products_coming_soon"))
                 .font(.system(size: expanded ? 15 : 13, weight: .bold))
                 .foregroundStyle(GFColor.textPrimary)
                 .padding(.horizontal, 14)
@@ -715,7 +724,7 @@ private struct MarketPricesCardContent: View {
                 .shadow(color: .black.opacity(0.25), radius: 6, y: 2)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L("products_title") + ", " + L("ios_coming_soon"))
+        .accessibilityLabel(L("products_title") + ", " + L("products_coming_soon"))
         .accessibilityAddTraits(.isStaticText)
     }
 }
@@ -791,23 +800,31 @@ private struct CardManagerView: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(store.dashboardCards) { card in
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(card.type.title).font(.body.weight(.semibold))
-                            Text(card.type.description).font(.caption).foregroundStyle(GFColor.textSecondary)
+                Section {
+                    ForEach(store.dashboardCards) { card in
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(card.type.title).font(.body.weight(.semibold))
+                                Text(card.type.description).font(.caption).foregroundStyle(GFColor.textSecondary)
+                            }
+                            Spacer()
+                            Toggle("", isOn: binding(for: card)).labelsHidden()
                         }
-                        Spacer()
-                        Toggle("", isOn: binding(for: card)).labelsHidden()
+                        .listRowBackground(GFColor.card)
                     }
-                    .listRowBackground(GFColor.card)
+                    .onMove { from, to in store.dashboardCards.move(fromOffsets: from, toOffset: to) }
+                } header: {
+                    // Android `CardManagerSheetContent` açıklaması.
+                    Text(L("gorunmesini_istedigin_kartlari"))
+                        .font(.footnote)
+                        .foregroundStyle(GFColor.textSecondary)
+                        .textCase(nil)
                 }
-                .onMove { from, to in store.dashboardCards.move(fromOffsets: from, toOffset: to) }
             }
             .environment(\.editMode, .constant(.active))
             .scrollContentBackground(.hidden)
             .background(GFColor.surface)
-            .navigationTitle(L("kartlari_duzenle"))
+            .navigationTitle(L("ana_ekran_kartlarini_yonet"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
