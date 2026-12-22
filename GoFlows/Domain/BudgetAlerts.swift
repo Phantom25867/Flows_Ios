@@ -15,6 +15,24 @@ enum BudgetAlerts {
 
     static func periodTag(_ period: YearMonth) -> String { "\(period.year)-\(period.month)" }
 
+    /// Dönem harcaması (Android `BudgetCalculations.periodSpending`). Kategori limitleri Bütçe ekranındaki gibi
+    /// yalnızca yerleşik kategorilere sayılır: kendi kategorilerin harcaması "Diğer" limitine eklenmez.
+    /// Toplam ise aylık sınır kartı gibi tüm giderleri kapsar. Bütçe ekranı, Genel Bakış ve bildirim bunu kullanır.
+    struct PeriodSpending: Equatable {
+        let byCategory: [TransactionCategory: Double]
+        let total: Double
+    }
+
+    static func periodSpending(transactions: [TransactionItem], period: YearMonth) -> PeriodSpending {
+        var byCategory: [TransactionCategory: Double] = [:]
+        var total = 0.0
+        for item in transactions where item.type == .EXPENSE && BudgetPeriod.yearMonth(of: item.timestampMillis) == period {
+            total += item.amount
+            if !item.isCustomCategory { byCategory[item.category, default: 0] += item.amount }
+        }
+        return PeriodSpending(byCategory: byCategory, total: total)
+    }
+
     /// Gönderilecek uyarılar ve saklanacak yeni işaret kümesi. Önceki dönemlerin işaretleri atılır.
     static func evaluate(
         transactions: [TransactionItem],
@@ -25,10 +43,8 @@ enum BudgetAlerts {
     ) -> (alerts: [Alert], marks: Set<String>) {
         let tag = periodTag(period)
         var marks = notified.filter { $0.contains("|\(tag)|") }
-        var spentByCategory: [TransactionCategory: Double] = [:]
-        for item in transactions where item.type == .EXPENSE && BudgetPeriod.yearMonth(of: item.timestampMillis) == period {
-            spentByCategory[item.category, default: 0] += item.amount
-        }
+        let spending = periodSpending(transactions: transactions, period: period)
+        let spentByCategory = spending.byCategory
         var alerts: [Alert] = []
         for (category, limit) in limits.sorted(by: { $0.key.id < $1.key.id }) where limit > 0 {
             let spent = spentByCategory[category] ?? 0
@@ -43,7 +59,7 @@ enum BudgetAlerts {
         }
         // Aylık toplam bütçe: aynı %80 ve %100 eşikleri, dönem başına birer kez.
         if monthlyLimit > 0 {
-            let spent = spentByCategory.values.reduce(0, +)
+            let spent = spending.total
             let threshold = spent >= monthlyLimit ? 100 : (spent >= monthlyLimit * 0.8 ? 80 : 0)
             let mark = "TOTAL|\(tag)|\(threshold)"
             if threshold > 0, !marks.contains(mark) {
@@ -54,4 +70,11 @@ enum BudgetAlerts {
         }
         return (alerts, marks)
     }
+}
+
+extension TransactionItem {
+    /// Kullanıcının kendi adıyla eklediği kategoriye ait kayıt (Android `isCustomCategory`): özel kategori kimlikleri
+    /// "custom_" ile başlar. Bu kayıtlar yerleşik "Diğer" (GENERAL) kategorisiyle saklansa da o kategorinin
+    /// limitine sayılmaz. Kategori silinmiş olsa da kimlik özel kalır.
+    var isCustomCategory: Bool { categoryId.hasPrefix("custom_") }
 }
