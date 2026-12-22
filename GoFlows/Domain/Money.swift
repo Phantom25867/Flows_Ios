@@ -120,39 +120,9 @@ enum Money {
     /// - Tek ayraç bir kez geçiyorsa: [locale]'in ondalık ayracıysa ondalıktır. Değilse ve ardından tam 3 rakam,
     ///   önünde 1–3 rakam varsa binliktir; Türkiye/Brezilya'da "1.500" → 1500, ABD/İngiltere'de "1,500" → 1500.
     ///   Aksi hâlde ondalıktır ("12.5" → 12,5).
-    /// Para birimi sembolleri ("R$", "zł", "£") ve boşluk türleri (NBSP, dar NBSP) yok sayılır.
+    /// Para birimi sembolleri ve kodları ("R$", "zł", "£", "100 PLN") ile boşluk türleri (NBSP, dar NBSP) yok sayılır.
     static func parseInput(_ raw: String, allowZero: Bool = false, locale: Locale = MoneyPreferences.locale) -> Double? {
-        var cleaned = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        for token in inputIgnoredTokens { cleaned = cleaned.replacingOccurrences(of: token, with: "") }
-        if cleaned.isEmpty { return nil }
-
-        let normalized: String
-        let lastComma = cleaned.lastIndex(of: ",")
-        let lastDot = cleaned.lastIndex(of: ".")
-        if let comma = lastComma, let dot = lastDot {
-            normalized = comma > dot
-                ? cleaned.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
-                : cleaned.replacingOccurrences(of: ",", with: "")
-        } else if lastComma != nil || lastDot != nil {
-            let separator: Character = lastComma != nil ? "," : "."
-            let decimalSeparator = locale.decimalSeparator ?? "."
-            let parts = cleaned.split(separator: separator, omittingEmptySubsequences: false)
-            let integerPart = String(parts.first ?? "")
-            let fractionPart = String(parts.last ?? "")
-            let isGrouping = parts.count > 2 ||
-                (String(separator) != decimalSeparator &&
-                 fractionPart.count == 3 && fractionPart.allSatisfy { $0.isASCII && $0.isNumber } &&
-                 integerPart.range(of: #"^[1-9][0-9]{0,2}$"#, options: .regularExpression) != nil)
-            normalized = isGrouping
-                ? cleaned.replacingOccurrences(of: String(separator), with: "")
-                : cleaned.replacingOccurrences(of: String(separator), with: ".")
-        } else {
-            normalized = cleaned
-        }
-
-        // Yalnızca rakam ve tek nokta kabul edilir (Kotlin toBigDecimalOrNull ile aynı katılık).
-        guard normalized.range(of: #"^[0-9]*\.?[0-9]+$|^[0-9]+\.$"#, options: .regularExpression) != nil,
-              let value = Decimal(string: normalized, locale: Locale(identifier: "en_US_POSIX")) else { return nil }
+        guard let value = decimal(from: stripMarks(raw), locale: locale) else { return nil }
         if value < 0 || (!allowZero && value == 0) { return nil }
         // Yuvarlama ondalık sayı üzerinde yapılır (10.005 → 10.01); Double'a çevirip yuvarlamak 10.00 verir.
         let handler = NSDecimalNumberHandler(
@@ -164,11 +134,67 @@ enum Money {
         return rounded
     }
 
-    /// Tutar girişinde yok sayılan semboller ve boşluklar; uzun semboller önce silinir ("R$" "R"den önce).
-    private static let inputIgnoredTokens: [String] = {
-        let symbols = AppCurrency.allCases.map(\.symbol) + ["TL"]
-        let spaces = ["\u{00A0}", "\u{202F}", "\u{2009}", "\u{2007}", " ", "'", "\u{2019}"]
-        return symbols.sorted { $0.count > $1.count } + spaces
+    /// Birim fiyat girişi (Android `parsePriceInput`): tutar alanı gibi ülkenin binlik ayracını tanır
+    /// (Türkiye "60.000" → 60000), kripto fiyatları için 8 ondalığa kadar korur.
+    static func parsePriceInput(_ raw: String, locale: Locale = MoneyPreferences.locale) -> Double? {
+        guard let value = decimal(from: stripSpacing(raw), locale: locale), value > 0 else { return nil }
+        let handler = NSDecimalNumberHandler(
+            roundingMode: .plain, scale: 8,
+            raiseOnExactness: false, raiseOnOverflow: false, raiseOnUnderflow: false, raiseOnDivideByZero: false
+        )
+        let rounded = nearestDouble(NSDecimalNumber(decimal: value).rounding(accordingToBehavior: handler))
+        return rounded.isFinite && rounded > 0 ? rounded : nil
+    }
+
+    /// Ayraçları çözülmüş metnin ondalık değeri; sayı değilse nil.
+    private static func decimal(from cleaned: String, locale: Locale) -> Decimal? {
+        guard !cleaned.isEmpty else { return nil }
+        let normalized = normalizeSeparators(cleaned, locale: locale)
+        // Yalnızca rakam ve tek nokta kabul edilir (Kotlin toBigDecimalOrNull ile aynı katılık).
+        guard normalized.range(of: #"^[0-9]*\.?[0-9]+$|^[0-9]+\.$"#, options: .regularExpression) != nil else { return nil }
+        return Decimal(string: normalized, locale: Locale(identifier: "en_US_POSIX"))
+    }
+
+    /// "1.234,56", "1,234.56", "60.000" gibi metni nokta ondalıklı sade sayıya çevirir (kurallar: `parseInput`).
+    private static func normalizeSeparators(_ cleaned: String, locale: Locale) -> String {
+        let lastComma = cleaned.lastIndex(of: ",")
+        let lastDot = cleaned.lastIndex(of: ".")
+        if let comma = lastComma, let dot = lastDot {
+            return comma > dot
+                ? cleaned.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: ".")
+                : cleaned.replacingOccurrences(of: ",", with: "")
+        }
+        guard lastComma != nil || lastDot != nil else { return cleaned }
+        let separator: Character = lastComma != nil ? "," : "."
+        let decimalSeparator = locale.decimalSeparator ?? "."
+        let parts = cleaned.split(separator: separator, omittingEmptySubsequences: false)
+        let integerPart = String(parts.first ?? "")
+        let fractionPart = String(parts.last ?? "")
+        let isGrouping = parts.count > 2 ||
+            (String(separator) != decimalSeparator &&
+             fractionPart.count == 3 && fractionPart.allSatisfy { $0.isASCII && $0.isNumber } &&
+             integerPart.range(of: #"^[1-9][0-9]{0,2}$"#, options: .regularExpression) != nil)
+        return cleaned.replacingOccurrences(of: String(separator), with: isGrouping ? "" : ".")
+    }
+
+    /// Para birimi işaretlerini ve boşlukları atar.
+    private static func stripMarks(_ raw: String) -> String {
+        let withoutMarks = raw.replacingOccurrences(of: currencyMarks, with: "", options: [.regularExpression, .caseInsensitive])
+        return stripSpacing(withoutMarks)
+    }
+
+    /// Binlik ayracı olarak kullanılan boşluk ve kesme işaretlerini atar (İsviçre: 60’000.00).
+    private static func stripSpacing(_ raw: String) -> String {
+        raw.trimmingCharacters(in: .whitespacesAndNewlines).filter { !spacing.contains($0) }
+    }
+
+    private static let spacing: Set<Character> = ["\u{00A0}", "\u{202F}", "\u{2009}", "\u{2007}", " ", "'", "\u{2019}"]
+
+    /// Bütün sembol ve kodlar; uzun işaretler önce denenir ki "R$" içindeki "$" ayrı kalmasın.
+    private static let currencyMarks: String = {
+        let marks = Set(AppCurrency.allCases.flatMap { [$0.symbol, $0.code] } + ["TL", "zl"])
+        let sorted = marks.sorted { $0.count != $1.count ? $0.count > $1.count : $0 < $1 }
+        return sorted.map { NSRegularExpression.escapedPattern(for: $0) }.joined(separator: "|") + #"|\p{Sc}"#
     }()
 
     /// Yüzdeyi arayüz dilinin kuralıyla yazar: tr "%42", en "42%", fr "42 %".

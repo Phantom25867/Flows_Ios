@@ -179,7 +179,8 @@ final class VoiceRecognizer {
     }
 }
 
-/// Sesle gider ekleme sayfası.
+/// Tam ekran sesle giriş (Android `VoiceInputOverlay`): söylenenler canlı yazılır, dalga ve mikrofon halkaları
+/// ses şiddetiyle büyür.
 struct VoiceInputView: View {
     let onResult: (String) -> Void
 
@@ -188,32 +189,56 @@ struct VoiceInputView: View {
     @State private var recognizer = VoiceRecognizer()
 
     var body: some View {
-        VStack(spacing: 24) {
-            Capsule().fill(GFColor.textMuted.opacity(0.4)).frame(width: 40, height: 5).padding(.top, 8)
-
+        VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(GFColor.textSecondary)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(L("kapat"))
+            }
             Text(headline)
-                .font(.headline)
-                .foregroundStyle(isError ? GFColor.red : GFColor.textPrimary)
+                .font(.system(size: isError ? 18 : 24, weight: .bold))
+                .foregroundStyle(GFColor.textPrimary)
                 .multilineTextAlignment(.center)
+                .padding(.top, 12)
+            if !isError {
+                Text(L("voice_prompt"))
+                    .font(.system(size: 14))
+                    .foregroundStyle(GFColor.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 8)
+            }
 
-            VoiceWave(level: recognizer.level, active: recognizer.phase == .listening)
-                .frame(height: 90)
-
-            Text(recognizer.transcript.isEmpty ? L("voice_prompt") : recognizer.transcript)
-                .font(recognizer.transcript.isEmpty ? .subheadline : .title3.weight(.semibold))
-                .foregroundStyle(recognizer.transcript.isEmpty ? GFColor.textMuted : GFColor.textPrimary)
+            Text(recognizer.transcript)
+                .font(.system(size: 26, weight: .medium))
+                .foregroundStyle(GFColor.textPrimary)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: 60)
-                .padding(.horizontal)
+                .lineLimit(4)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
 
+            VoiceWave(level: recognizer.level, active: isListening)
+                .frame(height: 120)
+                .accessibilityHidden(true)
+            VoiceMicButton(level: recognizer.level, isListening: isListening,
+                           isProcessing: recognizer.phase == .processing, isError: isError, action: micTapped)
+                .padding(.top, 16)
             actions
-            Spacer(minLength: 0)
+                .frame(minHeight: 56)
+                .padding(.vertical, 24)
         }
         .padding(.horizontal, 20)
-        .padding(.bottom, 20)
-        .background(GFColor.background.ignoresSafeArea())
-        .presentationDetents([.medium])
-        .presentationDragIndicator(.hidden)
+        .background {
+            ZStack {
+                GFColor.background
+                LinearGradient(colors: [GFColor.accent.opacity(0.10), .clear], startPoint: .top, endPoint: .center)
+            }
+            .ignoresSafeArea()
+        }
         .task {
             recognizer.onResult = { text in
                 dismiss()
@@ -223,6 +248,8 @@ struct VoiceInputView: View {
         }
         .onDisappear { recognizer.cancel() }
     }
+
+    private var isListening: Bool { recognizer.phase == .listening || recognizer.phase == .idle }
 
     private var isError: Bool {
         switch recognizer.phase {
@@ -240,71 +267,181 @@ struct VoiceInputView: View {
         }
     }
 
+    /// Dinlerken bitirir, hatada yeniden dener.
+    private func micTapped() {
+        switch recognizer.phase {
+        case .listening: recognizer.finish()
+        case .failed: retry()
+        default: break
+        }
+    }
+
+    private func retry() {
+        Task { await recognizer.start(locale: L10n.locale) }
+    }
+
     @ViewBuilder
     private var actions: some View {
         switch recognizer.phase {
-        case .listening:
-            Button(L("voice_finish")) { recognizer.finish() }
-                .buttonStyle(.borderedProminent).tint(GFColor.accent)
+        case .idle, .listening:
+            outlined(L("voice_finish"), color: GFColor.accent) { recognizer.finish() }
         case .failed:
             HStack(spacing: 12) {
-                Button(L("iptal")) { dismiss() }
-                    .buttonStyle(.bordered)
-                Button(L("tekrar_dene")) {
-                    Task { await recognizer.start(locale: L10n.locale) }
-                }
-                .buttonStyle(.borderedProminent).tint(GFColor.accent)
+                outlined(L("iptal"), color: GFColor.textSecondary) { dismiss() }
+                filled(L("tekrar_dene"), action: retry)
             }
         case .permissionNeeded:
-            Button(L("voice_open_settings")) {
-                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            HStack(spacing: 12) {
+                outlined(L("iptal"), color: GFColor.textSecondary) { dismiss() }
+                filled(L("voice_open_settings")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    dismiss()
+                }
             }
-            .buttonStyle(.borderedProminent).tint(GFColor.accent)
-        case .idle, .processing:
-            ProgressView().tint(GFColor.accent)
+        case .processing:
+            EmptyView()
         }
+    }
+
+    private func outlined(_ title: String, color: Color, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(color)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .overlay(Capsule().stroke(color.opacity(0.6)))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func filled(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(GFColor.onAccent)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .background(GFColor.accent, in: Capsule())
+        }
+        .buttonStyle(.plain)
     }
 }
 
-/// Ses seviyesine göre yükselen çubuklar.
-/// Hesaplar açık türlerle ayrı fonksiyonlarda yapılır; tek satırlık uzun ifade bazı Mac'lerde
+/// Mikrofon: dinlerken ses şiddetiyle büyüyen halkalar, işlenirken dönen gösterge, hatada kapalı mikrofon.
+private struct VoiceMicButton: View {
+    let level: Float
+    let isListening: Bool
+    let isProcessing: Bool
+    let isError: Bool
+    let action: () -> Void
+    @State private var breathe = false
+
+    var body: some View {
+        ZStack {
+            if isListening {
+                ring(scale: outerScale, opacity: 0.12)
+                ring(scale: innerScale, opacity: 0.22)
+            }
+            if isProcessing {
+                ProgressView().controlSize(.large).tint(GFColor.accent).offset(y: -66)
+            }
+            Button(action: action) {
+                Image(systemName: isError ? "mic.slash.fill" : "mic.fill")
+                    .font(.system(size: 34))
+                    .foregroundStyle(isError ? GFColor.textPrimary : GFColor.onAccent)
+                    .frame(width: 88, height: 88)
+                    .background(LinearGradient(colors: fillColors, startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
+            }
+            .buttonStyle(.plain)
+            .disabled(isProcessing)
+            .accessibilityLabel(isListening ? L("voice_finish") : L("tekrar_dene"))
+        }
+        .frame(width: 168, height: 168)
+        .animation(.easeOut(duration: 0.15), value: level)
+        .onAppear {
+            withAnimation(.linear(duration: 1.6).repeatForever(autoreverses: true)) { breathe = true }
+        }
+    }
+
+    private var fillColors: [Color] {
+        isError ? [GFColor.cardActive, GFColor.card] : [GFColor.accent, GFColor.accent.opacity(0.85)]
+    }
+
+    private var outerScale: CGFloat {
+        let base: CGFloat = breathe ? 1.08 : 1
+        return base + 0.55 * CGFloat(level)
+    }
+
+    private var innerScale: CGFloat {
+        let base: CGFloat = breathe ? 1.04 : 1
+        return base + 0.30 * CGFloat(level)
+    }
+
+    private func ring(scale: CGFloat, opacity: Double) -> some View {
+        Circle().fill(GFColor.accent.opacity(opacity)).frame(width: 96, height: 96).scaleEffect(scale)
+    }
+}
+
+/// Üç katmanlı sinüs dalgası: genlik ses şiddetiyle büyür, uçlar sönümlenir; sessizken ince bir dalga kalır.
+/// Hesaplar açık türlerle ayrı fonksiyonlarda yapılır; uzun ifadeler bazı Mac'lerde
 /// "unable to type-check this expression in reasonable time" hatası veriyordu.
 private struct VoiceWave: View {
     let level: Float
     let active: Bool
-    private let bars = 9
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private struct Layer {
+        let frequency: Double
+        let speed: Double
+        let amplitude: Double
+        let opacity: Double
+        let width: CGFloat
+    }
+
+    private static let layers = [
+        Layer(frequency: 1.6, speed: 1.0, amplitude: 1.0, opacity: 1.0, width: 3),
+        Layer(frequency: 2.3, speed: -1.4, amplitude: 0.7, opacity: 0.55, width: 2),
+        Layer(frequency: 3.2, speed: 1.9, amplitude: 0.45, opacity: 0.35, width: 1.5)
+    ]
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: !active)) { context in
-            waveBars(at: context.date.timeIntervalSinceReferenceDate)
-        }
-    }
-
-    private func waveBars(at time: Double) -> some View {
-        HStack(alignment: .center, spacing: 6) {
-            ForEach(0..<bars, id: \.self) { index in
-                Capsule()
-                    .fill(barColor)
-                    .frame(width: 8, height: barHeight(index: index, time: time))
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !active || reduceMotion)) { context in
+            // 1,4 saniyede bir tam tur.
+            let phase: Double = context.date.timeIntervalSinceReferenceDate * 2 * Double.pi / 1.4
+            Canvas { canvas, size in
+                let gradient = Gradient(colors: [GFColor.accent, GFColor.blue, GFColor.accent])
+                let shading = GraphicsContext.Shading.linearGradient(gradient, startPoint: .zero,
+                                                                    endPoint: CGPoint(x: size.width, y: 0))
+                for layer in Self.layers {
+                    var layerContext = canvas
+                    layerContext.opacity = layer.opacity
+                    layerContext.stroke(path(layer, size: size, phase: phase), with: shading,
+                                        style: StrokeStyle(lineWidth: layer.width, lineCap: .round))
+                }
             }
         }
-        .animation(.easeOut(duration: 0.12), value: level)
     }
 
-    private var barColor: Color {
-        let opacity: Double = active ? 0.9 : 0.35
-        return GFColor.accent.opacity(opacity)
-    }
-
-    /// Dinlemiyorken 10 pt; dinlerken ses seviyesi, çubuğun ortaya yakınlığı ve zamanla dalgalanan bir payla uzar.
-    private func barHeight(index: Int, time: Double) -> CGFloat {
-        guard active else { return 10 }
-        let position = Double(index)
-        let wave: Double = sin(time * 6.0 + position * 0.8) * 0.5 + 0.5
-        let middle: Double = Double(bars - 1) / 2.0
-        let center: Double = 1.0 - abs(position - middle) / Double(bars)
-        let loudness: Double = Double(level) * 70.0
-        let boost: Double = loudness * center * (0.5 + wave * 0.5)
-        return CGFloat(10.0 + boost)
+    private func path(_ layer: Layer, size: CGSize, phase: Double) -> Path {
+        let middle: Double = Double(size.height) / 2
+        let idle: Double = active ? 0.06 : 0.02
+        let strength: Double = idle + (1 - idle) * Double(level)
+        let amplitude: Double = middle * 0.9 * layer.amplitude * strength
+        var path = Path()
+        var x: Double = 0
+        let width = Double(size.width)
+        while x <= width + 4 {
+            let t: Double = width > 0 ? x / width * 2 - 1 : 0
+            // Ortada 1, kenarlarda 0 olan zarf.
+            let falloff: Double = 1 - t * t
+            let angle: Double = layer.frequency * Double.pi * t * 2 + phase * layer.speed
+            let y: Double = middle + amplitude * falloff * falloff * sin(angle)
+            let point = CGPoint(x: x, y: y)
+            if x == 0 { path.move(to: point) } else { path.addLine(to: point) }
+            x += 4
+        }
+        return path
     }
 }

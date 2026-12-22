@@ -89,7 +89,7 @@ struct SpendingSuggestionCard: View {
         let s = suggestion
         let pages = self.pages(s)
         let current = (position ?? 0) % Self.pageCount
-        VStack(alignment: .leading, spacing: 6) {
+        ZStack(alignment: .topTrailing) {
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(spacing: 0) {
                     ForEach(0..<Self.virtualPages, id: \.self) { index in
@@ -108,14 +108,16 @@ struct SpendingSuggestionCard: View {
                 ForEach(0..<Self.pageCount, id: \.self) { index in
                     Circle()
                         .fill(current == index ? GFColor.accent : GFColor.textSecondary.opacity(0.35))
-                        .frame(width: current == index ? 6 : 5, height: current == index ? 6 : 5)
+                        .frame(width: current == index ? 7 : 5, height: current == index ? 7 : 5)
                 }
             }
-            .frame(maxWidth: .infinity)
+            .frame(height: 14)
+            .accessibilityHidden(true)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .background(GFColor.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(GFColor.divider))
         // Akan yazı gibi: kullanıcı yakın zamanda kaydırmadıysa kart birkaç saniyede bir sola kayar.
         .task(id: reduceMotion) {
             guard !reduceMotion else { return }
@@ -131,17 +133,16 @@ struct SpendingSuggestionCard: View {
     }
 
     private func pageView(_ page: Page) -> some View {
-        // Sade görünüm: başlık ve tutar tek satırda, altında küçük grafik. Her satır tek satıra
+        // Sade görünüm: başlık (sağında sayfa noktaları), altında tutar ve küçük grafik. Her satır tek satıra
         // sabitlendiği için üç sayfa (ve ay/dil değişince) kart hep aynı boyda kalır.
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(page.title).font(.caption).foregroundStyle(GFColor.textSecondary)
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 4)
-                Text(page.amount).font(.system(size: 17, weight: .bold)).foregroundStyle(GFColor.textPrimary)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-            }
+        VStack(alignment: .leading, spacing: 2) {
+            Text(page.title).font(.system(size: 11)).foregroundStyle(GFColor.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.8)
+                .padding(.trailing, 40)
+            Text(page.amount).font(.system(size: 18, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.7)
             SpendingBarChart(bars: page.bars, reference: page.reference, label: page.label)
+                .padding(.top, 6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -170,14 +171,14 @@ private struct SpendingBarChart: View {
         let maxValue = self.maxValue
         VStack(alignment: .leading, spacing: 3) {
             ZStack(alignment: .bottom) {
-                HStack(alignment: .bottom, spacing: 6) {
+                HStack(alignment: .bottom, spacing: 8) {
                     ForEach(bars.indices, id: \.self) { i in
                         let bar = bars[i]
                         GeometryReader { geo in
                             ZStack(alignment: .bottom) {
-                                RoundedRectangle(cornerRadius: 4).fill(GFColor.textSecondary.opacity(0.12))
+                                RoundedRectangle(cornerRadius: 6).fill(GFColor.textSecondary.opacity(0.12))
                                 if bar.spent > 0 {
-                                    RoundedRectangle(cornerRadius: 4)
+                                    RoundedRectangle(cornerRadius: 6)
                                         .fill(color(bar).opacity(bar.isCurrent ? 1 : 0.55))
                                         .frame(height: max(geo.size.height * min(bar.spent / maxValue, 1), 3))
                                 }
@@ -196,9 +197,9 @@ private struct SpendingBarChart: View {
                     }
                 }
             }
-            .frame(height: 36)
+            .frame(height: 44)
 
-            HStack(spacing: 6) {
+            HStack(spacing: 8) {
                 ForEach(bars.indices, id: \.self) { i in
                     let bar = bars[i]
                     Text(label(bar))

@@ -30,7 +30,7 @@ bildirim_izni_kapali	Les notifications sont désactivées
 uyarilarin_telefonuna_gelmesi	Autorisez les alertes sur votre téléphone
 izin_ver	Autoriser
 butce_siniri_uyarilari	Alertes de budget
-kategori_limitinin_80_ine	Être averti à 80% d'une limite de catégorie et en cas de dépassement
+kategori_limitinin_80_ine	Être averti à 80 % d'une limite de catégorie ou du budget mensuel total, puis en cas de dépassement
 odeme_hatirlaticilari	Rappels de paiement
 sabit_odemeler_vadesinden_gun#one	Les paiements récurrents sont rappelés %1$s jour avant l'échéance
 sabit_odemeler_vadesinden_gun#other	Les paiements récurrents sont rappelés %1$s jours avant l'échéance
@@ -41,7 +41,7 @@ gun	Jour %1$s
 butce_donem_baslangici	Début de la période budgétaire
 aylik_butce_dongusunun_basladigi	Jour où commence votre cycle budgétaire mensuel
 yaklasan_odemeler	Paiements à venir
-odemeler_karti_ve_hatirlaticilar	Horizon de la carte Paiements et des rappels
+odemeler_karti_ve_hatirlaticilar	Jusqu'où regardent la carte d'accueil et les rappels
 gizlilik	Confidentialité
 gizli	Masqué
 gorunur	Visible
@@ -61,7 +61,7 @@ csv_olusturulamadi	Impossible de créer le CSV.
 hesap	Compte
 verileri_sifirla_veya_oturumu	Réinitialiser les données ou se déconnecter
 tum_verileri_sifirla	Réinitialiser toutes les données
-tum_islemleri_limitleri_ve	Effacer toutes les opérations, limites et économies
+tum_islemleri_limitleri_ve	Effacer toutes les opérations, comptes, investissements, limites et économies
 hesaptan_cikis_yap	Se déconnecter
 oturumu_kapat_ve_giris	Se déconnecter et revenir à l'écran de connexion
 cikis_yapmak_istiyor_musunuz	Voulez-vous vraiment vous déconnecter ?
@@ -82,7 +82,7 @@ en_yakin_7_gunu	Afficher les 7 prochains jours
 tum_ay	Tout le mois
 tum_yaklasan_odemeleri_goster	Afficher tous les paiements à venir
 verileri_sifirla	Réinitialiser les données ?
-tum_islemler_birikimler_ve	Toutes les opérations, économies et limites de catégorie seront supprimées. Cette action est irréversible.
+tum_islemler_birikimler_ve	Toutes les opérations, comptes, investissements, économies et limites seront supprimés. Cette action est irréversible.
 devam_et	Continuer
 son_onay	Confirmation finale
 silme_islemini_onayliyor_musunuz	Confirmez-vous la suppression ?
@@ -112,15 +112,15 @@ genislet	Développer
 butce	Budget
 aylik_gelir_gider_ve	Revenus, dépenses et budget restant du mois
 birikim	Épargne
-hedeflenen_birikim_ve_kumbara	Objectif d'épargne et tirelire
-odemeler	Paiements
-yaklasan_faturalar_ve_sabit	Factures à venir et paiements récurrents
-kartlarim	Mes cartes
+hedeflenen_birikim_ve_kumbara	Montant épargné et progression vers ton objectif
+odemeler	Paiements à venir
+yaklasan_faturalar_ve_sabit	Paiements récurrents à venir
+kartlarim	Dépenses par carte de crédit
 bu_ay_kredi_kartiyla	Dépenses par carte de crédit ce mois-ci
 kategori_limitleri	Limites par catégorie
 market_yakit_ve_fatura	Plafonds pour courses, carburant et factures
-finansal_hedefler	Objectifs financiers
-kisa_ve_uzun_vadeli	Objectifs d'épargne à court et long terme
+finansal_hedefler	Objectif d'épargne
+kisa_ve_uzun_vadeli	Où tu en es de ton objectif d'épargne
 kredi_karti	Carte de crédit
 banka_karti	Carte de débit
 nakit	Espèces
@@ -129,7 +129,7 @@ tumu	Tout
 gelirler	Revenus
 giderler	Dépenses
 ai_fisli	Tickets IA
-sabit_tekrarlayan	Fixe / Récurrent
+sabit_tekrarlayan	Récurrent
 aylik_gorunum	Vue mensuelle
 son_6_ay_trend	Tendance sur 6 mois
 bugun	Aujourd'hui
@@ -151,7 +151,7 @@ kurlar_guncelleniyor	Mise à jour des taux…
 kurlar_alinamadi_internet_baglan	Taux indisponibles · Vérifiez votre connexion Internet
 kurlar_henuz_alinmadi	Taux pas encore récupérés
 son_guncelleme_basarisiz	 · Échec de la dernière mise à jour
-guncellendi_kaynak	Mis à jour : %1$s · Source : %2$s%3$s
+guncellendi_kaynak	Mis à jour : %1$s%2$s
 para_birimi_de_degissin	Changer aussi la devise ?
 icin_yaygin_para_birimi	La devise habituelle pour %1$s est %2$s (%3$s).
 ana_para_birimini_yapmak	Voulez-vous faire de %1$s votre devise principale ?
@@ -229,7 +229,7 @@ bu_ayki_mevcut_harcama	Dépensé ce mois-ci : %1$s
 aylik_tavan_tutar	Plafond mensuel (%1$s)
 limiti_kaldir	Supprimer la limite
 limiti_kaydet	Enregistrer la limite
-sabit_planli_odemeler	Paiements fixes et prévus
+sabit_planli_odemeler	Paiements récurrents
 ilk_tekrarlayan_islemi_ekledigin	Vos paiements prévus apparaîtront ici dès que vous ajouterez une opération récurrente.
 her_gun	Tous les jours
 her	Chaque %1$s
@@ -237,7 +237,7 @@ ayin_gunu	Le %1$s du mois
 odeme	Payé : %1$s / %2$s
 tamamlandi	Terminé
 odeme_ekle	Ajouter un paiement
-kumbara_birikim_hedefi	Tirelire et objectif d'épargne
+kumbara_birikim_hedefi	Objectif d'épargne
 hedef_belirlenmedi	%1$s · Aucun objectif défini
 birikim_hedefini_duzenle	Modifier l'objectif d'épargne
 hedef_tamam	Objectif atteint
@@ -252,15 +252,15 @@ toplu_sil	Supprimer la sélection
 aciklama_kategori_veya_not	Rechercher une description, catégorie ou note...
 temizle	Effacer
 kategori_filtresi	Filtre de catégorie
-tekrarla	Répéter
+tekrarla	Ajouter à nouveau
 sil	Supprimer
 ai_fatura_ile_eklendi	Ajouté via ticket IA
-sabit_islem	Opération récurrente
+sabit_islem	Récurrent
 not_mevcut	Note jointe
 filtreye_uygun_islem_bulunamadi	Aucune opération ne correspond au filtre
 bu_donemde_henuz_islem	Aucune opération sur cette période
 arama_kelimesini_veya_secili	Effacez la recherche ou les filtres pour voir tous les enregistrements.
-genel_bakis_ekranindaki_gelir	Ajoutez des opérations avec les boutons Revenu (+) ou Dépense (-) de l'écran Aperçu.
+genel_bakis_ekranindaki_gelir	Ajoute une opération avec le bouton + au milieu de la barre du bas.
 filtreleri_temizle	Effacer les filtres
 kategoriye_gore_filtrele	Filtrer par catégorie
 tum_kategoriler	Toutes les catégories
@@ -562,7 +562,7 @@ inv_empty	Aucun investissement pour l’instant. Ajoute de l’or, des actions o
 inv_closed_section	Positions clôturées
 inv_updated	Dernière mise à jour : %1$s
 inv_refresh_failed	Certains cours n’ont pas pu être mis à jour ; les derniers cours connus sont affichés.
-inv_sources	Sources des cours : %1$s. Les cours sont donnés à titre indicatif et peuvent être différés.
+inv_sources	Les cours sont donnés à titre indicatif et peuvent être différés.
 inv_today	Aujourd’hui %1$s
 inv_tab_metals	Or et argent
 inv_tab_stocks	Actions et fonds
@@ -646,7 +646,6 @@ tema_kehribar	Ambre
 tema_bakir	Cuivre
 tema_grafit	Graphite
 tema_gece	Minuit
-butce_ve_gizlilik	Budget et confidentialité
 gizlilik_aciklama	Masquer les montants et verrouillage
 kilit_etkin	Verrouillé
 uygulama_kilidi	Verrouillage de l’app
@@ -661,10 +660,7 @@ surum	Version
 veri_kaynaklari	Sources de données
 veri_kaynaklari_aciklama	Taux de change et cours des placements
 kaynak_doviz	Taux de change quotidiens
-kaynak_altin_tr	Prix de l’or (Turquie)
-kaynak_metal	Prix de l’or et de l’argent
 kaynak_kripto	Cours des cryptomonnaies
-kaynak_hisse	Cours des actions et fonds
 uygulamayi_degerlendir	Noter l’application
 uygulamayi_degerlendir_aciklama	Donnez votre avis sur Google Play
 tema	Thème
@@ -703,21 +699,9 @@ geri_yukle	Restaurer
 drive_baglanti_kesilsin_mi	Déconnecter Google Drive ?
 drive_baglanti_kes_uyari	Vos sauvegardes sur Drive sont conservées ; vous pouvez vous reconnecter à tout moment.
 baglantiyi_kes	Déconnecter
-ios_hide_card	Masquer la carte
-ios_add_hint	Utilise le bouton + en bas à droite pour ajouter un revenu ou une dépense.
-ios_repeat_day	Jour de répétition
-ios_icon	Icône
-ios_subcategory_optional	Sous-catégorie (facultatif)
-ios_usage_faceid	Flows utilise Face ID pour déverrouiller tes données financières.
-ios_usage_microphone	Le micro est utilisé pour ajouter des dépenses à la voix.
-ios_usage_speech	Ta dépense dictée est convertie en texte pour trouver le montant et la catégorie.
-ios_usage_camera	L’appareil photo sert à scanner tes tickets et à prendre ta photo de profil.
-ios_lock_hint	Face ID, Touch ID ou le code de l’appareil est demandé à chaque ouverture.
-ios_lock_unavailable	Face ID, Touch ID ou un code n’est pas configuré sur cet appareil.
-ios_rate_hint	Donne ton avis sur l'App Store
 hesabi_sil	Supprimer le compte
 hesabi_sil_aciklama	Supprime définitivement votre compte et toutes vos données dans le cloud
-hesabi_sil_uyari	Votre compte et toutes vos données dans le cloud (transactions, catégories, budget, comptes, investissements, réglages) seront définitivement supprimés. Les données de cet appareil seront aussi supprimées. Vos sauvegardes Google Drive ne sont pas supprimées. Cette action est irréversible.
+hesabi_sil_uyari	Votre compte et toutes vos données dans le cloud (transactions, catégories, budget, comptes, investissements, réglages, prix de supermarché partagés) seront définitivement supprimés. Les données de cet appareil seront aussi supprimées. Vos sauvegardes Google Drive ne sont pas supprimées. Cette action est irréversible.
 hesap_silme_sifre	Votre mot de passe pour confirmer
 hesap_silme_google	Pour confirmer, vous devrez vous reconnecter avec votre compte Google.
 kalici_olarak_sil	Supprimer définitivement
@@ -800,9 +784,6 @@ fam_err_already	Tu fais déjà partie d'une famille. Quitte-la d'abord.
 fam_err_full	Impossible de rejoindre : la famille est peut-être complète ou le code n'est plus valable.
 fam_err_denied	Le serveur n'a pas accepté cette action. Mets l'appli à jour et réessaie ; si cela continue, écris-nous.
 fam_sync_error	Certaines modifications familiales n'ont pas pu être enregistrées. Touche pour fermer.
-cloud_sync_error	Tes dernières modifications n'ont pas pu être enregistrées dans le cloud. Vérifie ta connexion et rouvre l'app. Touche pour fermer.
-region_setup_country_hint	Choisis le pays où tu utilises l'app. Les montants sont affichés au format de ce pays.
-region_setup_currency_hint	Nous avons proposé la devise de ton pays. Modifie-la si tu veux ; tu pourras aussi le faire plus tard dans les Paramètres.
 fam_also_add	Ajouter aussi à la famille
 fam_also_add_hint	Une copie de cette opération est aussi ajoutée au budget familial.
 fam_only_owner_edits	Seule la personne qui a ajouté cette opération ou l'administrateur peut la modifier.
@@ -835,8 +816,9 @@ gunluk_hatirlatici	Rappel quotidien
 gunluk_hatirlatici_aciklama	Rappel à l'heure choisie si rien n'a été saisi aujourd'hui
 gonderim_saati	Heure du rappel
 gunluk_hatirlatici_metin	Vous n'avez encore rien saisi aujourd'hui. N'oubliez pas d'ajouter vos dépenses !
-gunluk_hatirlatici_test	Tester le rappel maintenant
 n_3_acik	%1$s/3 activé(s)
+region_setup_country_hint	Choisis le pays où tu utilises l'app. Les montants sont affichés au format de ce pays.
+region_setup_currency_hint	Nous avons proposé la devise de ton pays. Modifie-la si tu veux ; tu pourras aussi le faire plus tard dans les Paramètres.
 market_prices_title	Prix des supermarchés
 market_prices_empty	Aucun prix partagé pour l'instant. Photographie une étiquette de rayon pour gagner des scans de tickets.
 market_prices_add_label	Ajouter une étiquette
@@ -877,6 +859,7 @@ android_label_credit_none	Prix partagé, mais aucun scan gagné pour cette étiq
 android_label_retake	Reprendre
 android_market_prices_load_failed	Impossible de charger les prix. Vérifie ta connexion et réessaie.
 products_title	Produits
+products_coming_soon	Bientôt
 products_search_hint	Rechercher un produit, ex. lait
 products_empty	Aucun prix partagé pour ce produit au cours des 30 derniers jours.
 products_start	Recherchez un produit : voyez dans quel magasin, à quelle date et à quel prix.
@@ -887,6 +870,24 @@ products_all_cities	Toutes les villes
 products_mine	À vous
 products_in_city	%1$s
 voice_price_saved	Prix de %1$s enregistré.
+misafir_aciklama	Aucun compte requis. Vos données restent sur cet appareil et fonctionnent hors ligne.
+misafir_ad_alani	Pseudo ou nom
+misafir_devam_et	Continuer en invité
+misafir_modunda_kapali	Désactivé en mode invité
+ios_hide_card	Masquer la carte
+ios_add_hint	Utilise le bouton + en bas à droite pour ajouter un revenu ou une dépense.
+ios_repeat_day	Jour de répétition
+ios_icon	Icône
+ios_subcategory_optional	Sous-catégorie (facultatif)
+ios_usage_faceid	Flows utilise Face ID pour déverrouiller tes données financières.
+ios_usage_microphone	Le micro est utilisé pour ajouter des dépenses à la voix.
+ios_usage_speech	Ta dépense dictée est convertie en texte pour trouver le montant et la catégorie.
+ios_usage_camera	L’appareil photo sert à scanner tes tickets et à prendre ta photo de profil.
+ios_lock_hint	Face ID, Touch ID ou le code de l’appareil est demandé à chaque ouverture.
+ios_lock_unavailable	Face ID, Touch ID ou un code n’est pas configuré sur cet appareil.
+ios_rate_hint	Donne ton avis sur l'App Store
+cloud_sync_error	Tes dernières modifications n'ont pas pu être enregistrées dans le cloud. Vérifie ta connexion et rouvre l'app. Touche pour fermer.
+gunluk_hatirlatici_test	Tester le rappel maintenant
 ios_market_prices_card_desc	Prix communs des supermarchés et vos scans de tickets
 ios_label_reading	Lecture de l'étiquette…
 ios_market_prices_load_failed	Impossible de charger les prix. Vérifiez votre connexion et réessayez.
@@ -905,7 +906,7 @@ ios_fam_share_target_apps	L'app que tu choisiras dans la feuille de partage (Mes
 ios_fam_share_confirm_question	Le fichier y sera stocké hors de Flows et contient des informations sur les membres de ta famille. Veux-tu continuer ?
 ios_fam_share_continue	Partager
 ios_fam_share_off_title	Partage hors de Flows désactivé
-ios_fam_share_off_msg	Pour envoyer les opérations familiales vers Google Drive ou une autre app, active "Autoriser le partage des opérations familiales" dans Réglages → Budget et confidentialité → Confidentialité. L'enregistrement sur le téléphone ne nécessite pas d'autorisation.
+ios_fam_share_off_msg	Pour envoyer les opérations familiales vers Google Drive ou une autre app, active "Autoriser le partage des opérations familiales" dans Réglages → Confidentialité. L'enregistrement sur le téléphone ne nécessite pas d'autorisation.
 ios_fam_share_off_note	Le partage hors de Flows est désactivé dans Réglages → Confidentialité. L'enregistrement sur le téléphone fonctionne toujours.
 ios_fam_share_setting	Autoriser le partage des opérations familiales
 ios_fam_share_setting_desc	Si activé, tu peux envoyer les opérations familiales vers Google Drive ou d'autres apps ; une confirmation est demandée à chaque fois. Inutile pour enregistrer sur le téléphone.
@@ -941,7 +942,3 @@ ios_product_diapers	Couches
 ios_product_bag	Sac
 ios_product_fuel	Carburant
 ios_coming_soon	Bientôt
-misafir_aciklama	Aucun compte requis. Vos données restent sur cet appareil et fonctionnent hors ligne.
-misafir_ad_alani	Pseudo ou nom
-misafir_devam_et	Continuer en invité
-misafir_modunda_kapali	Désactivé en mode invité

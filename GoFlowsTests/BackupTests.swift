@@ -138,4 +138,39 @@ final class BudgetAlertsTests: XCTestCase {
         XCTAssertEqual(result.alerts.map(\.threshold), [100])
         XCTAssertTrue(result.marks.contains("HOUSING|2026-11|80"))
     }
+
+    func testAylikToplamButceDeAyniEsiklerleUyarir() {
+        BudgetPeriod.startDay = 1
+        let items = [expense(500, .HOUSING), expense(350, .DINING)]
+        let first = BudgetAlerts.evaluate(transactions: items, limits: [:], monthlyLimit: 1000, period: period, notified: [])
+        XCTAssertEqual(first.alerts.map(\.mark), ["TOTAL|2026-11|80"])
+        XCTAssertNil(first.alerts[0].category)
+        XCTAssertEqual(first.alerts[0].spent, 850)
+
+        let more = items + [expense(200, .DINING)]
+        let second = BudgetAlerts.evaluate(transactions: more, limits: [:], monthlyLimit: 1000, period: period, notified: first.marks)
+        XCTAssertEqual(second.alerts.map(\.threshold), [100])
+        XCTAssertTrue(BudgetAlerts.evaluate(transactions: more, limits: [:], monthlyLimit: 1000, period: period,
+                                            notified: second.marks).alerts.isEmpty)
+    }
+}
+
+final class RecurringPlanStartTests: XCTestCase {
+    /// Plan iki dönem önce başladıysa, bu dönemin ortasında yazılan son kayıt öngörüyü düşürmez.
+    func testOngoruPlaninIlkKaydindanBaslar() {
+        BudgetPeriod.startDay = 1
+        func date(_ month: Int, _ day: Int) -> Int64 {
+            Calendar.current.date(from: DateComponents(year: 2026, month: month, day: day, hour: 12))!.millis
+        }
+        func daily(_ id: String, _ millis: Int64) -> TransactionItem {
+            TransactionItem(id: id, title: "Kahve", amount: 10, type: .EXPENSE, category: .DINING, timestampMillis: millis,
+                            isRecurring: true, recurringFrequency: .DAILY, recurringId: "plan")
+        }
+        let first = daily("a", date(10, 5)), latest = daily("b", date(12, 20))
+        let period = BudgetPeriod.yearMonth(of: latest.timestampMillis)
+        let starts = BudgetMath.planStarts([latest, first])
+        XCTAssertEqual(starts["plan"], first.timestampMillis)
+        XCTAssertEqual(BudgetMath.expectedOccurrences(latest, in: period, planStartMillis: starts["plan"]), 31)
+        XCTAssertEqual(BudgetMath.expectedOccurrences(latest, in: period), 12)
+    }
 }

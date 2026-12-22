@@ -35,24 +35,39 @@ struct LockScreen: View {
     var body: some View {
         ZStack {
             GFColor.background.ignoresSafeArea()
-            VStack(spacing: 24) {
-                AppLogo(size: 84)
-                VStack(spacing: 6) {
-                    Text(L("kilit_baslik")).font(.title2.bold()).foregroundStyle(GFColor.textPrimary)
-                    Text(L("kilit_aciklama")).font(.subheadline).foregroundStyle(GFColor.textMuted)
-                }
+            LinearGradient(colors: [GFColor.accent.opacity(0.12), .clear], startPoint: .top, endPoint: .center)
+                .ignoresSafeArea()
+            VStack(spacing: 0) {
+                Spacer()
+                AppLogo(size: 76)
+                    .overlay(alignment: .bottomTrailing) {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundStyle(GFColor.onAccent)
+                            .frame(width: 28, height: 28)
+                            .background(GFColor.accent, in: Circle())
+                            .offset(x: 8, y: 8)
+                    }
+                Text(L("kilit_baslik")).font(.system(size: 22, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                    .padding(.top, 28)
+                Text(L("kilit_aciklama")).font(.system(size: 14)).foregroundStyle(GFColor.textSecondary)
+                    .padding(.top, 8)
+                Spacer()
                 Button {
                     Task { await unlock() }
                 } label: {
                     Label(L("kilidi_ac"), systemImage: AppLock.symbol)
-                        .font(.headline)
-                        .padding(.horizontal, 24)
-                        .padding(.vertical, 12)
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(GFColor.onAccent)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 52)
+                        .background(GFColor.accent, in: RoundedRectangle(cornerRadius: 16))
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(GFColor.accent)
+                .buttonStyle(.plain)
                 .disabled(authenticating)
             }
+            .multilineTextAlignment(.center)
+            .padding(24)
         }
         .task { await unlock() }
     }

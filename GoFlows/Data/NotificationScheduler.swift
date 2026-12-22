@@ -79,18 +79,19 @@ enum NotificationScheduler {
     // MARK: Bütçe uyarıları
 
     private static func postBudgetAlerts(store: FinanceStore) {
-        guard !store.categoryLimits.isEmpty else { return }
+        guard !store.categoryLimits.isEmpty || store.monthlyLimit > 0 else { return }
         let notified = Set(store.prefs.stringArray(forKey: budgetMarksKey) ?? [])
         let result = BudgetAlerts.evaluate(transactions: store.displayTransactions, limits: store.categoryLimits,
-                                           period: BudgetPeriod.current, notified: notified)
+                                           monthlyLimit: store.monthlyLimit, period: BudgetPeriod.current, notified: notified)
         for alert in result.alerts {
+            let label = alert.category?.label ?? L("aylik_toplam_butce")
             let title: String
             let body: String
             if alert.threshold == 100 {
-                title = L("limiti_asildi", alert.category.label)
+                title = L("limiti_asildi", label)
                 body = L("bu_donem_harcadin_limitin", Money.format(alert.spent, ignorePrivacy: true), Money.format(alert.limit, ignorePrivacy: true))
             } else {
-                title = L("limitinin_80_ine_ulastin", alert.category.label)
+                title = L("limitinin_80_ine_ulastin", label)
                 body = L("kalan_limit", Money.format(alert.limit - alert.spent, ignorePrivacy: true), Money.format(alert.limit, ignorePrivacy: true))
             }
             post(id: "budget|" + alert.mark, title: title, body: body, trigger: nil)

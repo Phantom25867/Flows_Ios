@@ -51,9 +51,9 @@ extension AssetKind {
     var color: Color {
         switch self {
         case .GOLD: return GFColor.gold
-        case .SILVER: return Color(hex: "#C0C7D1")
-        case .STOCK: return GFColor.blue
-        case .CRYPTO: return Color(hex: "#F7931A")
+        case .SILVER: return Color(hex: GFColor.isLight ? "#64748B" : "#C0C7D1")
+        case .STOCK: return Color(hex: GFColor.isLight ? "#0284C7" : "#38BDF8")
+        case .CRYPTO: return Color(hex: GFColor.isLight ? "#D97706" : "#F7931A")
         }
     }
 }
@@ -117,12 +117,12 @@ enum InvestmentFormat {
         return sign + number
     }
 
-    /// Fiyatı düzenleme alanına yazar: 1'in altındaki fiyatlarda 8 ondalığa kadar.
+    /// Fiyatı düzenleme alanına ülkenin binlik ayracıyla yazar: 1'in altındaki fiyatlarda 8 ondalığa kadar.
     static func input(_ value: Double) -> String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
         formatter.locale = MoneyPreferences.locale
-        formatter.usesGroupingSeparator = false
+        formatter.usesGroupingSeparator = true
         formatter.minimumFractionDigits = 0
         formatter.maximumFractionDigits = abs(value) < 1 ? 8 : 2
         formatter.roundingMode = .halfUp
@@ -211,7 +211,7 @@ struct InvestmentsView: View {
                             Text(L("inv_updated", Date(millis: store.prices.lastRefreshMillis)
                                 .formatted(.dateTime.hour().minute().locale(L10n.locale))))
                         }
-                        Text(L("inv_sources", PriceRepository.sourcesText))
+                        Text(L("inv_sources"))
                     }
                     .font(.caption)
                     .foregroundStyle(GFColor.textSecondary)
@@ -503,7 +503,7 @@ private struct TradeEditorView: View {
 
     var body: some View {
         let quantity = parseDecimalInput(quantityText)
-        let price = parseDecimalInput(priceText)
+        let price = Money.parsePriceInput(priceText)
         let total = quantity.flatMap { q in price.map { q * $0 } }
         let held = available
         let tooMuch = side == .SELL && (quantity ?? 0) > held + Position.epsilon
@@ -527,7 +527,7 @@ private struct TradeEditorView: View {
                             } else if loading {
                                 Text(L("inv_price_loading"))
                             } else {
-                                Text(L("inv_price_unavailable"))
+                                Text(L("inv_price_unavailable")).foregroundStyle(GFColor.orange)
                             }
                         }
                         .font(.footnote).foregroundStyle(GFColor.textSecondary)

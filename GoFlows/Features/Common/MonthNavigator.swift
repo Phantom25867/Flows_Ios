@@ -6,36 +6,44 @@ struct MonthNavigator: View {
 
     var body: some View {
         let isCurrent = period == BudgetPeriod.current
-        HStack {
+        HStack(spacing: 0) {
             Button {
                 period = period.shifted(by: -1)
             } label: {
-                Image(systemName: "chevron.left").frame(width: 36, height: 36)
+                Image(systemName: "chevron.left").frame(width: 44, height: 44)
             }
             .accessibilityLabel(L("onceki_ay"))
-            Spacer()
-            VStack(spacing: 2) {
-                Text(BudgetPeriod.title(period)).font(.headline).foregroundStyle(GFColor.textPrimary)
-                if let range = BudgetPeriod.rangeText(period) {
-                    Text(range).font(.caption2).foregroundStyle(GFColor.textSecondary)
+            Spacer(minLength: 4)
+            HStack(spacing: 8) {
+                Image(systemName: "calendar").font(.system(size: 16)).foregroundStyle(GFColor.accent)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(BudgetPeriod.title(period)).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                    // Bütçe dönemi ayın 1'inde başlamıyorsa gerçek tarih aralığı gösterilir.
+                    if let range = BudgetPeriod.rangeText(period) {
+                        Text(range).font(.system(size: 11)).foregroundStyle(GFColor.textSecondary)
+                    }
                 }
             }
+            Spacer(minLength: 4)
             if !isCurrent {
                 Button(L("bugun")) { period = BudgetPeriod.current }
-                    .font(.caption.bold())
+                    .font(.system(size: 12, weight: .bold))
                     .foregroundStyle(GFColor.accent)
-                    .padding(.leading, 6)
+                    .padding(.horizontal, 8)
             }
-            Spacer()
             Button {
                 period = period.shifted(by: 1)
             } label: {
-                Image(systemName: "chevron.right").frame(width: 36, height: 36)
+                Image(systemName: "chevron.right").frame(width: 44, height: 44)
             }
             .accessibilityLabel(L("sonraki_ay"))
         }
         .buttonStyle(.borderless)
-        .foregroundStyle(GFColor.textMuted)
+        .foregroundStyle(GFColor.textPrimary)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 4)
+        .background(GFColor.surface, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(GFColor.divider))
     }
 }
 

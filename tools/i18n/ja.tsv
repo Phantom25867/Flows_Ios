@@ -30,7 +30,7 @@ bildirim_izni_kapali	通知が許可されていません
 uyarilarin_telefonuna_gelmesi	スマートフォンへの通知を許可してください
 izin_ver	許可
 butce_siniri_uyarilari	予算上限アラート
-kategori_limitinin_80_ine	カテゴリ上限の80%に達したときと超えたときに通知
+kategori_limitinin_80_ine	カテゴリ上限または月の合計予算の80%に達したとき、超えたときに通知
 odeme_hatirlaticilari	支払いリマインダー
 sabit_odemeler_vadesinden_gun#other	固定支払いは期日の%1$s日前にお知らせします
 butce_ayarlari	予算設定
@@ -39,7 +39,7 @@ gun	%1$s日
 butce_donem_baslangici	予算期間の開始日
 aylik_butce_dongusunun_basladigi	毎月の予算サイクルが始まる日
 yaklasan_odemeler	今後の支払い
-odemeler_karti_ve_hatirlaticilar	支払いカードとリマインダーの表示期間
+odemeler_karti_ve_hatirlaticilar	ホームのカードとリマインダーが何日先まで表示するか
 gizlilik	プライバシー
 gizli	非表示
 gorunur	表示
@@ -57,7 +57,7 @@ csv_olusturulamadi	CSV を作成できませんでした。
 hesap	アカウント
 verileri_sifirla_veya_oturumu	データのリセットまたはログアウト
 tum_verileri_sifirla	すべてのデータをリセット
-tum_islemleri_limitleri_ve	すべての取引・上限・貯蓄を削除します
+tum_islemleri_limitleri_ve	すべての取引、口座、投資、上限、貯蓄を消去
 hesaptan_cikis_yap	ログアウト
 oturumu_kapat_ve_giris	ログアウトしてログイン画面に戻ります
 cikis_yapmak_istiyor_musunuz	本当にログアウトしますか？
@@ -78,7 +78,7 @@ en_yakin_7_gunu	今後7日間を表示
 tum_ay	1か月すべて
 tum_yaklasan_odemeleri_goster	今後のすべての支払いを表示
 verileri_sifirla	データをリセットしますか？
-tum_islemler_birikimler_ve	すべての取引、貯蓄、カテゴリ上限が削除されます。この操作は元に戻せません。
+tum_islemler_birikimler_ve	すべての取引、口座、投資、貯蓄、上限が削除されます。元に戻せません。
 devam_et	続ける
 son_onay	最終確認
 silme_islemini_onayliyor_musunuz	削除してもよろしいですか？
@@ -106,15 +106,15 @@ genislet	展開
 butce	予算
 aylik_gelir_gider_ve	月の収入・支出・残り予算のまとめ
 birikim	貯蓄
-hedeflenen_birikim_ve_kumbara	貯蓄目標と貯金箱
-odemeler	支払い
-yaklasan_faturalar_ve_sabit	今後の請求と固定支払い
-kartlarim	マイカード
+hedeflenen_birikim_ve_kumbara	貯めた金額と目標までの進み具合
+odemeler	今後の支払い
+yaklasan_faturalar_ve_sabit	まもなく期日の繰り返し支払い
+kartlarim	クレジットカード支出
 bu_ay_kredi_kartiyla	今月のクレジットカード支出
 kategori_limitleri	カテゴリ上限
 market_yakit_ve_fatura	食料品・燃料・公共料金の支出上限
-finansal_hedefler	資金目標
-kisa_ve_uzun_vadeli	短期・長期の貯蓄目標
+finansal_hedefler	貯蓄目標
+kisa_ve_uzun_vadeli	貯蓄目標までの進み具合
 kredi_karti	クレジットカード
 banka_karti	デビットカード
 nakit	現金
@@ -123,7 +123,7 @@ tumu	すべて
 gelirler	収入
 giderler	支出
 ai_fisli	AIレシート
-sabit_tekrarlayan	固定 / 繰り返し
+sabit_tekrarlayan	繰り返し
 aylik_gorunum	月表示
 son_6_ay_trend	6か月の推移
 bugun	今日
@@ -143,7 +143,7 @@ kurlar_guncelleniyor	レートを更新中…
 kurlar_alinamadi_internet_baglan	レートを取得できません · インターネット接続を確認してください
 kurlar_henuz_alinmadi	レートはまだ取得されていません
 son_guncelleme_basarisiz	 · 前回の更新に失敗しました
-guncellendi_kaynak	更新: %1$s · 提供: %2$s%3$s
+guncellendi_kaynak	更新: %1$s%2$s
 para_birimi_de_degissin	通貨も変更しますか？
 icin_yaygin_para_birimi	%1$sで一般的な通貨は%2$s（%3$s）です。
 ana_para_birimini_yapmak	%1$sを基本通貨にしますか？
@@ -219,7 +219,7 @@ bu_ayki_mevcut_harcama	今月の支出: %1$s
 aylik_tavan_tutar	月間上限額（%1$s）
 limiti_kaldir	上限を削除
 limiti_kaydet	上限を保存
-sabit_planli_odemeler	固定・予定の支払い
+sabit_planli_odemeler	繰り返しの支払い
 ilk_tekrarlayan_islemi_ekledigin	繰り返しの取引を追加すると、予定の支払いがここに表示されます。
 her_gun	毎日
 her	毎週%1$s
@@ -227,7 +227,7 @@ ayin_gunu	毎月%1$s日
 odeme	支払い済み: %1$s / %2$s
 tamamlandi	完了
 odeme_ekle	支払いを追加
-kumbara_birikim_hedefi	貯金箱と貯蓄目標
+kumbara_birikim_hedefi	貯蓄目標
 hedef_belirlenmedi	%1$s · 目標未設定
 birikim_hedefini_duzenle	貯蓄目標を編集
 hedef_tamam	目標達成
@@ -240,15 +240,15 @@ toplu_sil	まとめて削除
 aciklama_kategori_veya_not	説明・カテゴリ・メモを検索...
 temizle	クリア
 kategori_filtresi	カテゴリで絞り込み
-tekrarla	繰り返す
+tekrarla	もう一度追加
 sil	削除
 ai_fatura_ile_eklendi	AIレシートで追加
-sabit_islem	繰り返しの取引
+sabit_islem	繰り返し
 not_mevcut	メモあり
 filtreye_uygun_islem_bulunamadi	条件に合う取引はありません
 bu_donemde_henuz_islem	この期間の取引はまだありません
 arama_kelimesini_veya_secili	検索語やフィルタをクリアするとすべての記録が表示されます。
-genel_bakis_ekranindaki_gelir	概要画面の収入（+）または支出（-）ボタンで記録を追加できます。
+genel_bakis_ekranindaki_gelir	下部バー中央の＋ボタンで記録を追加できます。
 filtreleri_temizle	フィルタをクリア
 kategoriye_gore_filtrele	カテゴリで絞り込む
 tum_kategoriler	すべてのカテゴリ
@@ -534,7 +534,7 @@ inv_empty	まだ投資がありません。金・株式・暗号資産を追加�
 inv_closed_section	決済済みポジション
 inv_updated	最終更新: %1$s
 inv_refresh_failed	一部の価格を更新できませんでした。最後に取得した価格を表示しています。
-inv_sources	価格の提供元: %1$s。価格は参考値で、遅れている場合があります。
+inv_sources	価格は参考値で、遅れている場合があります。
 inv_today	本日 %1$s
 inv_tab_metals	金・銀
 inv_tab_stocks	株式・投信
@@ -616,7 +616,6 @@ tema_kehribar	アンバー
 tema_bakir	カッパー
 tema_grafit	グラファイト
 tema_gece	ミッドナイト
-butce_ve_gizlilik	予算とプライバシー
 gizlilik_aciklama	金額の非表示とアプリロック
 kilit_etkin	ロック中
 uygulama_kilidi	アプリロック
@@ -631,10 +630,7 @@ surum	バージョン
 veri_kaynaklari	データ提供元
 veri_kaynaklari_aciklama	為替レートと投資価格
 kaynak_doviz	毎日の為替レート
-kaynak_altin_tr	金価格（トルコ）
-kaynak_metal	金・銀価格
 kaynak_kripto	暗号資産価格
-kaynak_hisse	株式・投資信託価格
 uygulamayi_degerlendir	アプリを評価
 uygulamayi_degerlendir_aciklama	Google Playで感想を共有
 tema	テーマ
@@ -671,21 +667,9 @@ geri_yukle	復元
 drive_baglanti_kesilsin_mi	Google ドライブの接続を解除しますか？
 drive_baglanti_kes_uyari	ドライブのバックアップは削除されません。いつでも再接続できます。
 baglantiyi_kes	接続を解除
-ios_hide_card	カードを非表示
-ios_add_hint	右下の＋ボタンで収入や支出を追加できます。
-ios_repeat_day	繰り返し日
-ios_icon	アイコン
-ios_subcategory_optional	サブカテゴリ（任意）
-ios_usage_faceid	Flows は Face ID を使って家計データのロックを解除します。
-ios_usage_microphone	音声で支出を追加するためにマイクを使用します。
-ios_usage_speech	話した支出をテキストに変換し、金額とカテゴリを見つけます。
-ios_usage_camera	レシートのスキャンとプロフィール写真の撮影にカメラを使用します。
-ios_lock_hint	アプリを開くたびに Face ID、Touch ID またはパスコードが必要です。
-ios_lock_unavailable	このデバイスには Face ID、Touch ID またはパスコードが設定されていません。
-ios_rate_hint	App Storeで感想を共有
 hesabi_sil	アカウントを削除
 hesabi_sil_aciklama	アカウントとクラウド上のすべてのデータを完全に削除します
-hesabi_sil_uyari	アカウントとクラウド上のすべてのデータ（取引、カテゴリ、予算、口座、投資、設定）が完全に削除されます。この端末のデータも削除されます。Google ドライブのバックアップは削除されません。この操作は元に戻せません。
+hesabi_sil_uyari	アカウントとクラウド上のすべてのデータ（取引、カテゴリ、予算、口座、投資、設定、共有したスーパーの価格）が完全に削除されます。この端末のデータも削除されます。Google ドライブのバックアップは削除されません。この操作は元に戻せません。
 hesap_silme_sifre	確認のためのパスワード
 hesap_silme_google	確認のため、Google アカウントでもう一度ログインするよう求められます。
 kalici_olarak_sil	完全に削除
@@ -768,9 +752,6 @@ fam_err_already	すでに家族に参加しています。先にその家族か�
 fam_err_full	参加できませんでした。家族が満員か、コードが無効になっている可能性があります。
 fam_err_denied	サーバーがこの操作を受け付けませんでした。アプリを更新してもう一度お試しください。続く場合はお問い合わせください。
 fam_sync_error	家族の変更の一部を保存できませんでした。タップして閉じます。
-cloud_sync_error	最新の変更をクラウドに保存できませんでした。接続を確認してアプリを開き直してください。タップして閉じます。
-region_setup_country_hint	アプリを使う国を選択してください。金額はその国の形式で表示されます。
-region_setup_currency_hint	お住まいの国の通貨を提案しました。必要なら変更してください。後から設定でも変更できます。
 fam_also_add	家族にも追加
 fam_also_add_hint	この記録のコピーが家族の予算にも追加されます。
 fam_only_owner_edits	この記録を変更できるのは、追加した人か管理者だけです。
@@ -803,8 +784,9 @@ gunluk_hatirlatici	毎日のリマインダー
 gunluk_hatirlatici_aciklama	今日まだ記録していなければ、選んだ時刻にお知らせします
 gonderim_saati	通知時刻
 gunluk_hatirlatici_metin	今日はまだ記録がありません。支出の記録を忘れずに！
-gunluk_hatirlatici_test	今すぐリマインダーをテスト
 n_3_acik	%1$s/3 オン
+region_setup_country_hint	アプリを使う国を選択してください。金額はその国の形式で表示されます。
+region_setup_currency_hint	お住まいの国の通貨を提案しました。必要なら変更してください。後から設定でも変更できます。
 market_prices_title	スーパーの価格
 market_prices_empty	共有された価格はまだありません。棚札を撮影してレシート読み取り回数を獲得しましょう。
 market_prices_add_label	棚札を追加
@@ -843,6 +825,7 @@ android_label_credit_none	価格を共有しましたが、この棚札では回
 android_label_retake	撮り直す
 android_market_prices_load_failed	価格を読み込めませんでした。接続を確認してもう一度お試しください。
 products_title	商品
+products_coming_soon	近日公開
 products_search_hint	商品を検索（例：牛乳）
 products_empty	過去30日間にこの商品の価格は共有されていません。
 products_start	商品を検索して、どの店でいつ、いくらだったかを確認できます。
@@ -853,6 +836,24 @@ products_all_cities	すべての都市
 products_mine	あなた
 products_in_city	%1$s
 voice_price_saved	%1$sの価格を保存しました。
+misafir_aciklama	アカウントは不要です。データはこの端末にのみ保存され、オフラインで使えます。
+misafir_ad_alani	ユーザー名または名前
+misafir_devam_et	ゲストとして続行
+misafir_modunda_kapali	ゲストモードでは利用不可
+ios_hide_card	カードを非表示
+ios_add_hint	右下の＋ボタンで収入や支出を追加できます。
+ios_repeat_day	繰り返し日
+ios_icon	アイコン
+ios_subcategory_optional	サブカテゴリ（任意）
+ios_usage_faceid	Flows は Face ID を使って家計データのロックを解除します。
+ios_usage_microphone	音声で支出を追加するためにマイクを使用します。
+ios_usage_speech	話した支出をテキストに変換し、金額とカテゴリを見つけます。
+ios_usage_camera	レシートのスキャンとプロフィール写真の撮影にカメラを使用します。
+ios_lock_hint	アプリを開くたびに Face ID、Touch ID またはパスコードが必要です。
+ios_lock_unavailable	このデバイスには Face ID、Touch ID またはパスコードが設定されていません。
+ios_rate_hint	App Storeで感想を共有
+cloud_sync_error	最新の変更をクラウドに保存できませんでした。接続を確認してアプリを開き直してください。タップして閉じます。
+gunluk_hatirlatici_test	今すぐリマインダーをテスト
 ios_market_prices_card_desc	共有のスーパー価格とレシート読み取り回数
 ios_label_reading	値札を読み取り中…
 ios_market_prices_load_failed	価格を読み込めませんでした。接続を確認してもう一度お試しください。
@@ -871,7 +872,7 @@ ios_fam_share_target_apps	共有シートで選ぶアプリ（メッセージ、
 ios_fam_share_confirm_question	ファイルは Flows の外に保存され、家族メンバーの情報を含みます。続けますか？
 ios_fam_share_continue	共有
 ios_fam_share_off_title	Flows の外への共有はオフです
-ios_fam_share_off_msg	家族の記録を Google ドライブや他のアプリに送るには、設定 → 予算とプライバシー → プライバシーで「家族の記録の共有を許可」をオンにしてください。スマートフォンへの保存には許可は不要です。
+ios_fam_share_off_msg	家族の記録を Google ドライブや他のアプリに送るには、設定 → プライバシーで「家族の記録の共有を許可」をオンにしてください。スマートフォンへの保存には許可は不要です。
 ios_fam_share_off_note	Flows の外への共有は設定 → プライバシーでオフになっています。スマートフォンへの保存はいつでもできます。
 ios_fam_share_setting	家族の記録の共有を許可
 ios_fam_share_setting_desc	オンにすると家族の記録を Google ドライブや他のアプリに送れます。毎回確認があります。スマートフォンへの保存には不要です。
@@ -907,7 +908,3 @@ ios_product_diapers	おむつ
 ios_product_bag	レジ袋
 ios_product_fuel	燃料
 ios_coming_soon	近日公開
-misafir_aciklama	アカウントは不要です。データはこの端末にのみ保存され、オフラインで使えます。
-misafir_ad_alani	ユーザー名または名前
-misafir_devam_et	ゲストとして続行
-misafir_modunda_kapali	ゲストモードでは利用不可

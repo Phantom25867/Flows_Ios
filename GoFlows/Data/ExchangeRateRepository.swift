@@ -7,7 +7,6 @@ import Observation
 @Observable
 final class ExchangeRateRepository {
     static let shared = ExchangeRateRepository()
-    static let sourceName = "ExchangeRate-API"
 
     private static let endpoint = URL(string: "https://open.er-api.com/v6/latest/USD")!
     private static let cacheKey = "goflows_rates.rates_json"

@@ -1,0 +1,135 @@
+import Foundation
+
+/// Android'deki Material ikon adlarını SF Symbols karşılıklarına çevirir.
+enum MaterialSymbol {
+    private static let map: [String: String] = [
+        "restaurant": "fork.knife", "home": "house.fill", "directions_car": "car.fill", "shopping_bag": "bag.fill",
+        "subscriptions": "play.rectangle.on.rectangle.fill", "health_and_safety": "cross.case.fill",
+        "celebration": "party.popper.fill", "account_balance": "building.columns.fill",
+        "family_restroom": "figure.2.and.child.holdinghands", "account_balance_wallet": "wallet.pass.fill",
+        "work": "briefcase.fill", "trending_up": "chart.line.uptrend.xyaxis", "key": "key.fill",
+        "devices": "laptopcomputer.and.iphone", "volunteer_activism": "hands.sparkles.fill", "add": "plus",
+        "more_horiz": "ellipsis", "swap_horiz": "arrow.left.arrow.right", "shopping_cart": "cart.fill",
+        "coffee": "cup.and.saucer.fill", "delivery_dining": "bicycle", "nightlife": "wineglass.fill",
+        "apartment": "building.2.fill", "bolt": "bolt.fill", "local_fire_department": "flame.fill",
+        "water_drop": "drop.fill", "wifi": "wifi", "smartphone": "iphone", "chair": "chair.lounge.fill",
+        "local_gas_station": "fuelpump.fill", "directions_bus": "bus.fill", "local_taxi": "car.side.fill",
+        "local_parking": "parkingsign", "build": "wrench.and.screwdriver.fill",
+        "verified_user": "checkmark.shield.fill", "car_rental": "key.horizontal.fill", "checkroom": "tshirt.fill",
+        "face": "face.smiling", "content_cut": "scissors", "live_tv": "tv.fill", "cloud": "cloud.fill",
+        "card_membership": "person.text.rectangle.fill", "medication": "pills.fill",
+        "medical_services": "stethoscope", "fitness_center": "dumbbell.fill", "visibility": "eyeglasses",
+        "flight": "airplane", "confirmation_number": "ticket.fill", "sports_esports": "gamecontroller.fill",
+        "menu_book": "book.fill", "request_quote": "doc.text.fill", "payments": "banknote.fill",
+        "security": "lock.shield.fill", "savings": "dollarsign.circle.fill", "school": "graduationcap.fill",
+        "child_care": "figure.and.child.holdinghands", "pets": "pawprint.fill", "card_giftcard": "gift.fill",
+        "redeem": "giftcard.fill", "schedule": "clock.fill", "laptop": "laptopcomputer",
+        "storefront": "storefront.fill", "receipt_long": "doc.plaintext.fill", "paid": "dollarsign.circle",
+        "percent": "percent", "candlestick_chart": "chart.bar.xaxis", "business": "building.fill",
+        "apps": "square.grid.2x2.fill", "copyright": "c.circle.fill",
+        "currency_exchange": "arrow.triangle.2.circlepath", "attach_money": "dollarsign",
+        "cleaning_services": "bubbles.and.sparkles.fill", "diversity_3": "person.3.fill",
+        "inventory_2": "archivebox.fill", "elderly": "figure.walk", "account_box": "person.crop.square.fill",
+        "account_circle": "person.crop.circle.fill", "add_circle": "plus.circle.fill",
+        "airplane_ticket": "ticket.fill", "alarm": "alarm.fill", "archive": "archivebox.fill",
+        "arrow_forward": "arrow.right", "auto_awesome": "sparkles", "backpack": "backpack.fill",
+        "bakery_dining": "birthday.cake", "balance": "scalemass.fill", "bar_chart": "chart.bar.fill",
+        "bathtub": "bathtub.fill", "beach_access": "beach.umbrella.fill", "bed": "bed.double.fill",
+        "bike_scooter": "scooter", "book": "book.closed.fill", "bookmark": "bookmark.fill",
+        "cake": "birthday.cake.fill", "calendar_month": "calendar", "camera_alt": "camera.fill",
+        "campaign": "megaphone.fill", "church": "building.columns", "circle": "circle.fill",
+        "computer": "desktopcomputer", "construction": "hammer.fill", "credit_card": "creditcard.fill",
+        "directions_bike": "bicycle", "directions_boat": "ferry.fill", "directions_railway": "tram.fill",
+        "directions_walk": "figure.walk", "electric_bolt": "bolt.circle.fill", "electric_car": "bolt.car.fill",
+        "email": "envelope.fill", "emoji_events": "trophy.fill", "engineering": "gearshape.2.fill",
+        "event": "calendar.badge.clock", "explore": "safari.fill", "fastfood": "takeoutbag.and.cup.and.straw.fill",
+        "favorite": "heart.fill", "festival": "tent.fill", "fingerprint": "touchid", "forest": "tree.fill",
+        "garage": "door.garage.closed", "gavel": "hammer.circle.fill", "headphones": "headphones",
+        "hotel": "bed.double", "house": "house", "icecream": "cup.and.saucer", "local_cafe": "mug.fill",
+        "local_grocery_store": "cart", "local_hospital": "cross.fill", "local_laundry_service": "washer.fill",
+        "local_library": "books.vertical.fill", "local_mall": "bag", "local_pharmacy": "pills", "lock": "lock.fill",
+        "manage_accounts": "person.crop.circle.badge.checkmark", "mic": "mic.fill", "movie": "film.fill",
+        "music_note": "music.note", "notifications_active": "bell.badge.fill", "palette": "paintpalette.fill",
+        "phone_android": "candybarphone", "photo_camera": "camera", "piano": "pianokeys",
+        "pool": "figure.pool.swim", "print": "printer.fill", "public": "globe", "receipt": "doc.text",
+        "sell": "tag.fill", "sports_basketball": "basketball.fill", "stadium": "sportscourt.fill",
+        "store": "storefront", "support_agent": "person.wave.2.fill", "theater_comedy": "theatermasks.fill",
+        "train": "train.side.front.car", "weekend": "sofa.fill", "yard": "leaf.fill", "star": "star.fill",
+        "favorite_border": "heart", "lightbulb": "lightbulb.fill", "flash_on": "bolt", "brush": "paintbrush.fill",
+        "code": "chevron.left.forwardslash.chevron.right", "terminal": "terminal.fill", "gamepad": "gamecontroller",
+        "headset": "beats.headphones", "tv": "tv", "watch": "applewatch", "videocam": "video.fill",
+        "speaker": "hifispeaker.fill", "radio": "radio.fill", "cast": "airplayvideo", "router": "wifi.router.fill",
+        "memory": "memorychip.fill", "storage": "externaldrive.fill", "dvr": "play.tv.fill", "ac_unit": "snowflake",
+        "anchor": "sailboat.fill", "extension": "puzzlepiece.extension.fill", "grade": "star.circle.fill",
+        "grain": "circle.hexagongrid.fill", "highlight": "highlighter", "image": "photo.fill",
+        "lens": "circle.circle.fill", "photo": "photo", "style": "swatchpalette.fill",
+        "tune": "slider.horizontal.3", "wb_sunny": "sun.max.fill", "nightlight": "moon.fill",
+        "shield": "shield.fill", "local_offer": "tag", "local_shipping": "box.truck.fill", "local_bar": "wineglass",
+        "local_dining": "fork.knife.circle.fill", "local_florist": "camera.macro",
+        "local_hotel": "bed.double.circle.fill", "local_phone": "phone.fill", "local_printshop": "printer",
+        "local_see": "camera.circle.fill", "local_convenience_store": "storefront", "local_atm": "banknote",
+        "local_activity": "ticket", "local_airport": "airplane.departure", "local_car_wash": "car.fill",
+        "local_pizza": "triangle.fill", "local_post_office": "envelope", "category": "square.on.circle"
+    ]
+
+    /// Alt kategori anahtarından simgeye (eski kayıtlarda simge yerine bu adlar durabilir; Android `subCategoryIcon`).
+    private static let aliases: [String: String] = [
+        "rent_mortgage": "home", "dues": "apartment", "electricity": "bolt", "gas_heating": "local_fire_department",
+        "water_waste": "water_drop", "internet_tv": "wifi", "mobile_phone": "smartphone",
+        "renovation_furniture": "chair", "fuel_ev_charging": "local_gas_station",
+        "public_transit": "directions_bus", "taxi_rideshare": "local_taxi", "parking_tolls": "local_parking",
+        "maintenance_repair": "build", "insurance_registration": "verified_user", "loan_leasing": "car_rental",
+        "apparel_footwear": "checkroom", "electronics_software": "devices", "apps_software": "devices",
+        "cosmetics_personal_care": "face", "hair_salon": "content_cut", "streaming_media": "live_tv",
+        "cloud_productivity": "cloud", "memberships": "credit_card", "pharmacy_medicine": "medication",
+        "doctor_dentist": "local_hospital", "sports_fitness": "fitness_center",
+        "eyewear_medical_devices": "visibility", "flights_lodging": "flight",
+        "cinema_concert_events": "confirmation_number", "hobbies_games": "sports_esports",
+        "books_publications": "menu_book", "taxes_fees": "request_quote", "debt_loan_payments": "payments",
+        "primary_salary": "payments", "bank_fees_interest": "account_balance_wallet", "insurance": "security",
+        "investments_savings": "savings", "education_courses": "school", "scholarships_education": "school",
+        "pets_vet": "pets", "gifts_donations": "card_giftcard", "gifts_allowance": "card_giftcard",
+        "bonus_commission": "card_giftcard", "uncategorized": "more_horiz", "overtime": "schedule",
+        "freelance": "laptop", "sales_trade": "storefront", "customer_collections": "receipt_long",
+        "dividends": "paid", "interest_returns": "percent", "trading_profit": "candlestick_chart",
+        "commercial_other": "business", "content_royalties": "copyright",
+        "refunds_reimbursements": "currency_exchange", "miscellaneous": "attach_money",
+        "government_support": "account_balance"
+    ]
+
+    /// Özel kategori için seçilebilen simgeler: Android'deki liste ve sıra (Material adıyla saklanır ki iki
+    /// platformda da çözülsün).
+    static let options: [String] = [
+        "account_balance", "account_balance_wallet", "account_box", "account_circle", "add", "add_circle",
+        "airplane_ticket", "alarm", "apartment", "apps", "archive", "arrow_forward", "attach_money", "auto_awesome",
+        "backpack", "bakery_dining", "balance", "bar_chart", "bathtub", "beach_access", "bed", "bike_scooter",
+        "bolt", "book", "bookmark", "build", "business", "cake", "calendar_month", "camera_alt", "campaign",
+        "card_giftcard", "card_membership", "car_rental", "checkroom", "child_care", "church", "circle", "cloud",
+        "coffee", "computer", "construction", "content_cut", "copyright", "credit_card", "currency_exchange",
+        "delivery_dining", "directions_bike", "directions_boat", "directions_bus", "directions_car",
+        "directions_railway", "directions_walk", "diversity_3", "electric_bolt", "electric_car", "email",
+        "emoji_events", "engineering", "event", "explore", "face", "fastfood", "favorite", "festival",
+        "fingerprint", "fitness_center", "flight", "forest", "garage", "gavel", "headphones", "health_and_safety",
+        "home", "hotel", "house", "icecream", "key", "laptop", "local_cafe", "local_fire_department",
+        "local_gas_station", "local_grocery_store", "local_hospital", "local_laundry_service", "local_library",
+        "local_mall", "local_parking", "local_pharmacy", "local_taxi", "lock", "manage_accounts",
+        "medical_services", "menu_book", "mic", "movie", "music_note", "nightlife", "notifications_active", "paid",
+        "palette", "pets", "phone_android", "photo_camera", "piano", "pool", "print", "public", "receipt",
+        "restaurant", "savings", "school", "security", "sell", "shopping_bag", "shopping_cart", "smartphone",
+        "sports_basketball", "sports_esports", "stadium", "store", "storefront", "subscriptions", "support_agent",
+        "theater_comedy", "train", "trending_up", "volunteer_activism", "water_drop", "weekend", "work", "yard",
+        "star", "favorite_border", "lightbulb", "flash_on", "brush", "code", "terminal", "gamepad", "headset", "tv",
+        "watch", "videocam", "speaker", "radio", "cast", "router", "memory", "storage", "dvr", "ac_unit", "anchor",
+        "extension", "grade", "grain", "highlight", "image", "lens", "photo", "style", "tune", "wb_sunny",
+        "nightlight", "shield", "local_offer", "local_shipping", "local_bar", "local_dining", "local_florist",
+        "local_hotel", "local_phone", "local_printshop", "local_see", "local_convenience_store", "local_atm",
+        "local_activity", "local_airport", "local_car_wash", "local_pizza", "local_post_office"
+    ]
+
+    /// Kullanılan bütün SF Symbols adları (testte varlıkları denetlenir).
+    static var allSymbols: Set<String> { Set(map.values) }
+
+    static func sf(_ materialName: String) -> String {
+        map[materialName] ?? aliases[materialName].flatMap { map[$0] } ?? "square.on.circle"
+    }
+}

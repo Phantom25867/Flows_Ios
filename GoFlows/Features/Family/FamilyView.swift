@@ -266,17 +266,19 @@ private struct FamilySectionTitle: View {
 
 private struct FamilyProgressBar: View {
     let ratio: Double?
+    /// Verilmezse renk limit durumuna göre seçilir.
+    var color: Color? = nil
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
                 Capsule().fill(GFColor.divider)
                 Capsule()
-                    .fill(FamilyColors.limit(ratio))
+                    .fill(color ?? FamilyColors.limit(ratio))
                     .frame(width: proxy.size.width * min(max(ratio ?? 0, 0), 1))
             }
         }
-        .frame(height: 6)
+        .frame(height: 8)
     }
 }
 
@@ -402,16 +404,17 @@ private struct FamilySummaryTab: View {
     private func totals(_ summary: FamilyModels.Summary) -> some View {
         GFCard {
             VStack(alignment: .leading, spacing: 6) {
+                let period = repository.currentPeriod
+                Text(BudgetPeriod.title(period)).font(.system(size: 15, weight: .bold)).foregroundStyle(GFColor.textPrimary)
+                if let range = BudgetPeriod.rangeText(period, startDay: repository.periodStartDay) {
+                    Text(range).font(.caption).foregroundStyle(GFColor.textSecondary)
+                }
                 Text(L("fam_period_expense")).font(.footnote).foregroundStyle(GFColor.textSecondary)
                 Text(money(summary.expense))
                     .font(.system(size: 28, weight: .heavy))
-                    .foregroundStyle(GFColor.textPrimary)
+                    .foregroundStyle(GFColor.red)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                let period = repository.currentPeriod
-                Text(BudgetPeriod.rangeText(period, startDay: repository.periodStartDay) ?? BudgetPeriod.title(period))
-                    .font(.caption)
-                    .foregroundStyle(GFColor.textSecondary)
                 if summary.income > 0 {
                     Text(L("fam_period_income", money(summary.income))).font(.footnote).foregroundStyle(GFColor.green)
                 }
@@ -429,17 +432,22 @@ private struct FamilySummaryTab: View {
     }
 
     private func members(_ summary: FamilyModels.Summary) -> some View {
-        GFCard {
-            VStack(alignment: .leading, spacing: 10) {
+        let highest = summary.members.map(\.expense).max() ?? 0
+        return GFCard {
+            VStack(alignment: .leading, spacing: 12) {
                 FamilySectionTitle(text: L("fam_by_member"))
                 ForEach(summary.members, id: \.uid) { member in
-                    HStack {
-                        Text(repository.memberDisplayName(member.uid))
-                            .font(.subheadline)
-                            .foregroundStyle(member.isCurrentMember ? GFColor.textPrimary : GFColor.textSecondary)
-                            .lineLimit(1)
-                        Spacer(minLength: 8)
-                        Text(money(member.expense)).font(.subheadline.weight(.semibold)).foregroundStyle(GFColor.textPrimary)
+                    VStack(spacing: 6) {
+                        HStack {
+                            Text(repository.memberDisplayName(member.uid))
+                                .font(.subheadline)
+                                .foregroundStyle(member.isCurrentMember ? GFColor.textPrimary : GFColor.textSecondary)
+                                .lineLimit(1)
+                            Spacer(minLength: 8)
+                            Text(money(member.expense)).font(.subheadline.weight(.semibold)).foregroundStyle(GFColor.textPrimary)
+                        }
+                        // En çok harcayan üyeye göre oran.
+                        FamilyProgressBar(ratio: highest > 0 ? member.expense / highest : 0, color: GFColor.accent)
                     }
                 }
             }

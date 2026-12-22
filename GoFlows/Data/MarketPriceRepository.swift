@@ -119,9 +119,10 @@ final class MarketPriceRepository {
     func spendScan() {
         guard ScanCredits.FREE_MONTHLY_SCANS != nil, isAvailable else { return }
         Task { @MainActor in
-            if let snapshot = try? await stateRef.getDocument() {
-                credits = ScanCreditsState.from(snapshot.exists ? snapshot.data(with: .estimate) : nil)
-            }
+            // Hak durumu okunamadıysa yazılmaz: bilinmeyen bir sayının üstüne yazmak hakkı bozar (Android `creditsKnown`).
+            guard let snapshot = try? await stateRef.getDocument(),
+                  snapshot.exists || !snapshot.metadata.isFromCache else { return }
+            credits = ScanCreditsState.from(snapshot.exists ? snapshot.data(with: .estimate) : nil)
             guard let next = ScanCredits.afterSpend(credits, now: Self.nowMillis) else { return }
             credits = next
             do {
@@ -334,12 +335,15 @@ final class MarketPriceRepository {
         return items
     }
 
-    /// Sesle söylenen fiyatı telefondaki kayda ekler. Söylenmediyse para birimi ana birimdir.
+    /// Sesle söylenen fiyatı telefondaki kayda ekler. Kullanıcı tutarı ya da para birimini düzenlediyse
+    /// kaydedilen harcamadaki değerler kullanılır.
     @discardableResult
-    func recordVoice(_ price: VoicePriceItem, mainCurrency: String) -> LocalPriceItem {
+    func recordVoice(_ price: VoicePriceItem, saved: TransactionItem) -> LocalPriceItem {
+        let amount = MarketPrices.roundedPrice(saved.amount)
         let item = LocalPriceItem(id: MarketPrices.newReportId(), store: price.store, chain: price.chainId,
-                                  productName: price.productName, price: price.price,
-                                  currency: CloudModels.currency(price.currencyCode ?? mainCurrency),
+                                  productName: price.productName,
+                                  price: MarketPrices.isValidPrice(amount) ? amount : price.price,
+                                  currency: CloudModels.currency(saved.currencyCode),
                                   observedAt: Self.nowMillis, source: .voice)
         addLocal([item])
         return item
