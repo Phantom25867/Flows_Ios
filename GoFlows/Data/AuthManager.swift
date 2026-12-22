@@ -143,8 +143,14 @@ final class AuthManager {
         return top
     }
 
+    /// Şifre sıfırlama bağlantısı (Android `sendPasswordReset`). Kayıtlı olmayan (ya da kapatılmış) adrese de
+    /// aynı "bağlantı gönderildi" yanıtı verilir: ekran bir e-postanın kayıtlı olup olmadığını ele vermesin.
     func sendPasswordReset(email: String) async throws {
-        try await Auth.auth().sendPasswordReset(withEmail: email.trimmingCharacters(in: .whitespaces))
+        do {
+            try await Auth.auth().sendPasswordReset(withEmail: email.trimmingCharacters(in: .whitespaces))
+        } catch {
+            guard Self.isInvalidUser(error) else { throw error }
+        }
     }
 
     /// Sunucudan token'ı zorla yenileyerek oturumun hâlâ geçerli olduğunu doğrular. Yalnızca hesap silinmiş ya da
