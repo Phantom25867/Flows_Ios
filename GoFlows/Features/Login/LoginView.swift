@@ -258,6 +258,7 @@ struct LoginView: View {
                 let prefs = UserDataStore.userDefaults(for: profile.uid)
                 prefs.set(profile.email, forKey: "profile_email")
                 if !profile.displayName.isEmpty { prefs.set(profile.displayName, forKey: "profile_name") }
+                auth.notice = isRegister ? L("hesabiniz_olusturuldu") : L("basariyla_giris_yapildi")
             } catch {
                 show(isRegister ? AuthManager.errorMessage(error) : AuthManager.signInErrorMessage(error), error: true)
             }
@@ -276,6 +277,7 @@ struct LoginView: View {
                 let prefs = UserDataStore.userDefaults(for: profile.uid)
                 if !profile.email.isEmpty { prefs.set(profile.email, forKey: "profile_email") }
                 if !profile.displayName.isEmpty { prefs.set(profile.displayName, forKey: "profile_name") }
+                auth.notice = L("basariyla_giris_yapildi")
             } catch {
                 if !AuthManager.isGoogleCancelled(error) { show(AuthManager.errorMessage(error), error: true) }
             }

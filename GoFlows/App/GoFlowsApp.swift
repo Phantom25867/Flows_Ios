@@ -73,11 +73,45 @@ struct RootView: View {
                     .transition(.opacity)
             }
         }
+        .overlay(alignment: .bottom) {
+            if let notice = auth.notice {
+                NoticeToast(text: notice)
+                    .padding(.bottom, 48)
+                    .transition(.opacity)
+            }
+        }
+        .task(id: auth.notice) {
+            // Bilgi satırı Android'deki kısa Toast gibi birkaç saniye görünür.
+            guard let text = auth.notice else { return }
+            UIAccessibility.post(notification: .announcement, argument: text)
+            do { try await Task.sleep(for: .milliseconds(2500)) } catch { return }
+            withAnimation(.easeOut(duration: 0.3)) { auth.notice = nil }
+        }
         .task {
             try? await Task.sleep(for: .milliseconds(1200))  // Android ile aynı süre
             withAnimation(.easeOut(duration: 0.3)) { showSplash = false }
             if auth.currentUserId != nil { _ = await auth.verifySessionOnServer() }
         }
+    }
+}
+
+/// Kısa bilgi satırı (Android Toast karşılığı); dokunmaları engellemez.
+private struct NoticeToast: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(GFColor.textPrimary)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(GFColor.card, in: Capsule())
+            .overlay(Capsule().stroke(GFColor.divider))
+            .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
+            .padding(.horizontal, 24)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

@@ -24,6 +24,9 @@ final class AuthManager {
     /// Oturumdaki hesap şifreyle açılmış ve e-postası henüz doğrulanmamış (bkz. `isVerificationPending`):
     /// uygulamaya girilmez, doğrulama ekranı gösterilir.
     private(set) var verificationPending = false
+    /// Kısa bilgi satırı (Android Toast): giriş, kayıt ve hesap silme sonrası. `RootView` gösterir ve temizler;
+    /// giriş ekranı ana ekrana geçerken (ya da tersi) kaybolmasın diye burada tutulur.
+    var notice: String?
     private var handle: AuthStateDidChangeListenerHandle?
 
     /// GoogleService-Info.plist eklenmemişse Firebase başlatılamaz; giriş ekranı bunu gösterir.
@@ -165,6 +168,7 @@ final class AuthManager {
         guard let user = currentUser else { throw GoogleAuthError.notSignedIn }
         try await user.delete()
         if GIDSignIn.sharedInstance.currentUser != nil { GIDSignIn.sharedInstance.signOut() }
+        notice = L("hesap_silindi")
         setUser(nil)
     }
 
