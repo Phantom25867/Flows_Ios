@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import UserNotifications
 import FirebaseCore
 import GoogleSignIn
@@ -45,6 +46,8 @@ private struct ThemedRoot: View {
 struct RootView: View {
     @State private var auth = AuthManager()
     @State private var showSplash = true
+    /// Giriş ekranından gelen kullanıcı kimliğini yeni doğruladı; ayrıca kilit istenmez (Android `AppLock.unlock`).
+    @State private var signedInNow = false
 
     var body: some View {
         ZStack {
@@ -55,11 +58,12 @@ struct RootView: View {
             } else if let userId = auth.effectiveUserId {
                 // Firebase oturumu ya da misafir oturumu (hesapsız, çevrimdışı) açıksa giriş atlanır.
                 // Hesap değişince ana ekranın tüm durumu sıfırdan kurulur.
-                MainContainer(userId: userId, auth: auth)
+                MainContainer(userId: userId, auth: auth, startsLocked: !signedInNow)
                     .id(userId)
                     .transition(.opacity)
             } else {
                 LoginView(auth: auth)
+                    .onAppear { signedInNow = true }
                     .transition(.opacity)
             }
         }
@@ -77,9 +81,33 @@ private struct MainContainer: View {
     let auth: AuthManager
     @State private var store: FinanceStore?
     @State private var loadError: String?
-    /// Face ID kilidi açıksa uygulama kilitli başlar ve arka plana her gidişte yeniden kilitlenir.
-    @State private var locked = AppSettings.load().biometricLockEnabled
+    /// Kilit açıksa uygulama kilitli başlar; 60 saniyeden uzun arka planda kalınca yeniden kilitlenir.
+    @State private var locked: Bool
+    @State private var backgroundAt: ContinuousClock.Instant?
     @Environment(\.scenePhase) private var scenePhase
+
+    init(userId: String, auth: AuthManager, startsLocked: Bool) {
+        self.userId = userId
+        self.auth = auth
+        _locked = State(initialValue: startsLocked && AppSettings.load().biometricLockEnabled && AppLock.isAvailable)
+    }
+
+    /// Arka plana geçerken içerik örtülür; dönüşte süre dolduysa kilitlenir, dolmadıysa örtü kalkar.
+    private func enteredBackground() {
+        guard store?.settings.biometricLockEnabled == true, !locked else { return }
+        backgroundAt = .now
+        LockWindow.shared.showCover()
+    }
+
+    private func enteringForeground() {
+        guard let since = backgroundAt else { return }
+        backgroundAt = nil
+        if ContinuousClock.now - since >= AppLock.grace && AppLock.isAvailable {
+            locked = true
+        } else {
+            LockWindow.shared.hide()
+        }
+    }
 
     var body: some View {
         Group {
@@ -89,13 +117,10 @@ private struct MainContainer: View {
                     auth.signOut()
                 }, auth: auth)
                     .overlay {
-                        if locked && store.settings.biometricLockEnabled {
-                            LockScreen { withAnimation(.easeOut(duration: 0.2)) { locked = false } }
-                                .transition(.opacity)
-                        }
+                        // Kilit ekranı ayrı penceredir; o açılana kadar içerik görünmesin.
+                        if locked { GFColor.background.ignoresSafeArea() }
                     }
                     .onChange(of: scenePhase) { _, phase in
-                        if phase == .background && store.settings.biometricLockEnabled { locked = true }
                         if phase == .background && GuestSession.isGuestUser(userId) { UserDataStore.excludeGuestDefaultsFromBackup() }
                     }
             } else if let loadError {
@@ -104,7 +129,15 @@ private struct MainContainer: View {
                 ProgressView()
             }
         }
-        .onDisappear { store?.stopCloudSync() }
+        .onChange(of: locked, initial: true) { _, isLocked in
+            if isLocked { LockWindow.shared.showLock { locked = false } } else { LockWindow.shared.hide() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in enteredBackground() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in enteringForeground() }
+        .onDisappear {
+            store?.stopCloudSync()
+            LockWindow.shared.hide()
+        }
         .task {
             guard store == nil else { return }
             do {

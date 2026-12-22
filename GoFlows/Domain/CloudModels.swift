@@ -438,6 +438,22 @@ struct CloudBudget: Equatable {
     /// Dönemin tamamı için toplam harcama sınırı; 0 ise yok. Telefon ve web'de konur.
     var monthlyLimit: Double = 0
 
+    /// Telefonda düzenlenebilen limitler ve telefonda limit konamayan (web'deki özel ya da bilinmeyen) kategorilerin
+    /// limitleri. İkinciler gösterilmez ama saklanıp geri yazılır; yoksa her yerel değişiklik onları buluttan silerdi
+    /// (Android `foreignLimits`).
+    var splitLimits: (editable: [TransactionCategory: Double], foreign: [String: Double]) {
+        var editable: [TransactionCategory: Double] = [:]
+        var foreign: [String: Double] = [:]
+        for (id, amount) in categoryLimits {
+            if let category = TransactionCategory.fromId(id), category.canHaveLimit {
+                if amount > 0 { editable[category] = amount }
+            } else {
+                foreign[id] = amount
+            }
+        }
+        return (editable, foreign)
+    }
+
     var isEmpty: Bool { categoryLimits.isEmpty && savingsTarget == 0 && savingsCurrent == 0 && monthlyLimit == 0 }
 
     func toMap() -> [String: Any] {

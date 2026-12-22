@@ -70,6 +70,8 @@ final class FinanceStore {
     static let regionSetupCurrencyKey = "region_setup_currency"
 
     private(set) var categoryLimits: [TransactionCategory: Double] = [:]
+    /// Web'de konan, telefonda düzenlenemeyen (özel kategori) limitler; buluta olduğu gibi geri yazılır.
+    @ObservationIgnored private var foreignLimits: [String: Double] = [:]
     private(set) var savingsTarget: Double
     private(set) var savingsCurrent: Double
     /// Aylık toplam bütçe (telefon ve web'de konur); burada korunur ve buluta geri yazılır.
@@ -1057,7 +1059,8 @@ extension FinanceStore {
     }
 
     func cloudBudget() -> CloudBudget {
-        CloudBudget(categoryLimits: Dictionary(categoryLimits.map { ($0.key.id, $0.value) }, uniquingKeysWith: { first, _ in first }),
+        let limits = Dictionary(categoryLimits.map { ($0.key.id, $0.value) }, uniquingKeysWith: { first, _ in first })
+        return CloudBudget(categoryLimits: foreignLimits.merging(limits) { _, local in local },
                     savingsTarget: savingsTarget, savingsCurrent: savingsCurrent, monthlyLimit: monthlyLimit)
     }
 
@@ -1292,11 +1295,9 @@ extension FinanceStore {
     }
 
     func applyCloudBudget(_ budget: CloudBudget) {
-        var limits: [TransactionCategory: Double] = [:]
-        for (key, value) in budget.categoryLimits {
-            if let category = TransactionCategory.fromLegacyName(key), category.canHaveLimit, value > 0 { limits[category] = value }
-        }
-        categoryLimits = limits
+        let split = budget.splitLimits
+        categoryLimits = split.editable
+        foreignLimits = split.foreign
         savingsTarget = budget.savingsTarget
         savingsCurrent = budget.savingsCurrent
         monthlyLimit = budget.monthlyLimit

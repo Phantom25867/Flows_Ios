@@ -94,7 +94,8 @@ struct BudgetView: View {
         .onChange(of: focus, initial: true) { _, section in
             guard let section else { return }
             focus = nil
-            withAnimation { proxy.scrollTo(section, anchor: .top) }
+            // Sekme yeni açılıyorsa önce yerleşim tamamlansın.
+            DispatchQueue.main.async { withAnimation { proxy.scrollTo(section, anchor: .top) } }
         }
         }
         .onChange(of: store.settings.budgetStartDay) { _, _ in period = BudgetPeriod.current }

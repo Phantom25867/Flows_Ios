@@ -71,7 +71,7 @@ enum NotificationScheduler {
         for date in dates {
             let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
             let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-            post(id: dailyPrefix + String(calendar.startOfDay(for: date).millis), title: L("gunluk_hatirlatici"),
+            post(id: dailyPrefix + String(calendar.startOfDay(for: date).millis), title: "Flows",
                  body: L("gunluk_hatirlatici_metin"), trigger: trigger)
         }
     }

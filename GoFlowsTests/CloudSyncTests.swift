@@ -294,4 +294,17 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(CloudModels.staleDismissals(["auto_x_20260901", "auto_x_20261015", "auto_bozuk"], todayStamp: 20261219),
                        ["auto_x_20260901"])
     }
+
+    func testTelefondaDuzenlenemeyenLimitlerAyrilirVeKorunur() {
+        let remote = CloudBudget(categoryLimits: ["custom_kedi": 250, TransactionCategory.DINING.id: 1000], savingsTarget: 0, savingsCurrent: 0)
+        let split = remote.splitLimits
+        XCTAssertEqual(split.editable, [.DINING: 1000])
+        XCTAssertEqual(split.foreign, ["custom_kedi": 250])
+        // Yerel limit değişince web'deki özel kategori limiti silinmez.
+        var limits = split.foreign
+        limits[TransactionCategory.DINING.id] = 1200
+        let local = CloudBudget(categoryLimits: limits, savingsTarget: 0, savingsCurrent: 0)
+        let patch = local.patch(from: remote)
+        XCTAssertEqual(patch.map { Set($0.keys) }, ["categoryLimits.\(TransactionCategory.DINING.id)", "updatedBy"])
+    }
 }
