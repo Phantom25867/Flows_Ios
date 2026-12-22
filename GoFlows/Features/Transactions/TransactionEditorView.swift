@@ -29,7 +29,6 @@ struct TransactionEditorView: View {
     @State private var recurringDayEdited: Bool
     @State private var showUnsavedWarning = false
     @State private var showFullReceipt = false
-    @State private var confirmDelete = false
     @State private var categorySheet: CustomCategorySheet?
     @State private var pendingDeletion: CustomCategorySheet?
     @FocusState private var amountFocused: Bool
@@ -339,7 +338,8 @@ struct TransactionEditorView: View {
 
                 if existing != nil {
                     Section {
-                        Button(L("islemi_sil"), role: .destructive) { confirmDelete = true }
+                        // Android gibi onay sormaz: kayıt silinir, ana ekranda "Geri Al" çubuğu çıkar.
+                        Button(L("islemi_sil"), role: .destructive, action: deleteNow)
                             .frame(maxWidth: .infinity)
                     }
                     .listRowBackground(GFColor.card)
@@ -365,13 +365,6 @@ struct TransactionEditorView: View {
                     Spacer()
                     Button(L("tamam")) { amountFocused = false }
                 }
-            }
-            .confirmationDialog(L("silme_islemini_onayliyor_musunuz"), isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button(L("kaydi_sil"), role: .destructive) {
-                    if let existing { store.deleteWithUndo(ids: [existing.id]) }
-                    dismiss()
-                }
-                Button(L("vazgec"), role: .cancel) {}
             }
             // Kaydedilmemiş değişiklikle çıkışta sorulur; sayfa aşağı kaydırılarak da kapatılamaz.
             .alert(L("islem_kaydedilmedi"), isPresented: $showUnsavedWarning) {
@@ -420,6 +413,13 @@ struct TransactionEditorView: View {
             }
         }
         .interactiveDismissDisabled(isDirty)
+    }
+
+    /// Düzenleyiciden silme (Android `onDelete`): onay sormadan siler; "Geri Al" çubuğu 4 sn görünür
+    /// (`FinanceStore.deleteWithUndo`, CLAUDE.md "Silme onay sormaz").
+    private func deleteNow() {
+        if let existing { store.deleteWithUndo(ids: [existing.id]) }
+        dismiss()
     }
 
     private func save() {
