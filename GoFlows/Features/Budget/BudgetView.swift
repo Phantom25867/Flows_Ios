@@ -246,11 +246,14 @@ private struct BudgetCockpitCard: View {
             }
             .frame(height: 8)
 
-            LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], spacing: 6) {
-                LegendDot(label: L("gelir_2", Money.format(income)), color: GFColor.green)
-                LegendDot(label: L("sabit", Money.format(fixed)), color: GFColor.blue)
-                LegendDot(label: L("degisken", Money.format(variable)), color: GFColor.red)
-                LegendDot(label: L("birikim_2", Money.format(savings)), color: GFColor.orange)
+            // Android gibi dört açıklama tek satırda, sığmazsa yatay kaydırılır.
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 14) {
+                    LegendDot(label: L("gelir_2", Money.format(income)), color: GFColor.green)
+                    LegendDot(label: L("sabit", Money.format(fixed)), color: GFColor.blue)
+                    LegendDot(label: L("degisken", Money.format(variable)), color: GFColor.red)
+                    LegendDot(label: L("birikim_2", Money.format(savings)), color: GFColor.orange)
+                }
             }
 
             if spendingFast {
