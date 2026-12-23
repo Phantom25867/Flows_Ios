@@ -86,6 +86,9 @@
 "birikim_bilgileri" = "Dettagli risparmi";
 "birikim_hedefi" = "Obiettivo di risparmio: %1$@";
 "birikim_hedefini_duzenle" = "Modifica obiettivo di risparmio";
+"birikim_kaynak_butce" = "Sì, detrai dal budget";
+"birikim_kaynak_disari" = "No, fuori dal budget";
+"birikim_kaynak_sor" = "Questo importo va detratto dal budget principale?";
 "birikim_kumbarasina_eklendi" = "%1$@ aggiunto al salvadanaio";
 "bolgesel_ayarlar" = "Impostazioni regionali";
 "bu_ay_en_yuksek" = "La tua spesa maggiore questo mese: %1$@.";

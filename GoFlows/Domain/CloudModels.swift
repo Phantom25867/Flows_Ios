@@ -417,15 +417,18 @@ struct CloudContribution: CloudDocument {
     var id: String
     var amount: Double
     var timestamp: Int64
+    /// İsteğe bağlı `fromBudget`; alan yoksa (eski veri, eski sürüm) true sayılır.
+    var fromBudget: Bool = true
 
     func toMap() -> [String: Any] {
-        ["id": id, "amount": CloudModels.money(amount), "timestamp": max(timestamp, 0), "updatedBy": CloudModels.source]
+        ["id": id, "amount": CloudModels.money(amount), "timestamp": max(timestamp, 0), "fromBudget": fromBudget,
+         "updatedBy": CloudModels.source]
     }
 
     static func from(id: String, _ d: [String: Any]) -> CloudContribution? {
         guard let amount = CloudModels.double(d["amount"]), amount >= 0,
               let ts = CloudModels.int64(d["timestamp"]) else { return nil }
-        return CloudContribution(id: id, amount: amount, timestamp: ts)
+        return CloudContribution(id: id, amount: amount, timestamp: ts, fromBudget: CloudModels.bool(d["fromBudget"]) ?? true)
     }
 }
 

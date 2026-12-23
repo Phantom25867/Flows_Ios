@@ -84,6 +84,9 @@
 "birikim_bilgileri" = "Savings details";
 "birikim_hedefi" = "Savings goal: %1$@";
 "birikim_hedefini_duzenle" = "Edit savings goal";
+"birikim_kaynak_butce" = "Yes, deduct from budget";
+"birikim_kaynak_disari" = "No, keep it outside the budget";
+"birikim_kaynak_sor" = "Should this amount be deducted from your main budget?";
 "birikim_kumbarasina_eklendi" = "%1$@ added to your savings";
 "bolgesel_ayarlar" = "Regional Settings";
 "bu_ay_en_yuksek" = "Your biggest expense this month: %1$@.";

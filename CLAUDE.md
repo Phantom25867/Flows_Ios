@@ -65,6 +65,8 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
   `Domain/ShelfLabelParser.swift`, `Data/MarketPriceRepository.swift` (`prices`, `priceIndex`, `priceClaims`, `labelKeys`,
   `scanCredits`; yazım sırası Flows_Web kurallarına uyar), `Features/MarketPrices/`. Fiş taraması öncesi hak kontrolü
   `MainView.startReceiptScan`; hesap silmede `MarketPriceRepository.deleteUserData` çağrılır.
+  Fiyat paylaşım izni ve şehir hesaba bağlıdır (kullanıcının UserDefaults alanı, `AppSettings.load/save(account:)`);
+  eski cihaz geneli değer bir kez oturumdaki hesaba taşınır (`AppSettings.migrateAccountKeys`).
 - Google ile giriş `AuthManager.signInWithGoogle` (GoogleSignIn + GoogleService-Info.plist'teki iOS istemcisi).
 - Misafir girişi (Aralık 2026, Android `GuestSession` ile aynı): giriş ekranında yalnızca isimle, hesapsız ve çevrimdışı.
   `Data/GuestSession.swift` (kimlik `"guest"`, verisi kendi UserDefaults/SwiftData dosyasında), `AuthManager.effectiveUserId` /

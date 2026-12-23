@@ -88,6 +88,9 @@
 "birikim_bilgileri" = "Szczegóły oszczędności";
 "birikim_hedefi" = "Cel oszczędnościowy: %1$@";
 "birikim_hedefini_duzenle" = "Edytuj cel oszczędnościowy";
+"birikim_kaynak_butce" = "Tak, odejmij od budżetu";
+"birikim_kaynak_disari" = "Nie, poza budżetem";
+"birikim_kaynak_sor" = "Czy ta kwota ma zostać odjęta od głównego budżetu?";
 "birikim_kumbarasina_eklendi" = "Dodano %1$@ do skarbonki";
 "bolgesel_ayarlar" = "Ustawienia regionalne";
 "bu_ay_en_yuksek" = "Największy wydatek w tym miesiącu: %1$@.";

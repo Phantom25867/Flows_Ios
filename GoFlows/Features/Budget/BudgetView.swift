@@ -15,6 +15,8 @@ struct BudgetView: View {
     @State private var editingCategory: TransactionCategory?
     @State private var showSavingsEditor = false
     @State private var showMonthlyLimitEditor = false
+    /// Eklenmek üzere olan birikim; bütçeden düşülsün mü diye sorulur (Android `SavingsSourceDialog`).
+    @State private var pendingBoost: Double?
     @State private var toast: String?
 
     var body: some View {
@@ -79,10 +81,7 @@ struct BudgetView: View {
                     suggestedBoost: isCurrent && snapshot.safeToSpend > 0
                         ? min(snapshot.safeToSpend >= 1000 ? 500 : 250, snapshot.safeToSpend, max(store.savingsTarget - store.savingsCurrent, 0))
                         : 0,
-                    onBoost: { amount in
-                        let added = store.addSavingsContribution(amount)
-                        if added > 0 { toast = L("birikim_kumbarasina_eklendi", Money.format(added)) }
-                    },
+                    onBoost: { amount in pendingBoost = amount },
                     onEdit: { showSavingsEditor = true }
                 )
                 .id(BudgetSection.savings)
@@ -115,7 +114,21 @@ struct BudgetView: View {
         .sheet(isPresented: $showSavingsEditor) {
             SavingsEditor(store: store).presentationDetents([.medium])
         }
+        .alert(L("birikim_kaynak_sor"), isPresented: Binding(get: { pendingBoost != nil },
+                                                             set: { if !$0 { pendingBoost = nil } }),
+               presenting: pendingBoost) { amount in
+            Button(L("birikim_kaynak_butce")) { addSavings(amount, fromBudget: true) }
+            Button(L("birikim_kaynak_disari")) { addSavings(amount, fromBudget: false) }
+            Button(L("vazgec"), role: .cancel) {}
+        } message: { amount in
+            Text(Money.format(amount))
+        }
         .overlay(alignment: .bottom) { ToastView(text: $toast) }
+    }
+
+    private func addSavings(_ amount: Double, fromBudget: Bool) {
+        let added = store.addSavingsContribution(amount, fromBudget: fromBudget)
+        if added > 0 { toast = L("birikim_kumbarasina_eklendi", Money.format(added)) }
     }
 
     private func customCategorySummary(_ items: [TransactionItem]) -> String? {

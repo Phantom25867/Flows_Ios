@@ -34,6 +34,8 @@ struct MainView: View {
     @State private var pendingShare: PendingPriceShare?
     /// Kısa bilgi satırı (ör. sesli fiyat kaydedildi); birkaç saniye sonra kaybolur.
     @State private var toast: String?
+    /// Günlük hatırlatıcı takvimi gün dönünce, saat dilimi değişince ya da uygulamaya dönülünce yenilensin diye.
+    @State private var notificationClock = Date()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -126,7 +128,10 @@ struct MainView: View {
         // Tekrarlayan ödemeler günü gelince kendiliğinden işlenir (açılışta ve uygulamaya dönüldüğünde).
         .task { runAutoRecord() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { runAutoRecord() }
+            if phase == .active {
+                runAutoRecord()
+                notificationClock = Date()
+            }
             // Uygulama arka plana geçince bekleyen silme kesinleşir; kapatılırsa hatırlanmadan kalmasın.
             if phase == .background { store.dismissNotice() }
         }
@@ -139,7 +144,11 @@ struct MainView: View {
         }
         // Portföy kartı güncel kalsın diye fiyatlar açılışta (15 dk'dan eskiyse) yenilenir.
         .task(id: store.assets.map(\.id)) { await store.refreshPrices() }
-        // Bildirimler: işlemler, limitler veya bildirim ayarları değişince yeniden kurulur.
+        // Gece yarısı ve saat dilimi değişiminde sistem bu bildirimi gönderir.
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            notificationClock = Date()
+        }
+        // Bildirimler: işlemler, limitler, bildirim ayarları, gün, saat dilimi ya da dil değişince yeniden kurulur.
         .task(id: notificationInputs) {
             try? await Task.sleep(nanoseconds: 800_000_000)
             guard !Task.isCancelled else { return }
@@ -270,7 +279,9 @@ struct MainView: View {
                            budgetAlerts: store.settings.budgetAlertsEnabled, reminders: store.settings.paymentRemindersEnabled,
                            horizon: store.settings.storyHorizonDays, startDay: store.settings.budgetStartDay,
                            currency: store.mainCurrency.code,
-                           dailyReminder: store.settings.dailyReminderEnabled, dailyMinutes: store.settings.dailyReminderMinutes)
+                           dailyReminder: store.settings.dailyReminderEnabled, dailyMinutes: store.settings.dailyReminderMinutes,
+                           day: Calendar.current.startOfDay(for: notificationClock).millis,
+                           timeZone: TimeZone.current.identifier, language: L10n.languageCode)
     }
 
     /// Fiş fotoğrafındaki toplamı okur ve düzenleyiciyi açar (Android: toplam + fotoğraf, tür gider).
@@ -498,4 +509,10 @@ private struct NotificationInputs: Equatable {
     let currency: String
     let dailyReminder: Bool
     let dailyMinutes: Int
+    /// Bugünün başlangıcı: önceden kurulan günler kayarak yenilenir (uygulama 7 günden uzun açılmazsa bile
+    /// her dönüşte yeniden doldurulur).
+    let day: Int64
+    let timeZone: String
+    /// Bildirim metinleri kurulurken çevrilir; uygulama içinde dil değişince yeniden yazılır.
+    let language: String
 }

@@ -84,6 +84,9 @@
 "birikim_bilgileri" = "Birikim bilgileri";
 "birikim_hedefi" = "Birikim hedefi: %1$@";
 "birikim_hedefini_duzenle" = "Birikim hedefini düzenle";
+"birikim_kaynak_butce" = "Evet, bütçeden düş";
+"birikim_kaynak_disari" = "Hayır, bütçe dışında";
+"birikim_kaynak_sor" = "Bu tutar ana bütçeden düşülsün mü?";
 "birikim_kumbarasina_eklendi" = "Birikim kumbarasına %1$@ eklendi";
 "bolgesel_ayarlar" = "Bölgesel Ayarlar";
 "bu_ay_en_yuksek" = "Bu ay en yüksek gider kalemi: %1$@.";

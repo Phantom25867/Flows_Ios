@@ -86,6 +86,9 @@
 "birikim_bilgileri" = "Détails de l'épargne";
 "birikim_hedefi" = "Objectif d'épargne : %1$@";
 "birikim_hedefini_duzenle" = "Modifier l'objectif d'épargne";
+"birikim_kaynak_butce" = "Oui, déduire du budget";
+"birikim_kaynak_disari" = "Non, hors budget";
+"birikim_kaynak_sor" = "Ce montant doit-il être déduit du budget principal ?";
 "birikim_kumbarasina_eklendi" = "%1$@ ajouté à votre tirelire";
 "bolgesel_ayarlar" = "Paramètres régionaux";
 "bu_ay_en_yuksek" = "Votre plus grosse dépense ce mois-ci : %1$@.";

@@ -110,10 +110,26 @@ struct MonthBudgetSnapshot: Equatable {
     var totalExpense: Double { fixedExpense + variableExpense }
 }
 
+/// Birikim eklemesi. `fromBudget` true ise tutar harcanabilir bütçeden düşer, false ise bütçe dışından
+/// biriktirilmiştir (Android `SavingsContribution`). Alanı olmayan eski kayıtlar true sayılır.
 struct SavingsContribution: Codable, Equatable, Identifiable {
     var id: String = UUID().uuidString
     let amount: Double
     let timestampMillis: Int64
+    var fromBudget: Bool = true
+
+    private enum CodingKeys: String, CodingKey { case id, amount, timestampMillis, fromBudget }
+}
+
+extension SavingsContribution {
+    /// Sentezlenen çözücü eksik alanda hata verirdi; alanı olmayan eski yerel kayıtlar kaybolmasın.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(String.self, forKey: .id) ?? UUID().uuidString
+        amount = try c.decode(Double.self, forKey: .amount)
+        timestampMillis = try c.decode(Int64.self, forKey: .timestampMillis)
+        fromBudget = try c.decodeIfPresent(Bool.self, forKey: .fromBudget) ?? true
+    }
 }
 
 enum BudgetMath {
@@ -151,8 +167,9 @@ enum BudgetMath {
             }
         }
 
+        // Yalnızca bütçeden düşülen birikimler harcanabilir tutarı azaltır (Android ile aynı).
         let savingsAllocated = savingsContributions
-            .filter { BudgetPeriod.yearMonth(of: $0.timestampMillis) == ym }
+            .filter { $0.fromBudget && BudgetPeriod.yearMonth(of: $0.timestampMillis) == ym }
             .reduce(0) { $0 + $1.amount }
         let safeToSpend = income - fixedExpense - variableExpense - unpaidReserve - savingsAllocated
 

@@ -82,6 +82,9 @@
 "birikim_bilgileri" = "貯蓄の詳細";
 "birikim_hedefi" = "貯蓄目標: %1$@";
 "birikim_hedefini_duzenle" = "貯蓄目標を編集";
+"birikim_kaynak_butce" = "はい、予算から差し引く";
+"birikim_kaynak_disari" = "いいえ、予算の外";
+"birikim_kaynak_sor" = "この金額をメインの予算から差し引きますか？";
 "birikim_kumbarasina_eklendi" = "貯金箱に%1$@を追加しました";
 "bolgesel_ayarlar" = "地域設定";
 "bu_ay_en_yuksek" = "今月いちばん大きな支出: %1$@";

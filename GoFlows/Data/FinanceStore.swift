@@ -89,7 +89,7 @@ final class FinanceStore {
 
     var settings: AppSettings {
         didSet {
-            settings.save()
+            settings.save(account: prefs)
             applyGlobalPreferences()
             if settings.sharedPart != oldValue.sharedPart || settings.city != oldValue.city { cloud?.localChanged() }
         }
@@ -116,7 +116,7 @@ final class FinanceStore {
         savingsTarget = prefs.object(forKey: "savings_target") as? Double ?? 0
         savingsCurrent = prefs.object(forKey: "savings_current") as? Double ?? 0
         monthlyLimit = prefs.object(forKey: "monthly_limit") as? Double ?? 0
-        settings = AppSettings.load()
+        settings = AppSettings.load(account: prefs)
         dashboardCards = Self.decodeDashboardCards(prefs.data(forKey: "dashboard_cards_json"))
 
         if profileName.isEmpty { profileName = profileEmail.components(separatedBy: "@").first ?? "" }
@@ -573,7 +573,8 @@ final class FinanceStore {
         savingsCurrent = change.setting(savingsCurrent)
         monthlyLimit = change.setting(monthlyLimit)
         savingsContributions = savingsContributions.map {
-            SavingsContribution(id: $0.id, amount: change.setting($0.amount), timestampMillis: $0.timestampMillis)
+            SavingsContribution(id: $0.id, amount: change.setting($0.amount), timestampMillis: $0.timestampMillis,
+                                fromBudget: $0.fromBudget)
         }
         prefs.set(Self.encodeLimits(categoryLimits), forKey: "category_limits_json")
         prefs.set(savingsTarget, forKey: "savings_target")
@@ -666,13 +667,14 @@ final class FinanceStore {
         cloud?.localChanged()
     }
 
-    /// Kumbaraya ekler; hedefi aşan kısım eklenmez (Android ile aynı). Eklenen tutarı döndürür.
+    /// Kumbaraya ekler; hedefi aşan kısım eklenmez (Android ile aynı). `fromBudget` false ise tutar harcanabilir
+    /// bütçeden düşmez. Eklenen tutarı döndürür.
     @discardableResult
-    func addSavingsContribution(_ amount: Double) -> Double {
+    func addSavingsContribution(_ amount: Double, fromBudget: Bool) -> Double {
         guard amount.isFinite, amount > 0 else { return 0 }
         let toAdd = min(amount, max(savingsTarget - savingsCurrent, 0))
         guard toAdd > 0 else { return 0 }
-        savingsContributions.append(SavingsContribution(amount: toAdd, timestampMillis: .nowMillis))
+        savingsContributions.append(SavingsContribution(amount: toAdd, timestampMillis: .nowMillis, fromBudget: fromBudget))
         savingsCurrent = min(savingsCurrent + toAdd, savingsTarget)
         prefs.set(savingsCurrent, forKey: "savings_current")
         prefs.set(try? JSONEncoder().encode(savingsContributions), forKey: "savings_contributions_json")
@@ -1059,7 +1061,9 @@ extension FinanceStore {
     }
 
     func cloudContributions() -> [CloudContribution] {
-        savingsContributions.map { CloudContribution(id: $0.id, amount: $0.amount, timestamp: $0.timestampMillis) }
+        savingsContributions.map {
+            CloudContribution(id: $0.id, amount: $0.amount, timestamp: $0.timestampMillis, fromBudget: $0.fromBudget)
+        }
     }
 
     func cloudBudget() -> CloudBudget {
@@ -1290,7 +1294,8 @@ extension FinanceStore {
     func applyCloudContributions(_ upserts: [CloudContribution], deletes: [String]) -> Set<String> {
         var list = savingsContributions.filter { !Set(deletes).contains($0.id) }
         for doc in upserts {
-            let item = SavingsContribution(id: doc.id, amount: doc.amount, timestampMillis: doc.timestamp)
+            let item = SavingsContribution(id: doc.id, amount: doc.amount, timestampMillis: doc.timestamp,
+                                           fromBudget: doc.fromBudget)
             if let index = list.firstIndex(where: { $0.id == doc.id }) { list[index] = item } else { list.append(item) }
         }
         savingsContributions = list.sorted { $0.timestampMillis < $1.timestampMillis }

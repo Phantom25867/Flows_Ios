@@ -84,6 +84,9 @@
 "birikim_bilgileri" = "Spardetails";
 "birikim_hedefi" = "Sparziel: %1$@";
 "birikim_hedefini_duzenle" = "Sparziel bearbeiten";
+"birikim_kaynak_butce" = "Ja, vom Budget abziehen";
+"birikim_kaynak_disari" = "Nein, nicht im Budget";
+"birikim_kaynak_sor" = "Soll dieser Betrag vom Hauptbudget abgezogen werden?";
 "birikim_kumbarasina_eklendi" = "%1$@ zum Sparschwein hinzugefügt";
 "bolgesel_ayarlar" = "Regionale Einstellungen";
 "bu_ay_en_yuksek" = "Größter Ausgabenposten in diesem Monat: %1$@.";

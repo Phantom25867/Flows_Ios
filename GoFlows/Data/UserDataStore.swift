@@ -76,6 +76,8 @@ enum UserDataStore {
 }
 
 /// Cihaz geneli ayarlar (Android `SettingsPreferences` / `goflows_settings` DataStore).
+/// İstisna: fiyat paylaşım izni ve şehir hesaba bağlıdır; kullanıcının kendi UserDefaults alanında tutulur
+/// (`load(account:)` / `save(account:)`), böylece aynı cihazda açılan ikinci hesaba sorulmadan geçmez.
 struct AppSettings: Equatable {
     var storyHorizonDays: Int = 7
     var biometricLockEnabled: Bool = false
@@ -84,9 +86,9 @@ struct AppSettings: Equatable {
     var lastBackupAtMillis: Int64 = 0
     var budgetAlertsEnabled: Bool = true
     var paymentRemindersEnabled: Bool = true
-    /// Fişten fiyatları isimsiz ortak listeye paylaş (`settings/preferences.sharePrices`).
+    /// Fişten fiyatları isimsiz ortak listeye paylaş (`settings/preferences.sharePrices`). Hesaba bağlı.
     var sharePrices: Bool = false
-    /// Ürün aramasında ve paylaşılan fiyatlarda kullanılan şehir (`settings/preferences.city`); boşsa "".
+    /// Ürün aramasında ve paylaşılan fiyatlarda kullanılan şehir (`settings/preferences.city`); boşsa "". Hesaba bağlı.
     var city: String = ""
     /// Tekrarlayan ödemeler günü gelince kendiliğinden işlenir (Android `autoRecordRecurring`).
     var autoRecordRecurring: Bool = true
@@ -110,7 +112,8 @@ struct AppSettings: Equatable {
         static let dailyReminderMinutes = "daily_reminder_minutes"
     }
 
-    static func load(_ defaults: UserDefaults = .standard) -> AppSettings {
+    /// `account` verilirse hesaba bağlı alanlar (fiyat paylaşımı, şehir) oradan okunur; verilmezse varsayılan kalır.
+    static func load(_ defaults: UserDefaults = .standard, account: UserDefaults? = nil) -> AppSettings {
         var s = AppSettings()
         if defaults.object(forKey: Keys.storyHorizonDays) != nil { s.storyHorizonDays = min(max(defaults.integer(forKey: Keys.storyHorizonDays), 3), 30) }
         s.biometricLockEnabled = defaults.bool(forKey: Keys.biometricLock)
@@ -119,8 +122,11 @@ struct AppSettings: Equatable {
         s.lastBackupAtMillis = Int64(defaults.double(forKey: Keys.lastBackupAt))
         if defaults.object(forKey: Keys.budgetAlerts) != nil { s.budgetAlertsEnabled = defaults.bool(forKey: Keys.budgetAlerts) }
         if defaults.object(forKey: Keys.paymentReminders) != nil { s.paymentRemindersEnabled = defaults.bool(forKey: Keys.paymentReminders) }
-        s.sharePrices = defaults.bool(forKey: Keys.sharePrices)
-        s.city = defaults.string(forKey: Keys.city) ?? ""
+        if let account {
+            migrateAccountKeys(from: defaults, to: account)
+            s.sharePrices = account.bool(forKey: Keys.sharePrices)
+            s.city = account.string(forKey: Keys.city) ?? ""
+        }
         if defaults.object(forKey: Keys.autoRecordRecurring) != nil { s.autoRecordRecurring = defaults.bool(forKey: Keys.autoRecordRecurring) }
         if defaults.object(forKey: Keys.dailyReminder) != nil { s.dailyReminderEnabled = defaults.bool(forKey: Keys.dailyReminder) }
         if defaults.object(forKey: Keys.dailyReminderMinutes) != nil {
@@ -129,7 +135,7 @@ struct AppSettings: Equatable {
         return s
     }
 
-    func save(_ defaults: UserDefaults = .standard) {
+    func save(_ defaults: UserDefaults = .standard, account: UserDefaults? = nil) {
         defaults.set(min(max(storyHorizonDays, 3), 30), forKey: Keys.storyHorizonDays)
         defaults.set(biometricLockEnabled, forKey: Keys.biometricLock)
         defaults.set(hideBalances, forKey: Keys.hideBalances)
@@ -137,11 +143,24 @@ struct AppSettings: Equatable {
         defaults.set(Double(lastBackupAtMillis), forKey: Keys.lastBackupAt)
         defaults.set(budgetAlertsEnabled, forKey: Keys.budgetAlerts)
         defaults.set(paymentRemindersEnabled, forKey: Keys.paymentReminders)
-        defaults.set(sharePrices, forKey: Keys.sharePrices)
-        defaults.set(city, forKey: Keys.city)
         defaults.set(autoRecordRecurring, forKey: Keys.autoRecordRecurring)
         defaults.set(dailyReminderEnabled, forKey: Keys.dailyReminder)
         defaults.set(DailyReminderSchedule.normalize(dailyReminderMinutes), forKey: Keys.dailyReminderMinutes)
+        if let account {
+            account.set(sharePrices, forKey: Keys.sharePrices)
+            account.set(city, forKey: Keys.city)
+        }
+    }
+
+    /// Eski sürümlerde cihaz geneli tutulan paylaşım izni ve şehir, o an oturum açık olan hesaba bir kez taşınır
+    /// ve cihazdan silinir; sonra açılan hesaplar varsayılanla (paylaşım kapalı, şehir boş) başlar.
+    static func migrateAccountKeys(from device: UserDefaults, to account: UserDefaults) {
+        guard device !== account else { return }
+        for key in [Keys.sharePrices, Keys.city] {
+            guard let value = device.object(forKey: key) else { continue }
+            if account.object(forKey: key) == nil { account.set(value, forKey: key) }
+            device.removeObject(forKey: key)
+        }
     }
 }
 
