@@ -21,6 +21,12 @@ final class AuthManager {
     private(set) var currentUserId: String?
     /// Misafir oturumu açık mı (bkz. `GuestSession`). Firebase oturumu varsa dikkate alınmaz.
     private(set) var guestActive = GuestSession.isActive
+    /// Oturumdaki hesap şifreyle açılmış ve e-postası henüz doğrulanmamış (bkz. `isVerificationPending`):
+    /// uygulamaya girilmez, doğrulama ekranı gösterilir.
+    private(set) var verificationPending = false
+    /// Kısa bilgi satırı (Android Toast): giriş, kayıt ve hesap silme sonrası. `RootView` gösterir ve temizler;
+    /// giriş ekranı ana ekrana geçerken (ya da tersi) kaybolmasın diye burada tutulur.
+    var notice: String?
     private var handle: AuthStateDidChangeListenerHandle?
 
     /// GoogleService-Info.plist eklenmemişse Firebase başlatılamaz; giriş ekranı bunu gösterir.
@@ -29,10 +35,45 @@ final class AuthManager {
     init() {
         isFirebaseConfigured = FirebaseApp.app() != nil
         guard isFirebaseConfigured else { return }
-        currentUserId = Auth.auth().currentUser?.uid
+        setUser(Auth.auth().currentUser)
         handle = Auth.auth().addStateDidChangeListener { [weak self] _, user in
-            Task { @MainActor in self?.currentUserId = user?.uid }
+            let uid = user?.uid
+            let pending = AuthManager.isVerificationPending(user)
+            Task { @MainActor in
+                self?.currentUserId = uid
+                self?.verificationPending = pending
+            }
         }
+    }
+
+    /// Oturumdaki kullanıcıyı ve doğrulama durumunu birlikte günceller.
+    private func setUser(_ user: User?) {
+        currentUserId = user?.uid
+        verificationPending = Self.isVerificationPending(user)
+    }
+
+    /// E-posta/şifreyle açılmış ama adresi doğrulanmamış hesap (Android `isVerificationPending`).
+    /// Google hesapları Google tarafından doğrulanmış sayılır, bu kontrole girmez; misafir oturumu hiç girmez.
+    nonisolated static func isVerificationPending(_ user: User?) -> Bool {
+        guard let user else { return false }
+        return user.providerData.contains { $0.providerID == "password" } && !user.isEmailVerified
+    }
+
+    /// Hesabı sunucudan yeniden okur; adres doğrulandıysa true döner ve doğrulama kapısı kalkar.
+    /// Ağ yoksa hata fırlatır (Android `refreshEmailVerified`).
+    func refreshEmailVerified() async throws -> Bool {
+        guard let user = currentUser else { return false }
+        try await user.reload()
+        let refreshed = Auth.auth().currentUser
+        let verified = refreshed?.isEmailVerified == true
+        if verified { setUser(refreshed) }
+        return verified
+    }
+
+    /// Doğrulama bağlantısını yeniden gönderir; Firebase kendi hız sınırını uygular (Android `resendVerificationEmail`).
+    func resendVerificationEmail() async throws {
+        guard let user = currentUser else { throw GoogleAuthError.notSignedIn }
+        try await user.sendEmailVerification()
     }
 
     var currentUser: User? { isFirebaseConfigured ? Auth.auth().currentUser : nil }
@@ -58,7 +99,7 @@ final class AuthManager {
     func signIn(email: String, password: String) async throws -> UserProfile {
         let result = try await Auth.auth().signIn(withEmail: email.trimmingCharacters(in: .whitespaces), password: password)
         endGuest()
-        currentUserId = result.user.uid
+        setUser(result.user)
         return syncProfileToFirestore(result.user, isNewUser: false)
     }
 
@@ -74,7 +115,7 @@ final class AuthManager {
             try? await change.commitChanges()
         }
         endGuest()
-        currentUserId = result.user.uid
+        setUser(result.user)
         return syncProfileToFirestore(result.user, isNewUser: true, customDisplayName: name)
     }
 
@@ -97,7 +138,7 @@ final class AuthManager {
         let credential = try await googleCredential()
         let result = try await Auth.auth().signIn(with: credential)
         endGuest()
-        currentUserId = result.user.uid
+        setUser(result.user)
         return syncProfileToFirestore(result.user, isNewUser: result.additionalUserInfo?.isNewUser ?? false)
     }
 
@@ -127,7 +168,8 @@ final class AuthManager {
         guard let user = currentUser else { throw GoogleAuthError.notSignedIn }
         try await user.delete()
         if GIDSignIn.sharedInstance.currentUser != nil { GIDSignIn.sharedInstance.signOut() }
-        currentUserId = nil
+        notice = L("hesap_silindi")
+        setUser(nil)
     }
 
     static func isGoogleCancelled(_ error: Error) -> Bool {
@@ -143,8 +185,14 @@ final class AuthManager {
         return top
     }
 
+    /// Şifre sıfırlama bağlantısı (Android `sendPasswordReset`). Kayıtlı olmayan (ya da kapatılmış) adrese de
+    /// aynı "bağlantı gönderildi" yanıtı verilir: ekran bir e-postanın kayıtlı olup olmadığını ele vermesin.
     func sendPasswordReset(email: String) async throws {
-        try await Auth.auth().sendPasswordReset(withEmail: email.trimmingCharacters(in: .whitespaces))
+        do {
+            try await Auth.auth().sendPasswordReset(withEmail: email.trimmingCharacters(in: .whitespaces))
+        } catch {
+            guard Self.isInvalidUser(error) else { throw error }
+        }
     }
 
     /// Sunucudan token'ı zorla yenileyerek oturumun hâlâ geçerli olduğunu doğrular. Yalnızca hesap silinmiş ya da
@@ -179,7 +227,7 @@ final class AuthManager {
 
     func signOut() {
         if isFirebaseConfigured { try? Auth.auth().signOut() }
-        currentUserId = nil
+        setUser(nil)
         endGuest()
     }
 
@@ -202,7 +250,11 @@ final class AuthManager {
     /// Firebase hatalarını kullanıcıya gösterilecek mesaja çevirir.
     static func errorMessage(_ error: Error) -> String {
         if let googleError = error as? GoogleAuthError {
-            return googleError == .notConfigured ? L("google_giris_yapilandirilmadi") : L("google_giris_basarisiz")
+            switch googleError {
+            case .notConfigured: return L("google_giris_yapilandirilmadi")
+            case .notSignedIn: return L("kullanici_bilgisi_alinamadi")
+            case .missingToken: return L("google_giris_basarisiz")
+            }
         }
         let nsError = error as NSError
         if nsError.domain == GIDSignInError.errorDomain { return L("google_giris_basarisiz") }

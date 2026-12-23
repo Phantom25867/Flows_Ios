@@ -29,7 +29,7 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
   üst üste açılan her sayfada ayrı eklenir). Süre dolunca `dismissNotice` silmeyi kesinleştirir.
 - Ana para birimi değişikliği `requestMainCurrency` ile sorulur (`Features/Settings/MainCurrencyDialogs.swift`): kayıtlar
   kendi biriminde kalır ya da bugünkü kurla kalıcı çevrilir. Ülke değişince para birimi önerilir.
-- Genel Bakış kartları Bütçe sekmesinin ilgili bölümünü açar (`BudgetSection`).
+- Genel Bakış kartları Android gibi kendi tam ekran sayfalarını açar (GFDetailFrame): Birikim/Hedefler → SavingsView, Kartlarım → CreditCardSpendingView, Ödemeler ve Kategori Limitleri → tek bölümlük BudgetView(onlySection:). E-posta/şifre hesabında doğrulanmamış adres önce VerifyEmailView'a düşer; ilk açılış tek ekranda ülke, dil ve para birimi sorar.
 - Uygulama kilidi ayrı pencerededir (`LockWindow`), açık sayfaların da üstünü örter; 60 sn'den kısa çıkışta kilitlenmez.
 - Web'de özel kategorilere konan limitler telefonda gösterilmez ama buluta geri yazılır (`CloudBudget.splitLimits`).
 - iOS'a özgü olduğu için ayrılan yerler: fiş OCR'ında eğiklik düzeltme ve KDV karşılaştırması, günlük hatırlatıcının yerel
@@ -86,3 +86,5 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
 - Hesap `Domain/SpendingSuggestion.swift` (saf, test edilir; Android `SpendingSuggestions.kt` ile aynı): birikim hedefi
   varsa ve ulaşılmadıysa dönem gelirinin %20'sine kadar (bu dönemki katkılar düşülür, hedefe kalanı aşmaz) birikim
   payı ayrılır, günlük limit kalan tutardan hesaplanır.
+
+- Android eşitlemesi (Aralık 2026): Ayarlar, Hesaplar, Yatırımlar, Aile ve işlem düzenleyici `fullScreenCover` ile tam ekran açılır; sayfalar `GFDetailFrame`/`GFScreenHeader` (Features/Common/ScreenHeader.swift) kullanır, `onBack` verilmezse `dismiss()` kapatır. Düzenleyici kart tabanlıdır (EditorComponents, SubCategoryPickerSheet, RecurringSettingsSheet; tekrar ayarları tekrar kutucuğuna uzun basınca açılır), silme onaysız ve "Geri Al" ile. Ayarlar Android sırasıyla kart listesidir (SettingsComponents, SettingsDialogs). Raporlar grafikleri `ReportChartMath` ile elle çizilir.

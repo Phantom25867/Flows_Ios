@@ -928,3 +928,24 @@ ios_coming_soon	Yakında
 birikim_kaynak_sor	Bu tutar ana bütçeden düşülsün mü?
 birikim_kaynak_butce	Evet, bütçeden düş
 birikim_kaynak_disari	Hayır, bütçe dışında
+birikim_ekle_btn	Birikim ekle
+birikim_once_hedef	Önce birikim hedefi belirle.
+birikim_gecmisi	Birikim geçmişi
+birikim_gecmisi_bos	Henüz birikim eklenmedi.
+birikim_ekle_tutar	Eklenecek tutar (%1$s)
+birikim_etiket_butce	Bütçeden
+birikim_etiket_disari	Bütçe dışı
+kart_harcama_yok	Bu ay kredi kartıyla harcama yok.
+verify_baslik	E-postanızı doğrulayın
+verify_aciklama	%1$s adresine doğrulama bağlantısı gönderdik. Bağlantıya tıklayın, ardından aşağıdaki düğmeye basın.
+verify_devam	Doğruladım, devam et
+verify_yeniden_gonder	Bağlantıyı yeniden gönder
+verify_bekle	Yeniden göndermek için %1$d sn bekleyin
+verify_henuz_degil	E-posta henüz doğrulanmamış. Bağlantıya tıklayıp tekrar deneyin.
+verify_gonderildi	Doğrulama bağlantısı gönderildi.
+verify_spam	Mesaj gelmediyse gereksiz (spam) klasörüne bakın.
+verify_cikis	Başka hesapla giriş yap
+region_setup_title	Uygulamayı ayarlayalım
+region_setup_hint	Ülke, dil ve para birimini önerdik. Dokunarak değiştirebilirsin; Ayarlar'dan sonra da değişir.
+limit_artir	Limiti artır
+limit_azalt	Limiti azalt

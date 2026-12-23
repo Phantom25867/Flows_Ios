@@ -911,3 +911,24 @@ ios_coming_soon	출시 예정
 birikim_kaynak_sor	이 금액을 주 예산에서 차감할까요?
 birikim_kaynak_butce	예, 예산에서 차감
 birikim_kaynak_disari	아니요, 예산 밖에
+birikim_ekle_btn	저축 추가
+birikim_once_hedef	먼저 저축 목표를 설정하세요.
+birikim_gecmisi	저축 내역
+birikim_gecmisi_bos	아직 추가된 저축이 없습니다.
+birikim_ekle_tutar	추가할 금액 (%1$s)
+birikim_etiket_butce	예산에서
+birikim_etiket_disari	예산 밖
+kart_harcama_yok	이번 달 신용카드 지출이 없습니다.
+verify_baslik	이메일을 확인하세요
+verify_aciklama	%1$s 주소로 확인 링크를 보냈습니다. 링크를 누른 다음 아래 버튼을 누르세요.
+verify_devam	확인했어요, 계속
+verify_yeniden_gonder	링크 다시 보내기
+verify_bekle	%1$d초 후 다시 보낼 수 있습니다
+verify_henuz_degil	이메일이 아직 확인되지 않았습니다. 링크를 누른 뒤 다시 시도하세요.
+verify_gonderildi	확인 링크를 보냈습니다.
+verify_spam	이메일이 오지 않으면 스팸 폴더를 확인하세요.
+verify_cikis	다른 계정으로 로그인
+region_setup_title	앱을 설정해요
+region_setup_hint	국가, 언어, 통화를 추천했습니다. 눌러서 바꿀 수 있고, 나중에 설정에서도 바꿀 수 있습니다.
+limit_artir	한도 늘리기
+limit_azalt	한도 줄이기

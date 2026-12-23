@@ -3,13 +3,20 @@ import SwiftUI
 /// Bütçe planlama (Android `ButceContent`): dönem kokpiti, kategori limitleri,
 /// sabit/planlı ödemeler ve birikim hedefi. Hesaplar Genel Bakış ile aynı `BudgetMath.snapshot`'tan gelir.
 /// Bütçe sekmesinde açılacak bölüm; Genel Bakış kartlarından ve Ayarlar'dan gelinir (Android `BudgetSection`).
-enum BudgetSection: Hashable { case top, limits, recurring, savings }
+enum BudgetSection: Hashable, Identifiable {
+    case top, limits, recurring, savings
+    /// Tek bölümlük sayfa `fullScreenCover(item:)` ile açılır.
+    var id: Self { self }
+}
 
 struct BudgetView: View {
     let store: FinanceStore
     let onQuickAdd: (TransactionCategory) -> Void
     /// Verilirse o bölüme kaydırılır ve boşaltılır.
     @Binding var focus: BudgetSection?
+    /// Genel Bakış kartından açılan tek bölümlük sayfa (Android `ButceContent(onlySection:)`): dönem gezgini ve
+    /// yalnızca kategori limitleri (`.limits`) ya da yalnızca sabit ödemeler (`.recurring`). nil ise tüm Bütçe sayfası.
+    var onlySection: BudgetSection? = nil
 
     @State private var period = BudgetPeriod.current
     @State private var editingCategory: TransactionCategory?
@@ -24,8 +31,8 @@ struct BudgetView: View {
         let isCurrent = period == BudgetPeriod.current
         let snapshot = BudgetMath.snapshot(transactions: display, savingsContributions: store.savingsContributions, period: period)
         let monthItems = display.filter { BudgetPeriod.yearMonth(of: $0.timestampMillis) == period }
-        let spentByCategory = Dictionary(grouping: monthItems.filter { $0.type == .EXPENSE }, by: \.category)
-            .mapValues { $0.reduce(0) { $0 + $1.amount } }
+        // Kendi kategorilerin harcaması "Diğer" limitine sayılmaz (Android `BudgetScreen`, bildirimle aynı kural).
+        let spentByCategory = BudgetAlerts.periodSpending(transactions: monthItems, period: period).byCategory
         let limits = store.categoryLimits
 
         ScrollViewReader { proxy in
@@ -33,62 +40,72 @@ struct BudgetView: View {
             VStack(spacing: 12) {
                 MonthNavigator(period: $period).id(BudgetSection.top)
 
-                BudgetCockpitCard(snapshot: snapshot, isCurrent: isCurrent)
+                if onlySection == nil {
+                    BudgetCockpitCard(snapshot: snapshot, isCurrent: isCurrent)
 
-                MonthlyLimitCard(
-                    status: MonthlyLimitStatus(periodItems: monthItems, limit: store.monthlyLimit,
-                                               remainingDays: snapshot.remainingDays, isCurrent: isCurrent),
-                    onEdit: { showMonthlyLimitEditor = true }
-                )
+                    MonthlyLimitCard(
+                        status: MonthlyLimitStatus(periodItems: monthItems, limit: store.monthlyLimit,
+                                                   remainingDays: snapshot.remainingDays, isCurrent: isCurrent),
+                        onEdit: { showMonthlyLimitEditor = true }
+                    )
+                }
 
-                limitsHeader(limits: limits, spent: spentByCategory).id(BudgetSection.limits)
+                if shows(.limits) {
+                    limitsHeader(limits: limits, spent: spentByCategory).id(BudgetSection.limits)
 
-                ForEach(TransactionCategory.allCases.filter(\.canHaveLimit)) { category in
-                    VStack(alignment: .leading, spacing: 6) {
-                        CategoryBudgetCard(
-                            category: category,
-                            spent: spentByCategory[category] ?? 0,
-                            limit: limits[category],
-                            onTap: { editingCategory = category },
-                            onQuickAdd: { onQuickAdd(category) }
-                        )
-                        // Özel kategorilerin harcaması "Diğer" limitine sayılır; hangi kategoriden ne kadar
-                        // geldiği burada adıyla gösterilir (Android a03e5ff).
-                        if category == .GENERAL, let summary = customCategorySummary(monthItems) {
-                            Text(summary)
-                                .font(.system(size: 12))
-                                .foregroundStyle(GFColor.textSecondary)
-                                .padding(.horizontal, 12)
+                    ForEach(TransactionCategory.allCases.filter(\.canHaveLimit)) { category in
+                        VStack(alignment: .leading, spacing: 6) {
+                            CategoryBudgetCard(
+                                category: category,
+                                spent: spentByCategory[category] ?? 0,
+                                limit: limits[category],
+                                onTap: { editingCategory = category },
+                                onQuickAdd: { onQuickAdd(category) }
+                            )
+                            // Kendi kategorilerin harcaması "Diğer" limitine sayılmaz; ne kadar harcandığı
+                            // burada adıyla gösterilir (Android a03e5ff, 464c9db).
+                            if category == .GENERAL, let summary = customCategorySummary(monthItems) {
+                                Text(summary)
+                                    .font(.system(size: 12))
+                                    .foregroundStyle(GFColor.textSecondary)
+                                    .padding(.horizontal, 12)
+                            }
                         }
                     }
                 }
 
-                RecurringObligationsCard(
-                    store: store,
-                    transactions: display,
-                    period: period,
-                    isCurrent: isCurrent,
-                    onMarkPaid: { template in
-                        store.markRecurringPaid(template)
-                        toast = L("odendi_olarak_islendi", template.title)
-                    }
-                )
-                .id(BudgetSection.recurring)
+                if shows(.recurring) {
+                    RecurringObligationsCard(
+                        store: store,
+                        transactions: display,
+                        period: period,
+                        isCurrent: isCurrent,
+                        onMarkPaid: { template in
+                            store.markRecurringPaid(template)
+                            toast = L("odendi_olarak_islendi", template.title)
+                        }
+                    )
+                    .id(BudgetSection.recurring)
+                }
 
-                SavingsGoalCard(
-                    current: store.savingsCurrent,
-                    target: store.savingsTarget,
-                    suggestedBoost: isCurrent && snapshot.safeToSpend > 0
-                        ? min(snapshot.safeToSpend >= 1000 ? 500 : 250, snapshot.safeToSpend, max(store.savingsTarget - store.savingsCurrent, 0))
-                        : 0,
-                    onBoost: { amount in pendingBoost = amount },
-                    onEdit: { showSavingsEditor = true }
-                )
-                .id(BudgetSection.savings)
-                .padding(.bottom, 90)
+                if onlySection == nil {
+                    SavingsGoalCard(
+                        current: store.savingsCurrent,
+                        target: store.savingsTarget,
+                        suggestedBoost: isCurrent
+                            ? SavingsBoost.suggested(safeToSpend: snapshot.safeToSpend,
+                                                     current: store.savingsCurrent, target: store.savingsTarget)
+                            : 0,
+                        onBoost: { amount in pendingBoost = amount },
+                        onEdit: { showSavingsEditor = true }
+                    )
+                    .id(BudgetSection.savings)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.top, 12)
+            // Sekmede alt çubuğun altında kalmasın; tam ekran tek bölümlük sayfada alt çubuk yok.
+            .padding(.bottom, onlySection == nil ? 90 : 32)
         }
         .onChange(of: focus, initial: true) { _, section in
             guard let section else { return }
@@ -124,6 +141,11 @@ struct BudgetView: View {
             Text(Money.format(amount))
         }
         .overlay(alignment: .bottom) { ToastView(text: $toast) }
+    }
+
+    /// Tek bölümlük sayfada yalnızca o bölüm, tüm sayfada her bölüm gösterilir.
+    private func shows(_ section: BudgetSection) -> Bool {
+        onlySection == nil || onlySection == section
     }
 
     private func addSavings(_ amount: Double, fromBudget: Bool) {
@@ -229,11 +251,14 @@ private struct BudgetCockpitCard: View {
             }
             .frame(height: 8)
 
-            LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], spacing: 6) {
-                LegendDot(label: L("gelir_2", Money.format(income)), color: GFColor.green)
-                LegendDot(label: L("sabit", Money.format(fixed)), color: GFColor.blue)
-                LegendDot(label: L("degisken", Money.format(variable)), color: GFColor.red)
-                LegendDot(label: L("birikim_2", Money.format(savings)), color: GFColor.orange)
+            // Android gibi dört açıklama tek satırda, sığmazsa yatay kaydırılır.
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 14) {
+                    LegendDot(label: L("gelir_2", Money.format(income)), color: GFColor.green)
+                    LegendDot(label: L("sabit", Money.format(fixed)), color: GFColor.blue)
+                    LegendDot(label: L("degisken", Money.format(variable)), color: GFColor.red)
+                    LegendDot(label: L("birikim_2", Money.format(savings)), color: GFColor.orange)
+                }
             }
 
             if spendingFast {
@@ -404,12 +429,17 @@ private struct CategoryLimitEditor: View {
                         if raw.count > 16 { text = String(raw.prefix(16)) }
                         if let v = parsed { value = min(max(v, scale.step), scale.max) }
                     }
-                Slider(value: Binding(get: { value }, set: { newValue in
-                    let stepped = (newValue / scale.step).rounded() * scale.step
-                    value = stepped
-                    text = Money.inputText(stepped)
-                }), in: scale.step...scale.max)
-                .tint(category.color)
+                // Kaydırıcının iki yanında bir adım azalt / artır (Android `CategoryLimitEditorSheet`).
+                HStack(spacing: 2) {
+                    stepButton("minus", label: L("limit_azalt"), enabled: value > scale.step) { setValue(value - scale.step) }
+                    Slider(value: Binding(get: { value }, set: { newValue in
+                        let stepped = (newValue / scale.step).rounded() * scale.step
+                        value = stepped
+                        text = Money.inputText(stepped)
+                    }), in: scale.step...scale.max)
+                    .tint(category.color)
+                    stepButton("plus", label: L("limit_artir"), enabled: value < scale.max) { setValue(value + scale.step) }
+                }
                 HStack {
                     ForEach(scale.presets, id: \.self) { preset in
                         Button(Money.format(preset, showDecimals: false, ignorePrivacy: true)) {
@@ -446,6 +476,28 @@ private struct CategoryLimitEditor: View {
                 ToolbarItem(placement: .cancellationAction) { Button(L("vazgec")) { dismiss() } }
             }
         }
+    }
+
+    /// Android `setSliderLimit`: kaydırıcı sınırları içinde kalır, metin alanı da güncellenir.
+    private func setValue(_ newValue: Double) {
+        let clamped = min(max(newValue, scale.step), scale.max)
+        value = clamped
+        text = Money.inputText(clamped)
+    }
+
+    /// −/+ düğmesi (Android `limit_azalt` / `limit_artir`).
+    private func stepButton(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 16, weight: .bold))
+                .frame(width: 40, height: 40)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(category.color)
+        .opacity(enabled ? 1 : 0.35)
+        .disabled(!enabled)
+        .accessibilityLabel(label)
     }
 }
 
@@ -534,7 +586,8 @@ private struct RecurringObligationsCard: View {
 
 // MARK: - Birikim
 
-private struct SavingsGoalCard: View {
+/// Birikim hedefi kartı (Android `SavingsGoalBudgetCard`); Bütçe ve Birikim ekranları ortak kullanır.
+struct SavingsGoalCard: View {
     let current: Double
     let target: Double
     let suggestedBoost: Double
@@ -574,7 +627,8 @@ private struct SavingsGoalCard: View {
     }
 }
 
-private struct SavingsEditor: View {
+/// Birikim hedefi ve mevcut birikim düzenleyicisi (Android `SavingsTargetDialog`); Bütçe ve Birikim ekranları ortak.
+struct SavingsEditor: View {
     let store: FinanceStore
     @Environment(\.dismiss) private var dismiss
     @State private var currentText: String

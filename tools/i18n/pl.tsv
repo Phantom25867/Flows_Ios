@@ -962,3 +962,24 @@ ios_coming_soon	Wkrótce
 birikim_kaynak_sor	Czy ta kwota ma zostać odjęta od głównego budżetu?
 birikim_kaynak_butce	Tak, odejmij od budżetu
 birikim_kaynak_disari	Nie, poza budżetem
+birikim_ekle_btn	Dodaj oszczędności
+birikim_once_hedef	Najpierw ustaw cel oszczędzania.
+birikim_gecmisi	Historia oszczędności
+birikim_gecmisi_bos	Nie dodano jeszcze oszczędności.
+birikim_ekle_tutar	Kwota do dodania (%1$s)
+birikim_etiket_butce	Z budżetu
+birikim_etiket_disari	Poza budżetem
+kart_harcama_yok	Brak wydatków kartą kredytową w tym miesiącu.
+verify_baslik	Potwierdź swój adres e-mail
+verify_aciklama	Wysłaliśmy link weryfikacyjny na adres %1$s. Kliknij link, a następnie naciśnij przycisk poniżej.
+verify_devam	Zweryfikowałem, dalej
+verify_yeniden_gonder	Wyślij link ponownie
+verify_bekle	Ponowne wysłanie za %1$d s
+verify_henuz_degil	E-mail nie został jeszcze potwierdzony. Kliknij link i spróbuj ponownie.
+verify_gonderildi	Wysłano link weryfikacyjny.
+verify_spam	Jeśli e-mail nie przyszedł, sprawdź folder spam.
+verify_cikis	Zaloguj się na inne konto
+region_setup_title	Skonfigurujmy aplikację
+region_setup_hint	Zaproponowaliśmy kraj, język i walutę. Dotknij, aby zmienić; możesz to zrobić też później w Ustawieniach.
+limit_artir	Zwiększ limit
+limit_azalt	Zmniejsz limit

@@ -153,12 +153,19 @@ private enum InvestmentSheet: Identifiable {
     }
 }
 
-/// Yatırımlar ekranı (Android `InvestmentsScreen`): portföy değeri, varlıklar, kapanan pozisyonlar.
+/// Yatırımlar ekranı (Android `InvestmentsScreen`): tam ekran sayfa; geri oku + başlık + yenile + "+",
+/// portföy kartı, varlık kartları, "Varlık ekle" satırı, kapanan pozisyonlar ve fiyat kaynakları.
 struct InvestmentsView: View {
     let store: FinanceStore
+    /// Geri okunun yaptığı iş; verilmezse sayfa kendini kapatır (sheet ya da fullScreenCover).
+    var onBack: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @State private var sheet: InvestmentSheet?
+
+    private func close() {
+        if let onBack { onBack() } else { dismiss() }
+    }
 
     var body: some View {
         let holdings = store.holdings
@@ -167,109 +174,131 @@ struct InvestmentsView: View {
         let visible = holdings.filter { $0.isOpen || $0.trades.isEmpty }
         let closed = holdings.filter { !$0.isOpen && !$0.trades.isEmpty }
 
-        NavigationStack {
-            List {
-                Section { PortfolioCard(summary: summary, mainCode: store.mainCurrency.code) }
-                    .listRowBackground(GFColor.card)
+        GFDetailFrame(title: L("inv_title"), onBack: close, trailing: { headerActions }) {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 10) {
+                    PortfolioCard(summary: summary, mainCode: store.mainCurrency.code)
 
-                Section {
                     if holdings.isEmpty {
-                        Text(L("inv_empty")).font(.subheadline).foregroundStyle(GFColor.textSecondary)
+                        Text(L("inv_empty"))
+                            .font(.system(size: 14))
+                            .foregroundStyle(GFColor.textSecondary)
+                            .padding(.horizontal, 4)
+                            .padding(.vertical, 8)
                     }
+
                     ForEach(visible, id: \.asset.id) { holding in
                         if let record = recordsById[holding.asset.id] {
-                            HoldingRow(holding: holding, draft: record.draft)
-                                .contentShape(Rectangle())
-                                .onTapGesture { sheet = .detail(record.id) }
+                            Button { sheet = .detail(record.id) } label: {
+                                HoldingRow(holding: holding, draft: record.draft)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
-                    Button { sheet = .add } label: {
-                        Label(L("inv_add"), systemImage: "plus").foregroundStyle(GFColor.accent)
-                    }
-                }
-                .listRowBackground(GFColor.card)
 
-                if !closed.isEmpty {
-                    Section(L("inv_closed_section")) {
+                    GFAddRowButton(title: L("inv_add")) { sheet = .add }
+
+                    if !closed.isEmpty {
+                        Text(L("inv_closed_section"))
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(GFColor.textSecondary)
+                            .padding(.top, 6)
+                            .padding(.leading, 4)
+                            .accessibilityAddTraits(.isHeader)
                         ForEach(closed, id: \.asset.id) { holding in
                             if let record = recordsById[holding.asset.id] {
-                                HoldingRow(holding: holding, draft: record.draft, dimmed: true)
-                                    .contentShape(Rectangle())
-                                    .onTapGesture { sheet = .detail(record.id) }
+                                Button { sheet = .detail(record.id) } label: {
+                                    HoldingRow(holding: holding, draft: record.draft, dimmed: true)
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
                     }
-                    .listRowBackground(GFColor.card)
-                }
 
-                Section {
                     VStack(alignment: .leading, spacing: 4) {
                         if store.prices.lastRefreshFailed {
-                            Text(L("inv_refresh_failed")).foregroundStyle(GFColor.orange)
+                            Text(L("inv_refresh_failed")).font(.system(size: 12)).foregroundStyle(GFColor.orange)
                         }
                         if store.prices.lastRefreshMillis > 0 {
                             Text(L("inv_updated", Date(millis: store.prices.lastRefreshMillis)
                                 .formatted(.dateTime.hour().minute().locale(L10n.locale))))
+                                .font(.system(size: 11)).foregroundStyle(GFColor.textSecondary)
                         }
-                        Text(L("inv_sources"))
+                        Text(L("inv_sources")).font(.system(size: 11)).foregroundStyle(GFColor.textSecondary)
                     }
-                    .font(.caption)
-                    .foregroundStyle(GFColor.textSecondary)
-                    .listRowBackground(Color.clear)
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 6)
                 }
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 32)
             }
-            .scrollContentBackground(.hidden)
-            .background(GFColor.surface.ignoresSafeArea())
             .refreshable { await store.refreshPrices(force: true) }
-            .navigationTitle(L("inv_title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(L("kapat")) { dismiss() } }
-                ToolbarItemGroup(placement: .primaryAction) {
-                    if store.prices.isRefreshing {
-                        ProgressView()
-                    } else {
-                        Button {
-                            Task { await store.refreshPrices(force: true) }
-                        } label: { Image(systemName: "arrow.clockwise") }
-                            .disabled(store.assets.isEmpty)
-                            .accessibilityLabel(L("inv_refresh"))
-                    }
-                    Button { sheet = .add } label: { Image(systemName: "plus") }
-                        .accessibilityLabel(L("inv_add"))
+        }
+        .task(id: store.assets.map(\.id)) { await store.refreshPrices() }
+        .sheet(item: $sheet) { current in
+            switch current {
+            case .add:
+                AddInvestmentView(store: store) { draft in
+                    sheet = nil
+                    // Ekleme sayfası kapanınca alım düzenleyici açılır.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { sheet = .trade(draft, .BUY) }
                 }
-            }
-            .task(id: store.assets.map(\.id)) { await store.refreshPrices() }
-            .sheet(item: $sheet) { current in
-                switch current {
-                case .add:
-                    AddInvestmentView(store: store) { draft in
-                        sheet = nil
-                        // Ekleme sayfası kapanınca alım düzenleyici açılır.
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { sheet = .trade(draft, .BUY) }
-                    }
-                case .detail(let assetId):
-                    AssetDetailView(store: store, assetId: assetId) { draft, side in
-                        sheet = nil
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { sheet = .trade(draft, side) }
-                    }
-                case .trade(let draft, let side):
-                    TradeEditorView(store: store, draft: draft, side: side)
+            case .detail(let assetId):
+                AssetDetailView(store: store, assetId: assetId) { draft, side in
+                    sheet = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { sheet = .trade(draft, side) }
                 }
+            case .trade(let draft, let side):
+                TradeEditorView(store: store, draft: draft, side: side)
             }
         }
     }
+
+    /// Başlığın sağı: yenileme (sürerken gösterge) ve varlık ekleme.
+    @ViewBuilder
+    private var headerActions: some View {
+        if store.prices.isRefreshing {
+            ProgressView()
+                .tint(GFColor.accent)
+                .frame(width: 44, height: 44)
+        } else {
+            Button {
+                Task { await store.refreshPrices(force: true) }
+            } label: {
+                Image(systemName: "arrow.clockwise")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(GFColor.textSecondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(store.assets.isEmpty)
+            .opacity(store.assets.isEmpty ? 0.4 : 1)
+            .accessibilityLabel(L("inv_refresh"))
+        }
+        Button { sheet = .add } label: {
+            Image(systemName: "plus")
+                .font(.system(size: 20, weight: .medium))
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(L("inv_add"))
+    }
 }
 
+/// Portföy kartı (Android `PortfolioCard`).
 private struct PortfolioCard: View {
     let summary: PortfolioSummary
     let mainCode: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(L("inv_total")).font(.footnote).foregroundStyle(GFColor.textSecondary)
+            Text(L("inv_total")).font(.system(size: 13)).foregroundStyle(GFColor.textSecondary)
             Text((summary.approximate ? "≈ " : "") + Money.format(summary.total))
                 .font(.system(size: 28, weight: .heavy)).foregroundStyle(GFColor.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.6)
             if summary.count > 0 {
                 HStack(spacing: 4) {
                     Text(L("inv_profit") + ":").foregroundStyle(GFColor.textSecondary)
@@ -278,45 +307,60 @@ private struct PortfolioCard: View {
                         .bold()
                         .foregroundStyle(InvestmentFormat.profitColor(summary.profit))
                 }
-                .font(.footnote)
+                .font(.system(size: 13))
                 Text(LP("inv_count", summary.count) + (summary.approximate ? " · " + L("inv_approx") : ""))
-                    .font(.caption).foregroundStyle(GFColor.textSecondary)
+                    .font(.system(size: 12)).foregroundStyle(GFColor.textSecondary)
             }
         }
-        .padding(.vertical, 6)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(GFColor.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 
+/// Varlık kartı (Android `HoldingRow`): tür simgesi, ad, "miktar · birim fiyat", değer ve kâr yüzdesi
+/// (kapalı pozisyonda günlük değişim). Kapanan pozisyon soluk görünür.
 private struct HoldingRow: View {
     let holding: Holding
     let draft: AssetDraft
     var dimmed = false
 
     var body: some View {
+        let color = draft.kind.color
         HStack(spacing: 12) {
-            CategoryIcon(symbol: draft.kind.symbol, color: draft.kind.color.opacity(dimmed ? 0.5 : 1))
+            Image(systemName: draft.kind.symbol)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(color.opacity(dimmed ? 0.5 : 1))
+                .frame(width: 42, height: 42)
+                .background(color.opacity(dimmed ? 0.08 : 0.18), in: Circle())
             VStack(alignment: .leading, spacing: 2) {
-                Text(draft.displayName).font(.subheadline.bold()).lineLimit(1)
+                Text(draft.displayName)
+                    .font(.system(size: 15, weight: .bold))
                     .foregroundStyle(dimmed ? GFColor.textSecondary : GFColor.textPrimary)
+                    .lineLimit(1)
                 Text(InvestmentFormat.quantity(holding.position.quantity, unit: draft.unit) + " · "
                      + (holding.unitPrice.map { InvestmentFormat.money($0, code: draft.currencyCode, precise: true) } ?? "—"))
-                    .font(.caption).foregroundStyle(GFColor.textSecondary).lineLimit(1)
+                    .font(.system(size: 12)).foregroundStyle(GFColor.textSecondary).lineLimit(1)
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {
                 Text(holding.value.map { InvestmentFormat.money($0, code: draft.currencyCode) } ?? "—")
-                    .font(.subheadline.weight(.heavy)).lineLimit(1)
+                    .font(.system(size: 15, weight: .heavy)).lineLimit(1)
                     .foregroundStyle(dimmed ? GFColor.textSecondary : GFColor.textPrimary)
                 if let percent = holding.profitPercent, holding.isOpen {
-                    Text(InvestmentFormat.signedPercent(percent)).font(.caption.bold())
+                    Text(InvestmentFormat.signedPercent(percent)).font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(InvestmentFormat.profitColor(percent))
                 } else if let change = holding.changePercent {
-                    Text(L("inv_today", InvestmentFormat.signedPercent(change))).font(.caption)
+                    Text(L("inv_today", InvestmentFormat.signedPercent(change))).font(.system(size: 12))
                         .foregroundStyle(InvestmentFormat.profitColor(change))
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(GFColor.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 

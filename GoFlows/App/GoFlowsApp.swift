@@ -41,8 +41,9 @@ private struct ThemedRoot: View {
     }
 }
 
-/// Uygulama aşamaları (Android `GoFlowsApp`): Splash → Login → Main.
-/// Firebase'de oturum açık kullanıcı ya da misafir oturumu varsa giriş atlanır.
+/// Uygulama aşamaları (Android `GoFlowsApp`): Splash → Login → VerifyEmail → Main.
+/// Firebase'de oturum açık kullanıcı ya da misafir oturumu varsa giriş atlanır. Şifreyle açılmış ve e-postası
+/// doğrulanmamış hesap ana ekrana geçemez (Google hesapları ve misafir bu kontrole girmez).
 struct RootView: View {
     @State private var auth = AuthManager()
     @State private var showSplash = true
@@ -54,6 +55,11 @@ struct RootView: View {
             GFColor.background.ignoresSafeArea()
             if showSplash {
                 SplashView()
+                    .transition(.opacity)
+            } else if auth.currentUserId != nil && auth.verificationPending {
+                // Doğrulanınca ana ekran kilitsiz açılır (Android `AppLock.unlock`).
+                VerifyEmailView(auth: auth)
+                    .onAppear { signedInNow = true }
                     .transition(.opacity)
             } else if let userId = auth.effectiveUserId {
                 // Firebase oturumu ya da misafir oturumu (hesapsız, çevrimdışı) açıksa giriş atlanır.
@@ -67,11 +73,45 @@ struct RootView: View {
                     .transition(.opacity)
             }
         }
+        .overlay(alignment: .bottom) {
+            if let notice = auth.notice {
+                NoticeToast(text: notice)
+                    .padding(.bottom, 48)
+                    .transition(.opacity)
+            }
+        }
+        .task(id: auth.notice) {
+            // Bilgi satırı Android'deki kısa Toast gibi birkaç saniye görünür.
+            guard let text = auth.notice else { return }
+            UIAccessibility.post(notification: .announcement, argument: text)
+            do { try await Task.sleep(for: .milliseconds(2500)) } catch { return }
+            withAnimation(.easeOut(duration: 0.3)) { auth.notice = nil }
+        }
         .task {
             try? await Task.sleep(for: .milliseconds(1200))  // Android ile aynı süre
             withAnimation(.easeOut(duration: 0.3)) { showSplash = false }
             if auth.currentUserId != nil { _ = await auth.verifySessionOnServer() }
         }
+    }
+}
+
+/// Kısa bilgi satırı (Android Toast karşılığı); dokunmaları engellemez.
+private struct NoticeToast: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(GFColor.textPrimary)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(GFColor.card, in: Capsule())
+            .overlay(Capsule().stroke(GFColor.divider))
+            .shadow(color: .black.opacity(0.15), radius: 8, y: 2)
+            .padding(.horizontal, 24)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
