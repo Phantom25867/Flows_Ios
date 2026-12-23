@@ -4,7 +4,9 @@ import Foundation
 /// [storageName] kayıtlı ayar metni için tutulur; ekranda `displayName(locale:)` kullanılır.
 enum AppCurrency: String, CaseIterable, Identifiable, Codable {
     case TRY, USD, EUR, GBP, JPY, KRW, CHF, CAD, AUD, NZD, BRL, MXN, PLN, CZK, HUF, RON,
-         SEK, NOK, DKK, INR, CNY, HKD, TWD, SGD, ZAR, AZN
+         SEK, NOK, DKK, INR, CNY, HKD, TWD, SGD, ZAR, AZN,
+         // Aralık 2026'da eklenenler (Android ile aynı sıra).
+         AED, SAR, ILS, THB, MYR, IDR, PHP, ARS, CLP, COP, PEN, MOP, KZT, UAH, GEL
 
     var id: String { rawValue }
     var code: String { rawValue }
@@ -37,6 +39,21 @@ enum AppCurrency: String, CaseIterable, Identifiable, Codable {
         case .SGD: return "S$"
         case .ZAR: return "R"
         case .AZN: return "₼"
+        case .AED: return "AED"
+        case .SAR: return "SAR"
+        case .ILS: return "₪"
+        case .THB: return "฿"
+        case .MYR: return "RM"
+        case .IDR: return "Rp"
+        case .PHP: return "₱"
+        case .ARS: return "ARS"
+        case .CLP: return "CLP"
+        case .COP: return "COP"
+        case .PEN: return "S/"
+        case .MOP: return "MOP$"
+        case .KZT: return "₸"
+        case .UAH: return "₴"
+        case .GEL: return "₾"
         }
     }
 
@@ -68,12 +85,27 @@ enum AppCurrency: String, CaseIterable, Identifiable, Codable {
         case .SGD: return "Singapur Doları"
         case .ZAR: return "Güney Afrika Randı"
         case .AZN: return "Azerbaycan Manatı"
+        case .AED: return "BAE Dirhemi"
+        case .SAR: return "Suudi Riyali"
+        case .ILS: return "İsrail Şekeli"
+        case .THB: return "Tayland Bahtı"
+        case .MYR: return "Malezya Ringgiti"
+        case .IDR: return "Endonezya Rupiahı"
+        case .PHP: return "Filipin Pesosu"
+        case .ARS: return "Arjantin Pesosu"
+        case .CLP: return "Şili Pesosu"
+        case .COP: return "Kolombiya Pesosu"
+        case .PEN: return "Peru Solü"
+        case .MOP: return "Makao Patakası"
+        case .KZT: return "Kazakistan Tengesi"
+        case .UAH: return "Ukrayna Grivnası"
+        case .GEL: return "Gürcistan Larisi"
         }
     }
 
     var fractionDigits: Int {
         switch self {
-        case .JPY, .KRW: return 0
+        case .JPY, .KRW, .IDR, .CLP, .COP: return 0
         default: return 2
         }
     }
@@ -106,13 +138,16 @@ enum AppCurrency: String, CaseIterable, Identifiable, Codable {
     }
 
     /// Seçim listelerindeki sıra: dünyada en çok kullanılandan en aza (BIS Üç Yıllık Anketi,
-    /// Nisan 2025, döviz işlem hacmi payı). CZK, RON ve AZN ankette ayrı yer almadığı için sondadır.
+    /// Nisan 2025, döviz işlem hacmi payı). Ankette ayrı yer almayan ya da payı çok küçük olanlar
+    /// (CZK, RON, KZT, UAH, MOP, GEL, AZN) sondadır.
     /// Android (`AppCurrency.byUsage`) ve web (`src/lib/currency.ts` CURRENCIES) aynı sırayı kullanır;
     /// değiştirirsen üçünü birlikte değiştir.
     static let byUsage: [AppCurrency] = [
         .USD, .EUR, .JPY, .GBP, .CNY, .CHF, .AUD, .CAD, .HKD, .SGD,
         .INR, .KRW, .SEK, .MXN, .NZD, .NOK, .TWD, .BRL, .ZAR, .PLN,
-        .DKK, .TRY, .HUF, .CZK, .RON, .AZN,
+        .DKK, .THB, .ILS, .IDR, .AED, .TRY, .HUF, .CLP, .SAR, .PHP,
+        .MYR, .COP, .PEN, .ARS, .CZK, .RON, .KZT, .UAH, .MOP, .GEL,
+        .AZN,
     ]
 }
 
@@ -121,7 +156,10 @@ enum AppCountry: String, CaseIterable, Identifiable, Codable {
     case TURKEY, USA, UK, IRELAND, CANADA, AUSTRALIA, NEW_ZEALAND, GERMANY, AUSTRIA, SWITZERLAND,
          FRANCE, BELGIUM, NETHERLANDS, ITALY, SPAIN, PORTUGAL, BRAZIL, MEXICO, POLAND, CZECHIA,
          HUNGARY, ROMANIA, GREECE, SWEDEN, NORWAY, DENMARK, FINLAND, JAPAN, SOUTH_KOREA, CHINA,
-         HONG_KONG, TAIWAN, SINGAPORE, INDIA, SOUTH_AFRICA, AZERBAIJAN
+         HONG_KONG, TAIWAN, SINGAPORE, INDIA, SOUTH_AFRICA, AZERBAIJAN,
+         // Aralık 2026'da eklenenler (Android ile aynı sıra; storageName kayıtlı ayar değeridir).
+         LUXEMBOURG, SLOVAKIA, SLOVENIA, CROATIA, ESTONIA, LATVIA, LITHUANIA, CYPRUS, MALTA, BULGARIA,
+         ARGENTINA, CHILE, COLOMBIA, PERU, UAE, SAUDI_ARABIA, ISRAEL, THAILAND, MALAYSIA, INDONESIA, PHILIPPINES, MACAU, KAZAKHSTAN, UKRAINE, GEORGIA
 
     var id: String { rawValue }
 
@@ -163,6 +201,31 @@ enum AppCountry: String, CaseIterable, Identifiable, Codable {
         case .INDIA: return ("Hindistan", "en-IN", .INR)
         case .SOUTH_AFRICA: return ("Güney Afrika", "en-ZA", .ZAR)
         case .AZERBAIJAN: return ("Azerbaycan", "az-AZ", .AZN)
+        case .LUXEMBOURG: return ("Lüksemburg", "fr-LU", .EUR)
+        case .SLOVAKIA: return ("Slovakya", "sk-SK", .EUR)
+        case .SLOVENIA: return ("Slovenya", "sl-SI", .EUR)
+        case .CROATIA: return ("Hırvatistan", "hr-HR", .EUR)
+        case .ESTONIA: return ("Estonya", "et-EE", .EUR)
+        case .LATVIA: return ("Letonya", "lv-LV", .EUR)
+        case .LITHUANIA: return ("Litvanya", "lt-LT", .EUR)
+        case .CYPRUS: return ("Kıbrıs", "el-CY", .EUR)
+        case .MALTA: return ("Malta", "en-MT", .EUR)
+        case .BULGARIA: return ("Bulgaristan", "bg-BG", .EUR)
+        case .ARGENTINA: return ("Arjantin", "es-AR", .ARS)
+        case .CHILE: return ("Şili", "es-CL", .CLP)
+        case .COLOMBIA: return ("Kolombiya", "es-CO", .COP)
+        case .PERU: return ("Peru", "es-PE", .PEN)
+        case .UAE: return ("Birleşik Arap Emirlikleri", "en-AE", .AED)
+        case .SAUDI_ARABIA: return ("Suudi Arabistan", "en-SA", .SAR)
+        case .ISRAEL: return ("İsrail", "en-IL", .ILS)
+        case .THAILAND: return ("Tayland", "th-TH", .THB)
+        case .MALAYSIA: return ("Malezya", "ms-MY", .MYR)
+        case .INDONESIA: return ("Endonezya", "id-ID", .IDR)
+        case .PHILIPPINES: return ("Filipinler", "en-PH", .PHP)
+        case .MACAU: return ("Makao", "zh-MO", .MOP)
+        case .KAZAKHSTAN: return ("Kazakistan", "kk-KZ", .KZT)
+        case .UKRAINE: return ("Ukrayna", "uk-UA", .UAH)
+        case .GEORGIA: return ("Gürcistan", "ka-GE", .GEL)
         }
     }
 
@@ -205,7 +268,9 @@ enum AppCountry: String, CaseIterable, Identifiable, Codable {
         "ESP": "ES", "PRT": "PT", "BRA": "BR", "MEX": "MX", "POL": "PL", "CZE": "CZ", "HUN": "HU",
         "ROU": "RO", "GRC": "GR", "SWE": "SE", "NOR": "NO", "DNK": "DK", "FIN": "FI", "JPN": "JP",
         "KOR": "KR", "CHN": "CN", "HKG": "HK", "TWN": "TW", "SGP": "SG", "IND": "IN", "ZAF": "ZA",
-        "AZE": "AZ"
+        "AZE": "AZ",
+        "LUX": "LU", "SVK": "SK", "SVN": "SI", "HRV": "HR", "EST": "EE", "LVA": "LV", "LTU": "LT", "CYP": "CY", "MLT": "MT", "BGR": "BG", "ARG": "AR", "CHL": "CL", "COL": "CO",
+        "PER": "PE", "ARE": "AE", "SAU": "SA", "ISR": "IL", "THA": "TH", "MYS": "MY", "IDN": "ID", "PHL": "PH", "MAC": "MO", "KAZ": "KZ", "UKR": "UA", "GEO": "GE"
     ]
 
     /// Ülkenin App Store vitrin kodu (testlerde eşlemenin eksiksizliği için).

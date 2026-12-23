@@ -1,0 +1,7 @@
+/* tools/i18n/generate_ios.py tarafından üretildi. */
+
+"CFBundleDisplayName" = "Flows";
+"NSFaceIDUsageDescription" = "Flows gebruikt Face ID om je financiële gegevens te ontgrendelen.";
+"NSMicrophoneUsageDescription" = "De microfoon wordt gebruikt zodat je uitgaven met je stem kunt toevoegen.";
+"NSSpeechRecognitionUsageDescription" = "Je ingesproken uitgave wordt omgezet in tekst om het bedrag en de categorie te vinden.";
+"NSCameraUsageDescription" = "De camera wordt gebruikt om je bonnen te scannen en een profielfoto te maken.";

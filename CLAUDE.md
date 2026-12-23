@@ -11,7 +11,7 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
   yeniden adlandırılır.
 
 - Kullanıcıyla Türkçe konuş. Kod yorumları Türkçe.
-- Kullanıcıya görünen metin kodda sabit yazılmaz: `tools/i18n/<dil>.tsv` (10 dil) + `python3 tools/i18n/generate_ios.py`.
+- Kullanıcıya görünen metin kodda sabit yazılmaz: `tools/i18n/<dil>.tsv` (13 dil: Android ile aynı; Çince `zh-Hans`/`zh-Hant`, Felemenkçe `nl`) + `python3 tools/i18n/generate_ios.py`.
   Android ile ortak anahtarlar korunur; iOS'a özgü yeni anahtarlar `ios_` önekiyle eklenir. Belirteçler `%1$s`
   biçimindedir ve iOS'ta `%1$@` olur; `L()` tüm argümanları metne çevirir.
 - Davranış Android ile eşleşmeli: bir hesabı (bütçe özeti, yaklaşan ödemeler, bakiyeler, kur çevirisi)

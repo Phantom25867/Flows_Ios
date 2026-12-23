@@ -1,0 +1,7 @@
+/* tools/i18n/generate_ios.py tarafından üretildi. */
+
+"CFBundleDisplayName" = "Flows";
+"NSFaceIDUsageDescription" = "Flows 使用面容 ID 解锁你的财务数据。";
+"NSMicrophoneUsageDescription" = "使用麦克风是为了让你通过语音添加支出。";
+"NSSpeechRecognitionUsageDescription" = "你说出的支出会被转换为文字，以识别金额和类别。";
+"NSCameraUsageDescription" = "使用相机是为了扫描小票和拍摄头像。";

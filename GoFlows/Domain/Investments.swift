@@ -184,6 +184,16 @@ enum StockMarkets {
         case .SINGAPORE: return [".SI"]
         case .INDIA: return [".NS", ".BO"]
         case .SOUTH_AFRICA: return [".JO"]
+        case .ARGENTINA: return [".BA"]
+        case .CHILE: return [".SN"]
+        case .SAUDI_ARABIA: return [".SR"]
+        case .ISRAEL: return [".TA"]
+        case .THAILAND: return [".BK"]
+        case .MALAYSIA: return [".KL"]
+        case .INDONESIA: return [".JK"]
+        case .ESTONIA: return [".TL"]
+        case .LATVIA: return [".RG"]
+        case .LITHUANIA: return [".VS"]
         default: return []
         }
     }
