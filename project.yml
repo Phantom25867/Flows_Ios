@@ -7,7 +7,7 @@ options:
     iOS: "17.0"
   developmentLanguage: en
   createIntermediateGroups: true
-  knownRegions: [en, tr, de, fr, es, pt-BR, it, pl, ja, ko, Base]
+  knownRegions: [en, tr, de, fr, es, pt-BR, it, pl, ja, ko, zh-Hans, zh-Hant, nl, Base]
 
 settings:
   base:
@@ -50,7 +50,7 @@ targets:
         CFBundleDisplayName: Flows
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        CFBundleLocalizations: [en, tr, de, fr, es, pt-BR, it, pl, ja, ko]
+        CFBundleLocalizations: [en, tr, de, fr, es, pt-BR, it, pl, ja, ko, zh-Hans, zh-Hant, nl]
         CFBundleAllowMixedLocalizations: true
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen:

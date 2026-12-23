@@ -46,7 +46,9 @@ final class CurrencyModelsTests: XCTestCase {
         XCTAssertEqual(AppCurrency.byUsage.map(\.code), [
             "USD", "EUR", "JPY", "GBP", "CNY", "CHF", "AUD", "CAD", "HKD", "SGD",
             "INR", "KRW", "SEK", "MXN", "NZD", "NOK", "TWD", "BRL", "ZAR", "PLN",
-            "DKK", "TRY", "HUF", "CZK", "RON", "AZN",
+            "DKK", "THB", "ILS", "IDR", "AED", "TRY", "HUF", "CLP", "SAR", "PHP",
+            "MYR", "COP", "PEN", "ARS", "CZK", "RON", "KZT", "UAH", "MOP", "GEL",
+            "AZN",
         ])
         // Her para birimi listede bir kez yer alır; yeni eklenen unutulmaz.
         XCTAssertEqual(Set(AppCurrency.byUsage), Set(AppCurrency.allCases))
@@ -432,5 +434,20 @@ final class BudgetTests: XCTestCase {
         XCTAssertEqual([1, 2, 3].pinnedFirst(9), [1, 2, 3])
         XCTAssertEqual(AppCountry.fromStorage(AppCountry.TURKEY.storageName), .TURKEY)
         XCTAssertNil(AppCountry.fromStorage("Narnia"))
+    }
+
+    func testYeniUlkelerinBolgeKoduTekVeParaBirimiListede() {
+        let regions = AppCountry.allCases.map(\.regionCode)
+        XCTAssertEqual(regions.count, Set(regions).count)
+        for country in AppCountry.allCases {
+            XCTAssertEqual(country.regionCode.count, 2, "\(country)")
+            XCTAssertTrue(AppCurrency.byUsage.contains(country.defaultCurrency), "\(country)")
+            XCTAssertLessThanOrEqual(country.localeTag.count, 8, "\(country)")
+        }
+        XCTAssertEqual(AppCountry.fromRegion("BG")?.defaultCurrency, .EUR)
+        XCTAssertEqual(AppCountry.fromRegion("ID")?.defaultCurrency, .IDR)
+        XCTAssertEqual(AppCountry.fromStorefront("MAC"), .MACAU)
+        XCTAssertEqual(AppCurrency.IDR.fractionDigits, 0)
+        XCTAssertEqual(AppCurrency.CLP.fractionDigits, 0)
     }
 }

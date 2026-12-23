@@ -247,7 +247,7 @@ struct VoiceInputView: View {
                 dismiss()
                 onResult(text)
             }
-            await recognizer.start(locale: L10n.locale)
+            await recognizer.start(locale: L10n.speechLocale)
         }
         .onDisappear { recognizer.cancel() }
     }
@@ -280,7 +280,7 @@ struct VoiceInputView: View {
     }
 
     private func retry() {
-        Task { await recognizer.start(locale: L10n.locale) }
+        Task { await recognizer.start(locale: L10n.speechLocale) }
     }
 
     @ViewBuilder

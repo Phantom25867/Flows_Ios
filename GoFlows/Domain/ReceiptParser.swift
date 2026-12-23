@@ -258,7 +258,8 @@ enum CurrencyDetector {
         "XPT", "XSU", "XTS", "XUA", "XXX", "YUM", "ZMK", "ZWD", "ZWL", "ZWN", "ZWR",
     ]
 
-    private static let dollarCodes: Set<String> = ["USD", "CAD", "AUD", "NZD", "HKD", "SGD", "MXN", "TWD"]
+    // Arjantin, Şili ve Kolombiya fişlerinde "$" yerel pesonun işaretidir.
+    private static let dollarCodes: Set<String> = ["USD", "CAD", "AUD", "NZD", "HKD", "SGD", "MXN", "TWD", "ARS", "CLP", "COP"]
     private static let kroneCodes: Set<String> = ["SEK", "NOK", "DKK", "ISK"]
 
     /// Güncel ISO 4217 kodları (Java `Currency.getAvailableCurrencies`).

@@ -19,6 +19,23 @@ enum L10n {
         Locale(identifier: localeIdentifier(language: languageCode, region: Locale.current.region?.identifier))
     }
 
+    /// Ses tanıma yereli. SFSpeechRecognizer "zh-Hans" gibi yalnızca yazı sistemli etiketleri tanımaz;
+    /// Çince için bölgeli yerel verilir (zh_CN, zh_TW, Hong Kong ve Makao'da zh_HK), diğer dillerde `locale`.
+    static var speechLocale: Locale {
+        speechLocale(language: languageCode, region: Locale.current.region?.identifier)
+    }
+
+    static func speechLocale(language: String, region: String?) -> Locale {
+        guard language.lowercased().hasPrefix("zh") else {
+            return Locale(identifier: localeIdentifier(language: language, region: region))
+        }
+        let upperRegion = region?.uppercased() ?? ""
+        if language.contains("Hant") {
+            return Locale(identifier: ["HK", "MO"].contains(upperRegion) ? "zh_HK" : "zh_TW")
+        }
+        return Locale(identifier: "zh_CN")
+    }
+
     private static let availableLocaleIdentifiers = Set(Locale.availableIdentifiers)
 
     /// Dil + bölge birleşimi biliniyorsa onu ("en"+"GB" → "en_GB"), bilinmiyorsa ya da dil zaten bölgeliyse dili döndürür.
@@ -43,7 +60,7 @@ enum L10n {
     static func pluralCategory(_ count: Int, language: String = languageCode) -> String {
         let n = abs(count)
         switch String(language.prefix(2)) {
-        case "ja", "ko":
+        case "ja", "ko", "zh":
             return "other"
         case "fr", "pt":
             return n <= 1 ? "one" : "other"
@@ -75,7 +92,7 @@ final class LanguageState {
 
     private static let key = "app_language"
     /// Uygulamadaki yerelleştirmeler (Resources/<dil>.lproj).
-    static let supported = ["tr", "en", "de", "es", "fr", "it", "ja", "ko", "pl", "pt-BR"]
+    static let supported = ["tr", "en", "de", "es", "fr", "it", "ja", "ko", "pl", "pt-BR", "zh-Hans", "zh-Hant", "nl"]
 
     /// Seçili dil kodu; nil ise cihaz dili.
     private(set) var selected: String?

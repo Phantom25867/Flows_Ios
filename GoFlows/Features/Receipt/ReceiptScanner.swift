@@ -126,7 +126,7 @@ enum ReceiptRecognizer {
         case .korean: return ["ko-KR", "en-US"]
         case .chinese:
             // Hong Kong ve Tayvan fişleri geleneksel Çince basılır.
-            if country == .HONG_KONG || country == .TAIWAN { return ["zh-Hant", "zh-Hans", "en-US"] }
+            if country == .HONG_KONG || country == .TAIWAN || country == .MACAU { return ["zh-Hant", "zh-Hans", "en-US"] }
             return ["zh-Hans", "zh-Hant", "en-US"]
         case .latin:
             // Önce fişin basıldığı ülkenin dili, sonra uygulama dili (Android ML Kit Latin modeli dil seçmez).

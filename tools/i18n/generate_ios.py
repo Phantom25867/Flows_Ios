@@ -25,6 +25,7 @@ OUT_DIR = os.path.join(ROOT, "GoFlows", "Resources")
 LANGS = {
     "en": "en", "tr": "tr", "de": "de", "fr": "fr", "es": "es",
     "pt": "pt-BR", "it": "it", "pl": "pl", "ja": "ja", "ko": "ko",
+    "zh-Hans": "zh-Hans", "zh-Hant": "zh-Hant", "nl": "nl",
 }
 
 PLACEHOLDER = re.compile(r"%(\d+)\$([sdf])")

@@ -369,9 +369,15 @@ private struct LimitScale {
         case .KRW: return LimitScale(step: 10_000, max: 30_000_000, presets: [200_000, 500_000, 1_000_000, 2_000_000])
         case .HUF: return LimitScale(step: 5_000, max: 10_000_000, presets: [50_000, 100_000, 200_000, 500_000])
         case .INR: return LimitScale(step: 500, max: 2_000_000, presets: [5_000, 10_000, 20_000, 50_000])
+        // 1 ABD doları ≈ 16.000 rupiah, ≈ 4.000 Kolombiya pesosu, ≈ 900-1.000 Şili / Arjantin pesosu (Android ile aynı).
+        case .IDR: return LimitScale(step: 50_000, max: 100_000_000, presets: [500_000, 1_000_000, 2_500_000, 5_000_000])
+        case .COP: return LimitScale(step: 10_000, max: 50_000_000, presets: [200_000, 500_000, 1_000_000, 2_000_000])
+        case .CLP, .ARS: return LimitScale(step: 5_000, max: 20_000_000, presets: [50_000, 100_000, 250_000, 500_000])
+        case .KZT: return LimitScale(step: 5_000, max: 10_000_000, presets: [50_000, 100_000, 200_000, 500_000])
+        case .PHP, .THB, .UAH: return LimitScale(step: 100, max: 500_000, presets: [2_000, 5_000, 10_000, 20_000])
         case .CZK, .TWD, .MXN, .ZAR: return LimitScale(step: 100, max: 500_000, presets: [2_000, 5_000, 10_000, 20_000])
         case .SEK, .NOK, .DKK, .CNY, .HKD: return LimitScale(step: 50, max: 200_000, presets: [1_000, 2_500, 5_000, 10_000])
-        case .BRL, .PLN, .RON: return LimitScale(step: 25, max: 100_000, presets: [500, 1_000, 2_500, 5_000])
+        case .BRL, .PLN, .RON, .AED, .SAR, .ILS, .MYR, .PEN, .MOP, .GEL: return LimitScale(step: 25, max: 100_000, presets: [500, 1_000, 2_500, 5_000])
         default: return LimitScale(step: 10, max: 20_000, presets: [100, 250, 500, 1_000])
         }
     }

@@ -279,4 +279,43 @@ final class VoiceExpenseParserTests: XCTestCase {
         XCTAssertEqual("inc_other", P("freelance income 500 euros", "en-GB").categoryId)
         XCTAssertEqual("inc_salary", P("給料 250000円", "ja-JP").categoryId)
     }
+
+    func test_cince_kahve_ve_yuan() {
+        let r = P("咖啡35块", "zh-Hans")
+        XCTAssertEqual(r.amountText, "35")
+        XCTAssertEqual(r.subCategoryId, "exp_dining_cafes")
+        XCTAssertEqual(r.currencyCode, "CNY")
+        XCTAssertEqual(r.title, "咖啡")
+    }
+
+    func test_geleneksel_cince_taksi_ana_para_birimi_tayvan_dolari() {
+        let r = P("計程車 250 元", "zh-Hant", "TWD")
+        XCTAssertEqual(r.amountText, "250")
+        XCTAssertEqual(r.subCategoryId, "exp_transport_taxi_rideshare")
+        XCTAssertEqual(r.currencyCode, "TWD")
+    }
+
+    func test_cince_dolar_yuan_sayilmaz() {
+        XCTAssertEqual(P("酒店 120 美元", "zh-Hans").currencyCode, "USD")
+        XCTAssertEqual(P("电影 1800 日元", "zh-Hans").currencyCode, "JPY")
+    }
+
+    func test_cince_maas_gelirdir() {
+        let r = P("发工资 8000", "zh-Hans")
+        XCTAssertTrue(r.isIncome)
+        XCTAssertEqual(r.categoryId, "inc_salary")
+    }
+
+    func test_felemenkce_boodschappen_ve_kurus() {
+        let r = P("boodschappen 42 euro en 50 cent", "nl-NL")
+        XCTAssertEqual(r.amountText, "42.50")
+        XCTAssertEqual(r.subCategoryId, "exp_dining_groceries")
+        XCTAssertEqual(r.currencyCode, "EUR")
+    }
+
+    func test_rupiah_hindistan_rupisi_sanilmaz_ve_peso_ana_para_birimine_gore() {
+        XCTAssertEqual(P("makan 50000 rupiah", "en-US").currencyCode, "IDR")
+        XCTAssertEqual(P("taxi 8000 pesos", "es-CL", "CLP").currencyCode, "CLP")
+        XCTAssertEqual(P("taxi 80 pesos", "es-MX").currencyCode, "MXN")
+    }
 }
