@@ -932,3 +932,6 @@ region_setup_title	アプリを設定しましょう
 region_setup_hint	国、言語、通貨を提案しました。タップして変更できます。後から設定でも変更できます。
 limit_artir	上限を増やす
 limit_azalt	上限を減らす
+apple_ile_giris	Apple でサインイン
+apple_giris_basarisiz	Apple でサインインできませんでした。もう一度お試しください。
+hesap_silme_apple	確認のため、Apple アカウントでもう一度サインインするよう求められます。

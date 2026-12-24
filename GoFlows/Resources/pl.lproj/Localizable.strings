@@ -51,6 +51,8 @@
 "android_market_prices_load_failed" = "Nie udało się wczytać cen. Sprawdź połączenie i spróbuj ponownie.";
 "app_logo" = "Logo aplikacji";
 "app_logo_large" = "Logo aplikacji";
+"apple_giris_basarisiz" = "Logowanie przez Apple nie powiodło się. Spróbuj ponownie.";
+"apple_ile_giris" = "Zaloguj się przez Apple";
 "arama_kelimesini_veya_secili" = "Wyczyść wyszukiwanie lub filtry, aby zobaczyć wszystkie wpisy.";
 "asim" = "Przekroczenie: %1$@";
 "atla_sadece_kategori" = "Pomiń / Tylko kategoria";
@@ -450,6 +452,7 @@
 "hesap_olustur" = "Utwórz konto →";
 "hesap_silindi" = "Twoje konto zostało usunięte.";
 "hesap_silinemedi" = "Nie udało się usunąć konta. Sprawdź połączenie z internetem i spróbuj ponownie.";
+"hesap_silme_apple" = "Aby potwierdzić, musisz ponownie zalogować się kontem Apple.";
 "hesap_silme_google" = "Aby potwierdzić, musisz ponownie zalogować się kontem Google.";
 "hesap_silme_sifre" = "Twoje hasło do potwierdzenia";
 "hesaptan_cikis_yap" = "Wyloguj się z konta";

@@ -49,6 +49,8 @@
 "android_market_prices_load_failed" = "Fiyatlar yüklenemedi. Bağlantını kontrol edip tekrar dene.";
 "app_logo" = "App Logo";
 "app_logo_large" = "App Logo Large";
+"apple_giris_basarisiz" = "Apple ile giriş yapılamadı. Lütfen tekrar dene.";
+"apple_ile_giris" = "Apple ile Giriş";
 "arama_kelimesini_veya_secili" = "Arama kelimesini veya seçili filtreleri temizleyerek tüm kayıtları görebilirsin.";
 "asim" = "Aşım: %1$@";
 "atla_sadece_kategori" = "Atla / Sadece Kategori";
@@ -434,6 +436,7 @@
 "hesap_olustur" = "Hesap Oluştur →";
 "hesap_silindi" = "Hesabın silindi.";
 "hesap_silinemedi" = "Hesap silinemedi. İnternet bağlantını kontrol edip tekrar dene.";
+"hesap_silme_apple" = "Onaylamak için Apple hesabınla yeniden giriş yapman istenecek.";
 "hesap_silme_google" = "Onaylamak için Google hesabınla yeniden giriş yapman istenecek.";
 "hesap_silme_sifre" = "Onaylamak için şifren";
 "hesaptan_cikis_yap" = "Hesaptan Çıkış Yap";

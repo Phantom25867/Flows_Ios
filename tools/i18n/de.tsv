@@ -949,3 +949,6 @@ region_setup_title	Richten wir die App ein
 region_setup_hint	Wir haben Land, Sprache und Währung vorgeschlagen. Tippe zum Ändern; du kannst sie später in den Einstellungen ändern.
 limit_artir	Limit erhöhen
 limit_azalt	Limit verringern
+apple_ile_giris	Mit Apple anmelden
+apple_giris_basarisiz	Anmeldung mit Apple fehlgeschlagen. Bitte versuche es erneut.
+hesap_silme_apple	Zur Bestätigung wirst du gebeten, dich erneut mit deinem Apple-Account anzumelden.

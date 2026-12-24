@@ -949,3 +949,6 @@ region_setup_title	Let's set up the app
 region_setup_hint	We suggested a country, language and currency. Tap to change them; you can change them later in Settings.
 limit_artir	Increase limit
 limit_azalt	Decrease limit
+apple_ile_giris	Sign in with Apple
+apple_giris_basarisiz	Apple sign-in failed. Please try again.
+hesap_silme_apple	You will be asked to sign in with your Apple account again to confirm.

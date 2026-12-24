@@ -49,6 +49,8 @@
 "android_market_prices_load_failed" = "Couldn't load prices. Check your connection and try again.";
 "app_logo" = "App logo";
 "app_logo_large" = "App logo";
+"apple_giris_basarisiz" = "Apple sign-in failed. Please try again.";
+"apple_ile_giris" = "Sign in with Apple";
 "arama_kelimesini_veya_secili" = "Clear the search or the selected filters to see all records.";
 "asim" = "Over by: %1$@";
 "atla_sadece_kategori" = "Skip / Category Only";
@@ -434,6 +436,7 @@
 "hesap_olustur" = "Create Account →";
 "hesap_silindi" = "Your account has been deleted.";
 "hesap_silinemedi" = "The account could not be deleted. Check your internet connection and try again.";
+"hesap_silme_apple" = "You will be asked to sign in with your Apple account again to confirm.";
 "hesap_silme_google" = "You will be asked to sign in with your Google account again to confirm.";
 "hesap_silme_sifre" = "Your password to confirm";
 "hesaptan_cikis_yap" = "Sign Out";

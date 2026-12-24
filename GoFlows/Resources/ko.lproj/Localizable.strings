@@ -48,6 +48,8 @@
 "android_market_prices_load_failed" = "가격을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.";
 "app_logo" = "앱 로고";
 "app_logo_large" = "앱 로고";
+"apple_giris_basarisiz" = "Apple로 로그인하지 못했습니다. 다시 시도하세요.";
+"apple_ile_giris" = "Apple로 로그인";
 "arama_kelimesini_veya_secili" = "검색어나 선택한 필터를 지우면 모든 기록을 볼 수 있습니다.";
 "asim" = "초과: %1$@";
 "atla_sadece_kategori" = "건너뛰기 / 카테고리만";
@@ -426,6 +428,7 @@
 "hesap_olustur" = "계정 만들기 →";
 "hesap_silindi" = "계정이 삭제되었습니다.";
 "hesap_silinemedi" = "계정을 삭제하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.";
+"hesap_silme_apple" = "확인을 위해 Apple 계정으로 다시 로그인하라는 요청이 표시됩니다.";
 "hesap_silme_google" = "확인을 위해 Google 계정으로 다시 로그인하라는 요청이 표시됩니다.";
 "hesap_silme_sifre" = "확인을 위한 비밀번호";
 "hesaptan_cikis_yap" = "계정에서 로그아웃";

@@ -48,6 +48,8 @@
 "android_market_prices_load_failed" = "无法加载价格。请检查网络后重试。";
 "app_logo" = "应用标志";
 "app_logo_large" = "应用标志";
+"apple_giris_basarisiz" = "Apple 登录失败，请重试。";
+"apple_ile_giris" = "通过 Apple 登录";
 "arama_kelimesini_veya_secili" = "清除搜索或所选筛选条件即可查看所有记录。";
 "asim" = "超出：%1$@";
 "atla_sadece_kategori" = "跳过 / 仅类别";
@@ -426,6 +428,7 @@
 "hesap_olustur" = "创建账户 →";
 "hesap_silindi" = "你的账户已删除。";
 "hesap_silinemedi" = "无法删除账户。请检查网络连接后重试。";
+"hesap_silme_apple" = "系统会要求你再次使用 Apple 账户登录以确认。";
 "hesap_silme_google" = "系统会要求你再次使用 Google 账号登录以确认。";
 "hesap_silme_sifre" = "输入密码以确认";
 "hesaptan_cikis_yap" = "退出登录";

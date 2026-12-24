@@ -50,6 +50,8 @@
 "android_market_prices_load_failed" = "Não foi possível carregar os preços. Verifique sua conexão e tente novamente.";
 "app_logo" = "Logo do app";
 "app_logo_large" = "Logo do app";
+"apple_giris_basarisiz" = "Não foi possível entrar com a Apple. Tente novamente.";
+"apple_ile_giris" = "Entrar com a Apple";
 "arama_kelimesini_veya_secili" = "Limpe a busca ou os filtros para ver todos os registros.";
 "asim" = "Excedente: %1$@";
 "atla_sadece_kategori" = "Pular / Só categoria";
@@ -442,6 +444,7 @@
 "hesap_olustur" = "Criar conta →";
 "hesap_silindi" = "Sua conta foi excluída.";
 "hesap_silinemedi" = "Não foi possível excluir a conta. Verifique sua conexão com a internet e tente novamente.";
+"hesap_silme_apple" = "Para confirmar, você precisará entrar novamente com sua conta Apple.";
 "hesap_silme_google" = "Para confirmar, você precisará entrar novamente com sua conta Google.";
 "hesap_silme_sifre" = "Sua senha para confirmar";
 "hesaptan_cikis_yap" = "Sair da conta";

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Hesabı silme (Android `DeleteAccountDialog`): yeniden doğrulama (şifre ya da Google), aileden çıkma,
+/// Hesabı silme (Android `DeleteAccountDialog`): yeniden doğrulama (şifre, Google ya da Apple), aileden çıkma,
 /// buluttaki bütün verinin silinmesi, Firebase kullanıcısının silinmesi ve bu cihazdaki verinin temizlenmesi.
 /// App Store kuralı gereği hesap uygulamanın içinden silinebilmelidir.
 struct DeleteAccountView: View {
@@ -31,7 +31,7 @@ struct DeleteAccountView: View {
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                     } else {
-                        Text(L("hesap_silme_google"))
+                        Text(L(auth.reauthMethod == .apple ? "hesap_silme_apple" : "hesap_silme_google"))
                             .font(.footnote)
                             .foregroundStyle(GFColor.textSecondary)
                     }
@@ -71,7 +71,7 @@ struct DeleteAccountView: View {
             do {
                 try await auth.reauthenticate(password: usesPassword ? password : nil)
             } catch {
-                if !AuthManager.isGoogleCancelled(error) { self.error = AuthManager.errorMessage(error) }
+                if !AuthManager.isUserCancelled(error) { self.error = AuthManager.errorMessage(error) }
                 return
             }
             // 2) Eşitleme durdurulur ki silinen veri geri yazılmasın; sonra bulut ve kullanıcı silinir.
