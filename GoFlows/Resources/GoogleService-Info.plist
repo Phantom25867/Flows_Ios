@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>151874442608-e2s8l8u0as479huq12e88uiin4odqeql.apps.googleusercontent.com</string>
+	<string>151874442608-nf093dc4htda2odhslp1jrs7b323jfpg.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.151874442608-e2s8l8u0as479huq12e88uiin4odqeql</string>
+	<string>com.googleusercontent.apps.151874442608-nf093dc4htda2odhslp1jrs7b323jfpg</string>
 	<key>API_KEY</key>
 	<string>AIzaSyDBGZ0XDsCU_cIoTx0h3vhhsrGeNiHCUwk</string>
 	<key>GCM_SENDER_ID</key>
@@ -13,7 +13,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.gokhan.goflows</string>
+	<string>app.flowsbudget</string>
 	<key>PROJECT_ID</key>
 	<string>flowsbudget</string>
 	<key>STORAGE_BUCKET</key>
@@ -29,6 +29,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:151874442608:ios:4fa3d30d9efb14e745abb5</string>
+	<string>1:151874442608:ios:0fefa1e36ce004ed45abb5</string>
 </dict>
 </plist>

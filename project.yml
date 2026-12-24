@@ -2,7 +2,7 @@
 # (GoFlows.xcodeproj repoya eklenmez; bu dosyadan üretilir.)
 name: GoFlows
 options:
-  bundleIdPrefix: com.gokhan
+  bundleIdPrefix: app.flowsbudget
   deploymentTarget:
     iOS: "17.0"
   developmentLanguage: en
@@ -14,7 +14,7 @@ settings:
     SWIFT_VERSION: "5.10"
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
-    DEVELOPMENT_TEAM: ""   # Xcode > Signing & Capabilities'ten kendi takımını seç
+    DEVELOPMENT_TEAM: 6B5695S979   # Apple Developer Program takımı
     CODE_SIGN_STYLE: Automatic
 
 packages:
@@ -71,11 +71,11 @@ targets:
         # Google Drive yedeği: Google ile oturum dönüşü (GoogleService-Info.plist'teki REVERSED_CLIENT_ID).
         CFBundleURLTypes:
           - CFBundleURLName: GoogleSignIn
-            CFBundleURLSchemes: [com.googleusercontent.apps.151874442608-e2s8l8u0as479huq12e88uiin4odqeql]
+            CFBundleURLSchemes: [com.googleusercontent.apps.151874442608-nf093dc4htda2odhslp1jrs7b323jfpg]
         LSApplicationQueriesSchemes: [mailto]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.gokhan.goflows
+        PRODUCT_BUNDLE_IDENTIFIER: app.flowsbudget
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor

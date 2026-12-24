@@ -6,8 +6,8 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
 ## Kurallar
 
 - Uygulamanın adı **Flows** (Aralık 2026). Kullanıcıya görünen her yerde "Flows" yazılır; Android tsv'leri
-  eşitlenirken metinlerdeki "GoFlows" → "Flows" yapılır. Bundle ID (`com.gokhan.goflows`), Xcode target/klasör adları
-  ve depolama adları değişmez. Drive klasörü Android'deki gibi `Flows`'tur; eski `GoFlows` klasörü ilk kullanımda
+  eşitlenirken metinlerdeki "GoFlows" → "Flows" yapılır. Bundle ID, Android gibi `app.flowsbudget`'tır (24 Aralık 2026;
+  öncesi `com.gokhan.goflows`). Xcode target/klasör adları ve depolama adları değişmez. Drive klasörü Android'deki gibi `Flows`'tur; eski `GoFlows` klasörü ilk kullanımda
   yeniden adlandırılır.
 
 - Kullanıcıyla Türkçe konuş. Kod yorumları Türkçe.
@@ -68,6 +68,8 @@ Hedef iOS 17+, SwiftData, Firebase Auth + Firestore (SPM). Proje `project.yml` i
   Fiyat paylaşım izni ve şehir hesaba bağlıdır (kullanıcının UserDefaults alanı, `AppSettings.load/save(account:)`);
   eski cihaz geneli değer bir kez oturumdaki hesaba taşınır (`AppSettings.migrateAccountKeys`).
 - Google ile giriş `AuthManager.signInWithGoogle` (GoogleSignIn + GoogleService-Info.plist'teki iOS istemcisi).
+- `Resources/PrivacyInfo.xcprivacy` App Store gizlilik bildirimidir; buluta yeni tür veri yazılırsa App Store Connect'teki
+  App Privacy yanıtlarıyla birlikte güncellenir.
 - Misafir girişi (Aralık 2026, Android `GuestSession` ile aynı): giriş ekranında yalnızca isimle, hesapsız ve çevrimdışı.
   `Data/GuestSession.swift` (kimlik `"guest"`, verisi kendi UserDefaults/SwiftData dosyasında), `AuthManager.effectiveUserId` /
   `isGuest`. Misafirde bulut eşitlemesi başlamaz; Ayarlar'da yalnızca Hesap bölümü kilitlidir (CSV dışa aktarma ve çıkış açık).
