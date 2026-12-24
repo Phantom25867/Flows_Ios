@@ -949,3 +949,6 @@ region_setup_title	Laten we de app instellen
 region_setup_hint	We hebben een land, taal en valuta voorgesteld. Tik om ze te wijzigen; dat kan later ook in Instellingen.
 limit_artir	Limiet verhogen
 limit_azalt	Limiet verlagen
+apple_ile_giris	Inloggen met Apple
+apple_giris_basarisiz	Inloggen met Apple is mislukt. Probeer het opnieuw.
+hesap_silme_apple	Je wordt gevraagd opnieuw in te loggen met je Apple-account om te bevestigen.

@@ -325,7 +325,7 @@ enum FamilyModels {
             rows.append([
                 csvDate(item.timestampMillis, calendar: calendar),
                 item.type == .INCOME ? L("gelir") : L("gider"),
-                item.title,
+                TransactionTitle.shown(item.title, categoryLabel: TransactionCategory.fromId(item.categoryId)?.label ?? L(item.categoryId)),
                 TransactionCategory.fromId(item.categoryId)?.label ?? L(item.categoryId),
                 item.subCategoryId.map { L($0) } ?? "",
                 csvAmount(item.amount),

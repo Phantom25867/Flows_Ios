@@ -69,7 +69,7 @@ struct TransactionEditorView: View {
         _amountText = State(initialValue: (item?.amount ?? prefill?.amount)
             .map { Money.moneyInputText($0, currency: initialCurrency) } ?? "")
         _currency = State(initialValue: initialCurrency)
-        _title = State(initialValue: item?.title ?? prefill?.title ?? "")
+        _title = State(initialValue: item.map { TransactionTitle.editable($0.title) } ?? prefill?.title ?? "")
         // Taranan fişte kategori okunamadıysa seçim boş gelir; diğer yeni kayıtlarda en çok kullanılan kategori seçilidir.
         let defaultCategoryId = prefill?.receiptImage != nil ? "" : Self.mostUsedCategory(of: newType, in: store).id
         let initialCategoryId = item?.categoryId ?? prefillCategoryId ?? presetCategory?.id ?? defaultCategoryId
@@ -92,7 +92,7 @@ struct TransactionEditorView: View {
         _isAiScanned = State(initialValue: scanned)
         _recurringDayEdited = State(initialValue: item?.isRecurring == true)
         initialSnapshot = EditorSnapshot(
-            type: newType, amount: item?.amount ?? prefill?.amount, title: item?.title ?? prefill?.title ?? "",
+            type: newType, amount: item?.amount ?? prefill?.amount, title: item.map { TransactionTitle.editable($0.title) } ?? prefill?.title ?? "",
             note: item?.note ?? prefill?.note ?? "", categoryId: initialCategoryId, subCategoryId: initialSubCategoryId,
             paymentMethod: item?.paymentMethod ?? prefill?.paymentMethod ?? .CREDIT_CARD,
             isRecurring: item?.isRecurring ?? false, frequency: item?.recurringFrequency ?? .MONTHLY,
@@ -142,10 +142,6 @@ struct TransactionEditorView: View {
     /// Bütçe ve raporlarda kullanılan kategori: özel kategoride türüne uygun "Diğer".
     private var category: TransactionCategory {
         TransactionCategory.fromId(categoryId).flatMap { $0.defaultType == type ? $0 : nil } ?? .fallback(for: type)
-    }
-
-    private var categoryLabel: String {
-        store.customCategory(categoryId)?.nameKey ?? category.label
     }
 
     /// "Aileye de ekle" anahtarı: kullanıcı bir aileye üyeyse, yeni kayıtta ve tür gelir / giderse görünür.
@@ -542,7 +538,8 @@ struct TransactionEditorView: View {
     private func save() {
         guard let amount = parsedAmount else { return }
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let resolvedTitle = trimmedTitle.isEmpty ? categoryLabel : trimmedTitle
+        // Yerleşik kategoride boş başlık boş kalır; özel kategori adı kullanıcının metni olduğu için kaydedilir.
+        let resolvedTitle = trimmedTitle.isEmpty ? (store.customCategory(categoryId)?.nameKey ?? "") : trimmedTitle
         let recurringId: String?
         if isRecurring {
             if let id = existing?.recurringId, !id.isEmpty {

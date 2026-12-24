@@ -48,6 +48,8 @@
 "android_market_prices_load_failed" = "価格を読み込めませんでした。接続を確認してもう一度お試しください。";
 "app_logo" = "アプリのロゴ";
 "app_logo_large" = "アプリのロゴ";
+"apple_giris_basarisiz" = "Apple でサインインできませんでした。もう一度お試しください。";
+"apple_ile_giris" = "Apple でサインイン";
 "arama_kelimesini_veya_secili" = "検索語やフィルタをクリアするとすべての記録が表示されます。";
 "asim" = "超過: %1$@";
 "atla_sadece_kategori" = "スキップ / カテゴリのみ";
@@ -426,6 +428,7 @@
 "hesap_olustur" = "アカウントを作成 →";
 "hesap_silindi" = "アカウントを削除しました。";
 "hesap_silinemedi" = "アカウントを削除できませんでした。インターネット接続を確認して、もう一度お試しください。";
+"hesap_silme_apple" = "確認のため、Apple アカウントでもう一度サインインするよう求められます。";
 "hesap_silme_google" = "確認のため、Google アカウントでもう一度ログインするよう求められます。";
 "hesap_silme_sifre" = "確認のためのパスワード";
 "hesaptan_cikis_yap" = "ログアウト";

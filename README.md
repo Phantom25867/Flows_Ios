@@ -23,6 +23,11 @@ kimliklerini, para birimi kurallarını ve 10 dilin çevirilerini kullanır.
    Kendi iPhone'unda denemek için ücretsiz Apple hesabı yeterli; TestFlight/App Store için ücretli
    Apple Developer Program üyeliği gerekir.
 5. Çalıştır: ⌘R. Testler: ⌘U.
+6. Apple ile giriş: uygulama `com.apple.developer.applesignin` yetkisini ister (`project.yml` → `entitlements`).
+   Apple Developer'da `com.gokhan.goflows` App ID'sinde **Sign In with Apple** açılmalı ve Firebase konsolunda
+   Authentication → Sign-in method → **Apple** sağlayıcısı etkinleştirilmeli. Ücretsiz (kişisel) Apple hesabı bu
+   yetkiyi imzalayamaz; ücretsiz hesapla cihazda denerken *Signing & Capabilities*'ten "Sign In with Apple"ı geçici
+   olarak kaldır.
 
 `GoFlows.xcodeproj` repoya eklenmez; `project.yml` değiştikçe `xcodegen generate` tekrar çalıştırılır.
 

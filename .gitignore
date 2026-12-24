@@ -14,3 +14,4 @@ build/
 # Firebase yapılandırması isteğe bağlı olarak commit'lenebilir; Android'de google-services.json repodadır.
 # GoogleService-Info.plist
 GoFlows/Info.plist
+GoFlows/GoFlows.entitlements

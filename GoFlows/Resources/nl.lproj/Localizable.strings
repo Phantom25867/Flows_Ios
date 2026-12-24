@@ -49,6 +49,8 @@
 "android_market_prices_load_failed" = "Kan prijzen niet laden. Controleer je verbinding en probeer het opnieuw.";
 "app_logo" = "App-logo";
 "app_logo_large" = "App-logo";
+"apple_giris_basarisiz" = "Inloggen met Apple is mislukt. Probeer het opnieuw.";
+"apple_ile_giris" = "Inloggen met Apple";
 "arama_kelimesini_veya_secili" = "Wis de zoekopdracht of de gekozen filters om alle records te zien.";
 "asim" = "Overschreden met: %1$@";
 "atla_sadece_kategori" = "Overslaan / alleen categorie";
@@ -434,6 +436,7 @@
 "hesap_olustur" = "Account aanmaken →";
 "hesap_silindi" = "Je account is verwijderd.";
 "hesap_silinemedi" = "Het account kon niet worden verwijderd. Controleer je internetverbinding en probeer het opnieuw.";
+"hesap_silme_apple" = "Je wordt gevraagd opnieuw in te loggen met je Apple-account om te bevestigen.";
 "hesap_silme_google" = "Je wordt gevraagd opnieuw in te loggen met je Google-account om te bevestigen.";
 "hesap_silme_sifre" = "Je wachtwoord ter bevestiging";
 "hesaptan_cikis_yap" = "Uitloggen";

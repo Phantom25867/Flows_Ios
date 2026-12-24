@@ -414,8 +414,9 @@ final class BudgetTests: XCTestCase {
     func testIlkAcilistaUlkeAppStoreSonraCihazBolgesindenTahminEdilir() {
         XCTAssertEqual(AppCountry.firstLaunchGuess(storefront: "DEU", regionCode: "TR"), .GERMANY)
         XCTAssertEqual(AppCountry.firstLaunchGuess(storefront: "tur", regionCode: "US"), .TURKEY)
-        // Desteklenmeyen vitrin (Arjantin) atlanır, cihaz bölgesine düşülür.
-        XCTAssertEqual(AppCountry.firstLaunchGuess(storefront: "ARG", regionCode: "JP"), .JAPAN)
+        // Desteklenmeyen vitrin (İzlanda; Arjantin Aralık 2026'da desteklenen ülkelere eklendi) atlanır,
+        // cihaz bölgesine düşülür.
+        XCTAssertEqual(AppCountry.firstLaunchGuess(storefront: "ISL", regionCode: "JP"), .JAPAN)
         XCTAssertEqual(AppCountry.firstLaunchGuess(storefront: nil, regionCode: nil), .USA)
         // Her desteklenen ülkenin vitrin kodu var.
         for country in AppCountry.allCases {

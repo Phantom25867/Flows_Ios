@@ -11,6 +11,9 @@ struct MainView: View {
     enum Tab: Hashable { case overview, transactions, budget, reports }
 
     @State private var selectedTab: Tab = .overview
+    /// Sekmeden çıkılınca artan sayaç: İşlemler, Bütçe ve Raporlar Android'deki gibi her girişte güncel dönemle,
+    /// aramasız ve filtresiz açılır (eski ay, arama metni ya da yarım kalmış seçim taşınmaz).
+    @State private var tabGeneration: [Tab: Int] = [:]
     @State private var budgetFocus: BudgetSection?
     @State private var editor: EditorRequest?
     @State private var showSettings = false
@@ -47,7 +50,8 @@ struct MainView: View {
             GFTopBar(profileName: store.profileName, profilePhoto: store.profilePhoto, showCardEditIcon: selectedTab == .overview,
                      onEditCards: { showCardManager = true }, onProfile: { showSettings = true })
                 .zIndex(1)
-            // Sekmeler üst üste tutulur ki geçişte kaydırma konumu ve durum korunsun (Android'deki gibi özel alt çubuk).
+            // Sekmeler üst üste tutulur (Android'deki gibi özel alt çubuk). Genel Bakış durumunu korur; diğer sekmeler
+            // terk edilince sıfırlanır (tabGeneration), Android'de sekme değişince durumları atıldığı gibi.
             ZStack {
                 tabContent(.overview) {
                     DashboardView(store: store, onSeeAll: { selectedTab = .transactions }, onEdit: { editor = .edit($0) },
@@ -56,12 +60,15 @@ struct MainView: View {
                 }
                 tabContent(.transactions) {
                     TransactionsView(store: store, onEdit: { editor = .edit($0) })
+                        .id(tabGeneration[.transactions, default: 0])
                 }
                 tabContent(.budget) {
                     BudgetView(store: store, onQuickAdd: { editor = .newExpense($0) }, focus: $budgetFocus)
+                        .id(tabGeneration[.budget, default: 0])
                 }
                 tabContent(.reports) {
                     ReportsView(store: store)
+                        .id(tabGeneration[.reports, default: 0])
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -131,6 +138,9 @@ struct MainView: View {
         }
         // Tekrarlayan ödemeler günü gelince kendiliğinden işlenir (açılışta ve uygulamaya dönüldüğünde).
         .task { runAutoRecord() }
+        .onChange(of: selectedTab) { old, _ in
+            if old != .overview { tabGeneration[old, default: 0] += 1 }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 runAutoRecord()
@@ -389,10 +399,8 @@ struct MainView: View {
     private func voicePrefill(for spokenText: String) -> EditorPrefill {
         let parsed = VoiceExpenseParser.parse(spokenText, languageCode: L10n.locale.identifier,
                                               mainCurrencyCode: store.mainCurrency.code)
+        // Açıklama söylenmediyse başlık boş kalır; gösterilirken güncel dildeki kategori adı kullanılır (Android #56).
         let title = parsed.title
-            ?? store.subCategoryName(parsed.subCategoryId)
-            ?? parsed.categoryId.flatMap { TransactionCategory.fromId($0)?.label }
-            ?? L(parsed.isIncome ? "gelir" : "harcama")
         var prefill = EditorPrefill(amount: parsed.amountText.flatMap(Double.init), title: title,
                                     categoryId: parsed.categoryId, subCategoryId: parsed.subCategoryId,
                                     currencyCode: parsed.currencyCode)

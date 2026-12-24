@@ -260,6 +260,12 @@ struct TransactionsView: View {
                     .frame(width: 52, height: 52)
                     .background(active ? GFColor.cardActive : GFColor.surface, in: RoundedRectangle(cornerRadius: 14))
                     .overlay(RoundedRectangle(cornerRadius: 14).stroke(active ? GFColor.accent : GFColor.divider))
+                    // Kategori filtresi açıkken sağ üstte nokta (Android TransactionsScreen).
+                    .overlay(alignment: .topTrailing) {
+                        if active {
+                            Circle().fill(GFColor.accent).frame(width: 9, height: 9).offset(x: -7, y: 7)
+                        }
+                    }
             }
             .buttonStyle(.borderless)
             .accessibilityLabel(L("kategori_filtresi"))
@@ -289,7 +295,7 @@ struct TransactionsView: View {
     /// Aranan metinler: başlık, kategori, not ve tutar ("1.250,5", "1250").
     private func searchTexts(_ item: TransactionItem) -> [String] {
         let whole = item.amount.isFinite && abs(item.amount) < 1e15 ? String(Int64(item.amount.rounded())) : ""
-        return [item.title, item.note, store.categoryDisplay(for: item).label,
+        return [store.displayTitle(item), item.note, store.categoryDisplay(for: item).label,
                 store.subCategoryName(item.subCategoryId) ?? "", Money.inputText(item.amount), whole]
     }
 }
@@ -473,7 +479,7 @@ struct TransactionRow: View {
                 .background(isSelected ? GFColor.accent : display.color.opacity(0.14), in: RoundedRectangle(cornerRadius: 13))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.type == .TRANSFER ? store.transferRoute(item) : item.title)
+                Text(item.type == .TRANSFER ? store.transferRoute(item) : store.displayTitle(item))
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(GFColor.textPrimary)
                     .lineLimit(1)
@@ -529,9 +535,12 @@ struct TransactionRow: View {
         return parts.joined(separator: " · ")
     }
 
+    /// Saat, arayüz dilinin 12/24 saat biçimiyle (Android `formatTimeHHmm`: "jmm" kalıbı; "14:30", "2:30 PM").
     private static func time(_ date: Date) -> String {
-        let parts = Calendar.current.dateComponents([.hour, .minute], from: date)
-        return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
+        let formatter = DateFormatter()
+        formatter.locale = L10n.locale
+        formatter.setLocalizedDateFormatFromTemplate("jmm")
+        return formatter.string(from: date)
     }
 }
 

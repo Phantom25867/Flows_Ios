@@ -27,7 +27,8 @@ enum TransactionRules {
 
         var safe = item
         let title = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        safe.title = title.isEmpty ? category.label : title
+        // Boş başlık boş kalır; gösterilirken güncel dildeki kategori adı kullanılır (TransactionTitle).
+        safe.title = title
         safe.amount = amount
         safe.originalAmount = nil
         safe.category = category

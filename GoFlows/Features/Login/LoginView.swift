@@ -1,3 +1,4 @@
+import AuthenticationServices
 import SwiftUI
 
 /// E-posta/şifre ile giriş ve kayıt ekranı (Android `LoginScreen`).
@@ -144,6 +145,18 @@ struct LoginView: View {
                 }
                 .disabled(isLoading || !auth.isFirebaseConfigured)
 
+                // Apple ile giriş: Apple'ın kendi düğmesi (App Store kuralı 4.8; metni cihaz dilindedir).
+                SignInWithAppleButton(.signIn) { request in
+                    auth.prepareAppleRequest(request)
+                } onCompletion: { result in
+                    signInWithApple(result)
+                }
+                .signInWithAppleButtonStyle(.white)
+                .frame(maxWidth: .infinity, minHeight: 40, maxHeight: 40)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .disabled(isLoading || !auth.isFirebaseConfigured)
+                .accessibilityLabel(L("apple_ile_giris"))
+
                 guestSection
             }
             .padding(18)
@@ -280,6 +293,30 @@ struct LoginView: View {
                 auth.notice = L("basariyla_giris_yapildi")
             } catch {
                 if !AuthManager.isGoogleCancelled(error) { show(AuthManager.errorMessage(error), error: true) }
+            }
+        }
+    }
+
+    /// Apple ile giriş: kullanıcı pencereyi kapatırsa sessiz, gerçek hatada mesaj (Google ile aynı).
+    private func signInWithApple(_ result: Result<ASAuthorization, Error>) {
+        focused = nil
+        message = nil
+        switch result {
+        case .failure(let error):
+            if !AuthManager.isUserCancelled(error) { show(AuthManager.errorMessage(error), error: true) }
+        case .success(let authorization):
+            isLoading = true
+            Task {
+                defer { isLoading = false }
+                do {
+                    let profile = try await auth.signInWithApple(authorization)
+                    let prefs = UserDataStore.userDefaults(for: profile.uid)
+                    if !profile.email.isEmpty { prefs.set(profile.email, forKey: "profile_email") }
+                    if !profile.displayName.isEmpty { prefs.set(profile.displayName, forKey: "profile_name") }
+                    auth.notice = L("basariyla_giris_yapildi")
+                } catch {
+                    if !AuthManager.isUserCancelled(error) { show(AuthManager.errorMessage(error), error: true) }
+                }
             }
         }
     }

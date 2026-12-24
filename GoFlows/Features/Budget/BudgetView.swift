@@ -82,7 +82,7 @@ struct BudgetView: View {
                         isCurrent: isCurrent,
                         onMarkPaid: { template in
                             store.markRecurringPaid(template)
-                            toast = L("odendi_olarak_islendi", template.title)
+                            toast = L("odendi_olarak_islendi", store.displayTitle(template))
                         }
                     )
                     .id(BudgetSection.recurring)
@@ -549,7 +549,7 @@ private struct RecurringObligationsCard: View {
                         let paid = min(paidCounts[item.recurringKey] ?? 0, expected)
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(item.title).font(.subheadline.weight(.semibold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
+                                Text(store.displayTitle(item)).font(.subheadline.weight(.semibold)).foregroundStyle(GFColor.textPrimary).lineLimit(1)
                                 Text("\(store.categoryDisplay(for: item).label) • \(Money.format(item.amount)) • \(frequencyLabel(item))")
                                     .font(.caption2).foregroundStyle(GFColor.textSecondary).lineLimit(1)
                                 Text(L("odeme", paid, expected)).font(.system(size: 10, weight: .medium))

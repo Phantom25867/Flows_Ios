@@ -44,6 +44,11 @@ targets:
         product: FirebaseFirestore
       - package: GoogleSignIn
         product: GoogleSignIn
+    # Apple ile giriş yetkisi. Apple Developer'da App ID'de "Sign In with Apple" açık olmalı (README).
+    entitlements:
+      path: GoFlows/GoFlows.entitlements
+      properties:
+        com.apple.developer.applesignin: [Default]
     info:
       path: GoFlows/Info.plist
       properties:

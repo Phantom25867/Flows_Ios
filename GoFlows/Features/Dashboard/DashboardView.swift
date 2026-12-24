@@ -781,7 +781,7 @@ private struct RecentTransactionsCard: View {
                         Button {
                             onTap(store.original(of: item))
                         } label: {
-                            MiniRow(title: item.type == .TRANSFER ? store.transferRoute(item) : item.title,
+                            MiniRow(title: item.type == .TRANSFER ? store.transferRoute(item) : store.displayTitle(item),
                                     amount: Money.signedOriginal(item), color: GFColor.amount(item.type))
                         }
                         .buttonStyle(.plain)

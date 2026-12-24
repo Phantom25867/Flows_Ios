@@ -276,7 +276,7 @@ enum BackupCodec {
             let title = (obj["title"] as? String ?? "").trimmingCharacters(in: .whitespaces)
             result.append(TransactionItem(
                 id: id,
-                title: title.isEmpty ? category.label : title,
+                title: title,
                 amount: amount,
                 type: type,
                 category: category,

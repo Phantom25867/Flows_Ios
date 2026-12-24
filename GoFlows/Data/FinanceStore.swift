@@ -227,6 +227,12 @@ final class FinanceStore {
     }
 
     /// Satırda gösterilecek kategori adı, simgesi ve rengi: özel kategori varsa onun, yoksa yerleşik kategorinin.
+    /// Gösterilecek başlık: boş ya da yerleşik kategori adı olan başlık güncel dildeki kategori adıyla
+    /// (özel kategoride kullanıcının verdiği adla) gösterilir (Android `displayTitle`).
+    func displayTitle(_ item: TransactionItem) -> String {
+        TransactionTitle.shown(item.title, categoryLabel: categoryDisplay(for: item).label)
+    }
+
     func categoryDisplay(for item: TransactionItem) -> (label: String, symbol: String, color: Color) {
         if let custom = customCategory(item.categoryId) {
             return (custom.nameKey, MaterialSymbol.sf(custom.iconName), Color(hex: custom.colorHex))
@@ -335,7 +341,7 @@ final class FinanceStore {
         copy.isRecurring = false
         copy.recurringId = nil
         upsert(copy)
-        showNotice(L("bugune_tekrarlandi", item.title))
+        showNotice(L("bugune_tekrarlandi", displayTitle(item)))
     }
 
     /// Yeni kaydı ekler veya aynı kimlikli kaydı günceller. Gösterim kopyası değil, özgün kayıt verilmelidir.
@@ -364,7 +370,7 @@ final class FinanceStore {
         for record in all where ids.contains(record.id) { context.delete(record) }
         save()
         pendingUndo = removed
-        let text = removed.count == 1 ? L("silindi", removed[0].title) : LP("islem_silindi", removed.count, removed.count)
+        let text = removed.count == 1 ? L("silindi", displayTitle(removed[0])) : LP("islem_silindi", removed.count, removed.count)
         notice = AppNotice(text: text, canUndo: true)
     }
 
@@ -881,7 +887,7 @@ final class FinanceStore {
         let recurring = item.isRecurring ? item.recurringFrequency.rawValue : "-"
         var row: [String] = []
         row.append(formatter.string(from: item.date))
-        row.append(item.title)
+        row.append(displayTitle(item))
         row.append(categoryDisplay(for: item).label)
         row.append(subCategoryName(item.subCategoryId) ?? "")
         row.append(typeLabel)

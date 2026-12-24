@@ -3,6 +3,7 @@ import Observation
 import FirebaseAuth
 import FirebaseCore
 import FirebaseFirestore
+import AuthenticationServices
 import GoogleSignIn
 import UIKit
 
@@ -28,6 +29,12 @@ final class AuthManager {
     /// giriş ekranı ana ekrana geçerken (ya da tersi) kaybolmasın diye burada tutulur.
     var notice: String?
     private var handle: AuthStateDidChangeListenerHandle?
+    /// Giriş ekranındaki Apple düğmesinin isteğine konan ham nonce (yanıt gelince Firebase'e verilir).
+    private var appleNonce = ""
+    /// Hesap silmede Apple ile yeniden doğrulamadan alınan yetki kodu: silmeden hemen önce Apple erişimi geri alınır.
+    private var appleRevokeCode: String?
+    /// Kod ile açılan Apple penceresi; yanıt gelene kadar bellekte kalsın diye tutulur.
+    private var appleRunner: AppleAuthorizationRunner?
 
     /// GoogleService-Info.plist eklenmemişse Firebase başlatılamaz; giriş ekranı bunu gösterir.
     let isFirebaseConfigured: Bool
@@ -142,14 +149,60 @@ final class AuthManager {
         return syncProfileToFirestore(result.user, isNewUser: result.additionalUserInfo?.isNewUser ?? false)
     }
 
+    // MARK: Apple ile giriş
+
+    /// Giriş ekranındaki sistem Apple düğmesinin isteğini hazırlar.
+    func prepareAppleRequest(_ request: ASAuthorizationAppleIDRequest) {
+        appleNonce = AppleSignIn.randomNonce()
+        AppleSignIn.configure(request, nonce: appleNonce)
+    }
+
+    /// Apple ile giriş; yeni kullanıcıysa profil belgesi oluşturulur. Ad yalnızca ilk girişte gelir ve
+    /// Firebase profiline de yazılır ki sonraki girişlerde de okunabilsin.
+    func signInWithApple(_ authorization: ASAuthorization) async throws -> UserProfile {
+        let outcome = try AppleSignIn.outcome(from: authorization, nonce: appleNonce)
+        let result = try await Auth.auth().signIn(with: outcome.credential)
+        var name = result.user.displayName ?? ""
+        if name.isEmpty, let full = outcome.fullName {
+            name = PersonNameComponentsFormatter().string(from: full).trimmingCharacters(in: .whitespaces)
+            if !name.isEmpty {
+                let change = result.user.createProfileChangeRequest()
+                change.displayName = name
+                try? await change.commitChanges()
+            }
+        }
+        endGuest()
+        setUser(result.user)
+        return syncProfileToFirestore(result.user, isNewUser: result.additionalUserInfo?.isNewUser ?? false, customDisplayName: name)
+    }
+
+    /// Hesap silmede Apple penceresini açıp yeniden doğrulama kimliği alır.
+    private func appleCredentialForReauth() async throws -> AuthCredential {
+        guard let window = Self.topViewController()?.view.window else { throw GoogleAuthError.notConfigured }
+        let runner = AppleAuthorizationRunner(anchor: window)
+        appleRunner = runner
+        defer { appleRunner = nil }
+        let outcome = try await runner.run()
+        appleRevokeCode = outcome.authorizationCode
+        return outcome.credential
+    }
+
     // MARK: Hesap silme
 
-    /// Hesap şifreyle mi açıldı? (Değilse yeniden doğrulama Google ile yapılır.)
-    var usesPassword: Bool {
-        guard let user = currentUser else { return true }
-        let providers = user.providerData.map(\.providerID)
-        return providers.contains("password") || !providers.contains("google.com")
+    /// Hesabın yeniden doğrulama yolu: şifre, Google ya da Apple.
+    enum ReauthMethod { case password, google, apple }
+
+    var reauthMethod: ReauthMethod {
+        guard let user = currentUser else { return .password }
+        let providers = Set(user.providerData.map(\.providerID))
+        if providers.contains("password") { return .password }
+        if providers.contains("google.com") { return .google }
+        if providers.contains("apple.com") { return .apple }
+        return .password
     }
+
+    /// Hesap şifreyle mi açıldı? (Değilse yeniden doğrulama Google ya da Apple ile yapılır.)
+    var usesPassword: Bool { reauthMethod == .password }
 
     /// Hesap silmeden önce Firebase yakın zamanda giriş ister.
     func reauthenticate(password: String?) async throws {
@@ -157,6 +210,8 @@ final class AuthManager {
         let credential: AuthCredential
         if let password {
             credential = EmailAuthProvider.credential(withEmail: user.email ?? "", password: password)
+        } else if reauthMethod == .apple {
+            credential = try await appleCredentialForReauth()
         } else {
             credential = try await googleCredential()
         }
@@ -164,12 +219,22 @@ final class AuthManager {
     }
 
     /// Firebase kullanıcısını siler ve oturumu kapatır (bulut verisi önce silinmiş olmalı).
+    /// Apple ile açılmış hesapta önce Apple'daki erişim geri alınır; geri alınamazsa silme yine sürer.
     func deleteCurrentUser() async throws {
         guard let user = currentUser else { throw GoogleAuthError.notSignedIn }
+        if let code = appleRevokeCode {
+            appleRevokeCode = nil
+            do { try await Auth.auth().revokeToken(withAuthorizationCode: code) } catch { print("Apple erişimi geri alınamadı: \(error)") }
+        }
         try await user.delete()
         if GIDSignIn.sharedInstance.currentUser != nil { GIDSignIn.sharedInstance.signOut() }
         notice = L("hesap_silindi")
         setUser(nil)
+    }
+
+    /// Kullanıcı Google ya da Apple penceresini kendisi kapattı (hata gösterilmez; Android #54 ile aynı).
+    static func isUserCancelled(_ error: Error) -> Bool {
+        isGoogleCancelled(error) || AppleSignIn.isCancelled(error)
     }
 
     static func isGoogleCancelled(_ error: Error) -> Bool {
@@ -256,6 +321,7 @@ final class AuthManager {
             case .missingToken: return L("google_giris_basarisiz")
             }
         }
+        if AppleSignIn.isAppleError(error) { return L("apple_giris_basarisiz") }
         let nsError = error as NSError
         if nsError.domain == GIDSignInError.errorDomain { return L("google_giris_basarisiz") }
         guard nsError.domain == "FIRAuthErrorDomain", let code = AuthErrorCode(rawValue: nsError.code) else {

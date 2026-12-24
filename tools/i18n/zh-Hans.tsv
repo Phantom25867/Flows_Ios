@@ -932,3 +932,6 @@ region_setup_title	开始设置应用
 region_setup_hint	我们推荐了国家/地区、语言和货币。点按即可更改，之后也可以在设置中更改。
 limit_artir	提高限额
 limit_azalt	降低限额
+apple_ile_giris	通过 Apple 登录
+apple_giris_basarisiz	Apple 登录失败，请重试。
+hesap_silme_apple	系统会要求你再次使用 Apple 账户登录以确认。
