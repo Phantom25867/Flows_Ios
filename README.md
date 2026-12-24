@@ -11,7 +11,7 @@ kimliklerini, para birimi kurallarını ve 10 dilin çevirilerini kullanır.
    brew install xcodegen
    ```
 2. Firebase: [Firebase konsolunda](https://console.firebase.google.com) Android uygulamasının bulunduğu
-   projeye **iOS uygulaması** ekle (bundle ID: `com.gokhan.goflows`), `GoogleService-Info.plist`
+   projeye **iOS uygulaması** ekle (bundle ID: `app.flowsbudget`), `GoogleService-Info.plist`
    dosyasını indir ve `GoFlows/Resources/GoogleService-Info.plist` yoluna koy. Dosya yoksa uygulama
    açılır ama giriş ekranı uyarı gösterir ve giriş yapılamaz.
 3. Projeyi üret ve aç:
@@ -24,7 +24,7 @@ kimliklerini, para birimi kurallarını ve 10 dilin çevirilerini kullanır.
    Apple Developer Program üyeliği gerekir.
 5. Çalıştır: ⌘R. Testler: ⌘U.
 6. Apple ile giriş: uygulama `com.apple.developer.applesignin` yetkisini ister (`project.yml` → `entitlements`).
-   Apple Developer'da `com.gokhan.goflows` App ID'sinde **Sign In with Apple** açılmalı ve Firebase konsolunda
+   Apple Developer'da `app.flowsbudget` App ID'sinde **Sign In with Apple** açılmalı ve Firebase konsolunda
    Authentication → Sign-in method → **Apple** sağlayıcısı etkinleştirilmeli. Ücretsiz (kişisel) Apple hesabı bu
    yetkiyi imzalayamaz; ücretsiz hesapla cihazda denerken *Signing & Capabilities*'ten "Sign In with Apple"ı geçici
    olarak kaldır.
