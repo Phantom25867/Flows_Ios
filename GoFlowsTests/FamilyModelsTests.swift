@@ -377,7 +377,8 @@ final class FamilyModelsTests: XCTestCase {
         XCTAssertEqual(lines[0], header.map { "\"\($0)\"" }.joined(separator: ";"))
         XCTAssertTrue(lines[0].hasSuffix("\"\(L("fam_csv_added_by"))\""))
 
-        XCTAssertTrue(lines[1].hasPrefix("\"2026-12-01\";\"\(L("gelir"))\";\"Maaş\""), lines[1])
+        // Yerleşik kategori adıyla aynı başlık güncel dildeki kategori adıyla yazılır (TransactionTitle).
+        XCTAssertTrue(lines[1].hasPrefix("\"2026-12-01\";\"\(L("gelir"))\";\"\(L("inc_salary"))\""), lines[1])
         XCTAssertTrue(lines[1].contains("\"1000\""), lines[1])
         XCTAssertTrue(lines[1].hasSuffix("\"\(L("fam_former_named", "Cem"))\""), lines[1])
 

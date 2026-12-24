@@ -581,7 +581,7 @@ private struct FamilyTransactionsTab: View {
         return HStack(spacing: 12) {
             CategoryIcon(symbol: category.symbol, color: category.color)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.title.isEmpty ? category.label : item.title)
+                Text(TransactionTitle.shown(item.title, categoryLabel: category.label))
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(GFColor.textPrimary)
                     .lineLimit(1)
@@ -773,7 +773,7 @@ private struct FamilyTransactionEditor: View {
         type = item.type == .INCOME ? .INCOME : .EXPENSE
         currency = AppCurrency.fromCode(item.currencyCode) ?? familyCurrency
         amountText = Money.moneyInputText(item.amount, currency: currency)
-        title = item.title
+        title = TransactionTitle.editable(item.title)
         categoryId = FamilyModels.isBuiltInCategory(item.categoryId, type: type)
             ? item.categoryId
             : (type == .INCOME ? FamilyModels.fallbackIncomeCategory : FamilyModels.fallbackExpenseCategory)
@@ -789,7 +789,7 @@ private struct FamilyTransactionEditor: View {
             title: "", amount: 0, type: type, category: category, paymentMethod: .CASH,
             currencyCode: currency.code, accountId: FamilyModels.familyAccountId
         )
-        item.title = trimmedTitle.isEmpty ? category.label : trimmedTitle
+        item.title = trimmedTitle
         item.amount = amount
         item.currencyCode = currency.code
         item.type = type

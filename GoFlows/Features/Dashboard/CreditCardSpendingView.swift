@@ -49,7 +49,7 @@ private struct CardExpenseRow: View {
     let categoryLabel: String
 
     var body: some View {
-        let title = item.title.trimmingCharacters(in: .whitespaces).isEmpty ? categoryLabel : item.title
+        let title = TransactionTitle.shown(item.title, categoryLabel: categoryLabel)
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)

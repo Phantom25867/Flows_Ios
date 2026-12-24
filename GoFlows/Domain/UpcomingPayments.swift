@@ -13,6 +13,8 @@ struct RecurringRecord: Equatable {
     /// Ayın günü (1-31; kısa aylarda ayın son gününe çekilir)
     let dayOfMonth: Int
     let timestampMillis: Int64
+    /// Yerleşik kategori kimliği; başlık boşsa gösterilecek kategori adını bulmak için.
+    var categoryId: String = ""
 }
 
 struct UpcomingPayment: Equatable, Identifiable {
@@ -23,6 +25,7 @@ struct UpcomingPayment: Equatable, Identifiable {
     let dueMillis: Int64
     /// 0 = bugün, 1 = yarın …
     let daysLeft: Int
+    var categoryId: String = ""
 
     var id: String { key }
 }
@@ -59,7 +62,8 @@ enum UpcomingPayments {
                 }
                 return UpcomingPayment(
                     key: key, title: template.title, amount: template.amount,
-                    currencyCode: template.currencyCode, dueMillis: day.millis, daysLeft: offset
+                    currencyCode: template.currencyCode, dueMillis: day.millis, daysLeft: offset,
+                    categoryId: template.categoryId
                 )
             }
             return nil
@@ -106,7 +110,8 @@ extension Array where Element == TransactionItem {
             RecurringRecord(
                 key: $0.recurringKey, title: $0.title, amount: $0.amount, currencyCode: $0.currencyCode,
                 frequency: $0.recurringFrequency.rawValue, dayOfWeek: $0.recurringDayOfWeek,
-                dayOfMonth: $0.recurringDayOfMonth, timestampMillis: $0.timestampMillis
+                dayOfMonth: $0.recurringDayOfMonth, timestampMillis: $0.timestampMillis,
+                categoryId: $0.category.id
             )
         }
     }

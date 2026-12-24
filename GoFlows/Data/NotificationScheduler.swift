@@ -153,7 +153,8 @@ enum NotificationScheduler {
                 trigger = UNCalendarNotificationTrigger(
                     dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate), repeats: false)
             }
-            post(id: paymentPrefix + marker, title: L("yaklasan_odeme", payment.title), body: body, trigger: trigger)
+            post(id: paymentPrefix + marker, title: L("yaklasan_odeme", TransactionTitle.shown(
+                payment.title, categoryLabel: TransactionCategory.fromId(payment.categoryId)?.label ?? "")), body: body, trigger: trigger)
         }
         // Geçmiş vadelerin işaretleri tutulmaz; küme küçük kalır.
         let today = calendar.startOfDay(for: now).millis
