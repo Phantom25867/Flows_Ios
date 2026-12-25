@@ -1,8 +1,8 @@
 name: TestFlight'a yükle
 
 # Elle başlatılır: Actions → "TestFlight'a yükle" → Run workflow. Mac gerekmez.
-# Gerekli depo gizli değerleri (Settings → Secrets and variables → Actions):
-#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (.p8 dosyasının tam içeriği)
+# Gerekli tek depo gizli değeri (Settings → Secrets and variables → Actions):
+#   ASC_KEY_P8 = AuthKey_AA7KT9XACZ.p8 dosyasının tam içeriği
 # Bu dosyayı değiştiren PR'larda yalnızca arşiv denenir; imzalama ve yükleme yapılmaz.
 on:
   workflow_dispatch:
@@ -15,6 +15,11 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # App Store Connect API anahtarının kimlikleri; tek başlarına erişim vermezler. Gizli olan ASC_KEY_P8'dir.
+  ASC_KEY_ID: AA7KT9XACZ
+  ASC_ISSUER_ID: 66af5e18-85df-4d28-b7ff-8fd162c8f509
+
 jobs:
   testflight:
     runs-on: macos-26
@@ -25,13 +30,9 @@ jobs:
       - name: Gizli değerleri denetle
         if: github.event_name == 'workflow_dispatch'
         env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          for ad in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
-            [ -n "${!ad}" ] || { echo "::error::$ad gizli değeri eksik"; exit 1; }
-          done
+          [ -n "$ASC_KEY_P8" ] || { echo "::error::ASC_KEY_P8 gizli değeri eksik"; exit 1; }
 
       - name: Xcode sürümünü seç (en yenisi)
         run: |
@@ -69,8 +70,6 @@ jobs:
       - name: Dağıtım için imzala
         if: github.event_name == 'workflow_dispatch'
         env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           set -o pipefail
@@ -101,9 +100,6 @@ jobs:
 
       - name: TestFlight'a yükle
         if: github.event_name == 'workflow_dispatch'
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           xcrun altool --upload-app --type ios -f "$RUNNER_TEMP"/export/*.ipa \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
