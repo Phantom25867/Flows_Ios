@@ -75,6 +75,12 @@ Drive API ve OAuth izin ekranı (Android için zaten açılmış olmalı) etkin 
 `.github/workflows/ios.yml` her push'ta macOS üzerinde projeyi üretir, imzasız derler ve testleri
 simülatörde çalıştırır.
 
+### TestFlight'a yükleme
+
+`.github/workflows/testflight.yml` elle başlatılır (Actions → TestFlight'a yükle → Run workflow); imzalayıp yükler, Mac gerekmez.
+Bir kez şu depo gizli değerleri eklenir: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (App Store Connect → Users and Access →
+Integrations → Team Keys, rol **Admin**; bulut imzalama bunu ister). Derleme numarası çalıştırma numarasıdır.
+
 ## Yol haritası
 
 - [x] Aşama 1: giriş, Genel Bakış, İşlemler, işlem düzenleyici, Ayarlar, 10 dil
