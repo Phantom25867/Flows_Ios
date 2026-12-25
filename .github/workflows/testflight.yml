@@ -1,0 +1,120 @@
+name: TestFlight'a yükle
+
+# Elle başlatılır: Actions → "TestFlight'a yükle" → Run workflow. Mac gerekmez.
+# Gerekli depo gizli değerleri (Settings → Secrets and variables → Actions):
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (.p8 dosyasının tam içeriği)
+# Bu dosyayı değiştiren PR'larda yalnızca arşiv denenir; imzalama ve yükleme yapılmaz.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/testflight.yml"]
+
+concurrency:
+  group: testflight-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gizli değerleri denetle
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for ad in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -n "${!ad}" ] || { echo "::error::$ad gizli değeri eksik"; exit 1; }
+          done
+
+      - name: Xcode sürümünü seç (en yenisi)
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | sort -V | tail -1)"
+          xcodebuild -version
+
+      - name: XcodeGen ile projeyi üret
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      # Geliştirme sertifikası ve kayıtlı cihaz gerekmesin diye arşiv imzasız alınır; yetkiler (Apple ile giriş)
+      # yerel imzayla eklenir ki dışa aktarırken dağıtım imzasına taşınsın.
+      - name: Arşivle
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project GoFlows.xcodeproj -scheme GoFlows -configuration Release \
+            -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/Flows.xcarchive" \
+            -skipPackagePluginValidation -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            | tee xcodebuild.log | grep -E "error:|\*\*"
+          APP="$RUNNER_TEMP/Flows.xcarchive/Products/Applications/GoFlows.app"
+          if [ -d "$APP/Frameworks" ]; then
+            find "$APP/Frameworks" -maxdepth 1 -name "*.framework" -exec codesign --force --sign - {} \;
+          fi
+          codesign --force --sign - --entitlements GoFlows/GoFlows.entitlements "$APP"
+          codesign -d --entitlements - --xml "$APP" 2>/dev/null | grep -q com.apple.developer.applesignin
+          test -f "$APP/PrivacyInfo.xcprivacy"
+          plutil -p "$APP/Info.plist" | grep -E "CFBundleIdentifier|CFBundleVersion|CFBundleShortVersionString"
+
+      - name: Dağıtım için imzala
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -o pipefail
+          mkdir -p ~/.appstoreconnect/private_keys
+          KEY=~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$KEY")
+          cat > "$RUNNER_TEMP/export.plist" <<'P'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>6B5695S979</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          P
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Flows.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$KEY" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          # Yetki kaybolduysa Apple ile giriş cihazda çalışmaz; yüklemeden önce durulur.
+          unzip -q "$RUNNER_TEMP"/export/*.ipa -d "$RUNNER_TEMP/ipa"
+          codesign -d --entitlements - --xml "$RUNNER_TEMP"/ipa/Payload/*.app 2>/dev/null | grep -q com.apple.developer.applesignin
+
+      - name: TestFlight'a yükle
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          xcrun altool --upload-app --type ios -f "$RUNNER_TEMP"/export/*.ipa \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Anahtarı sil
+        if: always()
+        run: rm -rf ~/.appstoreconnect/private_keys
+
+      - name: Derleme günlüğünü sakla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testflight-log
+          path: xcodebuild.log
