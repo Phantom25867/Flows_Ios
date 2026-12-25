@@ -138,6 +138,9 @@ struct MainView: View {
         }
         // Tekrarlayan ödemeler günü gelince kendiliğinden işlenir (açılışta ve uygulamaya dönüldüğünde).
         .task { runAutoRecord() }
+        #if DEBUG
+        .task { openStoreScreenshot() }
+        #endif
         .onChange(of: selectedTab) { old, _ in
             if old != .overview { tabGeneration[old, default: 0] += 1 }
         }
@@ -450,6 +453,21 @@ struct MainView: View {
         .allowsHitTesting(isSelected)
         .accessibilityHidden(!isSelected)
     }
+
+    #if DEBUG
+    /// Mağaza ekran görüntüsü alınırken istenen ekranı açar (bkz. `StoreScreenshots`).
+    private func openStoreScreenshot() {
+        switch StoreScreenshots.screen {
+        case "islemler": selectedTab = .transactions
+        case "butce": selectedTab = .budget
+        case "raporlar": selectedTab = .reports
+        case "birikim": showSavings = true
+        case "hesaplar": showAccounts = true
+        case "ekle": showAiHub = true
+        default: break
+        }
+    }
+    #endif
 
     private func runAutoRecord() {
         let count = store.autoRecordRecurring()
