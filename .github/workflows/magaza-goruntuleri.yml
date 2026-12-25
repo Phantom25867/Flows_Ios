@@ -25,6 +25,7 @@ jobs:
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_[0-9]*.app | sort -V | tail -1)"
           brew install xcodegen
+          python3 -m pip install --quiet --break-system-packages pillow
           xcodegen generate
 
       - name: Simülatör için derle
@@ -54,8 +55,18 @@ jobs:
               xcrun simctl terminate "$SIM" app.flowsbudget 2>/dev/null || true
               xcrun simctl launch "$SIM" app.flowsbudget -magaza_ekrani "$ekran" -guest_session_active YES \
                 -app_language "$lang" -AppleLanguages "($lang)"
-              sleep 14
-              xcrun simctl io "$SIM" screenshot "cikti/$lang/$n-$ekran.png"
+              # Yavaş makinede açılış logosu ekranda kalabiliyor; üst başlık şeridi düz renkse yeniden çekilir.
+              for deneme in 1 2 3 4 5 6; do
+                sleep 12
+                xcrun simctl io "$SIM" screenshot "cikti/$lang/$n-$ekran.png"
+                python3 - "cikti/$lang/$n-$ekran.png" <<'P' && break
+          import sys
+          from PIL import Image, ImageStat
+          serit = Image.open(sys.argv[1]).convert("L").crop((20, 220, 400, 340))
+          sys.exit(0 if ImageStat.Stat(serit).stddev[0] > 5 else 1)
+          P
+                [ "$deneme" -lt 6 ] || { echo "::error::$lang/$ekran açılmadı"; exit 1; }
+              done
               n=$((n+1))
             done
           done
