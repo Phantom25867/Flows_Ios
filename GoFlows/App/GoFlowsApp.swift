@@ -188,6 +188,9 @@ private struct MainContainer: View {
                         newStore.profileName = user.displayName ?? newStore.profileEmail.components(separatedBy: "@").first ?? ""
                     }
                 }
+                #if DEBUG
+                StoreScreenshots.prepare(newStore)
+                #endif
                 store = newStore
                 // Telefon, web ve Android aynı veriyi Firestore üzerinden paylaşır. Misafir oturumunda
                 // hesap ve bulut yoktur; eşitleme hiç başlamaz ve ilk açılış sorusu beklemeden sorulur.
